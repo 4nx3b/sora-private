@@ -102,13 +102,13 @@ jobs:
           ( while true; do echo "[watch] $(date -u +%H:%M:%S) disk $(df / | awk 'NR==2{print $5}') mem_available $(free -m | awk 'NR==2{print $7}')M"; sleep 30; done ) &
           DISKWATCH=$!
           trap 'kill $DISKWATCH 2>/dev/null || true' EXIT
-          # the project asks for 6G gradle + 6G kotlin daemons; on the 16G runner of this
-          # private pool the heavy phase is where the runner gets yanked, so the heaps come
-          # down first to see whether memory is what takes it over the edge
+          # this pool's runners only hand the build ~7 GB: the project's own 6G gradle + 6G
+          # kotlin daemon ceilings zero that out and the kernel then kills the runner agent
+          # itself (the shutdown-signal deaths), and a 3G+2.5G split still starved the kotlin
+          # compiler. one 4G daemon with the kotlin compiler in-process is the shape that fits
           ./gradlew \
-            -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=768m -XX:+UseParallelGC" \
-            -Dkotlin.daemon.jvmargs=-Xmx2560m \
-            -Dkotlin.daemon.jvm.options=-Xmx2560m \
+            -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
+            -Dkotlin.compiler.execution.strategy=in-process \
             assembleArm64GmsRelease --no-configuration-cache --console=plain --warning-mode summary
 
       - name: Verify APK signature
