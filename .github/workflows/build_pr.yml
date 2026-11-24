@@ -42,6 +42,21 @@ jobs:
           sudo apt-get clean
           df -h / | sed 's/^/[disk] after  /'
 
+      # this pool's runners hand the build ~7 GB of RAM; the build's kotlin compile and R8
+      # genuinely need more, and without swap the kernel's OOM kill lands on the runner
+      # agent itself (every "shutdown signal" death). 10G of swap turns the heavy phases
+      # into slow-but-fatal-free paging instead of a dead job
+      - name: Add swap space
+        run: |
+          if [ ! -f /swapfile ]; then
+            sudo fallocate -l 10G /swapfile
+            sudo chmod 600 /swapfile
+            sudo mkswap /swapfile
+            sudo swapon /swapfile
+          fi
+          free -h | sed 's/^/[swap] /'
+          swapon --show | sed 's/^/[swap] /'
+
       - name: Generate debug.keystore if not exists
         run: |
           mkdir -p ~/.android
@@ -62,11 +77,9 @@ jobs:
           ( while true; do echo "[watch] $(date -u +%H:%M:%S) disk $(df / | awk 'NR==2{print $5}') mem_available $(free -m | awk 'NR==2{print $7}')M"; sleep 30; done ) &
           DISKWATCH=$!
           trap 'kill $DISKWATCH 2>/dev/null || true' EXIT
-          # this pool's runners only hand the build ~7 GB: the project's own 6G gradle + 6G
-          # kotlin daemon ceilings zero that out and the kernel then kills the runner agent
-          # itself. one 4G daemon with the kotlin compiler in-process is the shape that fits
+          # single 6G daemon, kotlin in-process (no second daemon), swap as the safety net
           ./gradlew \
-            -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
+            -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
             -Dkotlin.compiler.execution.strategy=in-process \
             --console=plain assembleUniversalFossDebug :app:lintUniversalFossDebug --warning-mode summary
         env:

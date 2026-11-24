@@ -59,6 +59,21 @@ jobs:
           sudo apt-get clean
           df -h / | sed 's/^/[disk] after  /'
 
+      # this pool's runners hand the build ~7 GB of RAM; the release build's kotlin compile
+      # plus R8 genuinely needs more, and without swap the kernel's OOM kill lands on the
+      # runner agent itself (every "shutdown signal" death). 10G of swap turns the compile
+      # and R8 phases into slow-but-fatal-free paging instead of a dead job
+      - name: Add swap space
+        run: |
+          if [ ! -f /swapfile ]; then
+            sudo fallocate -l 10G /swapfile
+            sudo chmod 600 /swapfile
+            sudo mkswap /swapfile
+            sudo swapon /swapfile
+          fi
+          free -h | sed 's/^/[swap] /'
+          swapon --show | sed 's/^/[swap] /'
+
       # the release build falls back to the debug key when the signing secrets are absent,
       # and that key lives here (same as build.yml)
       - name: Generate debug.keystore
@@ -102,12 +117,10 @@ jobs:
           ( while true; do echo "[watch] $(date -u +%H:%M:%S) disk $(df / | awk 'NR==2{print $5}') mem_available $(free -m | awk 'NR==2{print $7}')M"; sleep 30; done ) &
           DISKWATCH=$!
           trap 'kill $DISKWATCH 2>/dev/null || true' EXIT
-          # this pool's runners only hand the build ~7 GB: the project's own 6G gradle + 6G
-          # kotlin daemon ceilings zero that out and the kernel then kills the runner agent
-          # itself (the shutdown-signal deaths), and a 3G+2.5G split still starved the kotlin
-          # compiler. one 4G daemon with the kotlin compiler in-process is the shape that fits
+          # single 6G daemon, kotlin in-process (no second daemon), swap as the safety net;
+          # that is the working shape from the public builds with the memory this pool has
           ./gradlew \
-            -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
+            -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
             -Dkotlin.compiler.execution.strategy=in-process \
             assembleArm64GmsRelease --no-configuration-cache --console=plain --warning-mode summary
 
