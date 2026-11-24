@@ -99,10 +99,17 @@ jobs:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           ONEDRIVE_CLIENT_ID: ${{ secrets.ONEDRIVE_CLIENT_ID }}
         run: |
-          ( while true; do echo "[disk] $(date -u +%H:%M:%S) $(df / | awk 'NR==2{print $5" used, "$4" free"}')"; sleep 30; done ) &
+          ( while true; do echo "[watch] $(date -u +%H:%M:%S) disk $(df / | awk 'NR==2{print $5}') mem_available $(free -m | awk 'NR==2{print $7}')M"; sleep 30; done ) &
           DISKWATCH=$!
           trap 'kill $DISKWATCH 2>/dev/null || true' EXIT
-          ./gradlew assembleArm64GmsRelease --no-configuration-cache --console=plain --warning-mode summary
+          # the project asks for 6G gradle + 6G kotlin daemons; on the 16G runner of this
+          # private pool the heavy phase is where the runner gets yanked, so the heaps come
+          # down first to see whether memory is what takes it over the edge
+          ./gradlew \
+            -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=768m -XX:+UseParallelGC" \
+            -Dkotlin.daemon.jvmargs=-Xmx2560m \
+            -Dkotlin.daemon.jvm.options=-Xmx2560m \
+            assembleArm64GmsRelease --no-configuration-cache --console=plain --warning-mode summary
 
       - name: Verify APK signature
         run: |
