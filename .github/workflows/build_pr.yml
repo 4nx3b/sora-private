@@ -48,12 +48,12 @@ jobs:
       # into slow-but-fatal-free paging instead of a dead job
       - name: Add swap space
         run: |
-          if [ ! -f /swapfile ]; then
-            sudo fallocate -l 10G /swapfile
-            sudo chmod 600 /swapfile
-            sudo mkswap /swapfile
-            sudo swapon /swapfile
-          fi
+          sudo swapoff /swapfile 2>/dev/null || true
+          sudo rm -f /swapfile
+          sudo fallocate -l 10G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
           free -h | sed 's/^/[swap] /'
           swapon --show | sed 's/^/[swap] /'
 
@@ -77,9 +77,10 @@ jobs:
           ( while true; do echo "[watch] $(date -u +%H:%M:%S) disk $(df / | awk 'NR==2{print $5}') mem_available $(free -m | awk 'NR==2{print $7}')M"; sleep 30; done ) &
           DISKWATCH=$!
           trap 'kill $DISKWATCH 2>/dev/null || true' EXIT
-          # single 6G daemon, kotlin in-process (no second daemon), swap as the safety net
+          # 4G heap is the proven compile size on these 7.7G runners; lint pages through the
+          # 10G swap during its peak instead of OOM-killing the agent
           ./gradlew \
-            -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
+            -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
             -Dkotlin.compiler.execution.strategy=in-process \
             --console=plain assembleUniversalFossDebug :app:lintUniversalFossDebug --warning-mode summary
         env:
