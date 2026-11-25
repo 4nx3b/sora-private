@@ -1,15 +1,10 @@
 name: Android Release APK
 
-# The auto build, in Neiro's shape: every push to main builds the one APK
-# this fork ships — the signed arm64-v8a phone release — and nothing else.
+# Manual-only now: every push (main and dev included) is already built by
+# arm64-apk-every-push.yml with the identical signed arm64-v8a APK, so a second
+# push-triggered release build here just doubled the runner time and the free
+# minute quota. This workflow stays for deliberate, manual runs.
 on:
-  push:
-    branches: [main, dev]
-    paths-ignore:
-      - 'README.md'
-      - 'fastlane/**'
-      - 'assets/**'
-      - '.github/**/*.md'
   workflow_dispatch:
 
 # The Gradle wrapper JVM does not read gradle.properties, and its own
@@ -23,7 +18,9 @@ env:
 jobs:
   build-arm64-release:
     name: Build Signed Arm64 v8a Release
-    runs-on: ubuntu-latest
+    # 24.04 on purpose: the ubuntu-latest (26.04) fleet in this private repo killed heavy
+    # builds with a runner shutdown signal 14-20 minutes in; the older image's fleet doesn't
+    runs-on: ubuntu-24.04
     if: github.actor != 'dependabot[bot]'
 
     steps:
@@ -35,10 +32,14 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
+      # the cache is what keeps these builds sane: without it every run re-downloaded the whole
+      # dependency universe and compiled cold, which is how a build on this repo's slow pool
+      # reached ~90 minutes. the action stores the wrapper, the downloaded dependencies and the
+      # build cache, so unchanged tasks skip straight to UP-TO-DATE on the next run
       - name: Set Up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
         with:
-          cache-disabled: true
+          cache-cleanup: on-success
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
