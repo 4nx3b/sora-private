@@ -252,6 +252,8 @@ extensions.configure<ApplicationExtension> {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // the every-push CI build only (arm64-apk-every-push.yml): R8 skips its optimisation passes
+            if (System.getenv("SORA_CI_FAST_R8") == "true") proguardFile("proguard-ci-fast.pro")
             // Fall back to the debug keystore locally so a release-quality build is always
             // runnable on a dev machine. CI still signs with the real key when secrets exist.
             signingConfig = if (hasReleaseSigning) {

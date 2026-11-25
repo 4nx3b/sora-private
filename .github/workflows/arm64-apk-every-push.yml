@@ -60,6 +60,28 @@ jobs:
           # every branch writes its cache too, not only main: a branch's second push starts warm
           cache-read-only: false
 
+      # what the gradle-home cache above can't hold: the app module's own compile state
+      # (Kotlin and KSP incremental caches, their outputs, the project .gradle execution
+      # history). With it the next run recompiles only the changed Kotlin files instead of
+      # the whole app (~6 of the ~23 minutes on this 2-core runner). The checkout path is the
+      # same on every run, so the absolute paths inside the Kotlin caches stay valid
+      - name: Restore incremental build state
+        uses: actions/cache@v4
+        with:
+          path: |
+            .gradle/9.3.1
+            app/build/kotlin
+            app/build/tmp/kotlin-classes
+            app/build/generated/ksp
+            app/build/kspCaches
+            app/build/intermediates/javac
+            app/build/tmp/compileArm64GmsReleaseJavaWithJavac
+            app/build/tmp/hiltJavaCompileArm64GmsRelease
+          key: build-state-v1-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}
+          restore-keys: |
+            build-state-v1-${{ runner.os }}-${{ github.ref_name }}-
+            build-state-v1-${{ runner.os }}-main-
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
@@ -131,6 +153,10 @@ jobs:
           DISCORD_CLIENT_ID: ${{ secrets.DISCORD_CLIENT_ID }}
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           ONEDRIVE_CLIENT_ID: ${{ secrets.ONEDRIVE_CLIENT_ID }}
+          # R8 without its optimisation passes, for this every-push build only (still shrunk,
+          # obfuscated and resource-shrunk). Full R8 was ~9.5 of the ~23 minutes on this 2-core
+          # runner; build.yml's release build keeps full optimisation
+          SORA_CI_FAST_R8: 'true'
         run: |
           ( while true; do echo "[watch] $(date -u +%H:%M:%S) disk $(df / | awk 'NR==2{print $5}') mem_available $(free -m | awk 'NR==2{print $7}')M"; sleep 30; done ) &
           DISKWATCH=$!
@@ -142,15 +168,20 @@ jobs:
           # Kotlin compiles in-process in the proven 4G, then that JVM is stopped so R8 gets a
           # fresh 5G daemon with nothing else in it (5G + the OS stays out of swap on 7.7G).
           # lintVital is off on CI via lint.checkReleaseBuilds in app/build.gradle.kts.
+          # runViaBuildToolsApi makes the in-process Kotlin compiler incremental; both passes
+          # pass it so the second sees the compile task's inputs unchanged
           ./gradlew \
             -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
             -Dkotlin.compiler.execution.strategy=in-process \
+            -Pkotlin.compiler.runViaBuildToolsApi=true \
             compileArm64GmsReleaseKotlin --no-configuration-cache --console=plain --warning-mode summary
           ./gradlew --stop
           ./gradlew \
             -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
             -Dkotlin.compiler.execution.strategy=in-process \
+            -Pkotlin.compiler.runViaBuildToolsApi=true \
             assembleArm64GmsRelease --no-configuration-cache --console=plain --warning-mode summary --profile
+          du -sh app/build/kotlin app/build/tmp/* app/build/generated/ksp app/build/kspCaches app/build/intermediates/javac .gradle/9.3.1 2>/dev/null | sort -h | tail -15 | sed 's/^/[state] /'
 
       - name: Verify APK signature
         run: |
