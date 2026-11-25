@@ -216,8 +216,8 @@ fun Modifier.lightweightLiquidGlass(
     shape: CornerBasedShape,
     fallbackColor: Color,
 ): Modifier {
-    val glassHeaderPills = LocalLiquidGlass.current.let { it.enabled || it.acrylic }
-    val useGlass = glassHeaderPills && isGlassSupported()
+    val liquid = LocalLiquidGlass.current
+    val useGlass = (liquid.enabled || liquid.acrylic) && isGlassSupported()
     val glassTint = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
         Color(0xFFFAFAFA)
     } else {
@@ -226,17 +226,23 @@ fun Modifier.lightweightLiquidGlass(
 
     return clip(shape)
         .background(
-            color = if (useGlass) glassTint.copy(alpha = SURFACE_OPACITY) else fallbackColor,
+            color = if (useGlass) glassTint.copy(alpha = 0.72f) else fallbackColor,
             shape = shape,
         )
-        .then(if (useGlass) glassRim(shape) else Modifier)
-        .border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, shape)
+        .then(if (useGlass && !liquid.acrylic) glassRim(shape) else Modifier)
+        // the white hairline read as a bright border under acrylic, where it has no
+        // blur to sit on: only the liquid material keeps it
+        .then(if (useGlass && !liquid.acrylic) Modifier.border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, shape) else Modifier)
 }
 
 @Composable
 fun Modifier.liquidGlassRim(shape: CornerBasedShape): Modifier {
-    val glassHeaderPills = LocalLiquidGlass.current.let { it.enabled || it.acrylic }
-    if (!glassHeaderPills || !isGlassSupported()) return this
+    val liquid = LocalLiquidGlass.current
+    if (!liquid.enabled && !liquid.acrylic) return this
+    if (!isGlassSupported()) return this
+    // under acrylic the white rim highlight is what drew the bright border around
+    // the mini player and the navigation bar; the acrylic material stays plain
+    if (liquid.acrylic) return this
     return remember(shape) { glassRim(shape) }
 }
 
@@ -265,8 +271,6 @@ fun Modifier.liquidGlass(
         (if (glassPerformance) FROST_BLUR_RADIUS_DP else BLUR_RADIUS_DP) * tuning.blurFactor * tuning.clarityBlurFactor
     }
     val blurPx = with(density) { blurRadiusDp.dp.toPx() } * resolutionScale
-    val lensHeightPx = with(density) { (LENS_HEIGHT * LENS_MAX_DP * tuning.refractionHeightFactor * tuning.refractionWidthFactor).dp.toPx() } * resolutionScale
-    val lensAmountPx = with(density) { (LENS_AMOUNT * LENS_MAX_DP * tuning.refractionAmountFactor).dp.toPx() } * resolutionScale
     val themeTint = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
         Color(0xFFFAFAFA)
     } else {
@@ -276,7 +280,11 @@ fun Modifier.liquidGlass(
         ?: themeTint.copy(alpha = (SURFACE_OPACITY * tuning.tintFactor * tuning.clarityTintFactor * tuning.adaptiveLuminanceFactor).coerceIn(0f, 1f))
     val acrylicTint = MaterialTheme.colorScheme.surface.copy(alpha = ACRYLIC_TINT_ALPHA)
     val glassShape = remember(shape, tuning.cornerFactor) { scaledCorners(shape, tuning.cornerFactor) }
-    val highlightSpec = remember(tuning.rim) { Highlight.Default.copy(alpha = tuning.rim.coerceIn(0f, 1f)) }
+    // the rim highlight under acrylic is the bright border around the mini player
+    // and the navigation bar; acrylic keeps its own quiet tint instead
+    val highlightSpec = if (acrylic) null else {
+        remember(tuning.rim) { Highlight.Default.copy(alpha = tuning.rim.coerceIn(0f, 1f)) }
+    }
 
     return drawBackdrop(
         backdrop = backdrop,
@@ -287,22 +295,42 @@ fun Modifier.liquidGlass(
             }
             blur(blurPx)
             if (!glassPerformance && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                // ArchiveTune's lens: the refraction scales with the surface itself, so
+                // every glass shape gets a visible edge instead of the near-invisible fixed
+                // 12-pixel bend that left sora's glass looking flat
+                val dark = MaterialTheme.colorScheme.surface.luminance() <= 0.5f
+                val lensScale = if (dark) 1f else 0.5f
+                val lensAmountScale = if (dark) 1f else 0.6f
                 lens(
-                    refractionHeight = lensHeightPx,
-                    refractionAmount = lensAmountPx,
+                    refractionHeight = minOf(
+                        28.dp.toPx() * lensScale * tuning.refractionHeightFactor * tuning.refractionWidthFactor,
+                        size.minDimension / 2f,
+                    ),
+                    refractionAmount = size.minDimension * (tuning.refractionAmountFactor / 3.2f) * lensAmountScale,
                     depthEffect = tuning.depth3D,
                     chromaticAberration = tuning.chromaticAberration,
                     chromaticStrength = tuning.dispersionStrength,
                 )
             }
         },
-        highlight = { highlightSpec },
+        highlight = highlightSpec?.let { spec -> { spec } },
         shadow = { Shadow.Default.copy(radius = Shadow.Default.radius * tuning.shadowFactor) },
         onDrawSurface = {
-            drawRect(color = surfaceTintColor, size = size)
             if (acrylic) {
+                drawRect(color = surfaceTintColor, size = size)
                 drawRect(color = acrylicTint, size = size)
                 drawRect(brush = acrylicGrainBrush(), size = size, alpha = ACRYLIC_NOISE)
+            } else {
+                // ArchiveTune's surface pass: a darkening veil whose weight follows the
+                // backdrop's own luminance, instead of the old fixed #121212 at 40% that
+                // read as either bland or outright invisible on bright art
+                val dark = MaterialTheme.colorScheme.surface.luminance() <= 0.5f
+                val base = if (tuning.adaptiveLuminance) 0.27f else 0.12f
+                drawRect(
+                    color = (if (dark) Color(0xFF0A0A0C) else Color(0xFFFAFAFA))
+                        .copy(alpha = (base * tuning.tintFactor * tuning.clarityTintFactor).coerceIn(0.04f, 1f)),
+                    size = size,
+                )
             }
         },
         exportedBackdrop = exportedBackdrop,
