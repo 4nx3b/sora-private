@@ -1,13 +1,19 @@
 name: Android Arm64 v8a APK (every push)
 
 # The every-push build: anything pushed to any branch or tag compiles the arm64-v8a phone APK
-# and leaves it on the run page as an artifact. main and dev additionally build through
-# build.yml, the two answers are the same APK.
+# and leaves it on the run page as an artifact. build.yml no longer duplicates this on main and
+# dev pushes — this workflow is the one build every push gets; build.yml stays as manual-only.
 #
 # A push that moves more than three refs at once creates no push events at all (GitHub's own
 # limit), so mirror pushes skip this; every normal one-ref push triggers it.
 on:
   push:
+    # nothing that lands in the APK changes here; a README push does not need a 40-minute build
+    paths-ignore:
+      - 'README.md'
+      - 'fastlane/**'
+      - 'assets/**'
+      - '.github/**/*.md'
   workflow_dispatch:
 
 # The Gradle wrapper JVM does not read gradle.properties, and its own connect timeout is a
@@ -38,10 +44,14 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
+      # the cache is what keeps these builds sane: without it every run re-downloaded the whole
+      # dependency universe and compiled cold, which is how a build on this repo's slow pool
+      # reached ~90 minutes. the action stores the wrapper, the downloaded dependencies and the
+      # build cache, so unchanged tasks skip straight to UP-TO-DATE on the next push
       - name: Set Up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
         with:
-          cache-disabled: true
+          cache-cleanup: on-success
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
