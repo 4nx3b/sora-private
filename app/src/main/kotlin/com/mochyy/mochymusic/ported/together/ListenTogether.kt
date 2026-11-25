@@ -185,6 +185,11 @@ object ListenTogether {
                 lastError,
             ) { parts -> read(*parts) }.collect { inputs -> facadeState.value = buildState(inputs) }
         }
+        scope.launch {
+            com.mochyy.mochymusic.muzo.MuzoSession.tokenFlow(appContext).collect { token ->
+                if (!listenTogetherAllowed(token) && engine.roomState.value != null) engine.leaveRoom()
+            }
+        }
         // The one-slot error memory: the last connection failure or refusal
         // stays until the room is healthy again.
         scope.launch {

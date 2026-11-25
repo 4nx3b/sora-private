@@ -307,8 +307,9 @@ fun ListenTogetherScreen(
     }
 
     LaunchedEffect(savedUsername) {
-        if (model.usernameInput.isBlank() && savedUsername.isNotBlank()) {
-            model.usernameInput = savedUsername
+        val name = savedUsername.ifBlank { com.mochyy.mochymusic.muzo.muzoCachedUser(context)?.username.orEmpty() }
+        if (model.usernameInput.isBlank() && name.isNotBlank()) {
+            model.usernameInput = name
         }
     }
 

@@ -468,11 +468,13 @@ fun NavGraphBuilder.navigationBuilder(
     // in Neiro's shape (the screens carry their own imePadding; the system
     // bars arrive through the padding they are handed here)
     composable("listen_together") {
-        com.mochyy.mochymusic.ported.together.ui.ListenTogetherScreen(
-            onOpenChat = { navController.navigate("listen_together_chat") },
-            onOpenSettings = { navController.navigate("listen_together_settings") },
-            contentPadding = androidx.compose.foundation.layout.WindowInsets.systemBars.asPaddingValues(),
-        )
+        com.mochyy.mochymusic.ui.screens.muzo.MuzoGate(navController) {
+            com.mochyy.mochymusic.ported.together.ui.ListenTogetherScreen(
+                onOpenChat = { navController.navigate("listen_together_chat") },
+                onOpenSettings = { navController.navigate("listen_together_settings") },
+                contentPadding = androidx.compose.foundation.layout.WindowInsets.systemBars.asPaddingValues(),
+            )
+        }
     }
     composable("listen_together_settings") {
         com.mochyy.mochymusic.ported.together.ui.ListenTogetherSettingsScreen(
@@ -481,10 +483,12 @@ fun NavGraphBuilder.navigationBuilder(
         )
     }
     composable("listen_together_chat") {
-        com.mochyy.mochymusic.ported.together.ui.ListenTogetherChatScreen(
-            onBack = { navController.popBackStack() },
-            modifier = androidx.compose.ui.Modifier.fillMaxSize(),
-        )
+        com.mochyy.mochymusic.ui.screens.muzo.MuzoGate(navController) {
+            com.mochyy.mochymusic.ported.together.ui.ListenTogetherChatScreen(
+                onBack = { navController.popBackStack() },
+                modifier = androidx.compose.ui.Modifier.fillMaxSize(),
+            )
+        }
     }
 
     composable("crossmix_settings") {
@@ -532,6 +536,42 @@ fun NavGraphBuilder.navigationBuilder(
 
     composable(com.mochyy.mochymusic.ui.screens.settings.importsync.YouTubeSyncRoute) {
         com.mochyy.mochymusic.ui.screens.settings.importsync.YouTubeSyncScreen(navController = navController)
+    }
+
+    composable(com.mochyy.mochymusic.ui.screens.muzo.MuzoFriendsRoute) {
+        com.mochyy.mochymusic.ui.screens.muzo.MuzoGate(navController) {
+            com.mochyy.mochymusic.ui.screens.muzo.MuzoFriendsScreen(navController)
+        }
+    }
+
+    composable(
+        route = com.mochyy.mochymusic.ui.screens.muzo.MuzoProfileRoute,
+        arguments = listOf(navArgument("username") { type = NavType.StringType }),
+    ) { entry ->
+        com.mochyy.mochymusic.ui.screens.muzo.MuzoGate(navController) {
+            com.mochyy.mochymusic.ui.screens.muzo.MuzoProfileScreen(navController, entry.arguments?.getString("username").orEmpty())
+        }
+    }
+
+    composable(
+        route = com.mochyy.mochymusic.ui.screens.muzo.MuzoChatRoute,
+        arguments = listOf(
+            navArgument("userId") { type = NavType.StringType },
+            navArgument("name") { type = NavType.StringType; defaultValue = "" },
+            navArgument("username") { type = NavType.StringType; defaultValue = "" },
+            navArgument("avatar") { type = NavType.StringType; defaultValue = "" },
+        ),
+    ) { entry ->
+        val args = entry.arguments
+        com.mochyy.mochymusic.ui.screens.muzo.MuzoGate(navController) {
+            com.mochyy.mochymusic.ui.screens.muzo.MuzoChatScreen(
+                navController = navController,
+                userId = args?.getString("userId").orEmpty(),
+                name = args?.getString("name").orEmpty(),
+                username = args?.getString("username").orEmpty(),
+                avatar = args?.getString("avatar")?.takeIf { it.isNotBlank() },
+            )
+        }
     }
 
     composable(
