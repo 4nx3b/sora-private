@@ -407,6 +407,15 @@ fun PlayerActionMenu(
                 Spacer(modifier = Modifier.height(8.dp))
                 KeepScreenOnRow()
                 Spacer(modifier = Modifier.height(8.dp))
+                MenuRow(
+                    icon = R.drawable.bedtime,
+                    title = stringResource(R.string.menu_always_on_display),
+                    onClick = {
+                        onDismiss()
+                        com.mochyy.mochymusic.aod.AodLauncher.open()
+                    },
+                )
+                Spacer(modifier = Modifier.height(8.dp))
                 FloatingLyricsRow()
                 // the Listen Together port's door into the player menu: the room page
                 // behind it carries the live state (members, the code, the queue)

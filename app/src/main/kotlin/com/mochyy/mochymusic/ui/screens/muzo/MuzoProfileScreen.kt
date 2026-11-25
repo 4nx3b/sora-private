@@ -65,7 +65,7 @@ fun MuzoProfileScreen(navController: NavController, username: String) {
     val context = LocalContext.current
     var load by remember(username) { mutableStateOf<MuzoLoad<MuzoProfile>>(MuzoLoad.Loading) }
     var me by remember { mutableStateOf<String?>(null) }
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var tab by rememberSaveable(key = "muzoProfileTabNoUploads") { mutableIntStateOf(0) }
 
     LaunchedEffect(username) {
         me = muzoCachedUser(context)?.username
@@ -109,7 +109,6 @@ fun MuzoProfileScreen(navController: NavController, username: String) {
                         MuzoSegmented(
                             listOf(
                                 stringResource(R.string.muzo_stat_playlists),
-                                stringResource(R.string.muzo_stat_uploads),
                                 stringResource(R.string.muzo_tab_stats),
                             ),
                             tab,
@@ -119,7 +118,6 @@ fun MuzoProfileScreen(navController: NavController, username: String) {
                     }
                     when (tab) {
                         0 -> playlistItems(l.value)
-                        1 -> uploadItems(l.value)
                         else -> statItems(l.value)
                     }
                 }
@@ -184,7 +182,6 @@ private fun ProfileHeader(profile: MuzoProfile, self: Boolean, navController: Na
                 Stat(profile.followers, stringResource(R.string.muzo_stat_followers), labelSize)
                 Stat(profile.following, stringResource(R.string.muzo_stat_following), labelSize)
                 Stat(profile.playlistCount, stringResource(R.string.muzo_stat_playlists), labelSize)
-                Stat(profile.uploadCount, stringResource(R.string.muzo_stat_uploads), labelSize)
                 Stat(profile.friends, stringResource(R.string.muzo_stat_friends), labelSize)
             }
         }
@@ -195,6 +192,13 @@ private fun ProfileHeader(profile: MuzoProfile, self: Boolean, navController: Na
                 primary = !profile.isFollowing,
                 onClick = { toggleFollow() },
             )
+            profile.room?.let { code ->
+                Spacer(Modifier.height(12.dp))
+                MuzoPillButton(stringResource(R.string.muzo_join_room), false, {
+                    com.mochyy.mochymusic.ported.together.ListenTogetherInvite.offer(code)
+                    navController.navigate("listen_together")
+                })
+            }
             Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Spacer(Modifier.width(48.dp))
@@ -258,13 +262,6 @@ private fun LazyListScope.playlistItems(p: MuzoProfile) {
     if (p.playlists.isEmpty()) item { MuzoNote(stringResource(R.string.muzo_no_playlists)) }
     itemsIndexed(p.playlists, key = { _, it -> "p" + it.id }) { i, it ->
         MediaRow(it.cover, it.name, pluralStringResource(R.plurals.muzo_song_count, it.songCount, it.songCount), i < p.playlists.lastIndex)
-    }
-}
-
-private fun LazyListScope.uploadItems(p: MuzoProfile) {
-    if (p.uploads.isEmpty()) item { MuzoNote(stringResource(R.string.muzo_no_uploads)) }
-    itemsIndexed(p.uploads, key = { _, it -> "u" + it.id }) { i, it ->
-        MediaRow(it.coverUrl, it.title, formatDuration(it.durationSec), i < p.uploads.lastIndex)
     }
 }
 

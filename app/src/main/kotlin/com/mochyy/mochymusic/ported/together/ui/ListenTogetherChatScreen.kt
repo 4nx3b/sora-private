@@ -351,9 +351,12 @@ fun ListenTogetherChatScreen(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
         ) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
-            }
+            com.mochyy.mochymusic.ui.screens.muzo.MuzoRoundIconButton(
+                R.drawable.arrow_back_ios,
+                stringResource(R.string.back_content_desc),
+                onBack,
+            )
+            Spacer(Modifier.width(12.dp))
             Column {
                 Text(
                     text = stringResource(R.string.ported_comments),
