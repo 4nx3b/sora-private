@@ -47,6 +47,7 @@ const val NavigationBarSettingsRoute = "customisation_settings/navigation_bar"
 fun NavigationBarSettingsScreen(navController: NavController) {
     val (glow, onGlow) = rememberPreference(NavBarGlassGlowKey, false)
     val (labels, onLabels) = rememberPreference(NavBarShowLabelsKey, false)
+    val (listenTab, onListenTab) = rememberPreference(com.mochyy.mochymusic.constants.NavBarListenTogetherKey, false)
 
     SubSettingsScaffold(
         title = stringResource(R.string.navigation_bar_settings_title),
@@ -73,6 +74,14 @@ fun NavigationBarSettingsScreen(navController: NavController) {
                     icon = painterResource(R.drawable.tune),
                     checked = labels,
                     onCheckedChange = onLabels,
+                ),
+                switchItem(
+                    key = "Listen Together tab",
+                    title = stringResource(R.string.navigation_bar_listen_together),
+                    description = stringResource(R.string.navigation_bar_listen_together_desc),
+                    icon = painterResource(R.drawable.connect_people),
+                    checked = listenTab,
+                    onCheckedChange = onListenTab,
                 ),
             ),
         )

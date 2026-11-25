@@ -53,6 +53,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.ChatBubble
 import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.Close
@@ -326,6 +327,17 @@ fun ListenTogetherSettingsScreen(
                     )
                 },
                 onClick = { if (!inRoomAsGuest) AppSettings.setListenTogetherAutoApproval(!autoApproval) },
+            )
+            RowDivider()
+            val (chatHidesNav, setChatHidesNav) = com.mochyy.mochymusic.utils.rememberPreference(
+                com.mochyy.mochymusic.constants.ListenTogetherChatHideNavBarKey, false,
+            )
+            SettingsRow(
+                icon = Icons.Rounded.VisibilityOff,
+                title = stringResource(R.string.listen_together_chat_hide_nav),
+                subtitle = stringResource(R.string.listen_together_chat_hide_nav_desc),
+                trailing = { IosSwitch(checked = chatHidesNav, onCheckedChange = setChatHidesNav) },
+                onClick = { setChatHidesNav(!chatHidesNav) },
             )
             RowDivider()
             val suggestionTitle = stringResource(R.string.listen_together_suggestion_auto_approve)

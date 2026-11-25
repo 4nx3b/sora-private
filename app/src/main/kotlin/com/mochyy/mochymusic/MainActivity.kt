@@ -659,8 +659,17 @@ class MainActivity : ComponentActivity() {
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 val (previousTab, setPreviousTab) = rememberSaveable { mutableStateOf("home") }
 
-                val navigationItems = remember {
-                        Screens.MainScreens
+                val (navListenTogether) = rememberPreference(com.mochyy.mochymusic.constants.NavBarListenTogetherKey, defaultValue = false)
+                val navigationItems = remember(navListenTogether) {
+                    com.mochyy.mochymusic.ui.screens.settings.layout.navBarTabs(navListenTogether).map {
+                        when (it) {
+                            com.mochyy.mochymusic.ui.screens.settings.layout.NavTab.Home -> Screens.Home
+                            com.mochyy.mochymusic.ui.screens.settings.layout.NavTab.Search -> Screens.Search
+                            com.mochyy.mochymusic.ui.screens.settings.layout.NavTab.Library -> Screens.Library
+                            com.mochyy.mochymusic.ui.screens.settings.layout.NavTab.Settings -> Screens.Settings
+                            com.mochyy.mochymusic.ui.screens.settings.layout.NavTab.ListenTogether -> Screens.ListenTogether
+                        }
+                    }
                 }
                 val (slimNav) = rememberPreference(SlimNavBarKey, defaultValue = false)
                 // Neiro's font choice: keeps the app's type on the font picked in Customisation > Font
@@ -761,7 +770,9 @@ class MainActivity : ComponentActivity() {
                 val navBarStyle = com.mochyy.mochymusic.ui.component.rememberNavBarStyle()
                 val navRowHeight = wideBar?.rowHeight
                     ?: (NavigationBarHeight + if (com.mochyy.mochymusic.modules.skin.ActiveSkin.bar == null) navBarStyle.extraHeight else 0.dp)
-                val navPadding = if (slimNav && wideBar == null) SlimNavBarHeight else navRowHeight
+                val (chatHideNavPref) = rememberPreference(com.mochyy.mochymusic.constants.ListenTogetherChatHideNavBarKey, defaultValue = false)
+                val chatHidesNav = com.mochyy.mochymusic.ported.together.ui.chatHidesNavBar(currentRoute, chatHideNavPref, wideBar != null)
+                val navPadding = if (chatHidesNav) 0.dp else if (slimNav && wideBar == null) SlimNavBarHeight else navRowHeight
 
                 val playerBottomSheetState = rememberBottomSheetState(
                     dismissedBound = 0.dp,
@@ -782,8 +793,9 @@ class MainActivity : ComponentActivity() {
                     navRowHeight,
                     playerBottomSheetState.isDismissed,
                     sharedBarRow,
+                    chatHidesNav,
                 ) {
-                    var bottom = bottomInset + navRowHeight
+                    var bottom = bottomInset + if (chatHidesNav) 0.dp else navRowHeight
                     // in the wide bar the mini player shares the tabs' row, so it takes no room of its own
                     if (!playerBottomSheetState.isDismissed && !sharedBarRow) bottom += MiniPlayerHeight
                     windowsInsets
@@ -1079,7 +1091,7 @@ class MainActivity : ComponentActivity() {
 
                                     Box {
 
-                                        if (!hideAppChrome.value) {
+                                        if (!hideAppChrome.value && !chatHidesNav) {
                                         Box(
                                             modifier = Modifier
                                                 .align(Alignment.BottomCenter)
@@ -1164,7 +1176,7 @@ class MainActivity : ComponentActivity() {
                                                 shown = !playerBottomSheetState.isDismissed,
                                                 modifier = barMotion.fillMaxWidth(),
                                             )
-                                        } else {
+                                        } else if (!chatHidesNav) {
                                             AppNavigationBar(
                                                 navigationItems = navigationItems,
                                                 currentRoute = currentRoute,
@@ -1359,6 +1371,7 @@ class MainActivity : ComponentActivity() {
 
                     // action feedback ("Added to Queue", "Undo"...) drops in over the sheets too
                     com.mochyy.mochymusic.ui.component.TopToastHost()
+                    com.mochyy.mochymusic.ui.screens.profile.ProfilePopupHost(navController)
 
                     // the Listen Together port's invite door: an invite link reveals the
                     // room page, which joins on its own once it is on screen

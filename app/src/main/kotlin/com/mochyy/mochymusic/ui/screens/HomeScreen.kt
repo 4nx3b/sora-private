@@ -1894,7 +1894,7 @@ fun HomeScreen(
                             }
                             .height(44.dp)
                             .clip(RoundedCornerShape(50))
-                            .clickable { navController.navigateToTab("settings") },
+                            .clickable { com.mochyy.mochymusic.ui.screens.profile.ProfilePopup.open() },
                         contentAlignment = Alignment.CenterEnd
                     ) {
                         Row(

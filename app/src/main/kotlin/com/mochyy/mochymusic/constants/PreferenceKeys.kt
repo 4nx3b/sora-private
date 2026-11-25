@@ -1560,3 +1560,8 @@ val ModuleStoreTermsKey = intPreferencesKey("moduleStoreTerms")
 
 // experimental: the module store answers as it would a fork, to see that page without building one
 val SimulateForkKey = booleanPreferencesKey("simulateFork")
+
+val ListenTogetherChatHideNavBarKey = booleanPreferencesKey("listenTogetherChatHideNavBar")
+
+val SettingsLayoutKey = stringPreferencesKey("settingsLayout")
+val NavBarListenTogetherKey = booleanPreferencesKey("navBarListenTogether")

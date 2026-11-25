@@ -48,7 +48,7 @@ object AppProxy {
         // them, so both need room: a per-host cap of 10 left a fast-scrolling grid queued behind
         // ten thumbnails, and a big download batch behind ten streams
         maxRequests = 96
-        maxRequestsPerHost = 32
+        maxRequestsPerHost = 48
     }
 
     // shared base client so callers can use newBuilder() instead of allocating fresh pools and executors
