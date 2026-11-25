@@ -34,17 +34,22 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
@@ -73,6 +78,13 @@ import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.ui.motion.morphClip
 import com.mochyy.mochymusic.ui.motion.onHeld
+import com.mochyy.mochymusic.ui.screens.settings.layout.SearchBarPlace
+import com.mochyy.mochymusic.ui.screens.muzo.MuzoAvatar
+import com.mochyy.mochymusic.ui.screens.muzo.MuzoColors
+import com.mochyy.mochymusic.ui.component.liquid.lightweightLiquidGlass
+import com.mochyy.mochymusic.muzo.MuzoSession
+import com.mochyy.mochymusic.muzo.muzoCachedUser
+import com.mochyy.mochymusic.ui.screens.profile.ProfilePopup
 
 private data class SettingsEntry(
     val title: String,
@@ -347,6 +359,10 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
 
     val isSearching = isSearchFocused || query.text.isNotBlank()
 
+    // the search bar's placement is a page-style choice: the top bar only carries it in Top,
+    // Bottom and InPage pin it where the layout asked for it, Hidden removes it entirely
+    val searchBarTop = pageStyle.searchBar == SearchBarPlace.Top
+
     BackHandler(enabled = isSearching) {
         query = TextFieldValue()
         isSearchFocused = false
@@ -356,6 +372,16 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
     val context = LocalContext.current
     // picked again each time the list opens, so a tip that was just followed stops showing
     val recommendations = remember(context) { pickRecommendations(context) }
+
+    // the account header mirrors whichever account is live: Muzo's own name and
+    // email when signed in there, else the local profile, else a sign-in prompt
+    val muzoToken by remember(context) { MuzoSession.tokenFlow(context) }.collectAsState(MuzoSession.token(context))
+    var muzoUser by remember { mutableStateOf<com.mochyy.mochymusic.muzo.MuzoAuthService.MuzoUser?>(null) }
+    LaunchedEffect(muzoToken, context) {
+        muzoUser = if (muzoToken != null) muzoCachedUser(context) else null
+    }
+    val (accountName) = rememberPreference(com.mochyy.mochymusic.constants.AccountNameKey, "")
+
     val results = remember(query.text, context) {
         val q = query.text.trim()
         if (q.isBlank()) {
@@ -480,6 +506,58 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         .fillMaxWidth()
                         .graphicsLayer { alpha = contentAlpha }
                 ) {
+                    // the account row the settings page opens with: avatar, the live account's
+                    // name and email, opening the liquid-glass profile popup on tap
+                    SettingsAccountCard(
+                        avatarUrl = muzoUser?.avatar_url ?: muzoUser?.avatar
+                            ?: profilePicUri.ifBlank { null },
+                        name = muzoUser?.name?.ifBlank { null } ?: muzoUser?.username
+                            ?: accountName.ifBlank { null }
+                            ?: stringResource(R.string.sora_popup_guest),
+                        subtitle = muzoUser?.email?.ifBlank { null }
+                            ?: muzoUser?.username?.let { "@$it" }
+                            ?: stringResource(R.string.sora_popup_sign_in),
+                    )
+
+                    // the page-style's search bar, in the page: the same field the top bar
+                    // carries, pinned into the content instead of the header
+                    if (pageStyle.searchBar == SearchBarPlace.InPage) {
+                        Spacer(modifier = Modifier.height(14.dp))
+                        SearchField(
+                            value = query,
+                            onValueChange = { query = it },
+                            onSearch = {},
+                            placeholder = stringResource(R.string.settings_search_placeholder),
+                            focused = isSearchFocused,
+                            onFocusChanged = { isSearchFocused = it },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp)
+                                .then(
+                                    if (pageStyle.glassBehindBottomBar) {
+                                        Modifier.lightweightLiquidGlass(RoundedCornerShape(28.dp), MuzoColors.Field)
+                                    } else {
+                                        Modifier.background(MuzoColors.Field, RoundedCornerShape(28.dp))
+                                    },
+                                ),
+                            trailing = if (query.text.isNotEmpty()) {
+                                {
+                                    Icon(
+                                        painter = painterResource(R.drawable.close),
+                                        contentDescription = stringResource(R.string.settings_clear_search),
+                                        tint = Color.White.copy(alpha = 0.7f),
+                                        modifier = Modifier
+                                            .size(20.dp)
+                                            .clip(CircleShape)
+                                            .clickable { query = TextFieldValue() },
+                                    )
+                                }
+                            } else {
+                                null
+                            },
+                        )
+                    }
+
                     RecommendedCard(recommendations = recommendations, open = open)
 
                     // a build without the module feed (most forks) has no store to open
@@ -546,6 +624,53 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                 .padding(bottom = com.mochyy.mochymusic.LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding() + 12.dp),
         )
 
+        // the page-style's search bar, at the bottom: the same field, floating over the
+        // content above the player's bars, frosted when the layout asked for glass there
+        if (pageStyle.searchBar == SearchBarPlace.Bottom && !editing) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(
+                        bottom = com.mochyy.mochymusic.LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding() + 12.dp,
+                    ),
+            ) {
+                SearchField(
+                    value = query,
+                    onValueChange = { query = it },
+                    onSearch = {},
+                    placeholder = stringResource(R.string.settings_search_placeholder),
+                    focused = isSearchFocused,
+                    onFocusChanged = { isSearchFocused = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(
+                            if (pageStyle.glassBehindBottomBar) {
+                                Modifier.lightweightLiquidGlass(RoundedCornerShape(28.dp), MuzoColors.Field)
+                            } else {
+                                Modifier.background(MuzoColors.Field, RoundedCornerShape(28.dp))
+                            },
+                        ),
+                    trailing = if (query.text.isNotEmpty()) {
+                        {
+                            Icon(
+                                painter = painterResource(R.drawable.close),
+                                contentDescription = stringResource(R.string.settings_clear_search),
+                                tint = Color.White.copy(alpha = 0.7f),
+                                modifier = Modifier
+                                    .size(20.dp)
+                                    .clip(CircleShape)
+                                    .clickable { query = TextFieldValue() },
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                )
+            }
+        }
+
         // Top bar: Mochy mark + "Settings" title slide away on scroll (progressive glass blur
         // behind the gradient, matching Library/Search) while the search field glides up to sit
         // beside the profile avatar.
@@ -573,30 +698,89 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                 )
             },
         ) {
-            SearchField(
-                value = query,
-                onValueChange = { query = it },
-                onSearch = {},
-                placeholder = stringResource(R.string.settings_search_placeholder),
-                focused = isSearchFocused,
-                onFocusChanged = { isSearchFocused = it },
-                trailing = if (query.text.isNotEmpty()) {
-                    {
-                        Icon(
-                            painter = painterResource(R.drawable.close),
-                            contentDescription = stringResource(R.string.settings_clear_search),
-                            tint = Color.White.copy(alpha = 0.7f),
-                            modifier = Modifier
-                                .size(20.dp)
-                                .clip(CircleShape)
-                                .clickable { query = TextFieldValue() },
-                        )
-                    }
-                } else {
-                    null
-                },
+            if (searchBarTop) {
+                SearchField(
+                    value = query,
+                    onValueChange = { query = it },
+                    onSearch = {},
+                    placeholder = stringResource(R.string.settings_search_placeholder),
+                    focused = isSearchFocused,
+                    onFocusChanged = { isSearchFocused = it },
+                    trailing = if (query.text.isNotEmpty()) {
+                        {
+                            Icon(
+                                painter = painterResource(R.drawable.close),
+                                contentDescription = stringResource(R.string.settings_clear_search),
+                                tint = Color.White.copy(alpha = 0.7f),
+                                modifier = Modifier
+                                    .size(20.dp)
+                                    .clip(CircleShape)
+                                    .clickable { query = TextFieldValue() },
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsAccountCard(
+    avatarUrl: String?,
+    name: String,
+    subtitle: String,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp)
+            .heightIn(min = 72.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .lightweightLiquidGlass(RoundedCornerShape(24.dp), MuzoColors.Field)
+            .clickable {
+                // opens the liquid-glass profile popup with the same account
+                ProfilePopup.open()
+            }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    ) {
+        // local photo paths need the file scheme for coil to load them
+        val model = avatarUrl?.trim()?.takeIf { it.isNotBlank() }?.let {
+            when {
+                it.startsWith("content://") || it.startsWith("file://") || it.startsWith("http://") || it.startsWith("https://") -> it
+                else -> "file://$it"
+            }
+        }
+        MuzoAvatar(model, 52.dp)
+        Spacer(modifier = Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = name,
+                fontFamily = InterFontFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 18.sp,
+                color = Color.White,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = subtitle,
+                fontFamily = InterFontFamily,
+                fontSize = 13.sp,
+                color = Color.White.copy(alpha = 0.55f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
+        Icon(
+            painter = painterResource(R.drawable.navigate_next),
+            contentDescription = null,
+            tint = Color.White.copy(alpha = 0.5f),
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 

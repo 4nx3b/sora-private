@@ -92,7 +92,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import com.mochyy.mochymusic.ui.component.liquid.isGlassSupported
 import com.mochyy.mochymusic.ui.component.liquid.lightweightLiquidGlass
+import com.mochyy.mochymusic.ui.component.liquid.liquidGlass
+import com.mochyy.mochymusic.ui.component.liquid.LocalLiquidGlass
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -411,8 +414,7 @@ private fun ChatScreenContent(
     Column(
         modifier = Modifier
             .widthIn(max = MuzoMaxWidth)
-            .fillMaxSize()
-            .padding(bottom = chatComposerBottomPadding()),
+            .fillMaxSize(),
     ) {
         // The page's own header: back, the chat's name, the room it belongs to.
         Row(
@@ -475,7 +477,14 @@ private fun ChatScreenContent(
                     LazyColumn(
                         state = lazyListState,
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(start = MuzoGutter, end = MuzoGutter, top = 4.dp, bottom = 16.dp),
+                        // the history now renders all the way behind the composer and the
+                        // mini player; the padding is what scrolls the last message clear
+                        contentPadding = PaddingValues(
+                            start = MuzoGutter,
+                            end = MuzoGutter,
+                            top = 4.dp,
+                            bottom = chatComposerBottomPadding() + 96.dp,
+                        ),
                     ) {
                         items(timeline, key = { it.key }, contentType = { it::class }) { entry ->
                             val placement = Modifier.animateItem(
@@ -524,14 +533,20 @@ private fun ChatScreenContent(
                 onClick = { coroutineScope.launch { scrollToLatest() } },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = MuzoGutter, bottom = 12.dp),
+                    .padding(end = MuzoGutter, bottom = 104.dp),
             )
         }
+    }
 
-        // The composer half: the column above is padded by the taller of the
-        // keyboard and the mini player + tabs, so it rides above whichever shows.
+        // The composer half: floating over the messages now — the list scrolls behind
+        // it and the mini player instead of stopping above them, and the field itself
+        // carries the app's glass material (acrylic when acrylic is on, liquid otherwise)
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = MuzoGutter, vertical = 8.dp),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .padding(horizontal = MuzoGutter, vertical = 8.dp)
+                .padding(bottom = chatComposerBottomPadding()),
         ) {
             AnimatedVisibility(
                 visible = replyingTo != null || editingMessage != null,
@@ -603,7 +618,6 @@ private fun ChatScreenContent(
                 }
             }
         }
-    }
     }
 
     if (showMembers) {
@@ -855,11 +869,20 @@ private fun ChatInputArea(
             keyboardActions = KeyboardActions(onSend = { onSend() }),
             modifier = Modifier.weight(1f).semantics { contentDescription = hint },
             decorationBox = { field ->
+                val liquid = LocalLiquidGlass.current
+                val glassShape = RoundedCornerShape(24.dp)
+                // the input bar carries the app's own glass material: liquid when liquid is
+                // on, acrylic when acrylic is on (liquidGlass switches internally), a flat
+                // raised field only when glass is off entirely
+                val fieldGlass = (liquid.enabled || liquid.acrylic) && isGlassSupported()
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .heightIn(min = 48.dp)
-                        .lightweightLiquidGlass(RoundedCornerShape(24.dp), MuzoColors.Raised)
+                        .then(
+                            if (fieldGlass) Modifier.liquidGlass(glassShape)
+                            else Modifier.lightweightLiquidGlass(glassShape, MuzoColors.Raised),
+                        )
                         .padding(start = 18.dp, end = 2.dp),
                 ) {
                     Box(Modifier.weight(1f).padding(vertical = 10.dp)) {

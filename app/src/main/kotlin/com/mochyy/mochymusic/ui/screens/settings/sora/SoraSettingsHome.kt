@@ -303,6 +303,7 @@ private fun SettingsTile(
     modifier: Modifier = Modifier,
 ) {
     val shape = style.corners.shape()
+    val accent = androidx.compose.material3.MaterialTheme.colorScheme.primary
     val fill by animateColorAsState(
         when {
             selected -> MuzoColors.Raised
@@ -321,34 +322,73 @@ private fun SettingsTile(
             .clip(shape)
             .background(fill)
             .then(if (style.dividers == Dividers.Thick) Modifier.border(BorderStroke(2.dp, MuzoColors.Divider), shape) else Modifier)
+            .then(if (style.icons == TileIcons.Accent) Modifier.border(1.dp, accent.copy(alpha = 0.45f), shape) else Modifier)
             .combinedClickable(onClick = onClick, onLongClick = onLongPress),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-        ) {
-            if (style.iconPosition == IconPosition.Start) TileArt(spec, style, half)
-            Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                Text(
-                    stringResource(spec.title),
-                    color = MuzoColors.Text,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (style.showSummaries) {
-                    Text(
-                        stringResource(spec.summary),
-                        color = MuzoColors.Muted,
-                        fontSize = 15.sp,
-                        maxLines = if (half) 1 else 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+        if (style.iconPosition == IconPosition.Above) {
+            // the artwork sits above the tile's name, module-store style, instead of
+            // squeezed into the row to the left of the text
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                TileArtBanner(spec, style, if (half) 72.dp else 104.dp, accent)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            stringResource(spec.title),
+                            color = MuzoColors.Text,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (style.showSummaries) {
+                            Text(
+                                stringResource(spec.summary),
+                                color = MuzoColors.Muted,
+                                fontSize = 15.sp,
+                                maxLines = if (half) 1 else 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                    if (!editing) Chevron(style.chevron)
                 }
             }
-            if (style.iconPosition == IconPosition.End) TileArt(spec, style, half)
-            if (!editing) Chevron(style.chevron)
+        } else {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            ) {
+                if (style.iconPosition == IconPosition.Start) TileArtSquare(spec, style, half, accent)
+                Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                    Text(
+                        stringResource(spec.title),
+                        color = MuzoColors.Text,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (style.showSummaries) {
+                        Text(
+                            stringResource(spec.summary),
+                            color = MuzoColors.Muted,
+                            fontSize = 15.sp,
+                            maxLines = if (half) 1 else 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                if (style.iconPosition == IconPosition.End) TileArtSquare(spec, style, half, accent)
+                if (!editing) Chevron(style.chevron)
+            }
         }
         AnimatedVisibility(
             visible = editing,
@@ -365,13 +405,15 @@ private fun SettingsTile(
 }
 
 @Composable
-private fun TileArt(spec: SettingsTileSpec, style: PageStyle, half: Boolean) {
+private fun TileArtSquare(spec: SettingsTileSpec, style: PageStyle, half: Boolean, accent: Color) {
     val size: Dp = if (half) 52.dp else 60.dp
+    val washed = style.icons == TileIcons.Accent
     Box(
         modifier = Modifier
             .size(size)
             .clip(style.corners.artShape())
-            .background(MuzoColors.Raised),
+            .background(if (washed) accent.copy(alpha = 0.24f) else MuzoColors.Raised)
+            .then(if (washed) Modifier.border(1.dp, accent.copy(alpha = 0.5f), style.corners.artShape()) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
         Box(
@@ -379,6 +421,32 @@ private fun TileArt(spec: SettingsTileSpec, style: PageStyle, half: Boolean) {
                 .requiredSize(150.dp)
                 .graphicsLayer {
                     val s = size.toPx() / 150.dp.toPx()
+                    scaleX = s
+                    scaleY = s
+                },
+            contentAlignment = Alignment.Center,
+        ) { spec.art(this) }
+    }
+}
+
+@Composable
+private fun TileArtBanner(spec: SettingsTileSpec, style: PageStyle, height: Dp, accent: Color) {
+    val washed = style.icons == TileIcons.Accent
+    val artShape = style.corners.artShape()
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(height)
+            .clip(artShape)
+            .background(if (washed) accent.copy(alpha = 0.22f) else MuzoColors.Raised)
+            .then(if (washed) Modifier.border(1.dp, accent.copy(alpha = 0.5f), artShape) else Modifier),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier
+                .requiredSize(150.dp)
+                .graphicsLayer {
+                    val s = height.toPx() / 150.dp.toPx()
                     scaleX = s
                     scaleY = s
                 },
@@ -501,7 +569,11 @@ private fun PageStyleCard(layout: SettingsLayout, onChange: (SettingsLayout) -> 
             }
         }) { set(style.copy(icons = it)) }
         ChipGroup(R.string.sora_icon_position, IconPosition.entries, style.iconPosition, {
-            if (it == IconPosition.Start) R.string.sora_icon_start else R.string.sora_icon_end
+            when (it) {
+                IconPosition.Above -> R.string.sora_icon_above
+                IconPosition.Start -> R.string.sora_icon_start
+                IconPosition.End -> R.string.sora_icon_end
+            }
         }) { set(style.copy(iconPosition = it)) }
         ChipGroup(R.string.sora_chevron, ChevronStyle.entries, style.chevron, {
             when (it) {
@@ -627,24 +699,23 @@ internal fun SoraEditorBar(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
                 .lightweightLiquidGlass(RoundedCornerShape(percent = 50), MuzoColors.Field)
-                .border(1.dp, MuzoColors.Divider, RoundedCornerShape(percent = 50))
-                .padding(8.dp),
+                .padding(horizontal = 6.dp, vertical = 6.dp),
         ) {
             BarAction(R.drawable.close, R.string.sora_discard, onDiscard)
             BarAction(R.drawable.refresh, R.string.sora_reset, onReset)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
-                    .heightIn(min = 52.dp)
+                    .heightIn(min = 40.dp)
                     .clip(RoundedCornerShape(percent = 50))
                     .background(MuzoColors.Text)
                     .pressDepth()
                     .clickable(onClick = onDone)
-                    .padding(horizontal = 24.dp),
+                    .padding(horizontal = 16.dp),
             ) {
-                Icon(painterResource(R.drawable.check), null, tint = MuzoColors.OnPrimary, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.sora_done), color = MuzoColors.OnPrimary, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Icon(painterResource(R.drawable.check), null, tint = MuzoColors.OnPrimary, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.sora_done), color = MuzoColors.OnPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -655,26 +726,34 @@ private fun BarAction(icon: Int, label: Int, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .heightIn(min = 52.dp)
+            .heightIn(min = 40.dp)
             .clip(RoundedCornerShape(percent = 50))
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 12.dp),
     ) {
-        Icon(painterResource(icon), null, tint = MuzoColors.Text, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(stringResource(label), color = MuzoColors.Text, fontSize = 17.sp)
+        Icon(painterResource(icon), null, tint = MuzoColors.Text, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(label), color = MuzoColors.Text, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
 @Composable
 internal fun SoraSettingsTitle(style: PageStyle) {
     val (accountName) = rememberPreference(com.mochyy.mochymusic.constants.AccountNameKey, "")
+    // the greeting used to go blank for anyone whose Muzo name was the only one set;
+    // the account in the header is whichever of the two is actually signed in
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var muzoName by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    androidx.compose.runtime.LaunchedEffect(context) {
+        muzoName = com.mochyy.mochymusic.muzo.muzoCachedUser(context)?.name
+    }
+    val shownName = accountName.ifBlank { muzoName.orEmpty() }
     Column(
         verticalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier.animateContentSize(SoraMotion.move()),
     ) {
-        if (style.showGreeting && accountName.isNotBlank()) {
-            Text(stringResource(R.string.sora_greeting, accountName), color = MuzoColors.Text, fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (style.showGreeting && shownName.isNotBlank()) {
+            Text(stringResource(R.string.sora_greeting, shownName), color = MuzoColors.Text, fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (style.showTitle) {
             val large = style.header == HeaderSize.Large

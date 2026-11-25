@@ -3,6 +3,7 @@ package com.kyant.backdrop.effects
 import androidx.annotation.FloatRange
 import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
 import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.util.fastCoerceAtLeast
 import androidx.compose.ui.util.fastCoerceAtMost
@@ -33,37 +34,40 @@ fun BackdropEffectScope.lens(
     }
 
     val cornerRadii = cornerRadii
-    val effect =
-        if (cornerRadii != null) {
-            val shader =
-                if (!chromaticAberration) {
-                    obtainRuntimeShader(
-                        "Refraction",
-                        RoundedRectRefractionShaderString
-                    )
-                } else {
-                    obtainRuntimeShader(
-                        "RefractionWithDispersion",
-                        RoundedRectRefractionWithDispersionShaderString
-                    )
-                }
-            shader.apply {
-                setFloatUniform("size", size.width, size.height)
-                setFloatUniform("offset", -padding, -padding)
-                setFloatUniform("cornerRadii", cornerRadii)
-                setFloatUniform("refractionHeight", refractionHeight)
-                setFloatUniform("refractionAmount", -refractionAmount)
-                setFloatUniform("depthEffect", if (depthEffect) 1f else 0f)
-                setFloatUniform("saturation", saturation)
-                if (chromaticAberration) {
-                    setFloatUniform("chromaticAberration", chromaticStrength)
-                }
-            }
-            RuntimeShaderEffect(shader, "content")
-        } else {
-            throwUnsupportedSDFException()
+    if (cornerRadii == null) {
+        // A shape the rounded-rect refraction SDF cannot express (custom Shape
+        // objects: anonymous scaled corners, polygons, arbitrary paths) degrades
+        // to lensless glass instead of crashing the frame that draws it.
+        if (saturation != 1f) {
+            colorControls(saturation = saturation)
         }
-    effect(effect)
+        return
+    }
+    val shader =
+        if (!chromaticAberration) {
+            obtainRuntimeShader(
+                "Refraction",
+                RoundedRectRefractionShaderString
+            )
+        } else {
+            obtainRuntimeShader(
+                "RefractionWithDispersion",
+                RoundedRectRefractionWithDispersionShaderString
+            )
+        }
+    shader.apply {
+        setFloatUniform("size", size.width, size.height)
+        setFloatUniform("offset", -padding, -padding)
+        setFloatUniform("cornerRadii", cornerRadii)
+        setFloatUniform("refractionHeight", refractionHeight)
+        setFloatUniform("refractionAmount", -refractionAmount)
+        setFloatUniform("depthEffect", if (depthEffect) 1f else 0f)
+        setFloatUniform("saturation", saturation)
+        if (chromaticAberration) {
+            setFloatUniform("chromaticAberration", chromaticStrength)
+        }
+    }
+    effect(RuntimeShaderEffect(shader, "content"))
 }
 
 @Deprecated("Use the overload with saturation", level = DeprecationLevel.HIDDEN)
@@ -133,11 +137,23 @@ private val BackdropEffectScope.cornerRadii: FloatArray?
             )
         }
 
-        else -> null
+        else -> outlineCornerRadii()
     }
 
-private fun throwUnsupportedSDFException(): Nothing {
-    throw UnsupportedOperationException(
-        "Only RoundedRectangularShape or CornerBasedShape is supported in lens effects."
+private fun BackdropEffectScope.outlineCornerRadii(): FloatArray? {
+    // Custom shapes that still render a rounded-rect outline (anonymous scaled
+    // corners, ovals) keep the lens by reading the exact radii off the outline;
+    // anything else falls through to the lensless degradation in lens().
+    val outline = runCatching { shape.createOutline(size, layoutDirection, this) }.getOrNull()
+    val roundRect = when (outline) {
+        is Outline.Rounded -> outline.roundRect
+        else -> return null
+    }
+    val maxRadius = size.minDimension / 2f
+    return floatArrayOf(
+        roundRect.topLeftCornerRadius.x.fastCoerceAtMost(maxRadius),
+        roundRect.topRightCornerRadius.x.fastCoerceAtMost(maxRadius),
+        roundRect.bottomRightCornerRadius.x.fastCoerceAtMost(maxRadius),
+        roundRect.bottomLeftCornerRadius.x.fastCoerceAtMost(maxRadius),
     )
 }

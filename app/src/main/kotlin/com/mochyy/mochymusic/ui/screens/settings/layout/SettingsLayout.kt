@@ -14,7 +14,7 @@ enum class HeaderSize { Large, Compact }
 enum class TileIcons { Accent, Plain, Filled }
 
 @Serializable
-enum class IconPosition { Start, End }
+enum class IconPosition { Above, Start, End }
 
 @Serializable
 enum class ChevronStyle { Plain, Circle, Hidden }
@@ -36,7 +36,7 @@ data class PageStyle(
     val showGreeting: Boolean = true,
     val showSummaries: Boolean = true,
     val icons: TileIcons = TileIcons.Plain,
-    val iconPosition: IconPosition = IconPosition.Start,
+    val iconPosition: IconPosition = IconPosition.Above,
     val chevron: ChevronStyle = ChevronStyle.Plain,
     val corners: Corners = Corners.Rounded,
     val dividers: Dividers = Dividers.Inset,

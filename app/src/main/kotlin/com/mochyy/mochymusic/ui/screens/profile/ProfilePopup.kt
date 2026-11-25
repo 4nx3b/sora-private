@@ -56,6 +56,7 @@ import com.mochyy.mochymusic.muzo.MuzoProfile
 import com.mochyy.mochymusic.muzo.MuzoSession
 import com.mochyy.mochymusic.muzo.MuzoSocialService
 import com.mochyy.mochymusic.muzo.muzoCachedUser
+import com.mochyy.mochymusic.ui.component.liquid.lightweightLiquidGlass
 import com.mochyy.mochymusic.ui.motion.SoraMotion
 import com.mochyy.mochymusic.ui.motion.pressDepth
 import com.mochyy.mochymusic.ui.screens.muzo.MuzoAvatar
@@ -120,48 +121,50 @@ fun ProfilePopupHost(navController: NavController) {
             ) {
                 Column(
                     modifier = Modifier
-                        .widthIn(max = 420.dp)
+                        .widthIn(max = 340.dp)
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(28.dp))
-                        .background(MuzoColors.Field)
+                        // the popup itself is glass now: liquid or acrylic per the app's
+                        // material setting, a flat field only when glass is off entirely
+                        .lightweightLiquidGlass(RoundedCornerShape(28.dp), MuzoColors.Field)
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
-                        .padding(vertical = 20.dp),
+                        .padding(vertical = 16.dp),
                 ) {
                     val signedIn = token != null
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
                     ) {
-                        MuzoAvatar(profile?.avatarUrl ?: user?.avatar_url ?: user?.avatar ?: localPicture.ifBlank { null }, 64.dp)
-                        Spacer(Modifier.width(16.dp))
+                        MuzoAvatar(profile?.avatarUrl ?: user?.avatar_url ?: user?.avatar ?: localPicture.ifBlank { null }, 56.dp)
+                        Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
                                 profile?.name?.ifBlank { null } ?: user?.name?.ifBlank { null } ?: user?.username ?: stringResource(R.string.sora_popup_guest),
                                 color = MuzoColors.Text,
-                                fontSize = 22.sp,
+                                fontSize = 21.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                             user?.username?.let {
-                                Text("@$it", color = MuzoColors.Muted, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text("@$it", color = MuzoColors.Muted, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(12.dp))
                     if (signedIn) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
                             PopupStat(profile?.followers, R.string.muzo_stat_followers, Modifier.weight(1f))
                             PopupStat(profile?.following, R.string.muzo_stat_following, Modifier.weight(1f))
                             PopupStat(profile?.playlistCount, R.string.muzo_stat_playlists, Modifier.weight(1f))
                             PopupStat(profile?.friends, R.string.muzo_stat_friends, Modifier.weight(1f))
                         }
                     } else {
-                        Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+                        Box(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
                             MuzoPillButton(stringResource(R.string.sora_popup_sign_in), true, { go(YouTubeSyncRoute) }, Modifier.fillMaxWidth())
                         }
                     }
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(10.dp))
                     PopupRow(R.drawable.person, R.string.sora_popup_profile) {
                         val name = user?.username
                         if (name != null) go(com.mochyy.mochymusic.ui.screens.muzo.muzoProfileRoute(name)) else go("settings")
@@ -183,8 +186,8 @@ fun ProfilePopupHost(navController: NavController) {
 @Composable
 private fun PopupStat(value: Int?, label: Int, modifier: Modifier = Modifier) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
-        Text(value?.toString() ?: "–", color = MuzoColors.Text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-        Text(stringResource(label), color = MuzoColors.Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(value?.toString() ?: "–", color = MuzoColors.Text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(stringResource(label), color = MuzoColors.Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -194,16 +197,16 @@ private fun PopupRow(icon: Int, label: Int, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp)
+            .heightIn(min = 48.dp)
             .pressDepth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = 18.dp),
     ) {
-        Box(Modifier.size(36.dp).clip(CircleShape).background(MuzoColors.Raised), contentAlignment = Alignment.Center) {
-            Icon(painterResource(icon), null, tint = MuzoColors.Text, modifier = Modifier.size(18.dp))
+        Box(Modifier.size(32.dp).clip(CircleShape).background(MuzoColors.Raised), contentAlignment = Alignment.Center) {
+            Icon(painterResource(icon), null, tint = MuzoColors.Text, modifier = Modifier.size(16.dp))
         }
-        Spacer(Modifier.width(14.dp))
-        Text(stringResource(label), color = MuzoColors.Text, fontSize = 17.sp, modifier = Modifier.weight(1f))
-        Icon(painterResource(R.drawable.navigate_next), null, tint = MuzoColors.Muted, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(stringResource(label), color = MuzoColors.Text, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        Icon(painterResource(R.drawable.navigate_next), null, tint = MuzoColors.Muted, modifier = Modifier.size(16.dp))
     }
 }
