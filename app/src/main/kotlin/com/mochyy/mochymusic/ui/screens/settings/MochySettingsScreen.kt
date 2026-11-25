@@ -2,12 +2,6 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
-import com.mochyy.mochymusic.ui.screens.settings.previews.StorageCategoryPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.PlaybackCategoryPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.IntegrationsCategoryPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.CustomisationCategoryPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.AudioLabCategoryPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.AppBehaviourCategoryPreview
 import com.mochyy.mochymusic.modules.browser.ModuleFeed
 import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
 import com.mochyy.mochymusic.ui.component.navigateToTab
@@ -342,6 +336,11 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
     val glassState = remember { GlassState() }
 
     val (profilePicUri) = rememberPreference(ProfilePicUriKey, "")
+    val (savedLayout, saveLayout) = com.mochyy.mochymusic.ui.screens.settings.sora.rememberSettingsLayout()
+    var editing by remember { mutableStateOf(false) }
+    var draft by remember { mutableStateOf<com.mochyy.mochymusic.ui.screens.settings.layout.SettingsLayout?>(null) }
+    val pageStyle = (draft ?: savedLayout).style
+    BackHandler(enabled = editing) { draft = null; editing = false }
 
     var query by remember { mutableStateOf(TextFieldValue()) }
     var isSearchFocused by remember { mutableStateOf(false) }
@@ -505,62 +504,23 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
 
                     Spacer(modifier = Modifier.height(18.dp))
 
-                    // Separate Bubble Pills for Categories (No outlines, individually bubble-wrapped)
+                    com.mochyy.mochymusic.ui.screens.settings.sora.SoraSettingsHome(
+                        selected = selected,
+                        open = open,
+                        editing = editing,
+                        onEditingChange = { on -> if (on) draft = savedLayout; editing = on },
+                        draft = draft,
+                        onDraftChange = { draft = it },
+                        saved = savedLayout,
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        // in the order of the design: sound first, then how the app acts and looks, then the rest
-                        com.mochyy.mochymusic.ui.screens.gesture.PreviewCard(
-                            category = stringResource(R.string.preview_cat_sound),
-                            title = stringResource(R.string.settings_audio_lab_category),
-                            selected = selected == "audio_lab",
-                            onClick = { open("audio_lab") },
-                            height = SettingsCategoryCardHeight,
-                        ) { AudioLabCategoryPreview() }
-
-                        com.mochyy.mochymusic.ui.screens.gesture.PreviewCard(
-                            category = stringResource(R.string.preview_cat_listening),
-                            title = stringResource(R.string.settings_playback_category),
-                            selected = selected == PlaybackSettingsRoute,
-                            onClick = { open(PlaybackSettingsRoute) },
-                            height = SettingsCategoryCardHeight,
-                        ) { PlaybackCategoryPreview() }
-
-                        com.mochyy.mochymusic.ui.screens.gesture.PreviewCard(
-                            category = stringResource(R.string.preview_cat_behaviour),
-                            title = stringResource(R.string.settings_app_behaviour),
-                            selected = selected == "general_settings",
-                            onClick = { open("general_settings") },
-                            height = SettingsCategoryCardHeight,
-                        ) { AppBehaviourCategoryPreview() }
-
-                        com.mochyy.mochymusic.ui.screens.gesture.PreviewCard(
-                            category = stringResource(R.string.preview_cat_look),
-                            title = stringResource(R.string.settings_customisation_category),
-                            selected = selected == "customisation_settings",
-                            onClick = { open("customisation_settings") },
-                            height = SettingsCategoryCardHeight,
-                        ) { CustomisationCategoryPreview() }
-
-                        com.mochyy.mochymusic.ui.screens.gesture.PreviewCard(
-                            category = stringResource(R.string.preview_cat_space),
-                            title = stringResource(R.string.storage),
-                            selected = selected == "storage_settings",
-                            onClick = { open("storage_settings") },
-                            height = SettingsCategoryCardHeight,
-                        ) { StorageCategoryPreview() }
-
-                        com.mochyy.mochymusic.ui.screens.gesture.PreviewCard(
-                            category = stringResource(R.string.preview_cat_connected),
-                            title = stringResource(R.string.integrations),
-                            selected = selected == IntegrationsRoute,
-                            onClick = { open(IntegrationsRoute) },
-                            height = SettingsCategoryCardHeight,
-                        ) { IntegrationsCategoryPreview() }
-
                         // pages the modules that are on bring to settings, right under the categories
                         com.mochyy.mochymusic.ui.screens.settings.modules.ModuleSettingsPages(open = open, selected = selected)
                     }
@@ -576,6 +536,16 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
         }
         }
 
+        com.mochyy.mochymusic.ui.screens.settings.sora.SoraEditorBar(
+            visible = editing,
+            onDiscard = { draft = null; editing = false },
+            onReset = { draft = savedLayout.reset(com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.tiles) },
+            onDone = { draft?.let(saveLayout); draft = null; editing = false },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = com.mochyy.mochymusic.LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding() + 12.dp),
+        )
+
         // Top bar: Mochy mark + "Settings" title slide away on scroll (progressive glass blur
         // behind the gradient, matching Library/Search) while the search field glides up to sit
         // beside the profile avatar.
@@ -586,27 +556,11 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
             title = stringResource(R.string.settings),
             titleBlockHeight = SettingsTitleBlockHeight,
             titleContent = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_mochy_mark),
-                        contentDescription = "Mochy",
-                        tint = Color.White,
-                        modifier = Modifier.size(SettingsMarkSize),
-                    )
-                    Text(
-                        text = stringResource(R.string.settings),
-                        fontFamily = InterFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 34.sp,
-                        lineHeight = 40.sp,
-                        color = Color.White,
-                        maxLines = 1,
-                    )
-                }
+                com.mochyy.mochymusic.ui.screens.settings.sora.SoraSettingsTitle(pageStyle)
             },
             trailing = {
                 // at rest it sits beside the mark like the design, and drops to the search field's middle as the header folds
-                SearchAvatar(
+                if (pageStyle.showAvatar) SearchAvatar(
                     modifier = Modifier.graphicsLayer {
                         val lift = (SettingsTitleBlockHeight / 2 - SettingsMarkSize / 2).toPx()
                         translationY = -(1f - collapseProgress) * lift

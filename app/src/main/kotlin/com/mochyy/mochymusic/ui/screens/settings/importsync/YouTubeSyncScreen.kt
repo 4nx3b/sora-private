@@ -69,7 +69,9 @@ fun YouTubeSyncScreen(
 
     // the Muzo account rides under the YouTube Music one: one row that expands into its options
     val (_, muzoLabel) = rememberMuzoRowStatus()
-    var muzoExpanded by rememberSaveable { mutableStateOf(false) }
+    val muzoToken by rememberPreference(com.mochyy.mochymusic.muzo.MuzoAuthToken, "")
+    val muzoSignedIn = com.mochyy.mochymusic.muzo.MuzoSession.accessFor(muzoToken) == com.mochyy.mochymusic.muzo.MuzoAccess.SignedIn
+    var muzoExpanded by rememberSaveable { mutableStateOf(com.mochyy.mochymusic.muzo.MuzoSession.takeSignInRequest()) }
 
     var confirmSignOut by remember { mutableStateOf(false) }
     var confirmUpload by remember { mutableStateOf(false) }
@@ -124,6 +126,16 @@ fun YouTubeSyncScreen(
                             )
                         },
                     ),
+                ) + listOfNotNull(
+                    if (muzoSignedIn) {
+                        SettingsItem(
+                            title = { Text(stringResource(R.string.muzo_friends_title)) },
+                            descriptionText = stringResource(R.string.muzo_friends_row_desc),
+                            icon = painterResource(R.drawable.group_outlined),
+                            iconShape = CircleShape,
+                            onClick = { navController.navigate(com.mochyy.mochymusic.ui.screens.muzo.MuzoFriendsRoute) },
+                        )
+                    } else null,
                 ),
         )
 

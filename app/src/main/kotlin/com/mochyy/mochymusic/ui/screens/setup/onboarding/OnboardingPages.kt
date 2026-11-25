@@ -215,7 +215,7 @@ internal fun ProviderListPage(onPick: (AccountService) -> Unit, onBack: () -> Un
 
 /** a thin line either side of "or", between signing in and pasting a link */
 @Composable
-private fun OrDivider() {
+internal fun OrDivider() {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier

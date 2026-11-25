@@ -142,4 +142,14 @@
     <string name="onb_auto_crossfade_desc">Automatically crossfades, analysing the pitch, tempo and more to pick the perfect moment</string>
     <string name="onb_ai_filter_title">AI Artist filter</string>
     <string name="onb_ai_filter_desc">Turning this off may give you AI slop recommendations</string>
+    <string name="onb_accounts_title">Sign in to your accounts</string>
+    <string name="onb_accounts_subtitle">All optional, you can change these later in Settings.</string>
+    <string name="onb_accounts_signed_in">Signed in</string>
+    <string name="onb_accounts_signed_in_as">Signed in as %1$s</string>
+    <string name="onb_accounts_sign_in">Sign in</string>
+    <string name="onb_accounts_spotify_desc">Lets Sora show Spotify canvases</string>
+    <string name="onb_accounts_scrobble_desc">Scrobble what you play</string>
+    <string name="onb_accounts_listenbrainz_desc">Paste your user token to scrobble</string>
+    <string name="onb_accounts_listenbrainz_save">Save token</string>
+    <string name="onb_accounts_discord_desc">Show what you play on your profile</string>
 </resources>

@@ -337,6 +337,8 @@ extensions.configure<ApplicationExtension> {
         warningsAsErrors = false
         abortOnError = false
         checkDependencies = false
+        // lintVital never fails this build (abortOnError = false) and shares the heap with R8 on CI
+        checkReleaseBuilds = System.getenv("CI") != "true"
     }
 
     androidResources {

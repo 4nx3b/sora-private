@@ -287,7 +287,7 @@ fun SearchScreen(
             pureBlack = pureBlack,
             title = stringResource(R.string.search),
             trailing = {
-                SearchAvatar(imageUrl = profilePicStr.ifBlank { null }, onClick = { navController.navigateToTab("settings") })
+                SearchAvatar(imageUrl = profilePicStr.ifBlank { null }, onClick = { com.mochyy.mochymusic.ui.screens.profile.ProfilePopup.open() })
             },
         ) {
             SearchField(

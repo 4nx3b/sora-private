@@ -164,6 +164,42 @@ internal fun PlayerStylePreview(style: PlayerStyle) {
             Bar(64.dp, 7.dp, BoneDim)
             Bar(92.dp, 7.dp, BoneDim)
         }
+        // a rounded cover in a soft glow, the title and a glass pill of buttons under it
+        PlayerStyle.HALO -> Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxSize().padding(top = 14.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(92.dp).background(BoneDim, CircleShape)) {
+                Box(Modifier.size(70.dp).background(ArtFill, RoundedCornerShape(12.dp)))
+            }
+            Spacer(Modifier.height(8.dp))
+            Bar(70.dp, 7.dp)
+            Spacer(Modifier.height(5.dp))
+            Bar(46.dp, 5.dp, BoneDim)
+            Spacer(Modifier.height(8.dp))
+            Bar(76.dp, 16.dp, BoneDim)
+        }
+        // black, centred: a small cover, the title and one line
+        PlayerStyle.PAPER -> Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterVertically),
+            modifier = Modifier.fillMaxSize().background(Color.Black),
+        ) {
+            Box(Modifier.size(64.dp).background(ArtFill, RoundedCornerShape(3.dp)))
+            Bar(66.dp, 7.dp)
+            Bar(PreviewWidth - 40.dp, 2.5.dp, Bone)
+            Bar(54.dp, 6.dp, BoneDim)
+        }
+        // one column flush left: cover, title, line, a lyric
+        PlayerStyle.STACK -> Column(
+            verticalArrangement = Arrangement.spacedBy(7.dp),
+            modifier = Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 16.dp),
+        ) {
+            Box(Modifier.size(72.dp).background(ArtFill, RoundedCornerShape(8.dp)))
+            Bar(76.dp, 8.dp)
+            Bar(PreviewWidth - 36.dp, 2.5.dp, Bone)
+            Bar(90.dp, 7.dp, BoneDim)
+        }
         else -> Column(Modifier.fillMaxSize()) {
             if (style == PlayerStyle.TURNTABLE) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().height(96.dp)) {

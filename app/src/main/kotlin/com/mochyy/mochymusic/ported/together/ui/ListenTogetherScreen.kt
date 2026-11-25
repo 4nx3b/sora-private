@@ -277,6 +277,7 @@ fun ListenTogetherScreen(
     onOpenSettings: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val manager = ListenTogether.manager
@@ -307,8 +308,9 @@ fun ListenTogetherScreen(
     }
 
     LaunchedEffect(savedUsername) {
-        if (model.usernameInput.isBlank() && savedUsername.isNotBlank()) {
-            model.usernameInput = savedUsername
+        val name = savedUsername.ifBlank { com.mochyy.mochymusic.muzo.muzoCachedUser(context)?.username.orEmpty() }
+        if (model.usernameInput.isBlank() && name.isNotBlank()) {
+            model.usernameInput = name
         }
     }
 
@@ -397,7 +399,13 @@ fun ListenTogetherScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         // Header (always visible)
-        item { HeaderSection() }
+        item {
+            SoraTogetherHeader(
+                title = stringResource(R.string.ported_listen_together),
+                subtitle = stringResource(R.string.listen_together_description),
+                onBack = onBack,
+            )
+        }
 
         item {
             ConnectionStatusCard(
@@ -545,7 +553,7 @@ fun ListenTogetherScreen(
 
         // Settings link
         item {
-            SettingsGroup(topSpacing = 0.dp) {
+            Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceVariant)) {
                 val settingsTitle = stringResource(R.string.settings)
                 SettingsRow(
                     icon = Icons.Rounded.Settings,
@@ -593,51 +601,6 @@ private fun NotConfiguredContent(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun HeaderSection() {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // Left side: large icon
-        Box(
-            modifier = Modifier
-                .size(80.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Groups,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(48.dp),
-            )
-        }
-
-        Spacer(modifier = Modifier.width(16.dp))
-
-        // Right side: title + subtitle
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Text(
-                text = stringResource(R.string.ported_listen_together),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = stringResource(R.string.listen_together_description),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
 private fun ConnectionStatusCard(
     connectionState: ConnectionState,
     onConnect: () -> Unit,
@@ -657,7 +620,7 @@ private fun ConnectionStatusCard(
             .fillMaxWidth()
             .animateContentSize(
                 animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    dampingRatio = Spring.DampingRatioNoBouncy,
                     stiffness = Spring.StiffnessLow,
                 ),
             )
@@ -1329,7 +1292,7 @@ private fun JoinCreateRoomSection(
             .fillMaxWidth()
             .animateContentSize(
                 animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    dampingRatio = Spring.DampingRatioNoBouncy,
                     stiffness = Spring.StiffnessLow,
                 ),
             ),
@@ -1480,7 +1443,7 @@ private fun JoinCreateRoomSection(
                         val charScale by animateFloatAsState(
                             targetValue = if (isRevealed) 1f else 0.4f,
                             animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                dampingRatio = Spring.DampingRatioNoBouncy,
                                 stiffness = Spring.StiffnessMedium,
                             ),
                             label = "charScale_$index",
@@ -1560,7 +1523,7 @@ private fun JoinCreateRoomSection(
                                         val scale by animateFloatAsState(
                                             targetValue = if (hasChar) 1f else 0.85f,
                                             animationSpec = spring(
-                                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                                dampingRatio = Spring.DampingRatioNoBouncy,
                                                 stiffness = Spring.StiffnessMedium,
                                             ),
                                             label = "inputCharScale_$index",

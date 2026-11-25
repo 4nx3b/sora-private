@@ -155,7 +155,7 @@ fun LibraryHomeScreen(
             trailing = {
                 SearchAvatar(
                     imageUrl = profilePicStr.ifBlank { null },
-                    onClick = { navController.navigateToTab("settings") },
+                    onClick = { com.mochyy.mochymusic.ui.screens.profile.ProfilePopup.open() },
                 )
             },
             bottomInset = bottomInset,
