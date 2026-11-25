@@ -239,7 +239,10 @@ fun ListenTogetherSettingsScreen(
             .verticalScroll(rememberScrollState())
             .padding(contentPadding),
     ) {
-        SettingsPageTitle(stringResource(R.string.ported_listen_together))
+        Box(Modifier.padding(horizontal = GROUP_INSET)) {
+            SoraTogetherHeader(title = stringResource(R.string.ported_listen_together), subtitle = null, onBack = onBack)
+        }
+        Spacer(Modifier.height(16.dp))
 
         // ---- Identity ----
         SettingsGroup(topSpacing = 0.dp) {

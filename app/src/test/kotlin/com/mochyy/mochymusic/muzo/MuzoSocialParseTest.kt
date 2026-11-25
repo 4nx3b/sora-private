@@ -15,9 +15,8 @@ class MuzoSocialParseTest {
     fun parsesRealProfile() {
         val p = MuzoSocialParse.profile(fixture("profile_shashwat.json"))!!
         assertEquals("Shashwat", p.username)
-        assertEquals(listOf(0, 0, 2, 1, 3), listOf(p.followers, p.following, p.playlistCount, p.uploadCount, p.friends))
+        assertEquals(listOf(0, 0, 2, 3), listOf(p.followers, p.following, p.playlistCount, p.friends))
         assertEquals(listOf("FINDS" to 6, "Phonk" to 30), p.playlists.map { it.name to it.songCount })
-        assertEquals(1, p.uploads.size)
         assertEquals(1567, p.totalPlays)
         assertEquals("ufCaQrNCUC4", p.topSongs.single().videoId)
         assertEquals("Karan Aujla", p.topArtists.single().name)
@@ -26,6 +25,13 @@ class MuzoSocialParseTest {
         assertFalse(p.statsHidden)
         assertNull(p.online)
         assertNotNull(p.joinedAt)
+        assertNull(p.room)
+    }
+
+    @Test
+    fun parsesRoomCodeAsStringOrObject() {
+        assertEquals("ABC123", MuzoSocialParse.profile("""{"profile":{"id":1,"username":"a","room":"ABC123"}}""")!!.room)
+        assertEquals("XYZ", MuzoSocialParse.profile("""{"profile":{"id":1,"username":"a","room":{"code":"XYZ"}}}""")!!.room)
     }
 
     @Test

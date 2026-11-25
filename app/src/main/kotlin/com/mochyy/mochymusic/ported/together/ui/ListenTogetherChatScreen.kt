@@ -80,6 +80,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -325,7 +327,6 @@ private fun ChatScreenContent(
         if (motion) lazyListState.animateScrollToItem(timeline.lastIndex) else lazyListState.scrollToItem(timeline.lastIndex)
     }
 
-    // live arrivals rise in once; history (whatever is here when the page settles, and anything restored) does not
     val seen = remember { mutableSetOf<String>() }
     var settled by remember { mutableStateOf(false) }
     var unseen by remember { mutableIntStateOf(0) }
@@ -2452,7 +2453,7 @@ internal fun ShareSongPickerSheet(
 @Composable
 private fun chatComposerBottomPadding(): androidx.compose.ui.unit.Dp {
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val ime = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(density)
+    val ime = WindowInsets.ime.getBottom(density)
     val bars = com.mochyy.mochymusic.LocalPlayerAwareWindowInsets.current.getBottom(density)
     return with(density) { chatBottomInset(ime, bars).toDp() }
 }

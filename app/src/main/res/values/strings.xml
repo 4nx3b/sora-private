@@ -624,8 +624,8 @@
     <string name="muzo_stat_followers">Followers</string>
     <string name="muzo_stat_following">Following</string>
     <string name="muzo_stat_playlists">Playlists</string>
-    <string name="muzo_stat_uploads">Uploads</string>
     <string name="muzo_stat_friends">Friends</string>
+    <string name="muzo_join_room">Join room</string>
     <string name="muzo_tab_stats">Stats</string>
     <string name="muzo_more">More</string>
     <string name="muzo_handle_joined">@%1$s · Joined %2$s</string>
@@ -644,7 +644,6 @@
     <string name="muzo_top_songs">Top songs</string>
     <string name="muzo_top_artists">Top artists</string>
     <string name="muzo_no_playlists">No public playlists</string>
-    <string name="muzo_no_uploads">No public uploads</string>
     <string name="muzo_message_hint">Message</string>
     <string name="muzo_send">Send</string>
     <string name="muzo_share_song">Share the playing song</string>
@@ -653,6 +652,18 @@
     <string name="muzo_play_song">Play %1$s</string>
     <string name="muzo_send_failed">Message not sent: %1$s</string>
     <string name="muzo_no_messages">No messages yet. Say hi.</string>
+    <string name="menu_always_on_display">Always-on display</string>
+    <string name="player_up_next">Up next</string>
+    <string name="player_edit_layout">Edit layout</string>
+    <string name="player_layout_done">Done</string>
+    <string name="player_layout_move_up">Move up</string>
+    <string name="player_layout_move_down">Move down</string>
+    <string name="player_module_cover">Cover</string>
+    <string name="player_module_title">Title and artist</string>
+    <string name="player_module_seek">Seek bar</string>
+    <string name="player_module_controls">Controls</string>
+    <string name="player_module_lyrics">Lyric line</string>
+    <string name="player_module_queue">Up next</string>
     <string name="sora_tile_audio_lab">Equalizer, effects and sound tuning</string>
     <string name="sora_tile_playback">Queue, crossfade and playback</string>
     <string name="sora_tile_behaviour">Startup, gestures and language</string>

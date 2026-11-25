@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
@@ -67,6 +68,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -469,25 +471,32 @@ fun NavGraphBuilder.navigationBuilder(
     // bars arrive through the padding they are handed here)
     composable("listen_together") {
         com.mochyy.mochymusic.ui.screens.muzo.MuzoGate(navController) {
-            com.mochyy.mochymusic.ported.together.ui.ListenTogetherScreen(
-                onOpenChat = { navController.navigate("listen_together_chat") },
-                onOpenSettings = { navController.navigate("listen_together_settings") },
-                contentPadding = androidx.compose.foundation.layout.WindowInsets.systemBars.asPaddingValues(),
-            )
+            com.mochyy.mochymusic.ported.together.ui.SoraTogetherTheme {
+                com.mochyy.mochymusic.ported.together.ui.ListenTogetherScreen(
+                    onOpenChat = { navController.navigate("listen_together_chat") { launchSingleTop = true } },
+                    onOpenSettings = { navController.navigate("listen_together_settings") { launchSingleTop = true } },
+                    contentPadding = soraTogetherPadding(),
+                    onBack = { navController.popBackStack() },
+                )
+            }
         }
     }
     composable("listen_together_settings") {
-        com.mochyy.mochymusic.ported.together.ui.ListenTogetherSettingsScreen(
-            onBack = { navController.popBackStack() },
-            contentPadding = androidx.compose.foundation.layout.WindowInsets.systemBars.asPaddingValues(),
-        )
+        com.mochyy.mochymusic.ported.together.ui.SoraTogetherTheme {
+            com.mochyy.mochymusic.ported.together.ui.ListenTogetherSettingsScreen(
+                onBack = { navController.popBackStack() },
+                contentPadding = soraTogetherPadding(horizontal = 0.dp),
+            )
+        }
     }
     composable("listen_together_chat") {
         com.mochyy.mochymusic.ui.screens.muzo.MuzoGate(navController) {
-            com.mochyy.mochymusic.ported.together.ui.ListenTogetherChatScreen(
-                onBack = { navController.popBackStack() },
-                modifier = androidx.compose.ui.Modifier.fillMaxSize(),
-            )
+            com.mochyy.mochymusic.ported.together.ui.SoraTogetherTheme {
+                com.mochyy.mochymusic.ported.together.ui.ListenTogetherChatScreen(
+                    onBack = { navController.popBackStack() },
+                    modifier = androidx.compose.ui.Modifier.fillMaxSize().windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.systemBars),
+                )
+            }
         }
     }
 
@@ -968,4 +977,15 @@ fun NavGraphBuilder.navigationBuilder(
     coverSourceComposable("library/artists") {
         com.mochyy.mochymusic.ui.screens.library.LibraryArtistsScreen(navController = navController)
     }
+}
+
+@Composable
+private fun soraTogetherPadding(horizontal: androidx.compose.ui.unit.Dp = 16.dp): androidx.compose.foundation.layout.PaddingValues {
+    val bars = androidx.compose.foundation.layout.WindowInsets.systemBars.asPaddingValues()
+    return androidx.compose.foundation.layout.PaddingValues(
+        start = horizontal,
+        end = horizontal,
+        top = bars.calculateTopPadding() + 8.dp,
+        bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding() + 16.dp,
+    )
 }

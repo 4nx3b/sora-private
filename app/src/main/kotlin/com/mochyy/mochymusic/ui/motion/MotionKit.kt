@@ -299,8 +299,6 @@ fun Modifier.onHeld(onChange: (Boolean) -> Unit): Modifier = pointerInput(Unit) 
 }
 
 object SoraMotion {
-    const val MorphMs = 350
-
     fun <T> move(): androidx.compose.animation.core.FiniteAnimationSpec<T> =
         if (motionOn()) spring(dampingRatio = 0.85f, stiffness = 400f) else androidx.compose.animation.core.snap()
 

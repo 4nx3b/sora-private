@@ -130,7 +130,6 @@ internal fun rememberSettingsLayout(): Pair<SettingsLayout, (SettingsLayout) -> 
     return layout to { next: SettingsLayout -> setRaw(next.encode()) }
 }
 
-/** the tiles of the settings page, read from the saved layout; a long press (or Customise page) opens the editor on a draft */
 @Composable
 internal fun SoraSettingsHome(
     selected: String?,
@@ -384,7 +383,7 @@ private fun TileArt(spec: SettingsTileSpec, style: PageStyle, half: Boolean) {
                     scaleY = s
                 },
             contentAlignment = Alignment.Center,
-        ) { spec.art() }
+        ) { spec.art(this) }
     }
 }
 
@@ -606,7 +605,6 @@ private fun OutlinePill(icon: Int, label: Int, onClick: () -> Unit) {
     }
 }
 
-/** the floating Discard / Reset / Done bar of edit mode */
 @Composable
 internal fun SoraEditorBar(
     visible: Boolean,

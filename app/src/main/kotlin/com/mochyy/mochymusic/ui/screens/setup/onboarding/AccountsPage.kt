@@ -64,7 +64,6 @@ import kotlinx.coroutines.withContext
 
 private enum class OpenPanel { Muzo, LastFm, LibreFm, ListenBrainz }
 
-/** every account the app can sign in to, youtube and muzo first as big pills, all of it optional */
 @Composable
 internal fun AccountsPage(
     browserOpen: Boolean,

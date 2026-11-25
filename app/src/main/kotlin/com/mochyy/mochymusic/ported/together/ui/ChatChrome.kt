@@ -281,7 +281,6 @@ internal fun ComposerContextStrip(label: String, text: String, onCancel: () -> U
     }
 }
 
-/** a live message rises 12dp and fades in once; everything else is drawn as is */
 internal fun Modifier.arrival(animate: Boolean): Modifier = composed {
     val progress = remember { Animatable(if (animate) 0f else 1f) }
     val rise = with(LocalDensity.current) { 12.dp.toPx() }
