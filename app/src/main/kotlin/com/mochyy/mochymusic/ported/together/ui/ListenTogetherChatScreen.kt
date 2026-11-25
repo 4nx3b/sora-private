@@ -414,13 +414,32 @@ private fun ChatScreenContent(
             .fillMaxSize()
             .padding(bottom = chatComposerBottomPadding()),
     ) {
-        ChatHeader(
-            roomCode = roomState?.roomCode,
-            users = roomState?.users.orEmpty(),
-            motion = motion,
-            onBack = onBack,
-            onMembers = { showMembers = true },
-        )
+        // The page's own header: back, the chat's name, the room it belongs to.
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+        ) {
+            com.mochyy.mochymusic.ui.screens.muzo.MuzoRoundIconButton(
+                R.drawable.arrow_back_ios,
+                stringResource(R.string.back_content_desc),
+                onBack,
+            )
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text(
+                    text = stringResource(R.string.ported_comments),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+                roomState?.roomCode?.let { code ->
+                    Text(
+                        text = "${stringResource(R.string.room_code)}: $code",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
 
         NowPlayingStrip(track = roomState?.currentTrack, motion = motion)
 

@@ -131,6 +131,10 @@ jobs:
           DISCORD_CLIENT_ID: ${{ secrets.DISCORD_CLIENT_ID }}
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           ONEDRIVE_CLIENT_ID: ${{ secrets.ONEDRIVE_CLIENT_ID }}
+          # R8 without its optimisation passes, for this every-push build only (still shrunk,
+          # obfuscated and resource-shrunk). Full R8 was ~9.5 of the ~23 minutes on this 2-core
+          # runner; build.yml's release build keeps full optimisation
+          SORA_CI_FAST_R8: 'true'
         run: |
           ( while true; do echo "[watch] $(date -u +%H:%M:%S) disk $(df / | awk 'NR==2{print $5}') mem_available $(free -m | awk 'NR==2{print $7}')M"; sleep 30; done ) &
           DISKWATCH=$!
