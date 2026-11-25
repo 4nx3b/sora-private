@@ -10,6 +10,7 @@ import android.content.res.Configuration
 import android.os.Build
 import androidx.datastore.preferences.core.edit
 import coil3.ImageLoader
+import coil3.bitmapFactoryMaxParallelism
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
@@ -399,10 +400,14 @@ class App : Application(), SingletonImageLoader.Factory {
     override fun newImageLoader(context: PlatformContext): ImageLoader {
         // read from the already-warmed preferences cache so the first image never blocks the main thread
         val cacheSize = com.mochyy.mochymusic.utils.PreferencesCache.current(dataStore)[MaxImageCacheSizeKey] ?: 512
+        val decoders = com.mochyy.mochymusic.playback.DownloadThreads.thumbnailDecoders(Runtime.getRuntime().availableProcessors())
         return ImageLoader.Builder(this).apply {
+            bitmapFactoryMaxParallelism(decoders)
+            decoderCoroutineContext(kotlinx.coroutines.Dispatchers.IO.limitedParallelism(decoders))
             components {
                 add(coil3.network.okhttp.OkHttpNetworkFetcherFactory(callFactory = { AppProxy.sharedClient }))
                 add(SvgDecoder.Factory())
+                add(com.mochyy.mochymusic.utils.StableImageCache)
                 add(com.mochyy.mochymusic.utils.ImageRetry)
             }
             // covers ease in as they arrive; coil skips the fade for ones already in memory, so scrolling back never flickers
