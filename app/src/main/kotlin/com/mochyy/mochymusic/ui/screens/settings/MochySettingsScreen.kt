@@ -631,8 +631,8 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
                     .padding(
-                        horizontal = 16.dp,
                         bottom = com.mochyy.mochymusic.LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding() + 12.dp,
                     ),
             ) {

@@ -743,7 +743,10 @@ internal fun SoraSettingsTitle(style: PageStyle) {
     // the greeting used to go blank for anyone whose Muzo name was the only one set;
     // the account in the header is whichever of the two is actually signed in
     val context = androidx.compose.ui.platform.LocalContext.current
-    val muzoName = remember { com.mochyy.mochymusic.muzo.muzoCachedUser(context)?.name }
+    var muzoName by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    androidx.compose.runtime.LaunchedEffect(context) {
+        muzoName = com.mochyy.mochymusic.muzo.muzoCachedUser(context)?.name
+    }
     val shownName = accountName.ifBlank { muzoName.orEmpty() }
     Column(
         verticalArrangement = Arrangement.spacedBy(4.dp),

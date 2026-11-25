@@ -280,6 +280,9 @@ fun Modifier.liquidGlass(
         ?: themeTint.copy(alpha = (SURFACE_OPACITY * tuning.tintFactor * tuning.clarityTintFactor * tuning.adaptiveLuminanceFactor).coerceIn(0f, 1f))
     val acrylicTint = MaterialTheme.colorScheme.surface.copy(alpha = ACRYLIC_TINT_ALPHA)
     val glassShape = remember(shape, tuning.cornerFactor) { scaledCorners(shape, tuning.cornerFactor) }
+    // the surface's luminance decides the lens and veil weights; read here in the
+    // composable, the draw lambdas below are not composable scopes
+    val dark = MaterialTheme.colorScheme.surface.luminance() <= 0.5f
     // the rim highlight under acrylic is the bright border around the mini player
     // and the navigation bar; acrylic keeps its own quiet tint instead
     val highlightSpec = if (acrylic) null else {
@@ -298,7 +301,6 @@ fun Modifier.liquidGlass(
                 // ArchiveTune's lens: the refraction scales with the surface itself, so
                 // every glass shape gets a visible edge instead of the near-invisible fixed
                 // 12-pixel bend that left sora's glass looking flat
-                val dark = MaterialTheme.colorScheme.surface.luminance() <= 0.5f
                 val lensScale = if (dark) 1f else 0.5f
                 val lensAmountScale = if (dark) 1f else 0.6f
                 lens(
@@ -324,7 +326,6 @@ fun Modifier.liquidGlass(
                 // ArchiveTune's surface pass: a darkening veil whose weight follows the
                 // backdrop's own luminance, instead of the old fixed #121212 at 40% that
                 // read as either bland or outright invisible on bright art
-                val dark = MaterialTheme.colorScheme.surface.luminance() <= 0.5f
                 val base = if (tuning.adaptiveLuminance) 0.27f else 0.12f
                 drawRect(
                     color = (if (dark) Color(0xFF0A0A0C) else Color(0xFFFAFAFA))
