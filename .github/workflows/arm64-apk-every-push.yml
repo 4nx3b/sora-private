@@ -26,6 +26,11 @@ env:
 permissions:
   contents: read
 
+# a newer push to the same branch makes the running build pointless
+concurrency:
+  group: arm64-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-arm64-apk:
     name: Build Arm64 v8a APK
@@ -52,6 +57,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v5
         with:
           cache-cleanup: on-success
+          # every branch writes its cache too, not only main: a branch's second push starts warm
+          cache-read-only: false
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
@@ -130,10 +137,20 @@ jobs:
           trap 'kill $DISKWATCH 2>/dev/null || true' EXIT
           # 4G heap is the proven compile size on these 7.7G runners; R8 gets the same heap
           # and pages through the 10G swap during its peak instead of OOM-killing the agent
+          # Build time: run 45570847951 spent 57 of its 71 minutes in R8, garbage-collecting in a
+          # 4G heap shared with the in-process Kotlin compiler and lintVital. Two passes instead:
+          # Kotlin compiles in-process in the proven 4G, then that JVM is stopped so R8 gets a
+          # fresh 5G daemon with nothing else in it (5G + the OS stays out of swap on 7.7G).
+          # lintVital is off on CI via lint.checkReleaseBuilds in app/build.gradle.kts.
           ./gradlew \
             -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
             -Dkotlin.compiler.execution.strategy=in-process \
-            assembleArm64GmsRelease --no-configuration-cache --console=plain --warning-mode summary
+            compileArm64GmsReleaseKotlin --no-configuration-cache --console=plain --warning-mode summary
+          ./gradlew --stop
+          ./gradlew \
+            -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
+            -Dkotlin.compiler.execution.strategy=in-process \
+            assembleArm64GmsRelease --no-configuration-cache --console=plain --warning-mode summary --profile
 
       - name: Verify APK signature
         run: |

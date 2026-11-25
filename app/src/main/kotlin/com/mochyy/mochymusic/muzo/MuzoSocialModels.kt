@@ -20,7 +20,6 @@ data class MuzoFriendRequest(val id: String, val person: MuzoPerson)
 
 data class MuzoPlaylistRef(val id: String, val name: String, val cover: String?, val songCount: Int)
 
-data class MuzoUploadRef(val id: String, val title: String, val coverUrl: String?, val durationSec: Int)
 
 data class MuzoTopSong(val videoId: String, val title: String, val artist: String, val thumbnail: String?, val playCount: Int)
 
@@ -35,17 +34,16 @@ data class MuzoProfile(
     val followers: Int,
     val following: Int,
     val playlistCount: Int,
-    val uploadCount: Int,
     val friends: Int,
     val isFollowing: Boolean,
     val relationship: String,
     val online: Boolean?,
     val playlists: List<MuzoPlaylistRef>,
-    val uploads: List<MuzoUploadRef>,
     val statsHidden: Boolean,
     val totalPlays: Int,
     val topSongs: List<MuzoTopSong>,
     val topArtists: List<MuzoTopArtist>,
+    val room: String? = null,
 )
 
 data class MuzoSharedSong(val videoId: String, val title: String, val artist: String, val thumbnail: String?)
@@ -129,16 +127,13 @@ internal object MuzoSocialParse {
             followers = counts.int("followers"),
             following = counts.int("following"),
             playlistCount = counts.int("publicPlaylists", "playlists"),
-            uploadCount = counts.int("publicUploads", "uploads"),
             friends = counts.int("friends"),
             isFollowing = p.bool("isFollowing") == true,
             relationship = p.str("relationship") ?: "none",
             online = p.bool("online"),
+            room = p.str("room", "roomCode", "room_code") ?: p.obj("room")?.str("code", "roomCode", "room_code", "id"),
             playlists = p.arr("playlists").mapNotNull { o ->
                 MuzoPlaylistRef(o.str("id") ?: return@mapNotNull null, o.str("name").orEmpty(), o.str("cover"), o.int("song_count", "songCount"))
-            },
-            uploads = p.arr("uploads").mapNotNull { o ->
-                MuzoUploadRef(o.str("id") ?: return@mapNotNull null, o.str("title").orEmpty(), o.str("coverUrl", "cover"), o.int("durationSec"))
             },
             statsHidden = p.bool("statsHidden") == true,
             totalPlays = stats.int("totalPlays"),

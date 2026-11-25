@@ -815,6 +815,12 @@ enum class PlayerStyle(val displayName: String, val selectorName: String) {
     APPLE_MUSIC("Apple Music", "Apple Music"),
     // the queue as a vertical feed with a right rail of actions, the tiktok look
     TIKTOK("TikTok", "TikTok"),
+    // the modern one: a big rounded cover in a breathing glow of its own colour, the transport in a glass bar
+    HALO("Halo", "Halo"),
+    // minimal and modular: plain black, centred, built from the parts the listener switches on and orders
+    PAPER("Paper", "Paper"),
+    // minimal and modular too: the cover's quiet tone, every part flush left in one column
+    STACK("Stack", "Stack"),
     // a look module's own player, drawn from its layout; kept last so the others keep their places, and only offered while such a module is on
     MODULE("Module", "Module");
 
@@ -863,11 +869,17 @@ enum class PlayerStyle(val displayName: String, val selectorName: String) {
             listOf(NAMIDA),
             listOf(APPLE_MUSIC),
             listOf(TIKTOK),
+            // sora's own: the modern halo, and the two modular minimal looks stacked under one card
+            listOf(HALO),
+            listOf(PAPER, STACK),
         )
     }
 }
 
 val PlayerStyleKey = stringPreferencesKey("playerStyle")
+// the Paper and Stack styles' parts, in order, as PlayerModules writes them ("cover,title,-lyrics")
+val PlayerPaperModulesKey = stringPreferencesKey("playerPaperModules")
+val PlayerStackModulesKey = stringPreferencesKey("playerStackModules")
 
 // the tv's "flagship square": the flagship with its whole cover as a rounded square
 val TvFlagshipSquareKey = booleanPreferencesKey("tvFlagshipSquare")
