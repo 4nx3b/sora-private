@@ -68,6 +68,9 @@ class App : Application(), SingletonImageLoader.Factory {
     @Inject
     lateinit var phoneLink: dagger.Lazy<com.mochyy.mochymusic.link.phone.PhoneLinkHost>
 
+    @Inject
+    lateinit var importService: dagger.Lazy<com.mochyy.mochymusic.importer.MusicImportService>
+
     override fun onCreate() {
         // init random-key vault first so transfer restore and settings can use it right away
         com.mochyy.mochymusic.utils.SecretVault.init(this)
@@ -91,6 +94,17 @@ class App : Application(), SingletonImageLoader.Factory {
 
         PreferencesCache.start(this, applicationScope)
         applicationScope.launch(Dispatchers.IO) { com.mochyy.mochymusic.utils.CrashReporter.exportPending(this@App) }
+        applicationScope.launch(Dispatchers.IO) {
+            var first = true
+            var prev: String? = null
+            com.mochyy.mochymusic.muzo.MuzoSession.tokenFlow(this@App).collect { next ->
+                if (com.mochyy.mochymusic.muzo.MuzoRestore.isFreshSignIn(prev, next, first)) {
+                    launch { runCatching { com.mochyy.mochymusic.muzo.MuzoRestore.run(this@App, importService.get(), musicDatabase) } }
+                }
+                first = false
+                prev = next
+            }
+        }
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             applicationScope.launch(Dispatchers.Default) {
                 val prefs = dataStore.data.first()

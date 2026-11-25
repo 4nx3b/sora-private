@@ -55,6 +55,8 @@ object MuzoSocialService {
 
     private fun enc(value: String) = MuzoService.encode(value)
 
+    internal suspend fun get(context: Context, path: String): Answer<String> = call(context, "GET", path) { it }
+
     suspend fun profile(context: Context, username: String): Answer<MuzoProfile> =
         call(context, "GET", "/api/users/${enc(username)}/profile") { MuzoSocialParse.profile(it) ?: error("no profile") }
 
