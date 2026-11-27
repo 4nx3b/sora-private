@@ -1,11 +1,11 @@
 /*
  * Neiro — a BitChord fork. GNU General Public License v3.0 or later.
- * Defaults from guozhiqiang123/AndroidLiquidGlass GlassPlaygroundContent and
+ * Defaults from guozhiqiang123/AndroidGlass GlassPlaygroundContent and
  * rezapranata089-bit/Zenith GlassClarity / GlassPreset.DEFAULT.
  */
 package com.mochyy.mochymusic.ui.component.liquid
 
-object LiquidGlassUpstream {
+object GlassUpstream {
     const val CORNER_RADIUS_DEFAULT = 0.5f
     const val CHROMATIC_AMOUNT_DEFAULT = 0f
 

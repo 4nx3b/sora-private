@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -411,6 +413,7 @@ fun SearchAvatar(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = 36.dp,
+    shape: androidx.compose.ui.graphics.Shape = CircleShape,
 ) {
     val model = remember(imageUrl) {
         val url = imageUrl?.trim().orEmpty()
@@ -424,7 +427,8 @@ fun SearchAvatar(
     Box(
         modifier = modifier
             .size(size)
-            .clip(CircleShape)
+            .onGloballyPositioned { com.mochyy.mochymusic.ui.screens.profile.ProfilePopup.anchor = it.boundsInWindow() }
+            .clip(shape)
             .background(SearchColors.TileHigh)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -454,6 +458,7 @@ fun SearchField(
     onSearch: (String) -> Unit,
     placeholder: String,
     modifier: Modifier = Modifier,
+    height: androidx.compose.ui.unit.Dp = SearchFieldHeight,
     focused: Boolean = false,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
@@ -486,7 +491,7 @@ fun SearchField(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(SearchFieldHeight)
+            .height(height)
             .clip(RoundedCornerShape(corner))
             .background(if (focused) SearchColors.FieldFocused else SearchColors.Field)
             .then(

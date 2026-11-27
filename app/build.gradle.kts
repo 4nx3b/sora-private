@@ -130,6 +130,10 @@ extensions.configure<ApplicationExtension> {
         val discordClientId = localProperties.getProperty("DISCORD_CLIENT_ID")
             ?: System.getenv("DISCORD_CLIENT_ID") ?: ""
         buildConfigField("String", "DISCORD_CLIENT_ID", "\"$discordClientId\"")
+        val archivePoolKey = localProperties.getProperty("ARCHIVEPOOL_API_KEY")
+            ?: (project.findProperty("ARCHIVEPOOL_API_KEY") as String?)
+            ?: System.getenv("ARCHIVEPOOL_API_KEY") ?: ""
+        buildConfigField("String", "ARCHIVEPOOL_API_KEY", "\"$archivePoolKey\"")
         manifestPlaceholders["discordRedirectScheme"] =
             if (discordClientId.isNotBlank()) "discord-$discordClientId" else "mochy-discord-unset"
 
@@ -542,6 +546,8 @@ dependencies {
     implementation(project(":modules:monochrome"))
     implementation(project(":modules:jiosaavn"))
     implementation(project(":modules:qobuz"))
+    implementation(project(":modules:pool"))
+    implementation(project(":modules:tidal"))
     implementation(project(":modules:deezer"))
     implementation(project(":modules:soundcloud"))
     implementation(project(":modules:spotify"))

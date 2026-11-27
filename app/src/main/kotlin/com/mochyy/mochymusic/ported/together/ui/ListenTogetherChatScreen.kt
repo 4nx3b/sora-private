@@ -93,9 +93,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import com.mochyy.mochymusic.ui.component.liquid.isGlassSupported
-import com.mochyy.mochymusic.ui.component.liquid.lightweightLiquidGlass
-import com.mochyy.mochymusic.ui.component.liquid.liquidGlass
-import com.mochyy.mochymusic.ui.component.liquid.LocalLiquidGlass
+import com.mochyy.mochymusic.ui.component.liquid.lightweightGlass
+import com.mochyy.mochymusic.ui.component.liquid.glassChrome
+import com.mochyy.mochymusic.ui.component.liquid.LocalGlass
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -869,10 +869,10 @@ private fun ChatInputArea(
             keyboardActions = KeyboardActions(onSend = { onSend() }),
             modifier = Modifier.weight(1f).semantics { contentDescription = hint },
             decorationBox = { field ->
-                val liquid = LocalLiquidGlass.current
+                val liquid = LocalGlass.current
                 val glassShape = RoundedCornerShape(24.dp)
                 // the input bar carries the app's own glass material: liquid when liquid is
-                // on, acrylic when acrylic is on (liquidGlass switches internally), a flat
+                // on, acrylic when acrylic is on (glassChrome switches internally), a flat
                 // raised field only when glass is off entirely
                 val fieldGlass = (liquid.enabled || liquid.acrylic) && isGlassSupported()
                 Row(
@@ -880,8 +880,8 @@ private fun ChatInputArea(
                     modifier = Modifier
                         .heightIn(min = 48.dp)
                         .then(
-                            if (fieldGlass) Modifier.liquidGlass(glassShape)
-                            else Modifier.lightweightLiquidGlass(glassShape, MuzoColors.Raised),
+                            if (fieldGlass) Modifier.glassChrome(glassShape)
+                            else Modifier.lightweightGlass(glassShape, MuzoColors.Raised),
                         )
                         .padding(start = 18.dp, end = 2.dp),
                 ) {

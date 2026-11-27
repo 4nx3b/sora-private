@@ -46,7 +46,7 @@ import com.mochyy.mochymusic.ported.bridge.BottomSheetMenu
 import com.mochyy.mochymusic.ported.bridge.BottomSheetPage
 import com.mochyy.mochymusic.ported.bridge.BottomSheetPageState
 import com.mochyy.mochymusic.ported.bridge.LocalBottomSheetPageState
-import com.mochyy.mochymusic.ported.bridge.LocalLiquidGlassTuning
+import com.mochyy.mochymusic.ported.bridge.LocalGlassTuning
 import com.mochyy.mochymusic.ported.bridge.LocalMenuState
 import com.mochyy.mochymusic.ported.bridge.LocalStableSystemBarsTopPadding
 import com.mochyy.mochymusic.ported.bridge.LocalVideoArtworkState
@@ -59,7 +59,7 @@ import com.mochyy.mochymusic.ported.theme.PortedTypography
 import com.mochyy.mochymusic.ported.theme.SFProDisplay
 import com.mochyy.mochymusic.ported.tiktok.TikTokPlayerContent
 import com.mochyy.mochymusic.ui.component.LocalPlayerBottomSheetState
-import com.mochyy.mochymusic.ui.component.liquid.LocalLiquidGlass
+import com.mochyy.mochymusic.ui.component.liquid.LocalGlass
 import com.mochyy.mochymusic.ui.player.MusicVolume
 import com.mochyy.mochymusic.ui.player.styles.StyleActions
 import com.mochyy.mochymusic.ui.player.styles.rememberDurationMs
@@ -120,7 +120,7 @@ fun PortedPlayerHost(style: PlayerStyle, actions: StyleActions, modifier: Modifi
             LocalMenuState provides menuState,
             LocalBottomSheetPageState provides pageState,
             LocalVideoArtworkState provides video,
-            LocalLiquidGlassTuning provides LocalLiquidGlass.current.tuning,
+            LocalGlassTuning provides LocalGlass.current.tuning,
             LocalStableSystemBarsTopPadding provides stableTopInset,
         ) {
             Box(modifier.fillMaxSize()) {

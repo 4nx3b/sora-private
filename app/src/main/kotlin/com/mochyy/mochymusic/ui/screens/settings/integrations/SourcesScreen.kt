@@ -113,6 +113,7 @@ fun SourcesScreen(
                 0 -> SourcesTab(
                     modules = modules,
                     onOpenModule = { id -> navController.navigate(com.mochyy.mochymusic.ui.screens.settings.modules.moduleRoute(id)) },
+                    onOpenChecks = { navController.navigate(SourceChecksRoute) },
                 )
 
                 else -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -190,6 +191,7 @@ fun SourcesScreen(
 private fun SourcesTab(
     modules: ModulesViewModel,
     onOpenModule: (String) -> Unit,
+    onOpenChecks: () -> Unit = {},
 ) {
     val entries by modules.entries.collectAsState()
     val order by modules.order.collectAsState()
@@ -274,6 +276,20 @@ private fun SourcesTab(
                     )
                 }
             },
+        )
+
+        SettingsGroup(
+            title = null,
+            style = SettingsGroupStyle.Grouped,
+            items = listOf(
+                SettingsItem(
+                    title = { Text("Source checks") },
+                    descriptionText = "Test ArchivePool and every source, one check per row",
+                    icon = androidx.compose.ui.res.painterResource(R.drawable.extension),
+                    iconShape = CircleShape,
+                    onClick = onOpenChecks,
+                ),
+            ),
         )
 
         Text(

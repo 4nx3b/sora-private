@@ -90,6 +90,8 @@ fun AlternatePlayerStyle(
         PlayerStyle.TIKTOK -> com.mochyy.mochymusic.ported.PortedPlayerHost(style, actions, modifier, preview)
         PlayerStyle.MODULE -> ModulePlayerStyle(actions, modifier, preview)
         PlayerStyle.HALO -> HaloPlayerStyle(actions, modifier, preview)
+        PlayerStyle.AURORA -> AuroraPlayerStyle(actions, modifier, preview)
+        PlayerStyle.PULSE -> PulsePlayerStyle(actions, modifier, preview)
         PlayerStyle.PAPER, PlayerStyle.STACK -> ModularPlayerStyle(style, actions, modifier, preview)
         PlayerStyle.FLAGSHIP, PlayerStyle.TURNTABLE -> Unit
     }

@@ -1,10 +1,10 @@
 /*
- * The glass rendering itself is the vendored AndroidLiquidGlass backdrop
- * module (github.com/guozhiqiang123/AndroidLiquidGlass, Kyant's fork —
+ * The glass rendering itself is the vendored AndroidGlass backdrop
+ * module (github.com/guozhiqiang123/AndroidGlass, Kyant's fork —
  * Apache-2.0; see backdrop/build.gradle.kts) whose com.kyant.backdrop
  * package owns backdrop recording and material rendering. This file is
  * the integration glue, adapted from EchoMusicApp/Echo-Music's
- * GlassEffectConfig / Modifier.liquidGlass (GPL-3.0), cut down from Echo's
+ * GlassEffectConfig / Modifier.glassChrome (GPL-3.0), cut down from Echo's
  * full per-component/vibrancy-slider config to the single on/off switch
  * BitChord exposes in Settings. It is used by the floating nav bar and,
  * while enabled, the app-wide floating top controls.
@@ -42,7 +42,6 @@ import com.kyant.backdrop.backdrops.emptyBackdrop
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.effects.colorControls
-import com.kyant.backdrop.effects.lens
 import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.shadow.Shadow
 import androidx.compose.ui.unit.dp
@@ -54,90 +53,90 @@ internal val LocalGlassExport = compositionLocalOf<LayerBackdrop?> { null }
 fun isGlassSupported(sdkInt: Int = Build.VERSION.SDK_INT): Boolean = sdkInt >= Build.VERSION_CODES.S
 
 private const val VIBRANCY = 1f
-private val BLUR_RADIUS_DP = LiquidGlassDefaults.TabsBlur.value
-private val LENS_HEIGHT = LiquidGlassDefaults.TabsRefractionHeight.value / LENS_MAX_DP
-private val LENS_AMOUNT = LiquidGlassDefaults.TabsRefractionAmount.value / LENS_MAX_DP
+private val BLUR_RADIUS_DP = GlassDefaults.TabsBlur.value
+private val LENS_HEIGHT = GlassDefaults.TabsRefractionHeight.value / LENS_MAX_DP
+private val LENS_AMOUNT = GlassDefaults.TabsRefractionAmount.value / LENS_MAX_DP
 private const val LENS_MAX_DP = 48f
-private const val SURFACE_OPACITY = LiquidGlassDefaults.TabsContainerAlpha
+private const val SURFACE_OPACITY = GlassDefaults.TabsContainerAlpha
 
-data class LiquidGlassTuning(
-    val intensity: LiquidGlassIntensity = LiquidGlassIntensity.STANDARD,
-    val refractionHeightFraction: Float = LiquidGlassSettingsDefaults.DEFAULT_LIQUID_GLASS_REFRACTION_HEIGHT,
-    val refractionAmountFraction: Float = LiquidGlassSettingsDefaults.DEFAULT_LIQUID_GLASS_REFRACTION_AMOUNT,
-    val blurFraction: Float = LiquidGlassSettingsDefaults.DEFAULT_LIQUID_GLASS_BLUR_RADIUS,
-    val tintFraction: Float = LiquidGlassSettingsDefaults.DEFAULT_LIQUID_GLASS_TINT_OPACITY,
-    val shadowFraction: Float = LiquidGlassSettingsDefaults.DEFAULT_LIQUID_GLASS_SHADOW_DEPTH,
+data class GlassTuning(
+    val intensity: GlassIntensity = GlassIntensity.STANDARD,
+    val refractionHeightFraction: Float = GlassSettingsDefaults.DEFAULT_LIQUID_GLASS_REFRACTION_HEIGHT,
+    val refractionAmountFraction: Float = GlassSettingsDefaults.DEFAULT_LIQUID_GLASS_REFRACTION_AMOUNT,
+    val blurFraction: Float = GlassSettingsDefaults.DEFAULT_LIQUID_GLASS_BLUR_RADIUS,
+    val tintFraction: Float = GlassSettingsDefaults.DEFAULT_LIQUID_GLASS_TINT_OPACITY,
+    val shadowFraction: Float = GlassSettingsDefaults.DEFAULT_LIQUID_GLASS_SHADOW_DEPTH,
     val depth3D: Boolean = true,
     val chromaticAberration: Boolean = true,
     val backdropVibrancy: Boolean = true,
     val adaptiveLuminance: Boolean = true,
-    val cornerRadius: Float = LiquidGlassUpstream.CORNER_RADIUS_DEFAULT,
-    val chromaticAmount: Float = LiquidGlassUpstream.CHROMATIC_AMOUNT_DEFAULT,
-    val clarity: Float = LiquidGlassUpstream.CLARITY_DEFAULT,
-    val saturation: Float = LiquidGlassUpstream.SATURATION_DEFAULT,
-    val refractionWidth: Float = LiquidGlassUpstream.REFRACTION_WIDTH_DEFAULT,
-    val rainbow: Float = LiquidGlassUpstream.RAINBOW_DEFAULT,
-    val rim: Float = LiquidGlassUpstream.RIM_DEFAULT,
-    val quality: Float = LiquidGlassUpstream.QUALITY_DEFAULT,
+    val cornerRadius: Float = GlassUpstream.CORNER_RADIUS_DEFAULT,
+    val chromaticAmount: Float = GlassUpstream.CHROMATIC_AMOUNT_DEFAULT,
+    val clarity: Float = GlassUpstream.CLARITY_DEFAULT,
+    val saturation: Float = GlassUpstream.SATURATION_DEFAULT,
+    val refractionWidth: Float = GlassUpstream.REFRACTION_WIDTH_DEFAULT,
+    val rainbow: Float = GlassUpstream.RAINBOW_DEFAULT,
+    val rim: Float = GlassUpstream.RIM_DEFAULT,
+    val quality: Float = GlassUpstream.QUALITY_DEFAULT,
 ) {
     private val presetRefraction: Float =
         when (intensity) {
-            LiquidGlassIntensity.SUBTLE -> 0.55f
-            LiquidGlassIntensity.STANDARD -> 1f
-            LiquidGlassIntensity.VIVID -> 1.45f
+            GlassIntensity.SUBTLE -> 0.55f
+            GlassIntensity.STANDARD -> 1f
+            GlassIntensity.VIVID -> 1.45f
         }
 
     private val presetBlur: Float =
         when (intensity) {
-            LiquidGlassIntensity.SUBTLE -> 0.70f
-            LiquidGlassIntensity.STANDARD -> 1f
-            LiquidGlassIntensity.VIVID -> 1.30f
+            GlassIntensity.SUBTLE -> 0.70f
+            GlassIntensity.STANDARD -> 1f
+            GlassIntensity.VIVID -> 1.30f
         }
 
     val refractionHeightFactor: Float =
-        (refractionHeightFraction / LiquidGlassSettingsDefaults.DEFAULT_LIQUID_GLASS_REFRACTION_HEIGHT) * presetRefraction
+        (refractionHeightFraction / GlassSettingsDefaults.DEFAULT_LIQUID_GLASS_REFRACTION_HEIGHT) * presetRefraction
 
     val refractionAmountFactor: Float =
-        (refractionAmountFraction / LiquidGlassSettingsDefaults.DEFAULT_LIQUID_GLASS_REFRACTION_AMOUNT) * presetRefraction
+        (refractionAmountFraction / GlassSettingsDefaults.DEFAULT_LIQUID_GLASS_REFRACTION_AMOUNT) * presetRefraction
 
-    val blurFactor: Float = (blurFraction / LiquidGlassSettingsDefaults.DEFAULT_LIQUID_GLASS_BLUR_RADIUS) * presetBlur
+    val blurFactor: Float = (blurFraction / GlassSettingsDefaults.DEFAULT_LIQUID_GLASS_BLUR_RADIUS) * presetBlur
 
-    val tintFactor: Float = tintFraction / LiquidGlassSettingsDefaults.DEFAULT_LIQUID_GLASS_TINT_OPACITY
+    val tintFactor: Float = tintFraction / GlassSettingsDefaults.DEFAULT_LIQUID_GLASS_TINT_OPACITY
 
-    val shadowFactor: Float = shadowFraction / LiquidGlassSettingsDefaults.DEFAULT_LIQUID_GLASS_SHADOW_DEPTH
+    val shadowFactor: Float = shadowFraction / GlassSettingsDefaults.DEFAULT_LIQUID_GLASS_SHADOW_DEPTH
 
     val vibrancyFactor: Float = if (backdropVibrancy) 1f else 0f
 
     val adaptiveLuminanceFactor: Float = if (adaptiveLuminance) 1f else 0.44f
 
-    val cornerFactor: Float = LiquidGlassUpstream.cornerFactor(cornerRadius)
-    val clarityBlurFactor: Float = LiquidGlassUpstream.clarityBlurFactor(clarity)
-    val clarityTintFactor: Float = LiquidGlassUpstream.clarityTintFactor(clarity)
-    val qualityFactor: Float = LiquidGlassUpstream.clarityResolutionFactor(clarity) * quality
-    val refractionWidthFactor: Float = LiquidGlassUpstream.refractionWidthFactor(refractionWidth)
-    val dispersionStrength: Float = LiquidGlassUpstream.dispersionStrength(chromaticAmount, rainbow)
+    val cornerFactor: Float = GlassUpstream.cornerFactor(cornerRadius)
+    val clarityBlurFactor: Float = GlassUpstream.clarityBlurFactor(clarity)
+    val clarityTintFactor: Float = GlassUpstream.clarityTintFactor(clarity)
+    val qualityFactor: Float = GlassUpstream.clarityResolutionFactor(clarity) * quality
+    val refractionWidthFactor: Float = GlassUpstream.refractionWidthFactor(refractionWidth)
+    val dispersionStrength: Float = GlassUpstream.dispersionStrength(chromaticAmount, rainbow)
 }
 
 @Composable
-internal fun rememberLiquidGlassTuning(): LiquidGlassTuning {
-    val intensity = LocalLiquidGlass.current.tuning.intensity
-    val refractionHeight = LocalLiquidGlass.current.tuning.refractionHeightFraction
-    val refractionAmount = LocalLiquidGlass.current.tuning.refractionAmountFraction
-    val blurRadius = LocalLiquidGlass.current.tuning.blurFraction
-    val tintOpacity = LocalLiquidGlass.current.tuning.tintFraction
-    val shadowDepth = LocalLiquidGlass.current.tuning.shadowFraction
-    val depth3D = LocalLiquidGlass.current.tuning.depth3D
-    val chromaticAberration = LocalLiquidGlass.current.tuning.chromaticAberration
-    val backdropVibrancy = LocalLiquidGlass.current.tuning.backdropVibrancy
-    val adaptiveLuminance = LocalLiquidGlass.current.tuning.adaptiveLuminance
-    val cornerRadius = LocalLiquidGlass.current.tuning.cornerRadius
-    val chromaticAmount = LocalLiquidGlass.current.tuning.chromaticAmount
-    val clarity = LocalLiquidGlass.current.tuning.clarity
-    val saturation = LocalLiquidGlass.current.tuning.saturation
-    val refractionWidth = LocalLiquidGlass.current.tuning.refractionWidth
-    val rainbow = LocalLiquidGlass.current.tuning.rainbow
-    val rim = LocalLiquidGlass.current.tuning.rim
-    val quality = LocalLiquidGlass.current.tuning.quality
+internal fun rememberGlassTuning(): GlassTuning {
+    val intensity = LocalGlass.current.tuning.intensity
+    val refractionHeight = LocalGlass.current.tuning.refractionHeightFraction
+    val refractionAmount = LocalGlass.current.tuning.refractionAmountFraction
+    val blurRadius = LocalGlass.current.tuning.blurFraction
+    val tintOpacity = LocalGlass.current.tuning.tintFraction
+    val shadowDepth = LocalGlass.current.tuning.shadowFraction
+    val depth3D = LocalGlass.current.tuning.depth3D
+    val chromaticAberration = LocalGlass.current.tuning.chromaticAberration
+    val backdropVibrancy = LocalGlass.current.tuning.backdropVibrancy
+    val adaptiveLuminance = LocalGlass.current.tuning.adaptiveLuminance
+    val cornerRadius = LocalGlass.current.tuning.cornerRadius
+    val chromaticAmount = LocalGlass.current.tuning.chromaticAmount
+    val clarity = LocalGlass.current.tuning.clarity
+    val saturation = LocalGlass.current.tuning.saturation
+    val refractionWidth = LocalGlass.current.tuning.refractionWidth
+    val rainbow = LocalGlass.current.tuning.rainbow
+    val rim = LocalGlass.current.tuning.rim
+    val quality = LocalGlass.current.tuning.quality
     return remember(
         intensity,
         refractionHeight,
@@ -158,7 +157,7 @@ internal fun rememberLiquidGlassTuning(): LiquidGlassTuning {
         rim,
         quality,
     ) {
-        LiquidGlassTuning(
+        GlassTuning(
             intensity = intensity,
             refractionHeightFraction = refractionHeight,
             refractionAmountFraction = refractionAmount,
@@ -187,6 +186,7 @@ private const val FROST_BLUR_RADIUS_DP = 16f
 private const val FROST_RESOLUTION_SCALE = 0.25f
 
 internal val GLASS_EDGE_WIDTH = 0.5.dp
+private const val FROSTED_TINT_ALPHA = 0.11f
 internal val GLASS_EDGE_COLOR = Color.White.copy(alpha = 0.10f)
 
 @Composable
@@ -212,11 +212,11 @@ private fun Modifier.glassRim(shape: Shape): Modifier = drawBackdrop(
 )
 
 @Composable
-fun Modifier.lightweightLiquidGlass(
+fun Modifier.lightweightGlass(
     shape: CornerBasedShape,
     fallbackColor: Color,
 ): Modifier {
-    val liquid = LocalLiquidGlass.current
+    val liquid = LocalGlass.current
     val useGlass = (liquid.enabled || liquid.acrylic) && isGlassSupported()
     val glassTint = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
         Color(0xFFFAFAFA)
@@ -236,8 +236,8 @@ fun Modifier.lightweightLiquidGlass(
 }
 
 @Composable
-fun Modifier.liquidGlassRim(shape: CornerBasedShape): Modifier {
-    val liquid = LocalLiquidGlass.current
+fun Modifier.glassChromeRim(shape: CornerBasedShape): Modifier {
+    val liquid = LocalGlass.current
     if (!liquid.enabled && !liquid.acrylic) return this
     if (!isGlassSupported()) return this
     // under acrylic the white rim highlight is what drew the bright border around
@@ -247,26 +247,26 @@ fun Modifier.liquidGlassRim(shape: CornerBasedShape): Modifier {
 }
 
 @Composable
-fun Modifier.liquidGlass(
+fun Modifier.glassChrome(
     shape: CornerBasedShape,
 
     surfaceTint: Color? = null,
 ): Modifier {
     if (!isGlassSupported()) return this
-    val reduceDynamicBlur = LocalLiquidGlass.current.reduceBlur
+    val reduceDynamicBlur = LocalGlass.current.reduceBlur
     if (reduceDynamicBlur) {
         return background(MaterialTheme.colorScheme.surface, shape)
             .border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, shape)
     }
-    val glassPerformance = LocalLiquidGlass.current.performance
-    val tuning = rememberLiquidGlassTuning()
+    val glassPerformance = LocalGlass.current.performance
+    val tuning = rememberGlassTuning()
     val backdrop = LocalAppBackdrop.current
     val exportedBackdrop = LocalGlassExport.current
     val density = LocalDensity.current
     val resolutionScale = ((if (glassPerformance) FROST_RESOLUTION_SCALE else GLASS_RESOLUTION_SCALE) * tuning.qualityFactor).coerceIn(0.1f, 1f)
-    val acrylic = LocalLiquidGlass.current.acrylic
+    val acrylic = LocalGlass.current.acrylic
     val blurRadiusDp = if (acrylic) {
-        ACRYLIC_BLUR_DP
+        ACRYLIC_BLUR_DP * tuning.blurFactor
     } else {
         (if (glassPerformance) FROST_BLUR_RADIUS_DP else BLUR_RADIUS_DP) * tuning.blurFactor * tuning.clarityBlurFactor
     }
@@ -278,7 +278,7 @@ fun Modifier.liquidGlass(
     }
     val surfaceTintColor = surfaceTint
         ?: themeTint.copy(alpha = (SURFACE_OPACITY * tuning.tintFactor * tuning.clarityTintFactor * tuning.adaptiveLuminanceFactor).coerceIn(0f, 1f))
-    val acrylicTint = MaterialTheme.colorScheme.surface.copy(alpha = ACRYLIC_TINT_ALPHA)
+    val acrylicTint = MaterialTheme.colorScheme.surface.copy(alpha = (ACRYLIC_TINT_ALPHA * tuning.tintFactor).coerceIn(0.3f, 0.95f))
     val glassShape = remember(shape, tuning.cornerFactor) { scaledCorners(shape, tuning.cornerFactor) }
     // the surface's luminance decides the lens and veil weights; read here in the
     // composable, the draw lambdas below are not composable scopes
@@ -297,23 +297,6 @@ fun Modifier.liquidGlass(
                 colorControls(saturation = (1f + 0.5f * VIBRANCY * tuning.vibrancyFactor) * tuning.saturation)
             }
             blur(blurPx)
-            if (!glassPerformance && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                // ArchiveTune's lens: the refraction scales with the surface itself, so
-                // every glass shape gets a visible edge instead of the near-invisible fixed
-                // 12-pixel bend that left sora's glass looking flat
-                val lensScale = if (dark) 1f else 0.5f
-                val lensAmountScale = if (dark) 1f else 0.6f
-                lens(
-                    refractionHeight = minOf(
-                        28.dp.toPx() * lensScale * tuning.refractionHeightFactor * tuning.refractionWidthFactor,
-                        size.minDimension / 2f,
-                    ),
-                    refractionAmount = size.minDimension * (tuning.refractionAmountFactor / 3.2f) * lensAmountScale,
-                    depthEffect = tuning.depth3D,
-                    chromaticAberration = tuning.chromaticAberration,
-                    chromaticStrength = tuning.dispersionStrength,
-                )
-            }
         },
         highlight = highlightSpec?.let { spec -> { spec } },
         shadow = { Shadow.Default.copy(radius = Shadow.Default.radius * tuning.shadowFactor) },
@@ -323,20 +306,12 @@ fun Modifier.liquidGlass(
                 drawRect(color = acrylicTint, size = size)
                 drawRect(brush = acrylicGrainBrush(), size = size, alpha = ACRYLIC_NOISE)
             } else {
-                // ArchiveTune's surface pass: a darkening veil whose weight follows the
-                // backdrop's own luminance, instead of the old fixed #121212 at 40% that
-                // read as either bland or outright invisible on bright art
-                val base = if (tuning.adaptiveLuminance) 0.27f else 0.12f
-                drawRect(
-                    color = (if (dark) Color(0xFF0A0A0C) else Color(0xFFFAFAFA))
-                        .copy(alpha = (base * tuning.tintFactor * tuning.clarityTintFactor).coerceIn(0.04f, 1f)),
-                    size = size,
-                )
+                drawRect(color = Color.White.copy(alpha = (FROSTED_TINT_ALPHA * tuning.tintFactor * tuning.clarityTintFactor).coerceIn(0.04f, 0.3f)), size = size)
             }
         },
         exportedBackdrop = exportedBackdrop,
         samplingScale = { _, _ -> resolutionScale },
-    )
+    ).then(if (acrylic) Modifier else Modifier.border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, glassShape))
 }
 
 fun Modifier.glassGlowOverlay(
@@ -398,9 +373,9 @@ private val GlowSheenEnd = Color.White.copy(alpha = 0.05f)
 private val GlowBottomEnd = Color.White.copy(alpha = 0.14f)
 
 @Composable
-fun Modifier.liquidGlassSurface(shape: CornerBasedShape): Modifier = liquidGlass(shape).liquidGlassRim(shape)
+fun Modifier.glassChromeSurface(shape: CornerBasedShape): Modifier = glassChrome(shape).glassChromeRim(shape)
 
-internal object LiquidGlassSettingsDefaults {
+internal object GlassSettingsDefaults {
     const val DEFAULT_LIQUID_GLASS_REFRACTION_HEIGHT = 0.30f
     const val DEFAULT_LIQUID_GLASS_REFRACTION_AMOUNT = 0.75f
     const val DEFAULT_LIQUID_GLASS_BLUR_RADIUS = 0.65f

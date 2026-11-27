@@ -596,9 +596,9 @@
     <string name="work_out_genres_off_desc">The stats genre chart keeps to iTunes\' own answers while this is off</string>
     <string name="debug_crash_now">Crash now</string>
     <string name="debug_crash_now_desc">Debug builds only: throws on the main thread so a crash log is written, then saved to Download/Mochy on the next launch</string>
-    <string name="customise_liquid_glass">Liquid glass</string>
+    <string name="customise_liquid_glass">Blur</string>
     <string name="customise_acrylic_on">Acrylic on</string>
-    <string name="customise_liquid_glass_desc">The app\'s own glass over every page, with acrylic blur where the device can\'t draw it</string>
+    <string name="customise_liquid_glass_desc">Acrylic or frosted blur behind the bars, the mini player and the pills</string>
     <string name="crash_log_saved_one">Crash log saved to %1$s</string>
     <string name="crash_log_saved_many">%1$d crash logs saved to %2$s</string>
     <string name="muzo_friends_title">Friends</string>
@@ -739,4 +739,15 @@
     <string name="navigation_bar_listen_together">Listen Together tab</string>
     <string name="navigation_bar_listen_together_desc">Show Listen Together in the navigation bar</string>
 
+    <string name="sora_icon_shape">Icon shape</string>
+    <string name="sora_follow_corners">Following corners</string>
+    <string name="sora_shape_circle">Circle</string>
+    <string name="sora_shape_squircle">Squircle</string>
+    <string name="sora_shape_rounded">Rounded square</string>
+    <string name="sora_tile_icon_colour">All tile icons</string>
+    <string name="sora_follow_accent">Following theme accent</string>
+    <string name="sora_colour_white">White</string>
+    <string name="sora_colour_grey">Grey</string>
+    <string name="sora_colour_coral">Coral</string>
+    <string name="sora_avatar_shape">Avatar shape</string>
 </resources>

@@ -35,6 +35,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -81,7 +83,7 @@ import com.mochyy.mochymusic.ui.motion.onHeld
 import com.mochyy.mochymusic.ui.screens.settings.layout.SearchBarPlace
 import com.mochyy.mochymusic.ui.screens.muzo.MuzoAvatar
 import com.mochyy.mochymusic.ui.screens.muzo.MuzoColors
-import com.mochyy.mochymusic.ui.component.liquid.lightweightLiquidGlass
+import com.mochyy.mochymusic.ui.component.liquid.lightweightGlass
 import com.mochyy.mochymusic.muzo.MuzoSession
 import com.mochyy.mochymusic.muzo.muzoCachedUser
 import com.mochyy.mochymusic.ui.screens.profile.ProfilePopup
@@ -400,6 +402,18 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
     // Same latch-and-settle collapse as Library/Search: crossing the threshold always finishes
     // the morph, even after the user stops scrolling mid-gesture.
     val collapseProgress by rememberScrollCollapseProgress(scrollState)
+    var bottomSearchCompact by remember { mutableStateOf(false) }
+    LaunchedEffect(scrollState) {
+        var last = scrollState.value
+        snapshotFlow { scrollState.value }.collect { now ->
+            when {
+                now <= 0 -> bottomSearchCompact = false
+                now - last > 12 -> bottomSearchCompact = true
+                last - now > 12 -> bottomSearchCompact = false
+            }
+            last = now
+        }
+    }
 
     // Animated fade for content when search bar is tapped
     val contentAlpha by animateFloatAsState(
@@ -535,7 +549,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                                 .padding(horizontal = 20.dp)
                                 .then(
                                     if (pageStyle.glassBehindBottomBar) {
-                                        Modifier.lightweightLiquidGlass(RoundedCornerShape(28.dp), MuzoColors.Field)
+                                        Modifier.lightweightGlass(RoundedCornerShape(28.dp), MuzoColors.Field)
                                     } else {
                                         Modifier.background(MuzoColors.Field, RoundedCornerShape(28.dp))
                                     },
@@ -617,7 +631,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
         com.mochyy.mochymusic.ui.screens.settings.sora.SoraEditorBar(
             visible = editing,
             onDiscard = { draft = null; editing = false },
-            onReset = { draft = savedLayout.reset(com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.tiles) },
+            onReset = { draft = savedLayout },
             onDone = { draft?.let(saveLayout); draft = null; editing = false },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -627,11 +641,20 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
         // the page-style's search bar, at the bottom: the same field, floating over the
         // content above the player's bars, frosted when the layout asked for glass there
         if (pageStyle.searchBar == SearchBarPlace.Bottom && !editing) {
+            val compact = bottomSearchCompact && !isSearching
+            val barWidth by androidx.compose.animation.core.animateFloatAsState(
+                if (compact) 0f else 1f,
+                com.mochyy.mochymusic.ui.motion.SoraMotion.move(),
+                label = "bottom-search-width",
+            )
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
                     .padding(horizontal = 16.dp)
+                    .fillMaxWidth()
+                    .wrapContentWidth(Alignment.End)
+                    .fillMaxWidth(0.14f + 0.86f * barWidth)
+                    .heightIn(min = 44.dp)
                     .padding(
                         bottom = com.mochyy.mochymusic.LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding() + 12.dp,
                     ),
@@ -647,7 +670,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         .fillMaxWidth()
                         .then(
                             if (pageStyle.glassBehindBottomBar) {
-                                Modifier.lightweightLiquidGlass(RoundedCornerShape(28.dp), MuzoColors.Field)
+                                Modifier.lightweightGlass(RoundedCornerShape(28.dp), MuzoColors.Field)
                             } else {
                                 Modifier.background(MuzoColors.Field, RoundedCornerShape(28.dp))
                             },
@@ -691,6 +714,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         translationY = -(1f - collapseProgress) * lift
                     },
                     imageUrl = profilePicUri.ifBlank { null },
+                    shape = with(com.mochyy.mochymusic.ui.screens.settings.sora.ShapeChoiceShapes) { pageStyle.avatarShape.toShape() },
                     onClick = {
                         // back to the profile page these were opened from, not a second copy of it on top
                         if (!navController.popBackStack("settings", inclusive = false)) navController.navigateToTab("settings")
@@ -700,6 +724,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
         ) {
             if (searchBarTop) {
                 SearchField(
+                    height = com.mochyy.mochymusic.ui.screens.search.SearchFieldHeight + (40.dp - com.mochyy.mochymusic.ui.screens.search.SearchFieldHeight) * collapseProgress,
                     value = query,
                     onValueChange = { query = it },
                     onSearch = {},
@@ -740,7 +765,7 @@ private fun SettingsAccountCard(
             .padding(horizontal = 20.dp)
             .heightIn(min = 72.dp)
             .clip(RoundedCornerShape(24.dp))
-            .lightweightLiquidGlass(RoundedCornerShape(24.dp), MuzoColors.Field)
+            .lightweightGlass(RoundedCornerShape(24.dp), MuzoColors.Field)
             .clickable {
                 // opens the liquid-glass profile popup with the same account
                 ProfilePopup.open()

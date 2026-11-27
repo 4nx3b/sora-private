@@ -221,7 +221,7 @@ fun PlayerProgressSlider(
     )
     val timeColor = remember(expand) { ColorProducer { Color.White.copy(alpha = TimeRestAlpha + (1f - TimeRestAlpha) * expand.value) } }
 
-    val glass = com.mochyy.mochymusic.ui.component.liquid.LocalLiquidGlass.current
+    val glass = com.mochyy.mochymusic.ui.component.liquid.LocalGlass.current
     val glassSlider = glass.surface(glass.sliders)
     Row(
         modifier = modifier
@@ -229,7 +229,7 @@ fun PlayerProgressSlider(
             .height(if (glassSlider) 40.dp else 28.dp)
     ) {
         if (glassSlider) {
-            com.mochyy.mochymusic.ui.component.liquid.LiquidGlassSlider(
+            com.mochyy.mochymusic.ui.component.liquid.GlassSlider(
                 value = sliderState.value,
                 onValueChange = { sliderState.onValueChange?.invoke(it) },
                 valueRange = 0f..rangeEnd.coerceAtLeast(1f),

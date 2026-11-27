@@ -109,9 +109,9 @@ class App : Application(), SingletonImageLoader.Factory {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             applicationScope.launch(Dispatchers.Default) {
                 val prefs = dataStore.data.first()
-                val glassSurface = listOf(LiquidGlassNavBarKey, LiquidGlassMiniPlayerKey, LiquidGlassSlidersKey, LiquidGlassTogglesKey)
+                val glassSurface = listOf(GlassNavBarKey, GlassMiniPlayerKey, GlassSlidersKey, GlassTogglesKey)
                     .any { prefs[it] == true }
-                if (prefs[LiquidGlassEnabledKey] == true && glassSurface) com.kyant.backdrop.prewarmBackdropShaders()
+                if (prefs[GlassEnabledKey] == true && glassSurface) com.kyant.backdrop.prewarmBackdropShaders()
             }
         }
         // tokens saved before the vault existed are sealed on the first start after the update

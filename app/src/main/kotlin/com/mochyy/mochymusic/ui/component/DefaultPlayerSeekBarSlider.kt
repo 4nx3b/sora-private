@@ -14,8 +14,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.mochyy.mochymusic.ui.component.liquid.LiquidGlassSlider
-import com.mochyy.mochymusic.ui.component.liquid.LocalLiquidGlass
+import com.mochyy.mochymusic.ui.component.liquid.GlassSlider
+import com.mochyy.mochymusic.ui.component.liquid.LocalGlass
 import kotlin.math.roundToInt
 
 /** A settings slider that uses the player's default rounded seek-bar treatment. */
@@ -29,9 +29,9 @@ fun DefaultPlayerSeekBarSlider(
     enabled: Boolean = true,
 ) {
     // the liquid glass sliders switch, when it is on, is the look of every slider in the app
-    val glass = LocalLiquidGlass.current
+    val glass = LocalGlass.current
     if (glass.surface(glass.sliders)) {
-        LiquidGlassSlider(
+        GlassSlider(
             value = value,
             onValueChange = { raw ->
                 onValueChange(if (steps > 0) snapToSteps(raw, valueRange, steps) else raw)

@@ -640,8 +640,8 @@ class MainActivity : ComponentActivity() {
                     .background(if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface)
             ) {
                 val glassState = remember { GlassState().also { rootGlassState = it } }
-                val liquidGlass = com.mochyy.mochymusic.ui.component.liquid.rememberLiquidGlassConfig()
-                val recordsBackdrop = androidx.compose.runtime.rememberUpdatedState(liquidGlass.anySurface)
+                val glassChrome = com.mochyy.mochymusic.ui.component.liquid.rememberGlassConfig()
+                val recordsBackdrop = androidx.compose.runtime.rememberUpdatedState(glassChrome.anySurface)
                 val appBackdrop = com.kyant.backdrop.backdrops.rememberLayerBackdrop(
                     onDraw = remember { { if (recordsBackdrop.value) drawContent() } },
                 )
@@ -945,7 +945,7 @@ class MainActivity : ComponentActivity() {
 
                     LocalPlayerConnection provides playerConnection,
                     LocalGlassState provides glassState,
-                    com.mochyy.mochymusic.ui.component.liquid.LocalLiquidGlass provides liquidGlass,
+                    com.mochyy.mochymusic.ui.component.liquid.LocalGlass provides glassChrome,
                     com.mochyy.mochymusic.ui.component.liquid.LocalAppBackdrop provides appBackdrop,
                     LocalHideAppChrome provides hideAppChrome,
                     LocalDetailAccentColor provides detailAccentColor,
@@ -1258,6 +1258,7 @@ class MainActivity : ComponentActivity() {
                                             .windowInsetsPadding(WindowInsets.stableSystemBars.only(WindowInsetsSides.Horizontal))
                                             .glassRoot(glassState, isActive = { true })
                                             .layerBackdrop(appBackdrop)
+                                            .then(com.mochyy.mochymusic.ui.screens.profile.profilePopupBackdropBlur())
                                     ) {
                                     if (settingsPane) {
                                         com.mochyy.mochymusic.ui.screens.settings.SettingsListPane(

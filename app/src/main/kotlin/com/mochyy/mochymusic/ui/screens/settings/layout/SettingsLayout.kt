@@ -20,6 +20,9 @@ enum class IconPosition { Above, Start, End }
 enum class ChevronStyle { Plain, Circle, Hidden }
 
 @Serializable
+enum class ShapeChoice { Circle, Squircle, Rounded }
+
+@Serializable
 enum class Corners { Soft, Rounded, Pill }
 
 @Serializable
@@ -40,6 +43,9 @@ data class PageStyle(
     val chevron: ChevronStyle = ChevronStyle.Plain,
     val corners: Corners = Corners.Rounded,
     val dividers: Dividers = Dividers.Inset,
+    val avatarShape: ShapeChoice = ShapeChoice.Circle,
+    val tileIconColor: Long? = null,
+    val iconShape: ShapeChoice? = null,
 )
 
 @Serializable

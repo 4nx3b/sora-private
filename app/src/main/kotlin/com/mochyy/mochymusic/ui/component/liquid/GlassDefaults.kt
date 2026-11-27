@@ -20,7 +20,7 @@ package com.mochyy.mochymusic.ui.component.liquid
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-object LiquidGlassDefaults {
+object GlassDefaults {
     val ButtonBlur = 2.dp
     val ButtonRefractionHeight = 12.dp
     val ButtonRefractionAmount = 24.dp

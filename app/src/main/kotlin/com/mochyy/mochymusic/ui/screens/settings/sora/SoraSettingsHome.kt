@@ -64,7 +64,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.SettingsLayoutKey
-import com.mochyy.mochymusic.ui.component.liquid.lightweightLiquidGlass
+import com.mochyy.mochymusic.ui.component.liquid.lightweightGlass
 import com.mochyy.mochymusic.ui.motion.SoraMotion
 import com.mochyy.mochymusic.ui.motion.pressDepth
 import com.mochyy.mochymusic.ui.screens.muzo.MuzoColors
@@ -83,6 +83,9 @@ import com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog
 import com.mochyy.mochymusic.ui.screens.settings.layout.SettingsItem
 import com.mochyy.mochymusic.ui.screens.settings.layout.SettingsLayout
 import com.mochyy.mochymusic.ui.screens.settings.layout.TileIcons
+import com.mochyy.mochymusic.ui.screens.settings.layout.DividerLine
+import com.mochyy.mochymusic.ui.screens.settings.layout.SettingsRenderSpec
+import com.mochyy.mochymusic.ui.screens.settings.layout.ShapeChoice
 import com.mochyy.mochymusic.ui.screens.settings.previews.AppBehaviourCategoryPreview
 import com.mochyy.mochymusic.ui.screens.settings.previews.AudioLabCategoryPreview
 import com.mochyy.mochymusic.ui.screens.settings.previews.CustomisationCategoryPreview
@@ -117,6 +120,14 @@ private fun Corners.shape(): Shape = when (this) {
     Corners.Pill -> RoundedCornerShape(percent = 50)
 }
 
+internal fun ShapeChoice.shape(): Shape = when (this) {
+    ShapeChoice.Circle -> CircleShape
+    ShapeChoice.Squircle -> RoundedCornerShape(percent = 30)
+    ShapeChoice.Rounded -> RoundedCornerShape(10.dp)
+}
+
+private fun PageStyle.iconShapeOrCorners(): Shape = iconShape?.shape() ?: corners.artShape()
+
 private fun Corners.artShape(): Shape = when (this) {
     Corners.Soft -> RoundedCornerShape(10.dp)
     Corners.Rounded -> RoundedCornerShape(14.dp)
@@ -141,6 +152,7 @@ internal fun SoraSettingsHome(
     saved: SettingsLayout,
     modifier: Modifier = Modifier,
 ) {
+    val sHaptics = com.mochyy.mochymusic.ui.component.rememberSettingsHaptics()
     val layout = draft ?: saved
     val style = layout.style
     Column(
@@ -160,7 +172,7 @@ internal fun SoraSettingsHome(
             selected = selected,
             editing = editing,
             open = open,
-            onLongPress = { if (!editing) onEditingChange(true) },
+            onLongPress = { if (!editing) { sHaptics.longPress(); onEditingChange(true) } },
             onChange = onDraftChange,
         )
 
@@ -182,13 +194,24 @@ private fun TileList(
     onLongPress: () -> Unit,
     onChange: (SettingsLayout) -> Unit,
 ) {
+    val sHaptics = com.mochyy.mochymusic.ui.component.rememberSettingsHaptics()
     val style = layout.style
     val haptics = LocalHapticFeedback.current
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val halves = (maxWidth - TileGap) / 2 >= MinHalfTile
         val rows = remember(layout.items, halves, editing) { tileRows(layout.items, halves, editing) }
-        Column(verticalArrangement = Arrangement.spacedBy(if (style.dividers == Dividers.Gap || style.dividers == Dividers.SplitCards) TileGap else 4.dp)) {
-            rows.forEach { row ->
+        val render = remember(style) { SettingsRenderSpec.from(style) }
+        Column(verticalArrangement = Arrangement.spacedBy(render.rowGapDp.dp)) {
+            rows.forEachIndexed { rowIndex, row ->
+                if (rowIndex > 0 && render.dividerLine != DividerLine.None) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(start = if (render.dividerLine == DividerLine.Inset) 88.dp else 0.dp, top = 2.dp, bottom = 2.dp)
+                            .height(1.dp)
+                            .background(MuzoColors.Divider),
+                    )
+                }
                 androidx.compose.runtime.key(row.key) {
                     var dragY by remember { mutableFloatStateOf(0f) }
                     val latest by androidx.compose.runtime.rememberUpdatedState(layout)
@@ -225,6 +248,7 @@ private fun TileList(
                                         }
                                         val to = from + step
                                         if (step != 0 && from >= 0 && to in items.indices) {
+                                            sHaptics.tick()
                                             onChange(latest.move(from, to))
                                             dragY -= step * rowHeight
                                         }
@@ -250,7 +274,7 @@ private fun TileList(
                                         editing = editing,
                                         onClick = { if (!editing) open(spec.route) },
                                         onLongPress = onLongPress,
-                                        onResize = { onChange(layout.resize(item.id, if (item.span == 1) 2 else 1)) },
+                                        onResize = { sHaptics.tick(); onChange(layout.resize(item.id, if (item.span == 1) 2 else 1)) },
                                         onHide = { onChange(layout.toggleHidden(item.id)) },
                                         modifier = Modifier.weight(1f),
                                     )
@@ -303,7 +327,7 @@ private fun SettingsTile(
     modifier: Modifier = Modifier,
 ) {
     val shape = style.corners.shape()
-    val accent = androidx.compose.material3.MaterialTheme.colorScheme.primary
+    val accent = style.tileIconColor?.let { androidx.compose.ui.graphics.Color(it) } ?: androidx.compose.material3.MaterialTheme.colorScheme.primary
     val fill by animateColorAsState(
         when {
             selected -> MuzoColors.Raised
@@ -411,9 +435,9 @@ private fun TileArtSquare(spec: SettingsTileSpec, style: PageStyle, half: Boolea
     Box(
         modifier = Modifier
             .size(size)
-            .clip(style.corners.artShape())
+            .clip(style.iconShapeOrCorners())
             .background(if (washed) accent.copy(alpha = 0.24f) else MuzoColors.Raised)
-            .then(if (washed) Modifier.border(1.dp, accent.copy(alpha = 0.5f), style.corners.artShape()) else Modifier),
+            .then(if (washed) Modifier.border(1.dp, accent.copy(alpha = 0.5f), style.iconShapeOrCorners()) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
         Box(
@@ -432,7 +456,7 @@ private fun TileArtSquare(spec: SettingsTileSpec, style: PageStyle, half: Boolea
 @Composable
 private fun TileArtBanner(spec: SettingsTileSpec, style: PageStyle, height: Dp, accent: Color) {
     val washed = style.icons == TileIcons.Accent
-    val artShape = style.corners.artShape()
+    val artShape = style.iconShapeOrCorners()
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -557,6 +581,13 @@ private fun PageStyleCard(layout: SettingsLayout, onChange: (SettingsLayout) -> 
         }
         ToggleRow(R.string.sora_show_title, style.showTitle) { set(style.copy(showTitle = it)) }
         ToggleRow(R.string.sora_show_avatar, style.showAvatar) { set(style.copy(showAvatar = it)) }
+        if (style.showAvatar) ChipGroup(R.string.sora_avatar_shape, ShapeChoice.entries, style.avatarShape, {
+            when (it) {
+                ShapeChoice.Circle -> R.string.sora_shape_circle
+                ShapeChoice.Squircle -> R.string.sora_shape_squircle
+                ShapeChoice.Rounded -> R.string.sora_shape_rounded
+            }
+        }) { set(style.copy(avatarShape = it)) }
         ToggleRow(R.string.sora_show_greeting, style.showGreeting) { set(style.copy(showGreeting = it)) }
 
         Text(stringResource(R.string.sora_tiles), color = MuzoColors.Text, fontSize = 17.sp, fontWeight = FontWeight.Medium)
@@ -575,6 +606,22 @@ private fun PageStyleCard(layout: SettingsLayout, onChange: (SettingsLayout) -> 
                 IconPosition.End -> R.string.sora_icon_end
             }
         }) { set(style.copy(iconPosition = it)) }
+        ChipGroup(R.string.sora_icon_shape, listOf<ShapeChoice?>(null) + ShapeChoice.entries, style.iconShape, {
+            when (it) {
+                null -> R.string.sora_follow_corners
+                ShapeChoice.Circle -> R.string.sora_shape_circle
+                ShapeChoice.Squircle -> R.string.sora_shape_squircle
+                ShapeChoice.Rounded -> R.string.sora_shape_rounded
+            }
+        }) { set(style.copy(iconShape = it)) }
+        ChipGroup(R.string.sora_tile_icon_colour, TileIconColours, style.tileIconColor, {
+            when (it) {
+                null -> R.string.sora_follow_accent
+                TileIconWhite -> R.string.sora_colour_white
+                TileIconGrey -> R.string.sora_colour_grey
+                else -> R.string.sora_colour_coral
+            }
+        }) { set(style.copy(tileIconColor = it)) }
         ChipGroup(R.string.sora_chevron, ChevronStyle.entries, style.chevron, {
             when (it) {
                 ChevronStyle.Plain -> R.string.sora_plain
@@ -609,6 +656,11 @@ private fun PageStyleCard(layout: SettingsLayout, onChange: (SettingsLayout) -> 
     }
 }
 
+private const val TileIconWhite = 0xFFFFFFFFL
+private const val TileIconGrey = 0xFFA1A1A6L
+private const val TileIconCoral = 0xFFFF8A80L
+private val TileIconColours = listOf<Long?>(null, TileIconWhite, TileIconGrey, TileIconCoral)
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun <T> ChipGroup(label: Int?, options: List<T>, selected: T, labelOf: (T) -> Int, onSelect: (T) -> Unit) {
@@ -622,6 +674,7 @@ private fun <T> ChipGroup(label: Int?, options: List<T>, selected: T, labelOf: (
 
 @Composable
 internal fun SoraChip(text: String, selected: Boolean, onClick: () -> Unit) {
+    val sHaptics = com.mochyy.mochymusic.ui.component.rememberSettingsHaptics()
     val fill by animateColorAsState(if (selected) MuzoColors.Raised else Color.Transparent, SoraMotion.fade(), label = "chip-fill")
     val edge by animateColorAsState(if (selected) MuzoColors.Raised else MuzoColors.Selected, SoraMotion.fade(), label = "chip-edge")
     Row(
@@ -631,7 +684,7 @@ internal fun SoraChip(text: String, selected: Boolean, onClick: () -> Unit) {
             .clip(RoundedCornerShape(14.dp))
             .background(fill)
             .border(1.dp, edge, RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
+            .clickable { sHaptics.tick(); onClick() }
             .animateContentSize(SoraMotion.move())
             .padding(horizontal = 18.dp),
     ) {
@@ -685,6 +738,7 @@ internal fun SoraEditorBar(
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val sHaptics = com.mochyy.mochymusic.ui.component.rememberSettingsHaptics()
     AnimatedVisibility(
         visible = visible,
         enter = scaleIn(SoraMotion.move(), initialScale = 0.92f) + fadeIn(SoraMotion.fade()),
@@ -698,11 +752,11 @@ internal fun SoraEditorBar(
                 .widthIn(max = MuzoMaxWidth)
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
-                .lightweightLiquidGlass(RoundedCornerShape(percent = 50), MuzoColors.Field)
+                .lightweightGlass(RoundedCornerShape(percent = 50), MuzoColors.Field)
                 .padding(horizontal = 6.dp, vertical = 6.dp),
         ) {
-            BarAction(R.drawable.close, R.string.sora_discard, onDiscard)
-            BarAction(R.drawable.refresh, R.string.sora_reset, onReset)
+            BarAction(R.drawable.close, R.string.sora_discard) { sHaptics.tick(); onDiscard() }
+            BarAction(R.drawable.refresh, R.string.sora_reset) { sHaptics.tick(); onReset() }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -710,7 +764,7 @@ internal fun SoraEditorBar(
                     .clip(RoundedCornerShape(percent = 50))
                     .background(MuzoColors.Text)
                     .pressDepth()
-                    .clickable(onClick = onDone)
+                    .clickable { sHaptics.confirm(); onDone() }
                     .padding(horizontal = 16.dp),
             ) {
                 Icon(painterResource(R.drawable.check), null, tint = MuzoColors.OnPrimary, modifier = Modifier.size(16.dp))
@@ -768,4 +822,8 @@ internal fun SoraSettingsTitle(style: PageStyle) {
             )
         }
     }
+}
+
+object ShapeChoiceShapes {
+    fun ShapeChoice.toShape(): Shape = shape()
 }

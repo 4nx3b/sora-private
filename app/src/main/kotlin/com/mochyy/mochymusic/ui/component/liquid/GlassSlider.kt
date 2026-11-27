@@ -2,15 +2,15 @@
  * Neiro
  * GPL-3.0 License | Contributors: see git history
  *
- * The liquid-glass slider, ported from the AndroidLiquidGlass catalog
- * (github.com/guozhiqiang123/AndroidLiquidGlass, the Kyant0/backdrop fork's
+ * The liquid-glass slider, ported from the AndroidGlass catalog
+ * (github.com/guozhiqiang123/AndroidGlass, the Kyant0/backdrop fork's
  * app module — Apache-2.0): the 6dp capsule track with the accent fill and
  * the 40×24 thumb as a real glass lens that lifts and enlarges under the
  * finger, blurring out as the lens takes over, the squish deformation
  * riding the drag's own velocity. The accent and the track tint are
  * BitChord's own (the theme's primary over the page), and the frost switch
  * (the performance switch) trades the thumb's lens for a wider blur,
- * the same trade Modifier.liquidGlass makes on every other glass surface.
+ * the same trade Modifier.glassChrome makes on every other glass surface.
  */
 
 package com.mochyy.mochymusic.ui.component.liquid
@@ -59,7 +59,6 @@ import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
-import com.kyant.backdrop.effects.lens
 import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.shadow.InnerShadow
 import com.kyant.backdrop.shadow.Shadow
@@ -67,7 +66,7 @@ import com.kyant.shapes.Capsule
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
-fun LiquidGlassSlider(
+fun GlassSlider(
     value: Float,
     onValueChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
@@ -82,7 +81,7 @@ fun LiquidGlassSlider(
     val trackColor =
         if (dark) Color(0xFF787880).copy(0.36f)
         else Color(0xFF787878).copy(0.2f)
-    val frost = LocalLiquidGlass.current.performance
+    val frost = LocalGlass.current.performance
 
     val trackBackdrop = rememberLayerBackdrop()
 
@@ -173,7 +172,7 @@ fun LiquidGlassSlider(
                             latestOnValueChange.value(targetValue)
                         }
                     }
-                    .height(LiquidGlassDefaults.SliderTrackHeight)
+                    .height(GlassDefaults.SliderTrackHeight)
                     .fillMaxWidth()
             )
 
@@ -181,7 +180,7 @@ fun LiquidGlassSlider(
                 Modifier
                     .clip(Capsule())
                     .background(accentColor)
-                    .height(LiquidGlassDefaults.SliderTrackHeight)
+                    .height(GlassDefaults.SliderTrackHeight)
                     .layout { measurable, constraints ->
                         val placeable = measurable.measure(constraints)
                         val width = (constraints.maxWidth * dampedDragAnimation.progress).fastRoundToInt()
@@ -217,13 +216,6 @@ fun LiquidGlassSlider(
                     effects = {
                         val progress = dampedDragAnimation.pressProgress
                         blur((if (frost) FrostBlurRadius else ThumbBlurRadius).toPx() * (1f - progress))
-                        if (!frost) {
-                            lens(
-                                10f.dp.toPx() * progress,
-                                14f.dp.toPx() * progress,
-                                chromaticAberration = true
-                            )
-                        }
                     },
                     highlight = {
                         val progress = dampedDragAnimation.pressProgress
@@ -258,7 +250,7 @@ fun LiquidGlassSlider(
                         drawRect(Color.White.copy(alpha = 1f - progress))
                     }
                 )
-                .size(LiquidGlassDefaults.SliderThumbWidth, LiquidGlassDefaults.SliderThumbHeight)
+                .size(GlassDefaults.SliderThumbWidth, GlassDefaults.SliderThumbHeight)
         )
     }
 }
@@ -266,5 +258,5 @@ fun LiquidGlassSlider(
 private val SliderHeight = 40.dp
 
 
-private val ThumbBlurRadius = LiquidGlassDefaults.ThumbBlur
+private val ThumbBlurRadius = GlassDefaults.ThumbBlur
 private val FrostBlurRadius = 16.dp

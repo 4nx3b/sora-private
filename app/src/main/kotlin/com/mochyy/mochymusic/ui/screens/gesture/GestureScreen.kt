@@ -138,7 +138,7 @@ private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List
     BLUR(R.string.appearance_blur, listOf("Blur", "Progressive blur", "Blur quality", "Blur strength"), "blur glass frosted progressive flat quality low high strength px"),
     NAVIGATION_BAR(R.string.navigation_bar_settings_title, listOf("Navigation bar"), "navigation bar nav tabs labels glow width height opacity transparency corner radius spacing dimensions"),
     AOD(R.string.aod_title, listOf("AOD custom"), "aod always on display screen saver dream bedside clock battery dim brightness pixel shift"),
-    LIQUID_GLASS(R.string.customise_liquid_glass, listOf("Liquid glass", "Acrylic blur"), "liquid glass acrylic refraction lens blur frosted nav bar miniplayer slider toggle switch"),
+    LIQUID_GLASS(R.string.customise_liquid_glass, listOf("Blur", "Acrylic blur", "Frosted blur"), "blur acrylic frosted glass grain tint saturation nav bar miniplayer slider toggle switch liquid glass"),
     ELEMENT_BLUR(R.string.customise_element_blur, listOf("Element blur"), "element blur lyrics lines cover zoom titles menus page swipes"),
     ANIMATION(R.string.appearance_animation, listOf("Animation", "Animation speed"), "animation speed motion transitions off faster slower"),
     LYRICS(R.string.appearance_lyrics_animation, listOf("Lyrics animation"), "lyrics animation style 1 2 boring plain shader glow wave"),
@@ -245,7 +245,7 @@ fun CustomisationScreen(navController: NavController) {
                             left.forEachIndexed { index, section ->
                                 if (index > 0) SectionRule()
                                 Box(Modifier.highlightTarget(section.keys)) {
-                                    CustomiseSectionContent(section, bleedPager = false, onOpenLiquidGlass = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.LiquidGlassSettingsRoute) },
+                                    CustomiseSectionContent(section, bleedPager = false, onOpenGlass = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.GlassSettingsRoute) },
                                 onOpenNavigationBar = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.NavigationBarSettingsRoute) },
                                 onOpenAod = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.AodSettingsRoute) },
                                 onOpenFont = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.FontSettingsRoute) },)
@@ -256,7 +256,7 @@ fun CustomisationScreen(navController: NavController) {
                             right.forEachIndexed { index, section ->
                                 if (index > 0) SectionRule()
                                 Box(Modifier.highlightTarget(section.keys)) {
-                                    CustomiseSectionContent(section, bleedPager = false, onOpenLiquidGlass = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.LiquidGlassSettingsRoute) },
+                                    CustomiseSectionContent(section, bleedPager = false, onOpenGlass = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.GlassSettingsRoute) },
                                 onOpenNavigationBar = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.NavigationBarSettingsRoute) },
                                 onOpenAod = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.AodSettingsRoute) },
                                 onOpenFont = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.FontSettingsRoute) },)
@@ -271,7 +271,7 @@ fun CustomisationScreen(navController: NavController) {
                             CustomiseSectionContent(
                                 section,
                                 bleedPager = !landscape,
-                                onOpenLiquidGlass = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.LiquidGlassSettingsRoute) },
+                                onOpenGlass = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.GlassSettingsRoute) },
                                 onOpenNavigationBar = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.NavigationBarSettingsRoute) },
                                 onOpenAod = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.AodSettingsRoute) },
                                 onOpenFont = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.FontSettingsRoute) },
@@ -288,7 +288,7 @@ fun CustomisationScreen(navController: NavController) {
 private fun CustomiseSectionContent(
     section: CustomiseSection,
     bleedPager: Boolean = true,
-    onOpenLiquidGlass: () -> Unit = {},
+    onOpenGlass: () -> Unit = {},
     onOpenNavigationBar: () -> Unit = {},
     onOpenAod: () -> Unit = {},
     onOpenFont: () -> Unit = {},
@@ -335,7 +335,7 @@ private fun CustomiseSectionContent(
         CustomiseSection.NAVIGATION_BAR -> NavigationBarSection(onOpen = onOpenNavigationBar)
         CustomiseSection.FONT -> FontSection(onOpen = onOpenFont)
         CustomiseSection.AOD -> AodSection(onOpen = onOpenAod)
-        CustomiseSection.LIQUID_GLASS -> LiquidGlassSection(onOpen = onOpenLiquidGlass)
+        CustomiseSection.LIQUID_GLASS -> GlassSection(onOpen = onOpenGlass)
         CustomiseSection.ELEMENT_BLUR -> ElementBlurSection()
         CustomiseSection.ANIMATION -> AnimationSection()
         CustomiseSection.LYRICS -> LyricsStyleSection(modifier = pagerBleed)

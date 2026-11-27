@@ -11,7 +11,9 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -468,4 +470,203 @@ private fun PlayerModule.label(): Int = when (this) {
     PlayerModule.CONTROLS -> R.string.player_module_controls
     PlayerModule.LYRICS -> R.string.player_module_lyrics
     PlayerModule.QUEUE -> R.string.player_module_queue
+}
+
+// ---- Aurora and Pulse: the modern ones, drawn with Phosphor icons (MIT) ---------------------
+
+@Composable
+private fun rememberDrift(running: Boolean, periodMs: Long): () -> Float {
+    val value = remember { mutableFloatStateOf(0f) }
+    val showing = rememberStyleShowing()
+    LaunchedEffect(running, showing) {
+        if (!running) return@LaunchedEffect
+        snapshotFlow { showing() && !motionOff() }.collectLatest { on ->
+            if (!on) return@collectLatest
+            while (true) {
+                androidx.compose.runtime.withFrameNanos { t ->
+                    value.floatValue = ((t / 1_000_000L) % periodMs) / periodMs.toFloat()
+                }
+            }
+        }
+    }
+    return remember { { value.floatValue } }
+}
+
+@Composable
+private fun PhosphorTransport(tones: StyleTones, size: Dp, preview: Boolean) {
+    val connection = LocalPlayerConnection.current
+    val playing = rememberIsPlaying()
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(size / 2)) {
+        PhosphorButton(R.drawable.ph_skip_back_fill, tones, size * 0.8f, preview) { connection?.seekToPrevious() }
+        PhosphorButton(
+            if (playing) R.drawable.ph_pause_fill else R.drawable.ph_play_fill,
+            tones, size, preview, filled = true,
+        ) { connection?.togglePlayPause() }
+        PhosphorButton(R.drawable.ph_skip_forward_fill, tones, size * 0.8f, preview) { connection?.seekToNext() }
+    }
+}
+
+@Composable
+private fun PhosphorButton(icon: Int, tones: StyleTones, size: Dp, preview: Boolean, filled: Boolean = false, onClick: () -> Unit) {
+    val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by press.collectIsPressedAsState()
+    val scale by androidx.compose.animation.core.animateFloatAsState(
+        if (pressed && !motionOff()) 0.88f else 1f,
+        androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 500f),
+        label = "ph-press",
+    )
+    Box(
+        Modifier
+            .size(size)
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .clip(CircleShape)
+            .background(if (filled) tones.ink else Color.Transparent)
+            .clickable(interactionSource = press, indication = null, enabled = !preview, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        androidx.compose.animation.Crossfade(icon, label = "ph-icon") { res ->
+            Icon(painterResource(res), null, tint = if (filled) tones.remaining else tones.ink, modifier = Modifier.size(size * 0.46f))
+        }
+    }
+}
+
+@Composable
+private fun ModernLayout(
+    landscape: Boolean,
+    insets: StyleInsets,
+    coverMax: Dp,
+    cover: @Composable (Modifier) -> Unit,
+    details: @Composable ColumnScope.() -> Unit,
+) {
+    if (landscape) {
+        Row(
+            Modifier.fillMaxSize().padding(start = insets.start + 24.dp, end = insets.end + 24.dp, top = 24.dp, bottom = insets.bottom + 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            cover(Modifier.fillMaxHeight())
+            Spacer(Modifier.size(28.dp))
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, content = details)
+        }
+    } else {
+        Column(
+            Modifier.fillMaxSize().padding(start = 28.dp, end = 28.dp, top = insets.top + 72.dp, bottom = insets.bottom + 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(Modifier.fillMaxWidth().weight(1f).widthIn(max = coverMax), contentAlignment = Alignment.Center) { cover(Modifier.fillMaxWidth()) }
+            Spacer(Modifier.height(24.dp))
+            Column(Modifier.widthIn(max = 560.dp), horizontalAlignment = Alignment.CenterHorizontally, content = details)
+        }
+    }
+}
+
+@Composable
+internal fun AuroraPlayerStyle(actions: StyleActions, modifier: Modifier, preview: Boolean) {
+    val tones = rememberStyleTones()
+    val track = rememberStyleTrack()
+    val position = rememberLivePosition(animated = !preview)
+    val duration = rememberDurationMs()
+    val drift = rememberDrift(running = !preview && rememberIsPlaying(), periodMs = 12_000L)
+    StyleFrame(
+        preview = preview,
+        modifier = modifier,
+        tones = tones,
+        background = {
+            Canvas(Modifier.fillMaxSize().background(tones.remaining).blur(64.dp)) {
+                val t = drift() * 2f * Math.PI.toFloat()
+                val r = size.maxDimension * 0.55f
+                listOf(tones.played to 0f, tones.ink.copy(alpha = 0.35f) to 2.1f, tones.chip to 4.2f).forEach { (c, p) ->
+                    val center = Offset(
+                        size.width * (0.5f + 0.32f * kotlin.math.cos(t + p)),
+                        size.height * (0.45f + 0.28f * kotlin.math.sin(t * 0.8f + p)),
+                    )
+                    drawCircle(Brush.radialGradient(listOf(c, Color.Transparent), center, r), r, center)
+                }
+            }
+        },
+    ) { landscape, menuOpen, setMenuOpen ->
+        val insets = styleInsets(landscape)
+        var tilt by remember { mutableStateOf(Offset.Zero) }
+        ModernLayout(
+            landscape, insets, 560.dp,
+            cover = { m ->
+                Cover(
+                    track.artwork,
+                    32.dp,
+                    m.aspectRatio(1f)
+                        .pointerInput(preview) {
+                            if (preview) return@pointerInput
+                            androidx.compose.foundation.gestures.detectDragGestures(
+                                onDragEnd = { tilt = Offset.Zero },
+                                onDragCancel = { tilt = Offset.Zero },
+                            ) { _, d -> tilt = Offset((tilt.x + d.x / 20f).coerceIn(-12f, 12f), (tilt.y + d.y / 20f).coerceIn(-12f, 12f)) }
+                        }
+                        .graphicsLayer {
+                            rotationY = if (motionOff()) 0f else tilt.x
+                            rotationX = if (motionOff()) 0f else -tilt.y
+                            cameraDistance = 12f * density
+                        },
+                )
+            },
+        ) {
+            TitleBlock(track, tones, center = !landscape, big = true)
+            Spacer(Modifier.height(18.dp))
+            SeekLine(tones, position, duration, preview)
+            Spacer(Modifier.height(22.dp))
+            PhosphorTransport(tones, 64.dp, preview)
+        }
+        StyleMenu(
+            open = menuOpen, onOpenChange = setMenuOpen, tones = tones, actions = actions,
+            atBottom = false, end = 20.dp + insets.end, edge = if (landscape) 16.dp else insets.top + 16.dp,
+            buttonSize = 40.dp, queue = true,
+        )
+    }
+}
+
+@Composable
+internal fun PulsePlayerStyle(actions: StyleActions, modifier: Modifier, preview: Boolean) {
+    val tones = rememberStyleTones()
+    val track = rememberStyleTrack()
+    val position = rememberLivePosition(animated = !preview)
+    val duration = rememberDurationMs()
+    val breath = rememberBreath(running = !preview && rememberIsPlaying())
+    StyleFrame(
+        preview = preview,
+        modifier = modifier,
+        tones = tones,
+        background = { Box(Modifier.fillMaxSize().background(Color.Black)) },
+    ) { landscape, menuOpen, setMenuOpen ->
+        val insets = styleInsets(landscape)
+        ModernLayout(
+            landscape, insets, 480.dp,
+            cover = { m ->
+                Box(m.aspectRatio(1f), contentAlignment = Alignment.Center) {
+                    Box(
+                        Modifier
+                            .fillMaxSize(0.9f)
+                            .graphicsLayer {
+                                val s = 1f + 0.04f * breath()
+                                scaleX = s
+                                scaleY = s
+                                alpha = 0.35f + 0.4f * breath()
+                            }
+                            .border(3.dp, tones.played, RoundedCornerShape(28.dp)),
+                    )
+                    Cover(track.artwork, 24.dp, Modifier.fillMaxSize(0.82f))
+                }
+            },
+        ) {
+            TitleBlock(track, tones, center = true, big = false)
+            Spacer(Modifier.height(10.dp))
+            LyricLine(tones, position, preview, center = true)
+            Spacer(Modifier.height(14.dp))
+            SeekLine(tones, position, duration, preview)
+            Spacer(Modifier.height(18.dp))
+            PhosphorTransport(tones, 56.dp, preview)
+        }
+        StyleMenu(
+            open = menuOpen, onOpenChange = setMenuOpen, tones = tones, actions = actions,
+            atBottom = false, end = 20.dp + insets.end, edge = if (landscape) 16.dp else insets.top + 16.dp,
+            buttonSize = 40.dp, queue = true,
+        )
+    }
 }

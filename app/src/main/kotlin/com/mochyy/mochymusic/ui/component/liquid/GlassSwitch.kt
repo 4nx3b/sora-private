@@ -2,8 +2,8 @@
  * Neiro
  * GPL-3.0 License | Contributors: see git history
  *
- * The liquid-glass toggle, ported from the AndroidLiquidGlass catalog
- * (github.com/guozhiqiang123/AndroidLiquidGlass, the Kyant0/backdrop fork's
+ * The liquid-glass toggle, ported from the AndroidGlass catalog
+ * (github.com/guozhiqiang123/AndroidGlass, the Kyant0/backdrop fork's
  * app module — Apache-2.0): the 64×28 capsule track lerping to iOS green
  * and the 40×24 thumb as a real glass lens that lifts and enlarges under
  * the finger — the same capsule the plain IosSwitch draws below the glass,
@@ -57,7 +57,6 @@ import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
-import com.kyant.backdrop.effects.lens
 import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.shadow.InnerShadow
 import com.kyant.backdrop.shadow.Shadow
@@ -65,7 +64,7 @@ import com.kyant.shapes.Capsule
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
-fun LiquidGlassSwitch(
+fun GlassSwitch(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -79,8 +78,8 @@ fun LiquidGlassSwitch(
     val trackColor =
         if (dark) Color(0xFF787880).copy(0.36f)
         else Color(0xFF787878).copy(0.2f)
-    val reduceDynamicBlur = LocalLiquidGlass.current.reduceBlur
-    val frost = LocalLiquidGlass.current.performance
+    val reduceDynamicBlur = LocalGlass.current.reduceBlur
+    val frost = LocalGlass.current.performance
 
     val density = LocalDensity.current
     val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
@@ -145,7 +144,7 @@ fun LiquidGlassSwitch(
     Box(
         modifier
             .alpha(if (enabled) 1f else 0.5f)
-            .size(LiquidGlassDefaults.ToggleTrackWidth, LiquidGlassDefaults.ToggleTrackHeight)
+            .size(GlassDefaults.ToggleTrackWidth, GlassDefaults.ToggleTrackHeight)
             .semantics {
                 role = Role.Switch
                 toggleableState = if (checked) ToggleableState.On else ToggleableState.Off
@@ -166,7 +165,7 @@ fun LiquidGlassSwitch(
                     val fraction = dampedDragAnimation.value
                     drawRect(lerp(trackColor, accentColor, fraction))
                 }
-                .size(LiquidGlassDefaults.ToggleTrackWidth, LiquidGlassDefaults.ToggleTrackHeight)
+                .size(GlassDefaults.ToggleTrackWidth, GlassDefaults.ToggleTrackHeight)
         )
 
         Box(
@@ -198,13 +197,6 @@ fun LiquidGlassSwitch(
                     effects = {
                         val progress = dampedDragAnimation.pressProgress
                         blur((if (frost) FrostBlurRadius else ThumbBlurRadius).toPx() * (1f - progress))
-                        if (!frost) {
-                            lens(
-                                5f.dp.toPx() * progress,
-                                10f.dp.toPx() * progress,
-                                chromaticAberration = true
-                            )
-                        }
                     },
                     highlight = {
                         val progress = dampedDragAnimation.pressProgress
@@ -243,12 +235,12 @@ fun LiquidGlassSwitch(
                         }
                     }
                 )
-                .size(LiquidGlassDefaults.ToggleThumbWidth, LiquidGlassDefaults.ToggleThumbHeight)
+                .size(GlassDefaults.ToggleThumbWidth, GlassDefaults.ToggleThumbHeight)
         )
     }
 }
 
 
 
-private val ThumbBlurRadius = LiquidGlassDefaults.ThumbBlur
+private val ThumbBlurRadius = GlassDefaults.ThumbBlur
 private val FrostBlurRadius = 16.dp

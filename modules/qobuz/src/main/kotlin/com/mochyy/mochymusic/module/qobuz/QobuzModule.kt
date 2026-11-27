@@ -94,12 +94,41 @@ class QobuzModule : SourceModule, ModuleFields, CatalogSearch {
             hint = "https://instance.example — one URL per line",
             description = "Community instances proxying the Qobuz catalog. Asked after the accounts",
         ),
+        ModuleField(
+            id = FieldPoolKey,
+            label = "ArchivePool key",
+            kind = FieldKind.Text,
+            default = "",
+            hint = "atp_…",
+            description = "Borrows a shared Qobuz account from ArchivePool when none of your own is set. Empty uses the key this build ships with",
+        ),
     )
 
     override fun attach(host: ModuleHost) {
         this.host = host
         tokens = QobuzToken.listFromJson(host.storage.get("tokens"))
         instances = host.storage.get("instances").orEmpty().lines().mapNotNull(::normalizeInstanceUrl)
+        poolKey = host.storage.get("pool_key").orEmpty()
+    }
+
+    private var poolKey: String = ""
+    private var poolTokens: List<QobuzToken>? = null
+    private var poolTokensKey: String? = null
+    private var poolRetryAt = 0L
+
+    private fun effectivePoolKey(): String = poolKey.ifBlank { defaultPoolKey }.trim()
+
+    private fun leasedTokens(): List<QobuzToken> {
+        if (tokens.isNotEmpty() || effectivePoolKey().isEmpty()) return emptyList()
+        val key = effectivePoolKey()
+        val now = System.currentTimeMillis()
+        if (key == poolTokensKey) poolTokens?.let { cached -> if (cached.isNotEmpty() || now < poolRetryAt) return cached }
+        val feed = com.mochyy.mochymusic.module.pool.ArchivePoolClient(http = host::http, apiKey = { key }).accounts()
+        val leased = feed.qobuz.map { QobuzToken(token = it.token, appId = it.appId, appSecret = it.appSecret, label = "ArchivePool") }
+        poolTokens = leased
+        poolTokensKey = key
+        poolRetryAt = now + PoolRetryMs
+        return leased
     }
 
     override fun onFields(values: Map<String, String>) {
@@ -111,6 +140,9 @@ class QobuzModule : SourceModule, ModuleFields, CatalogSearch {
         val chain = values[FieldInstances].orEmpty().lines().mapNotNull(::normalizeInstanceUrl)
         instances = chain
         host.storage.set("instances", chain.joinToString("\n"))
+        poolKey = values[FieldPoolKey].orEmpty().trim()
+        host.storage.set("pool_key", poolKey.ifBlank { null })
+        poolTokens = null
         streamCache.clear()
     }
 
@@ -164,7 +196,10 @@ class QobuzModule : SourceModule, ModuleFields, CatalogSearch {
         diagnose(track, picks) {}
 
     override suspend fun diagnose(track: TrackQuery, picks: Map<String, String>, report: (DiagnosticStep) -> Unit): ResolveResult {
-        if (tokens.isEmpty() && instances.isEmpty()) {
+        val leased = leasedTokens()
+        if (leased.isNotEmpty()) report(DiagnosticStep("ArchivePool", true, "${leased.size} shared account${if (leased.size == 1) "" else "s"} leased"))
+        else if (tokens.isEmpty() && effectivePoolKey().isNotEmpty()) report(DiagnosticStep("ArchivePool", false, "No live Qobuz account in the pool"))
+        if (tokens.isEmpty() && instances.isEmpty() && leased.isEmpty()) {
             report(DiagnosticStep("Account", false, "No account or instance"))
             return ResolveResult.Unavailable("Add a Qobuz account or an instance first")
         }
@@ -374,7 +409,7 @@ class QobuzModule : SourceModule, ModuleFields, CatalogSearch {
     )
 
     private fun orderedBackends(): List<Backend> =
-        tokens.map { token ->
+        (tokens + leasedTokens()).map { token ->
             Backend(
                 id = "token:${token.id}",
                 search = { q -> searchItemsDirect(token, q) },
@@ -579,6 +614,11 @@ class QobuzModule : SourceModule, ModuleFields, CatalogSearch {
         const val OptionSaver = "high"
         const val FieldTokens = "tokens"
         const val FieldInstances = "instances"
+        const val FieldPoolKey = "pool_key"
+
+        @Volatile
+        var defaultPoolKey: String = ""
+        private const val PoolRetryMs = 5 * 60_000L
         private const val ApiBase = "https://www.qobuz.com/api.json/0.2"
         private const val SearchLimit = 10
         private const val ProbeTrackId = "5966783"
