@@ -46,6 +46,7 @@ data class PageStyle(
     val avatarShape: ShapeChoice = ShapeChoice.Circle,
     val tileIconColor: Long? = null,
     val iconShape: ShapeChoice? = null,
+    val compactSearchOnScroll: Boolean = true,
 )
 
 @Serializable

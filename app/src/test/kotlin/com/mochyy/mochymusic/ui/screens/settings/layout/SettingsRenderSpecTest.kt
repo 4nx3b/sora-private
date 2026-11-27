@@ -84,4 +84,27 @@ class SettingsRenderSpecTest {
         assertNull(layout.style.iconShape)
         assertEquals(DividerLine.Full, SettingsRenderSpec.from(layout.style).dividerLine)
     }
+
+    @Test
+    fun searchCompactionFollowsTheToggleAndOnlyWhereTheBarFloats() {
+        assertTrue(SettingsRenderSpec.from(PageStyle(searchBar = SearchBarPlace.Top)).compactSearch)
+        assertTrue(SettingsRenderSpec.from(PageStyle(searchBar = SearchBarPlace.Bottom)).compactSearch)
+        assertFalse(SettingsRenderSpec.from(PageStyle(searchBar = SearchBarPlace.Top, compactSearchOnScroll = false)).compactSearch)
+        assertFalse(SettingsRenderSpec.from(PageStyle(searchBar = SearchBarPlace.Bottom, compactSearchOnScroll = false)).compactSearch)
+        assertFalse(SettingsRenderSpec.from(PageStyle(searchBar = SearchBarPlace.InPage)).compactSearch)
+        assertFalse(SettingsRenderSpec.from(PageStyle(searchBar = SearchBarPlace.Hidden)).compactSearch)
+    }
+
+    @Test
+    fun blurBehindSearchFollowsTheGlassToggle() {
+        assertTrue(SettingsRenderSpec.from(PageStyle(searchBar = SearchBarPlace.Top, glassBehindBottomBar = true)).blurBehindSearch)
+        assertFalse(SettingsRenderSpec.from(PageStyle(searchBar = SearchBarPlace.Top, glassBehindBottomBar = false)).blurBehindSearch)
+        assertFalse(SettingsRenderSpec.from(PageStyle(searchBar = SearchBarPlace.Hidden)).blurBehindSearch)
+    }
+
+    @Test
+    fun oldLayoutsWithoutTheToggleStillCompact() {
+        val layout = SettingsLayout.decode("""{"style":{"searchBar":"Bottom"},"items":[]}""", SettingsCatalog.tiles)
+        assertTrue(layout.style.compactSearchOnScroll)
+    }
 }

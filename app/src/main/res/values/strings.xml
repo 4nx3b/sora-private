@@ -685,7 +685,8 @@
     <string name="sora_bottom">Bottom</string>
     <string name="sora_in_page">In page</string>
     <string name="sora_hidden">Hidden</string>
-    <string name="sora_glass_behind_bar">Glass blur behind bottom bar</string>
+    <string name="sora_glass_behind_bar">Blur behind search and bottom bar</string>
+    <string name="sora_compact_search">Compact search bar on scroll</string>
     <string name="sora_header">Header</string>
     <string name="sora_header_title">Title</string>
     <string name="sora_large_header">Large</string>
@@ -750,4 +751,5 @@
     <string name="sora_colour_grey">Grey</string>
     <string name="sora_colour_coral">Coral</string>
     <string name="sora_avatar_shape">Avatar shape</string>
+    <string name="player_module_visual">Visual effect</string>
 </resources>

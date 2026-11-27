@@ -364,6 +364,10 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
     // the search bar's placement is a page-style choice: the top bar only carries it in Top,
     // Bottom and InPage pin it where the layout asked for it, Hidden removes it entirely
     val searchBarTop = pageStyle.searchBar == SearchBarPlace.Top
+    val renderSpec = remember(pageStyle) { com.mochyy.mochymusic.ui.screens.settings.layout.SettingsRenderSpec.from(pageStyle) }
+    val compactSearch = renderSpec.compactSearch
+    val pageSwitching = com.mochyy.mochymusic.ui.motion.LocalPageTransitionRunning.current
+    val searchGlass = renderSpec.blurBehindSearch && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
 
     BackHandler(enabled = isSearching) {
         query = TextFieldValue()
@@ -432,7 +436,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .glassRoot(glassState, isActive = { !scrollState.isScrollInProgress && collapseProgress > 0f }),
+                .glassRoot(glassState, isActive = { !pageSwitching && (searchGlass || (!scrollState.isScrollInProgress && collapseProgress > 0f)) }),
         ) {
         Column(
             modifier = Modifier
@@ -641,7 +645,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
         // the page-style's search bar, at the bottom: the same field, floating over the
         // content above the player's bars, frosted when the layout asked for glass there
         if (pageStyle.searchBar == SearchBarPlace.Bottom && !editing) {
-            val compact = bottomSearchCompact && !isSearching
+            val compact = compactSearch && bottomSearchCompact && !isSearching
             val barWidth by androidx.compose.animation.core.animateFloatAsState(
                 if (compact) 0f else 1f,
                 com.mochyy.mochymusic.ui.motion.SoraMotion.move(),
@@ -659,6 +663,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         bottom = com.mochyy.mochymusic.LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding() + 12.dp,
                     ),
             ) {
+                if (searchGlass) SettingsSearchGlass(glassState, Modifier.matchParentSize())
                 SearchField(
                     value = query,
                     onValueChange = { query = it },
@@ -666,15 +671,8 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                     placeholder = stringResource(R.string.settings_search_placeholder),
                     focused = isSearchFocused,
                     onFocusChanged = { isSearchFocused = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .then(
-                            if (pageStyle.glassBehindBottomBar) {
-                                Modifier.lightweightGlass(RoundedCornerShape(28.dp), MuzoColors.Field)
-                            } else {
-                                Modifier.background(MuzoColors.Field, RoundedCornerShape(28.dp))
-                            },
-                        ),
+                    containerColor = if (searchGlass) Color.Transparent else MuzoColors.Field,
+                    modifier = Modifier.fillMaxWidth(),
                     trailing = if (query.text.isNotEmpty()) {
                         {
                             Icon(
@@ -722,9 +720,12 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                 )
             },
         ) {
-            if (searchBarTop) {
+            if (searchBarTop) Box {
+                if (searchGlass) SettingsSearchGlass(glassState, Modifier.matchParentSize())
                 SearchField(
-                    height = com.mochyy.mochymusic.ui.screens.search.SearchFieldHeight + (40.dp - com.mochyy.mochymusic.ui.screens.search.SearchFieldHeight) * collapseProgress,
+                    height = com.mochyy.mochymusic.ui.screens.search.SearchFieldHeight +
+                        (40.dp - com.mochyy.mochymusic.ui.screens.search.SearchFieldHeight) * (if (compactSearch) collapseProgress else 0f),
+                    containerColor = if (searchGlass) Color.Transparent else null,
                     value = query,
                     onValueChange = { query = it },
                     onSearch = {},
@@ -860,4 +861,16 @@ internal fun CategoryBubble(
             )
         }
     }
+}
+
+/** the page's own backdrop, blurred behind the settings search pill and tinted like the field */
+@Composable
+private fun SettingsSearchGlass(state: com.mochyy.mochymusic.ui.component.GlassState, modifier: Modifier) {
+    com.mochyy.mochymusic.ui.component.GlassPillBackground(
+        state = state,
+        blurRadius = { com.mochyy.mochymusic.ui.component.GlassChromeBlurRadius },
+        tint = MuzoColors.Field.copy(alpha = 0.6f),
+        shape = RoundedCornerShape(percent = 50),
+        modifier = modifier.clip(RoundedCornerShape(percent = 50)),
+    )
 }

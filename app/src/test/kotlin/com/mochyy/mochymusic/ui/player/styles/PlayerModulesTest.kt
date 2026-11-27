@@ -1,11 +1,13 @@
 package com.mochyy.mochymusic.ui.player.styles
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PlayerModulesTest {
 
-    private val all = PlayerModule.entries.size
+    private val all = PlayerModules.PaperDefault.size
 
     @Test
     fun blankFallsBack() {
@@ -45,5 +47,18 @@ class PlayerModulesTest {
         val down = PlayerModules.move(PlayerModules.PaperDefault, PlayerModule.LYRICS, 10)
         assertEquals(PlayerModule.LYRICS, down.last().module)
         assertEquals(PlayerModules.PaperDefault, PlayerModules.move(PlayerModules.PaperDefault, PlayerModule.COVER, -1))
+    }
+
+    @Test
+    fun newStylesHaveTheirVisualLayerAndKeepToTheirOwnModules() {
+        for (d in listOf(PlayerModules.HaloDefault, PlayerModules.AuroraDefault, PlayerModules.PulseDefault)) {
+            assertEquals(PlayerModule.VISUAL, d.first().module)
+            assertTrue(d.first().on)
+            val off = PlayerModules.toggle(d, PlayerModule.VISUAL)
+            assertEquals(d, PlayerModules.parse(PlayerModules.serialize(PlayerModules.toggle(off, PlayerModule.VISUAL)), d))
+            assertFalse(PlayerModule.VISUAL in PlayerModules.shown(off))
+        }
+        assertFalse(PlayerModules.parse("visual,cover", PlayerModules.PaperDefault).any { it.module == PlayerModule.VISUAL })
+        assertEquals(PlayerModules.PaperDefault.size, PlayerModules.parse("visual,cover", PlayerModules.PaperDefault).size)
     }
 }

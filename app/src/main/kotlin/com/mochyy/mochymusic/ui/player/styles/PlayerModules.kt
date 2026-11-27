@@ -8,6 +8,7 @@ enum class PlayerModule(val key: String) {
     CONTROLS("controls"),
     LYRICS("lyrics"),
     QUEUE("queue"),
+    VISUAL("visual"),
 }
 
 /** one module in a layout, in its place, on or off */
@@ -39,6 +40,28 @@ object PlayerModules {
         ModuleSlot(PlayerModule.QUEUE, true),
     )
 
+    val HaloDefault = listOf(
+        ModuleSlot(PlayerModule.VISUAL, true),
+        ModuleSlot(PlayerModule.COVER, true),
+        ModuleSlot(PlayerModule.TITLE, true),
+        ModuleSlot(PlayerModule.SEEK, true),
+        ModuleSlot(PlayerModule.CONTROLS, true),
+        ModuleSlot(PlayerModule.LYRICS, false),
+        ModuleSlot(PlayerModule.QUEUE, false),
+    )
+
+    val AuroraDefault = HaloDefault
+
+    val PulseDefault = listOf(
+        ModuleSlot(PlayerModule.VISUAL, true),
+        ModuleSlot(PlayerModule.COVER, true),
+        ModuleSlot(PlayerModule.TITLE, true),
+        ModuleSlot(PlayerModule.LYRICS, true),
+        ModuleSlot(PlayerModule.SEEK, true),
+        ModuleSlot(PlayerModule.CONTROLS, true),
+        ModuleSlot(PlayerModule.QUEUE, false),
+    )
+
     fun parse(stored: String?, fallback: List<ModuleSlot>): List<ModuleSlot> {
         if (stored.isNullOrBlank()) return fallback
         val seen = mutableSetOf<PlayerModule>()
@@ -46,10 +69,11 @@ object PlayerModules {
             val token = raw.trim()
             val on = !token.startsWith("-")
             val module = PlayerModule.entries.firstOrNull { it.key == token.removePrefix("-") } ?: return@mapNotNull null
+            if (fallback.none { it.module == module }) return@mapNotNull null
             if (seen.add(module)) ModuleSlot(module, on) else null
         }
         if (slots.isEmpty()) return fallback
-        return slots + PlayerModule.entries.filter { it !in seen }.map { ModuleSlot(it, false) }
+        return slots + fallback.map { it.module }.filter { it !in seen }.map { ModuleSlot(it, false) }
     }
 
     fun serialize(slots: List<ModuleSlot>): String =

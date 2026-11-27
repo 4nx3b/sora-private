@@ -77,6 +77,7 @@ import androidx.navigation.compose.dialog
 import com.mochyy.mochymusic.ui.utils.motionEnter
 import com.mochyy.mochymusic.ui.utils.motionExit
 import androidx.navigation.navArgument
+import com.mochyy.mochymusic.ui.motion.MornyePage
 import com.mochyy.mochymusic.ui.motion.mornyeEnter
 import com.mochyy.mochymusic.ui.motion.mornyeExit
 import com.mochyy.mochymusic.ui.motion.mornyePopEnter
@@ -212,7 +213,9 @@ private fun NavGraphBuilder.composable(
                 androidx.compose.runtime.CompositionLocalProvider(
                     androidx.compose.foundation.LocalOverscrollFactory provides com.mochyy.mochymusic.ui.component.rememberIosOverscrollFactory(),
                 ) {
-                    com.mochyy.mochymusic.ui.screens.settings.modules.ModuleTakeover(route, entry) { scope.content(entry) }
+                    scope.MornyePage {
+                        com.mochyy.mochymusic.ui.screens.settings.modules.ModuleTakeover(route, entry) { scope.content(entry) }
+                    }
                 }
             } else {
                 com.mochyy.mochymusic.ui.screens.settings.modules.ModuleTakeover(route, entry) { scope.content(entry) }

@@ -131,6 +131,27 @@ class QobuzModule : SourceModule, ModuleFields, CatalogSearch {
         return leased
     }
 
+    private var poolInstances: List<String>? = null
+    private var poolInstancesKey: String? = null
+    private var poolInstancesRetryAt = 0L
+    private var lastPoolCode: Int? = null
+
+    private fun poolConfigured(): Boolean = tokens.isEmpty() && effectivePoolKey().isNotEmpty()
+
+    private fun leasedInstances(): List<String> {
+        if (effectivePoolKey().isEmpty()) return emptyList()
+        val key = effectivePoolKey()
+        val now = System.currentTimeMillis()
+        if (key == poolInstancesKey) poolInstances?.let { cached -> if (cached.isNotEmpty() || now < poolInstancesRetryAt) return cached }
+        val listed = com.mochyy.mochymusic.module.pool.ArchivePoolClient(http = host::http, apiKey = { key }).instances("qobuz")
+        lastPoolCode = listed.code
+        val urls = listed.urls.filterNot { it in instances }
+        poolInstances = urls
+        poolInstancesKey = key
+        poolInstancesRetryAt = now + PoolRetryMs
+        return urls
+    }
+
     override fun onFields(values: Map<String, String>) {
         val parsed = SourceInputParsing.parseQobuzTokens(values[FieldTokens].orEmpty())
         if (parsed.isNotEmpty() || values[FieldTokens].orEmpty().isBlank()) {
@@ -143,12 +164,15 @@ class QobuzModule : SourceModule, ModuleFields, CatalogSearch {
         poolKey = values[FieldPoolKey].orEmpty().trim()
         host.storage.set("pool_key", poolKey.ifBlank { null })
         poolTokens = null
+        poolInstances = null
         streamCache.clear()
     }
 
     // an account or an instance is the opt-in: with neither there is nothing to ask
     override fun accountState(): AccountState {
-        if (tokens.isEmpty() && instances.isEmpty()) return AccountState.SignedOut
+        if (tokens.isEmpty() && instances.isEmpty()) {
+            return if (poolConfigured()) AccountState.SignedIn("ArchivePool") else AccountState.SignedOut
+        }
         val reason = host.storage.get("unreachable") ?: return AccountState.SignedIn(accountLabel())
         val markedAt = host.storage.get("unreachable_at")?.toLongOrNull() ?: 0L
         return if (System.currentTimeMillis() - markedAt < UnreachableRetryMs) AccountState.Expired(reason) else AccountState.SignedIn(accountLabel())
@@ -184,6 +208,18 @@ class QobuzModule : SourceModule, ModuleFields, CatalogSearch {
             host.storage.set("unreachable_at", System.currentTimeMillis().toString())
             return AccountState.Expired(reason)
         }
+        if (poolConfigured()) {
+            val leased = leasedTokens().size
+            val shared = leasedInstances().size
+            return when {
+                lastPoolCode == 401 || lastPoolCode == 403 -> AccountState.Expired("ArchivePool rejected the key")
+                leased + shared > 0 -> AccountState.SignedIn("ArchivePool · " + listOfNotNull(
+                    leased.takeIf { it > 0 }?.let { "$it account${if (it == 1) "" else "s"}" },
+                    shared.takeIf { it > 0 }?.let { "$it instance${if (it == 1) "" else "s"}" },
+                ).joinToString(", "))
+                else -> AccountState.Expired(PoolEmpty)
+            }
+        }
         return if (first != null) AccountState.Expired("The account didn't answer") else AccountState.SignedOut
     }
 
@@ -197,9 +233,18 @@ class QobuzModule : SourceModule, ModuleFields, CatalogSearch {
 
     override suspend fun diagnose(track: TrackQuery, picks: Map<String, String>, report: (DiagnosticStep) -> Unit): ResolveResult {
         val leased = leasedTokens()
-        if (leased.isNotEmpty()) report(DiagnosticStep("ArchivePool", true, "${leased.size} shared account${if (leased.size == 1) "" else "s"} leased"))
-        else if (tokens.isEmpty() && effectivePoolKey().isNotEmpty()) report(DiagnosticStep("ArchivePool", false, "No live Qobuz account in the pool"))
-        if (tokens.isEmpty() && instances.isEmpty() && leased.isEmpty()) {
+        val shared = leasedInstances()
+        if (poolConfigured()) {
+            report(when (lastPoolCode) {
+                401, 403 -> DiagnosticStep("ArchivePool key", false, "Rejected ($lastPoolCode)")
+                null, -1 -> DiagnosticStep("ArchivePool key", false, "The pool didn't answer")
+                else -> DiagnosticStep("ArchivePool key", true, "Accepted")
+            })
+            report(DiagnosticStep("Pool accounts", leased.isNotEmpty(), if (leased.isEmpty()) "No live Qobuz account in the pool" else "${leased.size} shared account${if (leased.size == 1) "" else "s"} leased"))
+            report(DiagnosticStep("Pool instances", shared.isNotEmpty(), if (shared.isEmpty()) "No Qobuz instance in the pool" else "${shared.size} instance${if (shared.size == 1) "" else "s"} from the pool"))
+        }
+        if (tokens.isEmpty() && instances.isEmpty() && leased.isEmpty() && shared.isEmpty()) {
+            if (poolConfigured()) return ResolveResult.Unavailable(PoolEmpty)
             report(DiagnosticStep("Account", false, "No account or instance"))
             return ResolveResult.Unavailable("Add a Qobuz account or an instance first")
         }
@@ -415,7 +460,7 @@ class QobuzModule : SourceModule, ModuleFields, CatalogSearch {
                 search = { q -> searchItemsDirect(token, q) },
                 download = { id, fmt -> fetchDownloadDirect(token, id, fmt) },
             )
-        } + instances.map { base ->
+        } + (instances + leasedInstances()).map { base ->
             Backend(
                 id = base,
                 search = { q -> searchItems(base, q) },
@@ -619,6 +664,7 @@ class QobuzModule : SourceModule, ModuleFields, CatalogSearch {
         @Volatile
         var defaultPoolKey: String = ""
         private const val PoolRetryMs = 5 * 60_000L
+        const val PoolEmpty = "ArchivePool has no live Qobuz source right now"
         private const val ApiBase = "https://www.qobuz.com/api.json/0.2"
         private const val SearchLimit = 10
         private const val ProbeTrackId = "5966783"

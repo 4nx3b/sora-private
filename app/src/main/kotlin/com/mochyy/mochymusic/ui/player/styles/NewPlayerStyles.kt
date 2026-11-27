@@ -241,6 +241,66 @@ private fun Cover(url: String?, corner: Dp, modifier: Modifier = Modifier) {
  * A big rounded cover floating in a glow of its own colour that breathes while the song plays,
  * the title under it and the transport in one glass bar. Sideways, the cover takes the left half.
  */
+object StyleEditor {
+    var open by androidx.compose.runtime.mutableStateOf(false)
+}
+
+val EditableStyles = setOf(PlayerStyle.HALO, PlayerStyle.AURORA, PlayerStyle.PULSE, PlayerStyle.PAPER, PlayerStyle.STACK)
+
+@Composable
+private fun rememberStyleModules(style: PlayerStyle, fallback: List<ModuleSlot>): Pair<List<ModuleSlot>, (List<ModuleSlot>) -> Unit> {
+    val key = remember(style) { androidx.datastore.preferences.core.stringPreferencesKey("playerModules_${style.name}") }
+    val (stored, store) = rememberPreference(key, "")
+    val slots = remember(stored) { PlayerModules.parse(stored, fallback) }
+    return slots to { next: List<ModuleSlot> -> store(PlayerModules.serialize(next)) }
+}
+
+@Composable
+private fun ColumnScope.ModuleDetails(
+    shown: List<PlayerModule>,
+    track: StyleTrack,
+    tones: StyleTones,
+    position: LivePosition,
+    duration: Long,
+    preview: Boolean,
+    center: Boolean,
+    big: Boolean,
+    transport: @Composable () -> Unit,
+) {
+    var first = true
+    for (module in shown) {
+        if (module == PlayerModule.COVER || module == PlayerModule.VISUAL) continue
+        if (!first) Spacer(Modifier.height(16.dp))
+        first = false
+        when (module) {
+            PlayerModule.TITLE -> TitleBlock(track, tones, center = center, big = big)
+            PlayerModule.SEEK -> SeekLine(tones, position, duration, preview)
+            PlayerModule.CONTROLS -> transport()
+            PlayerModule.LYRICS -> LyricLine(tones, position, preview, center = center)
+            PlayerModule.QUEUE -> QueuePeek(tones, center = center)
+            else -> Unit
+        }
+    }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.StyleModuleEditor(
+    slots: List<ModuleSlot>,
+    tones: StyleTones,
+    bottom: Dp,
+    preview: Boolean,
+    onChange: (List<ModuleSlot>) -> Unit,
+) {
+    AnimatedVisibility(
+        visible = StyleEditor.open && !preview,
+        enter = fadeIn(tween(SwapMs, easing = StyleEase)) + slideInVertically(tween(SwapMs, easing = StyleEase)) { it / 4 },
+        exit = fadeOut(tween(SwapMs / 2)) + slideOutVertically(tween(SwapMs, easing = StyleEase)) { it / 4 },
+        modifier = Modifier.align(Alignment.BottomCenter),
+    ) {
+        ModuleSheet(slots = slots, tones = tones, bottom = bottom, onChange = onChange, onDone = { StyleEditor.open = false })
+    }
+}
+
 @Composable
 internal fun HaloPlayerStyle(actions: StyleActions, modifier: Modifier, preview: Boolean) {
     val tones = rememberStyleTones()
@@ -248,6 +308,9 @@ internal fun HaloPlayerStyle(actions: StyleActions, modifier: Modifier, preview:
     val position = rememberLivePosition(animated = !preview)
     val duration = rememberDurationMs()
     val breath = rememberBreath(running = !preview && rememberIsPlaying())
+    val (slots, setSlots) = rememberStyleModules(PlayerStyle.HALO, PlayerModules.HaloDefault)
+    val shown = remember(slots) { PlayerModules.shown(slots) }
+    val editLabel = stringResource(R.string.player_edit_layout)
     StyleFrame(
         preview = preview,
         modifier = modifier,
@@ -257,7 +320,7 @@ internal fun HaloPlayerStyle(actions: StyleActions, modifier: Modifier, preview:
         val insets = styleInsets(landscape)
         val cover: @Composable (Modifier) -> Unit = { m ->
             Box(m, contentAlignment = Alignment.Center) {
-                Box(
+                if (PlayerModule.VISUAL in shown) Box(
                     Modifier
                         .fillMaxSize(0.92f)
                         .graphicsLayer {
@@ -284,18 +347,15 @@ internal fun HaloPlayerStyle(actions: StyleActions, modifier: Modifier, preview:
             }
         }
         val details: @Composable ColumnScope.() -> Unit = {
-            TitleBlock(track, tones, center = !landscape, big = true)
-            Spacer(Modifier.height(16.dp))
-            SeekLine(tones, position, duration, preview)
-            Spacer(Modifier.height(16.dp))
-            Box(
-                Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .clip(CircleShape)
-                    .background(tones.chip)
-                    .padding(horizontal = 20.dp, vertical = 10.dp),
-            ) {
-                TransportCircles(tones = tones, size = 52.dp, spacing = 18.dp)
+            ModuleDetails(shown, track, tones, position, duration, preview, center = !landscape, big = true) {
+                Box(
+                    Modifier
+                        .clip(CircleShape)
+                        .background(tones.chip)
+                        .padding(horizontal = 20.dp, vertical = 10.dp),
+                ) {
+                    TransportCircles(tones = tones, size = 52.dp, spacing = 18.dp)
+                }
             }
         }
         if (landscape) {
@@ -303,8 +363,10 @@ internal fun HaloPlayerStyle(actions: StyleActions, modifier: Modifier, preview:
                 Modifier.fillMaxSize().padding(start = insets.start + 24.dp, end = insets.end + 24.dp, top = 24.dp, bottom = insets.bottom + 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                cover(Modifier.fillMaxHeight().aspectRatio(1f))
-                Spacer(Modifier.size(24.dp))
+                if (PlayerModule.COVER in shown) {
+                    cover(Modifier.fillMaxHeight().aspectRatio(1f))
+                    Spacer(Modifier.size(24.dp))
+                }
                 Column(Modifier.weight(1f), content = details)
             }
         } else {
@@ -312,7 +374,7 @@ internal fun HaloPlayerStyle(actions: StyleActions, modifier: Modifier, preview:
                 Modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, top = insets.top + 64.dp, bottom = insets.bottom + 28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                cover(Modifier.fillMaxWidth().weight(1f).widthIn(max = 560.dp))
+                if (PlayerModule.COVER in shown) cover(Modifier.fillMaxWidth().weight(1f).widthIn(max = 560.dp)) else Spacer(Modifier.weight(1f))
                 Spacer(Modifier.height(20.dp))
                 Column(Modifier.widthIn(max = 560.dp), content = details)
             }
@@ -321,7 +383,9 @@ internal fun HaloPlayerStyle(actions: StyleActions, modifier: Modifier, preview:
             open = menuOpen, onOpenChange = setMenuOpen, tones = tones, actions = actions,
             atBottom = false, end = 20.dp + insets.end, edge = if (landscape) 16.dp else insets.top + 16.dp,
             buttonSize = 40.dp, queue = true,
+            extras = if (preview) emptyList() else listOf(StyleMenuExtra(label = editLabel, icon = R.drawable.tune) { StyleEditor.open = true }),
         )
+        StyleModuleEditor(slots, tones, insets.bottom, preview, setSlots)
     }
 }
 
@@ -347,7 +411,6 @@ internal fun ModularPlayerStyle(style: PlayerStyle, actions: StyleActions, modif
     val fallback = if (paper) PlayerModules.PaperDefault else PlayerModules.StackDefault
     val slots = remember(stored) { PlayerModules.parse(stored, fallback) }
     val shown = remember(slots) { PlayerModules.shown(slots) }
-    var editing by remember { mutableStateOf(false) }
     val editLabel = stringResource(R.string.player_edit_layout)
     StyleFrame(
         preview = preview,
@@ -388,6 +451,7 @@ internal fun ModularPlayerStyle(style: PlayerStyle, actions: StyleActions, modif
                         PlayerModule.CONTROLS -> TransportCircles(tones = tones, size = if (paper) 44.dp else 50.dp, spacing = if (paper) 24.dp else 14.dp)
                         PlayerModule.LYRICS -> LyricLine(tones, position, preview, center = paper)
                         PlayerModule.QUEUE -> QueuePeek(tones, center = paper)
+                        PlayerModule.VISUAL -> Unit
                     }
                 }
             }
@@ -396,10 +460,10 @@ internal fun ModularPlayerStyle(style: PlayerStyle, actions: StyleActions, modif
             open = menuOpen, onOpenChange = setMenuOpen, tones = tones, actions = actions,
             atBottom = false, end = 20.dp + insets.end, edge = if (landscape) 16.dp else insets.top + 16.dp,
             buttonSize = 36.dp, queue = true,
-            extras = if (preview) emptyList() else listOf(StyleMenuExtra(label = editLabel, icon = R.drawable.tune) { editing = true }),
+            extras = if (preview) emptyList() else listOf(StyleMenuExtra(label = editLabel, icon = R.drawable.tune) { StyleEditor.open = true }),
         )
         AnimatedVisibility(
-            visible = editing,
+            visible = StyleEditor.open && !preview,
             enter = fadeIn(tween(SwapMs, easing = StyleEase)) + slideInVertically(tween(SwapMs, easing = StyleEase)) { it / 4 },
             exit = fadeOut(tween(SwapMs / 2)) + slideOutVertically(tween(SwapMs, easing = StyleEase)) { it / 4 },
             modifier = Modifier.align(Alignment.BottomCenter),
@@ -409,7 +473,7 @@ internal fun ModularPlayerStyle(style: PlayerStyle, actions: StyleActions, modif
                 tones = tones,
                 bottom = insets.bottom,
                 onChange = { store(PlayerModules.serialize(it)) },
-                onDone = { editing = false },
+                onDone = { StyleEditor.open = false },
             )
         }
     }
@@ -471,6 +535,7 @@ private fun PlayerModule.label(): Int = when (this) {
     PlayerModule.CONTROLS -> R.string.player_module_controls
     PlayerModule.LYRICS -> R.string.player_module_lyrics
     PlayerModule.QUEUE -> R.string.player_module_queue
+    PlayerModule.VISUAL -> R.string.player_module_visual
 }
 
 // ---- Aurora and Pulse: the modern ones, drawn with Phosphor icons (MIT) ---------------------
@@ -566,13 +631,16 @@ internal fun AuroraPlayerStyle(actions: StyleActions, modifier: Modifier, previe
     val track = rememberStyleTrack()
     val position = rememberLivePosition(animated = !preview)
     val duration = rememberDurationMs()
-    val drift = rememberDrift(running = !preview && rememberIsPlaying(), periodMs = 12_000L)
+    val (slots, setSlots) = rememberStyleModules(PlayerStyle.AURORA, PlayerModules.AuroraDefault)
+    val shown = remember(slots) { PlayerModules.shown(slots) }
+    val editLabel = stringResource(R.string.player_edit_layout)
+    val drift = rememberDrift(running = !preview && rememberIsPlaying() && PlayerModule.VISUAL in shown, periodMs = 12_000L)
     StyleFrame(
         preview = preview,
         modifier = modifier,
         tones = tones,
         background = {
-            Canvas(Modifier.fillMaxSize().background(tones.remaining).blur(64.dp)) {
+            if (PlayerModule.VISUAL !in shown) Box(Modifier.fillMaxSize().background(tones.remaining)) else Canvas(Modifier.fillMaxSize().background(tones.remaining).blur(64.dp)) {
                 val t = drift() * 2f * Math.PI.toFloat()
                 val r = size.maxDimension * 0.55f
                 listOf(tones.played to 0f, tones.ink.copy(alpha = 0.35f) to 2.1f, tones.chip to 4.2f).forEach { (c, p) ->
@@ -590,7 +658,7 @@ internal fun AuroraPlayerStyle(actions: StyleActions, modifier: Modifier, previe
         ModernLayout(
             landscape, insets, 560.dp,
             cover = { m ->
-                Cover(
+                if (PlayerModule.COVER in shown) Cover(
                     track.artwork,
                     32.dp,
                     m.aspectRatio(1f)
@@ -609,17 +677,17 @@ internal fun AuroraPlayerStyle(actions: StyleActions, modifier: Modifier, previe
                 )
             },
         ) {
-            TitleBlock(track, tones, center = !landscape, big = true)
-            Spacer(Modifier.height(18.dp))
-            SeekLine(tones, position, duration, preview)
-            Spacer(Modifier.height(22.dp))
-            PhosphorTransport(tones, 64.dp, preview)
+            ModuleDetails(shown, track, tones, position, duration, preview, center = !landscape, big = true) {
+                PhosphorTransport(tones, 64.dp, preview)
+            }
         }
         StyleMenu(
             open = menuOpen, onOpenChange = setMenuOpen, tones = tones, actions = actions,
             atBottom = false, end = 20.dp + insets.end, edge = if (landscape) 16.dp else insets.top + 16.dp,
             buttonSize = 40.dp, queue = true,
+            extras = if (preview) emptyList() else listOf(StyleMenuExtra(label = editLabel, icon = R.drawable.tune) { StyleEditor.open = true }),
         )
+        StyleModuleEditor(slots, tones, insets.bottom, preview, setSlots)
     }
 }
 
@@ -629,7 +697,10 @@ internal fun PulsePlayerStyle(actions: StyleActions, modifier: Modifier, preview
     val track = rememberStyleTrack()
     val position = rememberLivePosition(animated = !preview)
     val duration = rememberDurationMs()
-    val breath = rememberBreath(running = !preview && rememberIsPlaying())
+    val (slots, setSlots) = rememberStyleModules(PlayerStyle.PULSE, PlayerModules.PulseDefault)
+    val shown = remember(slots) { PlayerModules.shown(slots) }
+    val editLabel = stringResource(R.string.player_edit_layout)
+    val breath = rememberBreath(running = !preview && rememberIsPlaying() && PlayerModule.VISUAL in shown)
     StyleFrame(
         preview = preview,
         modifier = modifier,
@@ -640,8 +711,8 @@ internal fun PulsePlayerStyle(actions: StyleActions, modifier: Modifier, preview
         ModernLayout(
             landscape, insets, 480.dp,
             cover = { m ->
-                Box(m.aspectRatio(1f), contentAlignment = Alignment.Center) {
-                    Box(
+                if (PlayerModule.COVER in shown || PlayerModule.VISUAL in shown) Box(m.aspectRatio(1f), contentAlignment = Alignment.Center) {
+                    if (PlayerModule.VISUAL in shown) Box(
                         Modifier
                             .fillMaxSize(0.9f)
                             .graphicsLayer {
@@ -652,22 +723,20 @@ internal fun PulsePlayerStyle(actions: StyleActions, modifier: Modifier, preview
                             }
                             .border(3.dp, tones.played, RoundedCornerShape(28.dp)),
                     )
-                    Cover(track.artwork, 24.dp, Modifier.fillMaxSize(0.82f))
+                    if (PlayerModule.COVER in shown) Cover(track.artwork, 24.dp, Modifier.fillMaxSize(0.82f))
                 }
             },
         ) {
-            TitleBlock(track, tones, center = true, big = false)
-            Spacer(Modifier.height(10.dp))
-            LyricLine(tones, position, preview, center = true)
-            Spacer(Modifier.height(14.dp))
-            SeekLine(tones, position, duration, preview)
-            Spacer(Modifier.height(18.dp))
-            PhosphorTransport(tones, 56.dp, preview)
+            ModuleDetails(shown, track, tones, position, duration, preview, center = true, big = false) {
+                PhosphorTransport(tones, 56.dp, preview)
+            }
         }
         StyleMenu(
             open = menuOpen, onOpenChange = setMenuOpen, tones = tones, actions = actions,
             atBottom = false, end = 20.dp + insets.end, edge = if (landscape) 16.dp else insets.top + 16.dp,
             buttonSize = 40.dp, queue = true,
+            extras = if (preview) emptyList() else listOf(StyleMenuExtra(label = editLabel, icon = R.drawable.tune) { StyleEditor.open = true }),
         )
+        StyleModuleEditor(slots, tones, insets.bottom, preview, setSlots)
     }
 }

@@ -170,6 +170,8 @@ class ModuleRegistry @Inject constructor(
         ActiveSkin.restorePick(prefs.getString(PlayerPickKey, null).orEmpty())
         ActiveSkin.onPick = { key -> prefs.edit { putString(PlayerPickKey, key) } }
         // lyrics modules have to be in the lyrics sources before the first song asks for lyrics
+        com.mochyy.mochymusic.module.qobuz.QobuzModule.defaultPoolKey = com.mochyy.mochymusic.BuildConfig.ARCHIVEPOOL_API_KEY
+        com.mochyy.mochymusic.module.tidal.TidalModule.defaultPoolKey = com.mochyy.mochymusic.BuildConfig.ARCHIVEPOOL_API_KEY
         scope.launch { refresh() }
         scope.launch {
             context.dataStore.data

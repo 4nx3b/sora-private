@@ -567,6 +567,11 @@ private fun PageStyleCard(layout: SettingsLayout, onChange: (SettingsLayout) -> 
             }
         }) { set(style.copy(searchBar = it)) }
         ToggleRow(R.string.sora_glass_behind_bar, style.glassBehindBottomBar) { set(style.copy(glassBehindBottomBar = it)) }
+        ToggleRow(
+            R.string.sora_compact_search,
+            style.compactSearchOnScroll,
+            enabled = style.searchBar == SearchBarPlace.Top || style.searchBar == SearchBarPlace.Bottom,
+        ) { set(style.copy(compactSearchOnScroll = it)) }
 
         Text(stringResource(R.string.sora_header), color = MuzoColors.Text, fontSize = 17.sp, fontWeight = FontWeight.Medium)
         androidx.compose.material3.OutlinedTextField(
@@ -703,13 +708,17 @@ internal fun SoraChip(text: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ToggleRow(label: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun ToggleRow(label: Int, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onChange(!checked) },
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(enabled = enabled) { onChange(!checked) }
+            .graphicsLayer { alpha = if (enabled) 1f else 0.4f },
     ) {
         Text(stringResource(label), color = MuzoColors.Text, fontSize = 17.sp, modifier = Modifier.weight(1f))
-        com.mochyy.mochymusic.ui.component.AppSwitch(checked = checked, onCheckedChange = onChange)
+        com.mochyy.mochymusic.ui.component.AppSwitch(checked = checked, onCheckedChange = onChange, enabled = enabled)
     }
 }
 

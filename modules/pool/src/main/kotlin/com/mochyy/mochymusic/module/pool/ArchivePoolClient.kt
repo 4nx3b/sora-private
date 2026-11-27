@@ -22,6 +22,8 @@ data class QobuzPoolAccount(val id: String, val token: String, val appId: String
 
 data class TidalPoolAccount(val id: String, val token: String, val countryCode: String?)
 
+data class PoolInstances(val code: Int, val urls: List<String> = emptyList(), val undecryptable: Int = 0)
+
 data class PoolFeed(
     val code: Int,
     val qobuz: List<QobuzPoolAccount> = emptyList(),
@@ -52,6 +54,21 @@ class ArchivePoolClient(
         }
         if (!response.ok) return PoolFeed(code = response.code)
         return parseFeed(response.text, key).copy(code = response.code)
+    }
+
+    fun instances(service: String): PoolInstances {
+        val key = apiKey().trim()
+        if (key.isEmpty()) return PoolInstances(code = 0)
+        val headers = mapOf("Authorization" to "Bearer $key", "X-Pool-Client" to "v2")
+        val listed = runCatching { http(HttpRequest("$baseUrl/api/instances/$service", headers = headers)) }.getOrNull()
+            ?: return PoolInstances(code = -1)
+        if (!listed.ok && listed.code != 404) return PoolInstances(code = listed.code)
+        val fromInstances = if (listed.ok) parseInstances(listed.text, null, key) else PoolInstances(code = 404)
+        val sources = runCatching { http(HttpRequest("$baseUrl/api/sources?service=$service", headers = headers)) }.getOrNull()
+        val fromApis = if (sources != null && sources.ok) parseInstances(sources.text, service, key) else PoolInstances(code = sources?.code ?: -1)
+        val urls = (fromInstances.urls + fromApis.urls).distinct()
+        val code = if (listed.ok || sources?.ok == true) 200 else listed.code
+        return PoolInstances(code = code, urls = urls, undecryptable = fromInstances.undecryptable + fromApis.undecryptable)
     }
 
     companion object {
@@ -96,6 +113,38 @@ class ArchivePoolClient(
             }
             PoolFeed(code = 200, qobuz = qobuz, tidal = tidal, undecryptable = dropped)
         }.getOrElse { PoolFeed(code = 200, undecryptable = -1) }
+
+        fun parseInstances(body: String, service: String?, readKey: String): PoolInstances = runCatching {
+            val root = json.parseToJsonElement(body) as JsonObject
+            val scope = if (service == null) root else root[service] as? JsonObject ?: return PoolInstances(code = 200)
+            val secret = PoolCrypto.deriveClientKey(readKey)
+            var dropped = 0
+            val urls = mutableListOf<String>()
+            fun take(raw: String?) {
+                if (raw.isNullOrBlank()) return
+                val value = PoolCrypto.maybeDecryptWith(raw, secret)
+                if (value == null) { dropped++; return }
+                normalizeBaseUrl(value)?.let(urls::add)
+            }
+            for (name in listOf("streaming", "instances", "api", "apis")) {
+                (scope[name] as? JsonArray).orEmpty().forEach { item ->
+                    when (item) {
+                        is JsonPrimitive -> take(item.contentOrNull)
+                        is JsonObject -> take(item.str("url") ?: item.str("baseUrl") ?: item.str("host"))
+                        else -> Unit
+                    }
+                }
+            }
+            PoolInstances(code = 200, urls = urls.distinct(), undecryptable = dropped)
+        }.getOrElse { PoolInstances(code = 200, undecryptable = -1) }
+
+        fun normalizeBaseUrl(raw: String): String? {
+            val trimmed = raw.trim().trimEnd('/')
+            if (trimmed.isEmpty()) return null
+            val withScheme = if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) trimmed else "https://$trimmed"
+            val host = withScheme.substringAfter("://").substringBefore('/').substringBefore(':')
+            return if (host.contains('.') && host.none { it.isWhitespace() }) withScheme else null
+        }
 
         private fun JsonObject.str(name: String): String? = (this[name] as? JsonPrimitive)?.contentOrNull
         private fun JsonObject.int(name: String): Int = (this[name] as? JsonPrimitive)?.intOrNull ?: 0

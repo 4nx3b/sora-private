@@ -467,6 +467,7 @@ fun SearchField(
 
     focusRequester: FocusRequester? = null,
     onFocusChanged: ((Boolean) -> Unit)? = null,
+    containerColor: Color? = null,
 ) {
     val playerSheet = LocalPlayerBottomSheetState.current
     val focusManager = LocalFocusManager.current
@@ -493,7 +494,7 @@ fun SearchField(
             .fillMaxWidth()
             .height(height)
             .clip(RoundedCornerShape(corner))
-            .background(if (focused) SearchColors.FieldFocused else SearchColors.Field)
+            .background(containerColor ?: if (focused) SearchColors.FieldFocused else SearchColors.Field)
             .then(
                 if (readOnlyClick != null) {
                     Modifier.clickable(

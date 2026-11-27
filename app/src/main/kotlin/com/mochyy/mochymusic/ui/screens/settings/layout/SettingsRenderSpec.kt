@@ -25,7 +25,9 @@ data class SettingsRenderSpec(
     val dividerLine: DividerLine,
     val borderDp: Int,
     val splitCards: Boolean,
+    val compactSearch: Boolean = true,
 ) {
+    val blurBehindSearch: Boolean get() = glassBehindBars && searchSlot != SearchBarPlace.Hidden
     val compactHeader: Boolean get() = titleSp == CompactTitleSp
     val bottomSearch: Boolean get() = searchSlot == SearchBarPlace.Bottom
 
@@ -70,6 +72,8 @@ data class SettingsRenderSpec(
             },
             borderDp = if (style.dividers == Dividers.Thick) 2 else 0,
             splitCards = style.dividers == Dividers.SplitCards,
+            compactSearch = style.compactSearchOnScroll &&
+                (style.searchBar == SearchBarPlace.Top || style.searchBar == SearchBarPlace.Bottom),
         )
     }
 }
