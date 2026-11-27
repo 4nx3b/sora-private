@@ -14,6 +14,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -595,7 +596,7 @@ internal fun AuroraPlayerStyle(actions: StyleActions, modifier: Modifier, previe
                     m.aspectRatio(1f)
                         .pointerInput(preview) {
                             if (preview) return@pointerInput
-                            androidx.compose.foundation.gestures.detectDragGestures(
+                            detectDragGestures(
                                 onDragEnd = { tilt = Offset.Zero },
                                 onDragCancel = { tilt = Offset.Zero },
                             ) { _, d -> tilt = Offset((tilt.x + d.x / 20f).coerceIn(-12f, 12f), (tilt.y + d.y / 20f).coerceIn(-12f, 12f)) }
