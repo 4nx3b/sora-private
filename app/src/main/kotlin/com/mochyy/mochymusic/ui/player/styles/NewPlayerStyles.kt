@@ -669,8 +669,8 @@ private fun ModernLayout(
     insets: StyleInsets,
     coverMax: Dp,
     cover: @Composable (Modifier) -> Unit,
-    details: @Composable ColumnScope.() -> Unit,
     coverScale: Float = 1f,
+    details: @Composable ColumnScope.() -> Unit,
 ) {
     if (landscape) {
         Row(
