@@ -61,4 +61,19 @@ class PlayerModulesTest {
         assertFalse(PlayerModules.parse("visual,cover", PlayerModules.PaperDefault).any { it.module == PlayerModule.VISUAL })
         assertEquals(PlayerModules.PaperDefault.size, PlayerModules.parse("visual,cover", PlayerModules.PaperDefault).size)
     }
+
+    @Test
+    fun sizeAndAlignmentRoundTripAndOldStringsStillLoad() {
+        val d = PlayerModules.HaloDefault
+        val edited = PlayerModules.realign(PlayerModules.resize(d, PlayerModule.COVER, 1.25f), PlayerModule.TITLE, ModuleAlign.End)
+        val back = PlayerModules.parse(PlayerModules.serialize(edited), d)
+        assertEquals(edited, back)
+        assertEquals(1.25f, PlayerModules.slotOf(back, PlayerModule.COVER).size)
+        assertEquals(ModuleAlign.End, PlayerModules.slotOf(back, PlayerModule.TITLE).align)
+        assertEquals(PlayerModules.MaxSize, PlayerModules.resize(d, PlayerModule.SEEK, 9f).first { it.module == PlayerModule.SEEK }.size)
+        val old = PlayerModules.parse("visual,cover,-title,seek,controls,lyrics,queue", d)
+        assertTrue(old.all { it.size == 1f && it.align == ModuleAlign.Default })
+        assertFalse(PlayerModules.slotOf(old, PlayerModule.TITLE).on)
+        assertEquals("cover@0.8:s", PlayerModules.serialize(listOf(ModuleSlot(PlayerModule.COVER, true, 0.8f, ModuleAlign.Start))))
+    }
 }

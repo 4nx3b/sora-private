@@ -79,7 +79,6 @@ fun AppBehaviourSettingsScreen(navController: NavController) {
         SettingsSection(stringResource(R.string.settings_section_network), networkItems(navController).matching(query))
         SettingsSection(stringResource(R.string.settings_section_library_privacy), libraryItems().matching(query))
         SettingsSection(stringResource(R.string.settings_section_lyrics), lyricsItems().matching(query))
-        SettingsSection(stringResource(R.string.settings_related), relatedItems(navController).matching(query))
         Spacer(Modifier.height(140.dp))
     }
 }
@@ -322,26 +321,3 @@ private fun lyricsItems(): List<SettingsItem> {
         ),
     )
 }
-
-// most of what used to sit here moved to its own page, these keep it a tap away for anyone who still looks here
-@Composable
-private fun relatedItems(navController: NavController): List<SettingsItem> = listOf(
-    linkItem(
-        key = "Playback page",
-        title = stringResource(R.string.settings_playback_category),
-        description = stringResource(R.string.settings_playback_link_desc),
-        icon = painterResource(R.drawable.play),
-        onClick = { navController.navigate(PlaybackSettingsRoute) },
-        category = androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.preview_cat_listening),
-        preview = { PlaybackCategoryPreview() },
-    ),
-    linkItem(
-        key = "Now playing page",
-        title = stringResource(R.string.settings_now_playing),
-        description = stringResource(R.string.settings_now_playing_link_desc),
-        icon = painterResource(R.drawable.lyrics),
-        onClick = { navController.navigate(NowPlayingSettingsRoute) },
-        category = androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.preview_cat_player),
-        preview = { NowPlayingPreview() },
-    ),
-)

@@ -79,7 +79,6 @@ fun NowPlayingSettingsScreen(navController: NavController) {
         SettingsSection(stringResource(R.string.settings_section_lyrics), lyricsItems().matching(query))
         SettingsSection(stringResource(R.string.settings_section_videos), videoItems().matching(query))
         SettingsSection(stringResource(R.string.settings_section_canvas), canvasItems(navController) { showCanvasCheck = true }.matching(query))
-        SettingsSection(stringResource(R.string.settings_related), relatedItems(navController).matching(query))
         Spacer(Modifier.height(140.dp))
     }
 
@@ -319,38 +318,6 @@ private fun canvasItems(navController: NavController, onCanvasCheck: () -> Unit)
             onClick = onCanvasCheck,
             visible = canvasEnabled,
             isSubOption = true,
-        ),
-    )
-}
-
-// how the player looks lives in customize, these take people to the right card there
-@Composable
-private fun relatedItems(navController: NavController): List<SettingsItem> {
-    val openCustomise = { key: String ->
-        SettingsHighlight.pending = key
-        navController.navigate("customisation_settings")
-    }
-    return listOf(
-        linkItem(
-            key = "Lyrics animation style",
-            title = stringResource(R.string.appearance_lyrics_animation),
-            description = stringResource(R.string.settings_lyrics_animation_link_desc),
-            icon = painterResource(R.drawable.lyrics),
-            onClick = { openCustomise("Lyrics animation") },
-        ),
-        linkItem(
-            key = "Hide Top Bar status bar player",
-            title = stringResource(R.string.settings_hide_top_bar),
-            description = stringResource(R.string.settings_hide_top_bar_desc),
-            icon = painterResource(R.drawable.tune),
-            onClick = { openCustomise(TopBarHighlightKey) },
-        ),
-        linkItem(
-            key = "Hide Bottom Bar navigation bar player",
-            title = stringResource(R.string.settings_hide_bottom_bar),
-            description = stringResource(R.string.settings_hide_bottom_bar_desc),
-            icon = painterResource(R.drawable.tune),
-            onClick = { openCustomise(BottomBarHighlightKey) },
         ),
     )
 }

@@ -83,7 +83,6 @@ import com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog
 import com.mochyy.mochymusic.ui.screens.settings.layout.SettingsItem
 import com.mochyy.mochymusic.ui.screens.settings.layout.SettingsLayout
 import com.mochyy.mochymusic.ui.screens.settings.layout.TileIcons
-import com.mochyy.mochymusic.ui.screens.settings.layout.DividerLine
 import com.mochyy.mochymusic.ui.screens.settings.layout.SettingsRenderSpec
 import com.mochyy.mochymusic.ui.screens.settings.layout.ShapeChoice
 import com.mochyy.mochymusic.ui.screens.settings.previews.AppBehaviourCategoryPreview
@@ -203,15 +202,6 @@ private fun TileList(
         val render = remember(style) { SettingsRenderSpec.from(style) }
         Column(verticalArrangement = Arrangement.spacedBy(render.rowGapDp.dp)) {
             rows.forEachIndexed { rowIndex, row ->
-                if (rowIndex > 0 && render.dividerLine != DividerLine.None) {
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(start = if (render.dividerLine == DividerLine.Inset) 88.dp else 0.dp, top = 2.dp, bottom = 2.dp)
-                            .height(1.dp)
-                            .background(MuzoColors.Divider),
-                    )
-                }
                 androidx.compose.runtime.key(row.key) {
                     var dragY by remember { mutableFloatStateOf(0f) }
                     val latest by androidx.compose.runtime.rememberUpdatedState(layout)
@@ -641,7 +631,7 @@ private fun PageStyleCard(layout: SettingsLayout, onChange: (SettingsLayout) -> 
                 Corners.Pill -> R.string.sora_pill
             }
         }) { set(style.copy(corners = it)) }
-        ChipGroup(R.string.sora_dividers, Dividers.entries, style.dividers, {
+        ChipGroup(R.string.sora_dividers, listOf(Dividers.None, Dividers.Gap, Dividers.Thick, Dividers.SplitCards), style.dividers.let { if (it == Dividers.Inset || it == Dividers.Full) Dividers.Gap else it }, {
             when (it) {
                 Dividers.None -> R.string.sora_none
                 Dividers.Gap -> R.string.sora_gap

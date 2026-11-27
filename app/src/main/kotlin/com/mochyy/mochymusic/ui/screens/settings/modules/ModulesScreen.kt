@@ -94,6 +94,12 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
             sortingLooks = false
             sortingSources = false
         }
+        if (com.mochyy.mochymusic.modules.browser.ModuleFeed.FeedUrl.isNotBlank()) {
+            com.mochyy.mochymusic.ui.screens.settings.ModuleStoreCard(
+                onClick = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute) },
+            )
+            Spacer(Modifier.height(16.dp))
+        }
         ThirdPartyCard { context.openDevUrl(ModuleDocsUrl) }
         Spacer(Modifier.height(22.dp))
         Box(Modifier.fillMaxWidth().padding(horizontal = 2.dp).height(1.dp).background(Color.White.copy(alpha = 0.28f)))

@@ -66,10 +66,11 @@ class SettingsRenderSpecTest {
 
     @Test
     fun everyDividerChoiceLooksDifferent() {
-        val looks = Dividers.entries.map { d -> spec(PageStyle(dividers = d)).let { listOf(it.rowGapDp, it.dividerLine, it.borderDp, it.splitCards) } }
-        assertEquals(Dividers.entries.size, looks.toSet().size)
-        assertEquals(DividerLine.Inset, spec(PageStyle(dividers = Dividers.Inset)).dividerLine)
-        assertEquals(DividerLine.Full, spec(PageStyle(dividers = Dividers.Full)).dividerLine)
+        val offered = listOf(Dividers.None, Dividers.Gap, Dividers.Thick, Dividers.SplitCards)
+        val looks = offered.map { d -> spec(PageStyle(dividers = d)).let { listOf(it.rowGapDp, it.borderDp, it.splitCards) } }
+        assertEquals(offered.size, looks.toSet().size)
+        assertEquals(spec(PageStyle(dividers = Dividers.Gap)), spec(PageStyle(dividers = Dividers.Inset)))
+        assertEquals(spec(PageStyle(dividers = Dividers.Gap)), spec(PageStyle(dividers = Dividers.Full)))
         assertEquals(2, spec(PageStyle(dividers = Dividers.Thick)).borderDp)
         assertTrue(spec(PageStyle(dividers = Dividers.SplitCards)).splitCards)
         assertEquals(16, spec(PageStyle(dividers = Dividers.Gap)).rowGapDp)
@@ -82,7 +83,7 @@ class SettingsRenderSpecTest {
         assertEquals(SearchBarPlace.Bottom, layout.style.searchBar)
         assertEquals(ShapeChoice.Circle, layout.style.avatarShape)
         assertNull(layout.style.iconShape)
-        assertEquals(DividerLine.Full, SettingsRenderSpec.from(layout.style).dividerLine)
+        assertEquals(16, SettingsRenderSpec.from(layout.style).rowGapDp)
     }
 
     @Test

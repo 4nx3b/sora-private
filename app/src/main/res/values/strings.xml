@@ -752,4 +752,24 @@
     <string name="sora_colour_coral">Coral</string>
     <string name="sora_avatar_shape">Avatar shape</string>
     <string name="player_module_visual">Visual effect</string>
+    <string name="custom_player_title">Your own player</string>
+    <string name="custom_player_reset">Reset</string>
+    <string name="custom_player_up">Move up</string>
+    <string name="custom_player_down">Move down</string>
+    <string name="custom_player_remove">Remove</string>
+    <string name="custom_player_add">Add a block</string>
+    <string name="custom_player_padding">Edge padding</string>
+    <string name="custom_player_size">Size</string>
+    <string name="custom_player_align">Alignment</string>
+    <string name="custom_player_colour">Colour</string>
+    <string name="custom_player_variant">Style</string>
+    <string name="custom_player_corner">Corners</string>
+    <string name="custom_player_height">Height</string>
+    <string name="custom_player_shadow">Shadow</string>
+    <string name="custom_player_hide_times">Hide times</string>
+    <string name="custom_player_grow">Fill the free space</string>
+    <string name="player_align_default">Style default</string>
+    <string name="player_align_start">Start</string>
+    <string name="player_align_center">Centre</string>
+    <string name="player_align_end">End</string>
 </resources>

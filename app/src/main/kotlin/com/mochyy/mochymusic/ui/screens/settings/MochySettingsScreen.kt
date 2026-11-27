@@ -2,8 +2,6 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
-import com.mochyy.mochymusic.modules.browser.ModuleFeed
-import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
 import com.mochyy.mochymusic.ui.component.navigateToTab
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -14,6 +12,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,6 +47,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
@@ -367,6 +367,8 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
     val renderSpec = remember(pageStyle) { com.mochyy.mochymusic.ui.screens.settings.layout.SettingsRenderSpec.from(pageStyle) }
     val compactSearch = renderSpec.compactSearch
     val pageSwitching = com.mochyy.mochymusic.ui.motion.LocalPageTransitionRunning.current
+    // the haze behind the top bar is off at the top and comes in over the first 48 dp of scroll
+    val hazeRangePx = with(androidx.compose.ui.platform.LocalDensity.current) { 48.dp.toPx() }
     val searchGlass = renderSpec.blurBehindSearch && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
 
     BackHandler(enabled = isSearching) {
@@ -377,7 +379,6 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
 
     val context = LocalContext.current
     // picked again each time the list opens, so a tip that was just followed stops showing
-    val recommendations = remember(context) { pickRecommendations(context) }
 
     // the account header mirrors whichever account is live: Muzo's own name and
     // email when signed in there, else the local profile, else a sign-in prompt
@@ -436,14 +437,17 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .glassRoot(glassState, isActive = { !pageSwitching && (searchGlass || (!scrollState.isScrollInProgress && collapseProgress > 0f)) }),
+                .glassRoot(glassState, isActive = { !pageSwitching && (searchGlass || scrollState.value > 0) }),
         ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
         ) {
-            Spacer(modifier = Modifier.height(searchTopBarHeight(titleBlockHeight = SettingsTitleBlockHeight)))
+            Spacer(modifier = Modifier.height(searchTopBarHeight(
+                titleBlockHeight = SettingsTitleBlockHeight,
+                withField = searchBarTop,
+            )))
 
             // Search results view when user types
             AnimatedVisibility(
@@ -557,7 +561,8 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                                     } else {
                                         Modifier.background(MuzoColors.Field, RoundedCornerShape(28.dp))
                                     },
-                                ),
+                                )
+                                .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(28.dp)),
                             trailing = if (query.text.isNotEmpty()) {
                                 {
                                     Icon(
@@ -576,29 +581,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         )
                     }
 
-                    RecommendedCard(recommendations = recommendations, open = open)
-
-                    // a build without the module feed (most forks) has no store to open
-                    if (ModuleFeed.FeedUrl.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(14.dp))
-                        ModuleStoreCard(
-                            onClick = { navController.navigate(ModuleBrowserRoute) },
-                            modifier = Modifier.padding(horizontal = 20.dp),
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(18.dp))
-
-                    // Divider
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp)
-                            .height(0.8.dp)
-                            .background(Color.White.copy(alpha = 0.1f))
-                    )
-
-                    Spacer(modifier = Modifier.height(18.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
 
                     com.mochyy.mochymusic.ui.screens.settings.sora.SoraSettingsHome(
                         selected = selected,
@@ -663,7 +646,17 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         bottom = com.mochyy.mochymusic.LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding() + 12.dp,
                     ),
             ) {
-                if (searchGlass) SettingsSearchGlass(glassState, Modifier.matchParentSize())
+                if (searchGlass) {
+                    SettingsSearchGlass(glassState, Modifier.matchParentSize(), strong = true)
+                } else {
+                    Box(
+                        Modifier
+                            .matchParentSize()
+                            .shadow(12.dp, RoundedCornerShape(percent = 50), ambientColor = Color.Black, spotColor = Color.Black)
+                            .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(percent = 50))
+                            .background(MuzoColors.Field, RoundedCornerShape(percent = 50)),
+                    )
+                }
                 SearchField(
                     value = query,
                     onValueChange = { query = it },
@@ -671,7 +664,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                     placeholder = stringResource(R.string.settings_search_placeholder),
                     focused = isSearchFocused,
                     onFocusChanged = { isSearchFocused = it },
-                    containerColor = if (searchGlass) Color.Transparent else MuzoColors.Field,
+                    containerColor = Color.Transparent,
                     modifier = Modifier.fillMaxWidth(),
                     trailing = if (query.text.isNotEmpty()) {
                         {
@@ -698,6 +691,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
         SearchGlassTopBar(
             glassState = glassState,
             progressProvider = { collapseProgress },
+            hazeProvider = { (scrollState.value / hazeRangePx).coerceIn(0f, 1f) },
             pureBlack = true,
             title = stringResource(R.string.settings),
             titleBlockHeight = SettingsTitleBlockHeight,
@@ -865,12 +859,21 @@ internal fun CategoryBubble(
 
 /** the page's own backdrop, blurred behind the settings search pill and tinted like the field */
 @Composable
-private fun SettingsSearchGlass(state: com.mochyy.mochymusic.ui.component.GlassState, modifier: Modifier) {
+private fun SettingsSearchGlass(state: com.mochyy.mochymusic.ui.component.GlassState, modifier: Modifier, strong: Boolean = false) {
+    val pill = RoundedCornerShape(percent = 50)
+    // over the tiles (bottom, in page) the pill needs its own body: a denser tint, a rim and a shadow
+    val body = if (strong) {
+        modifier
+            .shadow(12.dp, pill, ambientColor = Color.Black, spotColor = Color.Black)
+            .border(1.dp, Color.White.copy(alpha = 0.10f), pill)
+    } else {
+        modifier
+    }
     com.mochyy.mochymusic.ui.component.GlassPillBackground(
         state = state,
         blurRadius = { com.mochyy.mochymusic.ui.component.GlassChromeBlurRadius },
-        tint = MuzoColors.Field.copy(alpha = 0.6f),
-        shape = RoundedCornerShape(percent = 50),
-        modifier = modifier.clip(RoundedCornerShape(percent = 50)),
+        tint = MuzoColors.Field.copy(alpha = if (strong) 0.86f else 0.6f),
+        shape = pill,
+        modifier = body.clip(pill),
     )
 }

@@ -245,7 +245,7 @@ object StyleEditor {
     var open by androidx.compose.runtime.mutableStateOf(false)
 }
 
-val EditableStyles = setOf(PlayerStyle.HALO, PlayerStyle.AURORA, PlayerStyle.PULSE, PlayerStyle.PAPER, PlayerStyle.STACK)
+val EditableStyles = setOf(PlayerStyle.HALO, PlayerStyle.AURORA, PlayerStyle.PULSE, PlayerStyle.PAPER, PlayerStyle.STACK, PlayerStyle.CUSTOM)
 
 @Composable
 private fun rememberStyleModules(style: PlayerStyle, fallback: List<ModuleSlot>): Pair<List<ModuleSlot>, (List<ModuleSlot>) -> Unit> {
@@ -265,6 +265,7 @@ private fun ColumnScope.ModuleDetails(
     preview: Boolean,
     center: Boolean,
     big: Boolean,
+    slots: List<ModuleSlot> = emptyList(),
     transport: @Composable () -> Unit,
 ) {
     var first = true
@@ -272,14 +273,48 @@ private fun ColumnScope.ModuleDetails(
         if (module == PlayerModule.COVER || module == PlayerModule.VISUAL) continue
         if (!first) Spacer(Modifier.height(16.dp))
         first = false
-        when (module) {
-            PlayerModule.TITLE -> TitleBlock(track, tones, center = center, big = big)
-            PlayerModule.SEEK -> SeekLine(tones, position, duration, preview)
-            PlayerModule.CONTROLS -> transport()
-            PlayerModule.LYRICS -> LyricLine(tones, position, preview, center = center)
-            PlayerModule.QUEUE -> QueuePeek(tones, center = center)
-            else -> Unit
+        val slot = PlayerModules.slotOf(slots, module)
+        val here = when (slot.align) {
+            ModuleAlign.Start -> false
+            ModuleAlign.Center -> true
+            ModuleAlign.End -> center
+            ModuleAlign.Default -> center
         }
+        SlotBox(slot, center) {
+            when (module) {
+                PlayerModule.TITLE -> TitleBlock(track, tones, center = here, big = big)
+                PlayerModule.SEEK -> SeekLine(tones, position, duration, preview)
+                PlayerModule.CONTROLS -> transport()
+                PlayerModule.LYRICS -> LyricLine(tones, position, preview, center = here)
+                PlayerModule.QUEUE -> QueuePeek(tones, center = here)
+                else -> Unit
+            }
+        }
+    }
+}
+
+/** one part in its row: held to the listener's side and grown or shrunk around that side, without moving the parts around it */
+@Composable
+private fun SlotBox(slot: ModuleSlot, center: Boolean, content: @Composable () -> Unit) {
+    val alignment = when (slot.align) {
+        ModuleAlign.Start -> Alignment.CenterStart
+        ModuleAlign.Center -> Alignment.Center
+        ModuleAlign.End -> Alignment.CenterEnd
+        ModuleAlign.Default -> if (center) Alignment.Center else Alignment.CenterStart
+    }
+    val origin = when (alignment) {
+        Alignment.CenterStart -> androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
+        Alignment.CenterEnd -> androidx.compose.ui.graphics.TransformOrigin(1f, 0.5f)
+        else -> androidx.compose.ui.graphics.TransformOrigin.Center
+    }
+    Box(Modifier.fillMaxWidth(), contentAlignment = alignment) {
+        Box(
+            Modifier.graphicsLayer {
+                scaleX = slot.size
+                scaleY = slot.size
+                transformOrigin = origin
+            },
+        ) { content() }
     }
 }
 
@@ -347,7 +382,7 @@ internal fun HaloPlayerStyle(actions: StyleActions, modifier: Modifier, preview:
             }
         }
         val details: @Composable ColumnScope.() -> Unit = {
-            ModuleDetails(shown, track, tones, position, duration, preview, center = !landscape, big = true) {
+            ModuleDetails(shown, track, tones, position, duration, preview, center = !landscape, big = true, slots = slots) {
                 Box(
                     Modifier
                         .clip(CircleShape)
@@ -364,7 +399,7 @@ internal fun HaloPlayerStyle(actions: StyleActions, modifier: Modifier, preview:
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (PlayerModule.COVER in shown) {
-                    cover(Modifier.fillMaxHeight().aspectRatio(1f))
+                    cover(Modifier.fillMaxHeight(PlayerModules.slotOf(slots, PlayerModule.COVER).size.coerceIn(0.4f, 1f)).aspectRatio(1f))
                     Spacer(Modifier.size(24.dp))
                 }
                 Column(Modifier.weight(1f), content = details)
@@ -374,7 +409,7 @@ internal fun HaloPlayerStyle(actions: StyleActions, modifier: Modifier, preview:
                 Modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, top = insets.top + 64.dp, bottom = insets.bottom + 28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                if (PlayerModule.COVER in shown) cover(Modifier.fillMaxWidth().weight(1f).widthIn(max = 560.dp)) else Spacer(Modifier.weight(1f))
+                if (PlayerModule.COVER in shown) cover(Modifier.fillMaxWidth(PlayerModules.slotOf(slots, PlayerModule.COVER).size.coerceIn(0.4f, 1f)).weight(1f).widthIn(max = 560.dp)) else Spacer(Modifier.weight(1f))
                 Spacer(Modifier.height(20.dp))
                 Column(Modifier.widthIn(max = 560.dp), content = details)
             }
@@ -443,14 +478,14 @@ internal fun ModularPlayerStyle(style: PlayerStyle, actions: StyleActions, modif
                             Modifier.fillMaxWidth().weight(1f),
                             contentAlignment = if (paper) Alignment.Center else Alignment.CenterStart,
                         ) {
-                            val side = minOf(maxWidth, maxHeight, 520.dp)
+                            val side = minOf(maxWidth, maxHeight, 520.dp) * PlayerModules.slotOf(slots, PlayerModule.COVER).size.coerceAtMost(1f)
                             Cover(track.artwork, if (paper) 6.dp else 18.dp, Modifier.size(side))
                         }
-                        PlayerModule.TITLE -> TitleBlock(track, tones, center = paper, big = !paper)
-                        PlayerModule.SEEK -> SeekLine(tones, position, duration, preview, Modifier.widthIn(max = 560.dp))
-                        PlayerModule.CONTROLS -> TransportCircles(tones = tones, size = if (paper) 44.dp else 50.dp, spacing = if (paper) 24.dp else 14.dp)
-                        PlayerModule.LYRICS -> LyricLine(tones, position, preview, center = paper)
-                        PlayerModule.QUEUE -> QueuePeek(tones, center = paper)
+                        PlayerModule.TITLE -> SlotBox(PlayerModules.slotOf(slots, module), paper) { TitleBlock(track, tones, center = paper, big = !paper) }
+                        PlayerModule.SEEK -> SlotBox(PlayerModules.slotOf(slots, module), paper) { SeekLine(tones, position, duration, preview, Modifier.widthIn(max = 560.dp)) }
+                        PlayerModule.CONTROLS -> SlotBox(PlayerModules.slotOf(slots, module), paper) { TransportCircles(tones = tones, size = if (paper) 44.dp else 50.dp, spacing = if (paper) 24.dp else 14.dp) }
+                        PlayerModule.LYRICS -> SlotBox(PlayerModules.slotOf(slots, module), paper) { LyricLine(tones, position, preview, center = paper) }
+                        PlayerModule.QUEUE -> SlotBox(PlayerModules.slotOf(slots, module), paper) { QueuePeek(tones, center = paper) }
                         PlayerModule.VISUAL -> Unit
                     }
                 }
@@ -495,6 +530,7 @@ private fun ModuleSheet(slots: List<ModuleSlot>, tones: StyleTones, bottom: Dp, 
             SheetIcon(R.drawable.check, stringResource(R.string.player_layout_done), onDone)
         }
         Spacer(Modifier.height(8.dp))
+        var openOptions by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<PlayerModule?>(null) }
         LazyColumn(Modifier.heightIn(max = 420.dp)) {
             items(slots, key = { it.module.key }) { slot ->
                 Row(
@@ -504,7 +540,12 @@ private fun ModuleSheet(slots: List<ModuleSlot>, tones: StyleTones, bottom: Dp, 
                         .fillMaxWidth()
                         .heightIn(min = 56.dp),
                 ) {
-                    Text(stringResource(slot.module.label()), color = Color.White, fontSize = 17.sp, modifier = Modifier.weight(1f))
+                    Text(
+                        stringResource(slot.module.label()),
+                        color = Color.White,
+                        fontSize = 17.sp,
+                        modifier = Modifier.weight(1f).clickable { openOptions = if (openOptions == slot.module) null else slot.module },
+                    )
                     SheetIcon(R.drawable.arrow_upward, stringResource(R.string.player_layout_move_up)) { onChange(PlayerModules.move(current, slot.module, -1)) }
                     SheetIcon(R.drawable.arrow_downward, stringResource(R.string.player_layout_move_down)) { onChange(PlayerModules.move(current, slot.module, 1)) }
                     Switch(
@@ -512,6 +553,32 @@ private fun ModuleSheet(slots: List<ModuleSlot>, tones: StyleTones, bottom: Dp, 
                         onCheckedChange = { onChange(PlayerModules.toggle(current, slot.module)) },
                         colors = SwitchDefaults.colors(checkedTrackColor = com.mochyy.mochymusic.ui.screens.muzo.MuzoColors.Selected),
                     )
+                }
+                if (openOptions == slot.module && slot.module != PlayerModule.VISUAL) {
+                    Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                        androidx.compose.material3.Slider(
+                            value = slot.size,
+                            onValueChange = { onChange(PlayerModules.resize(current, slot.module, it)) },
+                            valueRange = PlayerModules.MinSize..PlayerModules.MaxSize,
+                            colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White),
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            for (a in ModuleAlign.entries) {
+                                val on = slot.align == a
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .heightIn(min = 40.dp)
+                                        .clip(CircleShape)
+                                        .background(if (on) Color.White else com.mochyy.mochymusic.ui.screens.muzo.MuzoColors.Raised)
+                                        .clickable { onChange(PlayerModules.realign(current, slot.module, a)) }
+                                        .padding(horizontal = 14.dp),
+                                ) {
+                                    Text(stringResource(a.label()), color = if (on) Color.Black else Color.White, fontSize = 14.sp)
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -603,13 +670,14 @@ private fun ModernLayout(
     coverMax: Dp,
     cover: @Composable (Modifier) -> Unit,
     details: @Composable ColumnScope.() -> Unit,
+    coverScale: Float = 1f,
 ) {
     if (landscape) {
         Row(
             Modifier.fillMaxSize().padding(start = insets.start + 24.dp, end = insets.end + 24.dp, top = 24.dp, bottom = insets.bottom + 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            cover(Modifier.fillMaxHeight())
+            cover(Modifier.fillMaxHeight(coverScale.coerceIn(0.4f, 1f)))
             Spacer(Modifier.size(28.dp))
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, content = details)
         }
@@ -618,7 +686,7 @@ private fun ModernLayout(
             Modifier.fillMaxSize().padding(start = 28.dp, end = 28.dp, top = insets.top + 72.dp, bottom = insets.bottom + 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(Modifier.fillMaxWidth().weight(1f).widthIn(max = coverMax), contentAlignment = Alignment.Center) { cover(Modifier.fillMaxWidth()) }
+            Box(Modifier.fillMaxWidth().weight(1f).widthIn(max = coverMax), contentAlignment = Alignment.Center) { cover(Modifier.fillMaxWidth(coverScale.coerceIn(0.4f, 1f))) }
             Spacer(Modifier.height(24.dp))
             Column(Modifier.widthIn(max = 560.dp), horizontalAlignment = Alignment.CenterHorizontally, content = details)
         }
@@ -657,6 +725,7 @@ internal fun AuroraPlayerStyle(actions: StyleActions, modifier: Modifier, previe
         var tilt by remember { mutableStateOf(Offset.Zero) }
         ModernLayout(
             landscape, insets, 560.dp,
+            coverScale = PlayerModules.slotOf(slots, PlayerModule.COVER).size,
             cover = { m ->
                 if (PlayerModule.COVER in shown) Cover(
                     track.artwork,
@@ -677,7 +746,7 @@ internal fun AuroraPlayerStyle(actions: StyleActions, modifier: Modifier, previe
                 )
             },
         ) {
-            ModuleDetails(shown, track, tones, position, duration, preview, center = !landscape, big = true) {
+            ModuleDetails(shown, track, tones, position, duration, preview, center = !landscape, big = true, slots = slots) {
                 PhosphorTransport(tones, 64.dp, preview)
             }
         }
@@ -710,6 +779,7 @@ internal fun PulsePlayerStyle(actions: StyleActions, modifier: Modifier, preview
         val insets = styleInsets(landscape)
         ModernLayout(
             landscape, insets, 480.dp,
+            coverScale = PlayerModules.slotOf(slots, PlayerModule.COVER).size,
             cover = { m ->
                 if (PlayerModule.COVER in shown || PlayerModule.VISUAL in shown) Box(m.aspectRatio(1f), contentAlignment = Alignment.Center) {
                     if (PlayerModule.VISUAL in shown) Box(
@@ -727,7 +797,7 @@ internal fun PulsePlayerStyle(actions: StyleActions, modifier: Modifier, preview
                 }
             },
         ) {
-            ModuleDetails(shown, track, tones, position, duration, preview, center = true, big = false) {
+            ModuleDetails(shown, track, tones, position, duration, preview, center = true, big = false, slots = slots) {
                 PhosphorTransport(tones, 56.dp, preview)
             }
         }
@@ -739,4 +809,11 @@ internal fun PulsePlayerStyle(actions: StyleActions, modifier: Modifier, preview
         )
         StyleModuleEditor(slots, tones, insets.bottom, preview, setSlots)
     }
+}
+
+private fun ModuleAlign.label(): Int = when (this) {
+    ModuleAlign.Default -> R.string.player_align_default
+    ModuleAlign.Start -> R.string.player_align_start
+    ModuleAlign.Center -> R.string.player_align_center
+    ModuleAlign.End -> R.string.player_align_end
 }

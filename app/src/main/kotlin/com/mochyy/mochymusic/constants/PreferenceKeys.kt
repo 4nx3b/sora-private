@@ -823,6 +823,8 @@ enum class PlayerStyle(val displayName: String, val selectorName: String) {
     PAPER("Paper", "Paper"),
     // minimal and modular too: the cover's quiet tone, every part flush left in one column
     STACK("Stack", "Stack"),
+    // the listener's own: built block by block in its editor, drawn by the module-skin renderer
+    CUSTOM("Your own", "Your own"),
     // a look module's own player, drawn from its layout; kept last so the others keep their places, and only offered while such a module is on
     MODULE("Module", "Module");
 
@@ -874,11 +876,13 @@ enum class PlayerStyle(val displayName: String, val selectorName: String) {
             // sora's own: the modern halo, and the two modular minimal looks stacked under one card
             listOf(HALO, AURORA, PULSE),
             listOf(PAPER, STACK),
+            listOf(CUSTOM),
         )
     }
 }
 
 val PlayerStyleKey = stringPreferencesKey("playerStyle")
+val CustomPlayerKey = stringPreferencesKey("customPlayerJson")
 // the Paper and Stack styles' parts, in order, as PlayerModules writes them ("cover,title,-lyrics")
 val PlayerPaperModulesKey = stringPreferencesKey("playerPaperModules")
 val PlayerStackModulesKey = stringPreferencesKey("playerStackModules")

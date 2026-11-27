@@ -1,7 +1,5 @@
 package com.mochyy.mochymusic.ui.screens.settings.layout
 
-enum class DividerLine { None, Inset, Full }
-
 enum class IconTint { Accent, Plain, Filled }
 
 data class SettingsRenderSpec(
@@ -22,7 +20,6 @@ data class SettingsRenderSpec(
     val cornerDp: Int,
     val pill: Boolean,
     val rowGapDp: Int,
-    val dividerLine: DividerLine,
     val borderDp: Int,
     val splitCards: Boolean,
     val compactSearch: Boolean = true,
@@ -61,14 +58,9 @@ data class SettingsRenderSpec(
             },
             pill = style.corners == Corners.Pill,
             rowGapDp = when (style.dividers) {
-                Dividers.None, Dividers.Inset, Dividers.Full -> 0
+                Dividers.None -> 0
                 Dividers.Thick -> 4
-                Dividers.Gap, Dividers.SplitCards -> 16
-            },
-            dividerLine = when (style.dividers) {
-                Dividers.Inset -> DividerLine.Inset
-                Dividers.Full -> DividerLine.Full
-                else -> DividerLine.None
+                Dividers.Gap, Dividers.Inset, Dividers.Full, Dividers.SplitCards -> 16
             },
             borderDp = if (style.dividers == Dividers.Thick) 2 else 0,
             splitCards = style.dividers == Dividers.SplitCards,

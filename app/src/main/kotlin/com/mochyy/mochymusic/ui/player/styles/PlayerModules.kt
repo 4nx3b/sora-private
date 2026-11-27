@@ -12,7 +12,9 @@ enum class PlayerModule(val key: String) {
 }
 
 /** one module in a layout, in its place, on or off */
-data class ModuleSlot(val module: PlayerModule, val on: Boolean)
+enum class ModuleAlign(val key: String) { Default(""), Start("s"), Center("c"), End("e") }
+
+data class ModuleSlot(val module: PlayerModule, val on: Boolean, val size: Float = 1f, val align: ModuleAlign = ModuleAlign.Default)
 
 /**
  * A layout stored as one string, `cover,title,-lyrics,seek`: the order is the list's, a leading
@@ -66,18 +68,41 @@ object PlayerModules {
         if (stored.isNullOrBlank()) return fallback
         val seen = mutableSetOf<PlayerModule>()
         val slots = stored.split(',').mapNotNull { raw ->
-            val token = raw.trim()
-            val on = !token.startsWith("-")
-            val module = PlayerModule.entries.firstOrNull { it.key == token.removePrefix("-") } ?: return@mapNotNull null
+            val full = raw.trim()
+            val on = !full.startsWith("-")
+            val body = full.removePrefix("-")
+            val name = body.substringBefore('@').substringBefore(':')
+            val size = body.substringAfter('@', "").substringBefore(':').toFloatOrNull()?.coerceIn(MinSize, MaxSize) ?: 1f
+            val align = body.substringAfter(':', "").let { a -> ModuleAlign.entries.firstOrNull { it.key == a && a.isNotEmpty() } } ?: ModuleAlign.Default
+            val module = PlayerModule.entries.firstOrNull { it.key == name } ?: return@mapNotNull null
             if (fallback.none { it.module == module }) return@mapNotNull null
-            if (seen.add(module)) ModuleSlot(module, on) else null
+            if (seen.add(module)) ModuleSlot(module, on, size, align) else null
         }
         if (slots.isEmpty()) return fallback
         return slots + fallback.map { it.module }.filter { it !in seen }.map { ModuleSlot(it, false) }
     }
 
     fun serialize(slots: List<ModuleSlot>): String =
-        slots.joinToString(",") { if (it.on) it.module.key else "-${it.module.key}" }
+        slots.joinToString(",") { slot ->
+            buildString {
+                if (!slot.on) append('-')
+                append(slot.module.key)
+                if (slot.size != 1f) append('@').append(((slot.size * 100).toInt() / 100f).toString())
+                if (slot.align != ModuleAlign.Default) append(':').append(slot.align.key)
+            }
+        }
+
+    const val MinSize = 0.6f
+    const val MaxSize = 1.4f
+
+    fun resize(slots: List<ModuleSlot>, module: PlayerModule, size: Float): List<ModuleSlot> =
+        slots.map { if (it.module == module) it.copy(size = size.coerceIn(MinSize, MaxSize)) else it }
+
+    fun realign(slots: List<ModuleSlot>, module: PlayerModule, align: ModuleAlign): List<ModuleSlot> =
+        slots.map { if (it.module == module) it.copy(align = align) else it }
+
+    fun slotOf(slots: List<ModuleSlot>, module: PlayerModule): ModuleSlot =
+        slots.firstOrNull { it.module == module } ?: ModuleSlot(module, true)
 
     fun toggle(slots: List<ModuleSlot>, module: PlayerModule): List<ModuleSlot> =
         slots.map { if (it.module == module) it.copy(on = !it.on) else it }

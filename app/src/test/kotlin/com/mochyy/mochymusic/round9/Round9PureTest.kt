@@ -33,6 +33,25 @@ class Round9PureTest {
     }
 
     @Test
+    fun mornyeRunIsMornyesSpeedAndCurve() {
+        assertEquals(350, MornyeMotion.durationMs(1f))
+        assertEquals(175, MornyeMotion.durationMs(2f))
+        assertEquals(0f, MornyeMotion.standard(0f), 0f)
+        assertEquals(1f, MornyeMotion.standard(1f), 0f)
+        assertTrue(MornyeMotion.standard(0.5f) > 0.75f)
+        assertTrue(MornyeMotion.easeInCubic(0.5f) < 0.25f)
+        val (startShift, startAlpha) = MornyeMotion.arriving(0f)
+        assertEquals(1f / 3f, startShift, 1e-4f)
+        assertEquals(0f, startAlpha, 0f)
+        assertEquals(1f, MornyeMotion.arriving(0.6f).second, 0f)
+        val (endShift, endScale, endCorner) = MornyeMotion.leaving(1f)
+        assertEquals(1f, endShift, 1e-4f)
+        assertEquals(0.88f, endScale, 1e-4f)
+        assertEquals(28f, endCorner, 1e-3f)
+        assertEquals(1f, MornyeMotion.leaving(0f).second, 0f)
+    }
+
+    @Test
     fun deadPoolShowsAsAFailingRowNotACrash() {
         val r = poolAccountsCheck("tidal", alive = 0, total = 4, healthy = false)
         assertEquals(CheckStatus.FAIL, r.status)
