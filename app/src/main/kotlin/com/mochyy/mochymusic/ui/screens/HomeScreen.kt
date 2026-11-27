@@ -618,64 +618,25 @@ fun HomeScreen(
     val accountPlaylists by viewModel.accountPlaylists.collectAsState()
     val localPlaylists by viewModel.localPlaylists.collectAsState()
     val libraryArtists by viewModel.libraryArtists.collectAsState()
-    // playlists the user made (or imported), put forward in the hero; Play loads and queues them
-    val heroScope = rememberCoroutineScope()
-    val playlistPicks = remember(localPlaylists) {
-        localPlaylists.orEmpty()
-            .filter { it.playlist.isEditable && it.songCount > 0 && it.id != "liked" }
-            .shuffled()
-            .take(2)
-            .map { playlist ->
-                com.mochyy.mochymusic.ui.component.PlaylistPickItem(
-                    id = playlist.id,
-                    name = playlist.playlist.name,
-                    thumbnailUrl = playlist.playlist.thumbnailUrl ?: playlist.thumbnails.firstOrNull(),
-                ) {
-                    heroScope.launch(Dispatchers.IO) {
-                        val songs = viewModel.database.playlistSongs(playlist.id).first()
-                            .sortedBy { it.map.position }
-                            .map { it.song.toMediaItem() }
-                        if (songs.isEmpty()) return@launch
-                        withContext(Dispatchers.Main) {
-                            playerConnection.playQueue(ListQueue(title = playlist.playlist.name, items = songs))
-                        }
-                    }
-                }
-            }
-    }
-    // a new install's hero: what was just imported, or else a song from each artist picked in
-    // onboarding (the artists themselves if their songs couldn't be fetched)
+    // a new install's hero: a song from each artist picked in onboarding (the artists themselves
+    // if their songs couldn't be fetched); the listener's own playlists never go in the hero
     val starterSongs by viewModel.starterSongs.collectAsState()
-    val starterItems = remember(localPlaylists, libraryArtists, starterSongs) {
-        val imported = localPlaylists.orEmpty()
-            .filter { it.songCount > 0 && it.id != "liked" }
-            .take(5)
-            .map {
-                com.mochyy.mochymusic.ui.component.StarterItem(
-                    kind = com.mochyy.mochymusic.ui.component.StarterItem.Kind.Playlist,
-                    id = it.id,
-                    title = it.playlist.name,
-                    detail = "${it.songCount} songs",
-                    thumbnailUrl = it.thumbnails.firstOrNull() ?: it.playlist.thumbnailUrl,
-                )
-            }
+    val starterItems = remember(libraryArtists, starterSongs) {
         val songs = starterSongs
-        imported.ifEmpty {
-            when {
-                // still being asked for; the hero holds its bones meanwhile
-                songs == null -> emptyList()
-                songs.isNotEmpty() -> songs.map {
-                    com.mochyy.mochymusic.ui.component.StarterSongItem(it.song, it.artistName, it.artistThumbnail)
-                }
-                else -> libraryArtists.map {
-                    com.mochyy.mochymusic.ui.component.StarterItem(
-                        kind = com.mochyy.mochymusic.ui.component.StarterItem.Kind.Artist,
-                        id = it.id,
-                        title = it.artist.name,
-                        detail = "",
-                        thumbnailUrl = it.artist.thumbnailUrl,
-                    )
-                }
+        when {
+            // still being asked for; the hero holds its bones meanwhile
+            songs == null -> emptyList()
+            songs.isNotEmpty() -> songs.map {
+                com.mochyy.mochymusic.ui.component.StarterSongItem(it.song, it.artistName, it.artistThumbnail)
+            }
+            else -> libraryArtists.map {
+                com.mochyy.mochymusic.ui.component.StarterItem(
+                    kind = com.mochyy.mochymusic.ui.component.StarterItem.Kind.Artist,
+                    id = it.id,
+                    title = it.artist.name,
+                    detail = "",
+                    thumbnailUrl = it.artist.thumbnailUrl,
+                )
             }
         }
     }
@@ -1377,7 +1338,6 @@ fun HomeScreen(
                                 hold = launchHold,
                                 gachaPool = gachaPool,
                                 starterItems = starterItems,
-                                playlistPicks = playlistPicks,
                                 similarRecommendations = similarRecommendations,
                                 onRepeat = mostPlayedSongsForHome,
                                 forgottenFavorites = forgottenFavorites,

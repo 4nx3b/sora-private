@@ -7,6 +7,7 @@
 package com.mochyy.mochymusic.ui.component
 
 import android.graphics.Shader
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -113,7 +114,10 @@ internal fun PageWipe(
                     } else {
                         drawContent()
                     }
-                },
+                }
+                // an opaque base inside the recording: a cover still decoding, or turned away by the
+                // drift, shows the home's black instead of whatever lies under the pager
+                .background(Color.Black),
             content = content,
         )
         // a sibling of the recorded page, never inside it, so the recording can't contain itself
@@ -269,7 +273,9 @@ private val FeatherEase = floatArrayOf(0f, 0.104f, 0.352f, 0.648f, 0.896f, 1f)
 // enough to keep its edges off screen, so it settles from a slight push-in
 internal fun Modifier.pageMediaDrift(pageOffset: () -> Float, peek: Boolean = false): Modifier = if (peek) peekMediaDrift(pageOffset) else graphicsLayer {
     val d = pageOffset().coerceIn(-1f, 1f)
-    val scale = 1f + 2f * PageMediaTravel * abs(d)
+    // the turn below shortens the near edge, so the cover grows a little more with it and no edge shows
+    val turn = if (com.mochyy.mochymusic.ui.motion.motionOn()) 0.06f * abs(d) else 0f
+    val scale = 1f + 2f * PageMediaTravel * abs(d) + turn
     scaleX = scale
     scaleY = scale
     translationX = d * size.width * PageMediaTravel
