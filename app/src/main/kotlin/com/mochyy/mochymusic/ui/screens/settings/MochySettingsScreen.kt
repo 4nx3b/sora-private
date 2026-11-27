@@ -47,6 +47,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -87,6 +88,8 @@ import com.mochyy.mochymusic.ui.component.liquid.lightweightGlass
 import com.mochyy.mochymusic.muzo.MuzoSession
 import com.mochyy.mochymusic.muzo.muzoCachedUser
 import com.mochyy.mochymusic.ui.screens.profile.ProfilePopup
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInWindow
 
 private data class SettingsEntry(
     val title: String,
@@ -437,7 +440,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .glassRoot(glassState, isActive = { !pageSwitching && (searchGlass || scrollState.value > 0) }),
+                .glassRoot(glassState, isActive = { !pageSwitching && (searchGlass || scrollState.value > 0 || pageStyle.searchBar == SearchBarPlace.Bottom) }),
         ) {
         Column(
             modifier = Modifier
@@ -753,6 +756,7 @@ private fun SettingsAccountCard(
     name: String,
     subtitle: String,
 ) {
+    var cardRect by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -761,10 +765,8 @@ private fun SettingsAccountCard(
             .heightIn(min = 72.dp)
             .clip(RoundedCornerShape(24.dp))
             .lightweightGlass(RoundedCornerShape(24.dp), MuzoColors.Field)
-            .clickable {
-                // opens the liquid-glass profile popup with the same account
-                ProfilePopup.open()
-            }
+            .onGloballyPositioned { cardRect = it.boundsInWindow() }
+            .clickable { ProfilePopup.open(cardRect) }
             .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
         // local photo paths need the file scheme for coil to load them
@@ -861,19 +863,23 @@ internal fun CategoryBubble(
 @Composable
 private fun SettingsSearchGlass(state: com.mochyy.mochymusic.ui.component.GlassState, modifier: Modifier, strong: Boolean = false) {
     val pill = RoundedCornerShape(percent = 50)
-    // over the tiles (bottom, in page) the pill needs its own body: a denser tint, a rim and a shadow
-    val body = if (strong) {
-        modifier
-            .shadow(12.dp, pill, ambientColor = Color.Black, spotColor = Color.Black)
-            .border(1.dp, Color.White.copy(alpha = 0.10f), pill)
-    } else {
-        modifier
+    val blurs = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+    val tint = when {
+        !blurs -> 0.8f
+        strong -> 0.42f
+        else -> 0.6f
     }
+    val body = if (strong) modifier.border(1.dp, Color.White.copy(alpha = 0.10f), pill) else modifier
     com.mochyy.mochymusic.ui.component.GlassPillBackground(
         state = state,
         blurRadius = { com.mochyy.mochymusic.ui.component.GlassChromeBlurRadius },
-        tint = MuzoColors.Field.copy(alpha = if (strong) 0.86f else 0.6f),
+        tint = MuzoColors.Field.copy(alpha = tint),
         shape = pill,
-        modifier = body.clip(pill),
+        modifier = body.clip(pill).then(
+            if (strong && blurs) Modifier.drawWithContent {
+                drawContent()
+                drawRect(brush = com.mochyy.mochymusic.ui.component.liquid.acrylicGrainBrush(), alpha = 0.06f)
+            } else Modifier,
+        ),
     )
 }

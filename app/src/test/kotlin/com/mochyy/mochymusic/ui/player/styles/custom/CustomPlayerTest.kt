@@ -49,4 +49,16 @@ class CustomPlayerTest {
         assertEquals(c, c.update(-1) { it.copy(size = 2f) })
         assertTrue(CustomPlayer.decode(c.update(0) { it.copy(variant = 99) }.encode()).toSkinJson().toString().contains("circle"))
     }
+
+    @Test
+    fun filledControlsGetAnIconThatStandsOffTheFill() {
+        val filled = CustomBlock(CustomKind.Controls).toJson()
+        assertEquals("ink", filled.str("color"))
+        assertEquals(CustomColor.Black.key, filled.str("icon"))
+        val plain = CustomBlock(CustomKind.Controls, variant = 1, color = CustomColor.Accent).toJson()
+        assertEquals("accent", plain.str("icon"))
+        val picked = CustomBlock(CustomKind.Controls, iconColor = CustomColor.Accent).toJson()
+        assertEquals("accent", picked.str("icon"))
+        assertEquals("inksoft", CustomColor.Muted.key)
+    }
 }

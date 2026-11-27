@@ -17,7 +17,6 @@ import coil3.disk.DiskCache
 import coil3.disk.directory
 import coil3.memory.MemoryCache
 import coil3.svg.SvgDecoder
-import coil3.request.CachePolicy
 import coil3.request.allowHardware
 import coil3.request.crossfade
 import com.music.innertube.YouTube
@@ -403,6 +402,15 @@ class App : Application(), SingletonImageLoader.Factory {
         return ImageLoader.Builder(this).apply {
             bitmapFactoryMaxParallelism(decoders)
             decoderCoroutineContext(kotlinx.coroutines.Dispatchers.IO.limitedParallelism(decoders))
+            if (BuildConfig.DEBUG) {
+                eventListener(
+                    object : coil3.EventListener() {
+                        override fun onSuccess(request: coil3.request.ImageRequest, result: coil3.request.SuccessResult) {
+                            Timber.tag("Covers").d("%s %s", result.dataSource, request.diskCacheKey ?: request.data)
+                        }
+                    },
+                )
+            }
             components {
                 add(coil3.network.okhttp.OkHttpNetworkFetcherFactory(callFactory = { AppProxy.sharedClient }))
                 add(SvgDecoder.Factory())
@@ -410,7 +418,7 @@ class App : Application(), SingletonImageLoader.Factory {
                 add(com.mochyy.mochymusic.utils.ImageRetry)
             }
             // covers ease in as they arrive; coil skips the fade for ones already in memory, so scrolling back never flickers
-            crossfade(150)
+            transitionFactory(com.mochyy.mochymusic.utils.NetworkCrossfade(150))
             allowHardware(Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
 
             memoryCache {
@@ -420,16 +428,12 @@ class App : Application(), SingletonImageLoader.Factory {
                     .maxSizePercent(context, 0.25)
                     .build()
             }
-            if (cacheSize == 0) {
-                diskCachePolicy(CachePolicy.DISABLED)
-            } else {
-                diskCache(
-                    DiskCache.Builder()
-                        .directory(cacheDir.resolve("coil"))
-                        .maxSizeBytes(cacheSize * 1024 * 1024L)
-                        .build()
-                )
-            }
+            diskCache(
+                DiskCache.Builder()
+                    .directory(cacheDir.resolve("coil"))
+                    .maxSizeBytes(com.mochyy.mochymusic.utils.imageDiskCacheMb(cacheSize) * 1024 * 1024L)
+                    .build()
+            )
         }.build()
     }
 

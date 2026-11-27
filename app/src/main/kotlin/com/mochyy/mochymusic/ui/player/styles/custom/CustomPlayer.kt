@@ -11,7 +11,7 @@ import kotlinx.serialization.json.put
 enum class CustomBackground(val key: String) { Blur("blurredcover"), Gradient("darkgradient"), Tones("tones"), Solid("solid") }
 
 @Serializable
-enum class CustomColor(val key: String) { Ink("ink"), Accent("accent"), Muted("muted"), White("#FFFFFFFF") }
+enum class CustomColor(val key: String) { Ink("ink"), Accent("accent"), Muted("inksoft"), White("#FFFFFFFF"), Black("#FF000000") }
 
 @Serializable
 enum class CustomAlign(val key: String) { Start("start"), Center("center"), End("end") }
@@ -32,6 +32,7 @@ data class CustomBlock(
     val corner: Float = 18f,
     val height: Float = 24f,
     val flag: Boolean = false,
+    val iconColor: CustomColor? = null,
 )
 
 @Serializable
@@ -80,6 +81,12 @@ data class CustomPlayer(
 
 private fun CustomBlock.variantName(): String? = CustomPlayer.VariantCount[kind]?.let { it[variant.coerceIn(0, it.lastIndex)] }
 
+fun CustomBlock.controlsIcon(): CustomColor = iconColor ?: when {
+    variantName() == "plain" -> color
+    color == CustomColor.Black -> CustomColor.White
+    else -> CustomColor.Black
+}
+
 fun CustomBlock.toJson(): JsonObject = buildJsonObject {
     put("type", kind.type)
     when (kind) {
@@ -103,6 +110,7 @@ fun CustomBlock.toJson(): JsonObject = buildJsonObject {
             put("size", (48f * size).coerceIn(28f, 96f))
             put("style", variantName())
             put("color", color.key)
+            put("icon", controlsIcon().key)
         }
         CustomKind.Volume -> put("color", color.key)
         CustomKind.Lyrics -> {

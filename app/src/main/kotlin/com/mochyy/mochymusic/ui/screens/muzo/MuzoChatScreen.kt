@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
@@ -40,6 +41,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import com.mochyy.mochymusic.ui.component.hazeSource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
@@ -145,7 +148,11 @@ fun MuzoChatScreen(navController: NavController, userId: String, name: String, u
         }
     }
 
-    MuzoPage(Modifier.windowInsetsPadding(LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom).union(WindowInsets.ime))) {
+    val haze = com.mochyy.mochymusic.ui.component.rememberListScrollHaze(list)
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    var composerHeight by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val composerBottom = com.mochyy.mochymusic.ported.together.ui.chatComposerBottomPadding()
+    MuzoPage {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
@@ -190,7 +197,12 @@ fun MuzoChatScreen(navController: NavController, userId: String, name: String, u
             LazyColumn(
                 state = list,
                 verticalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.fillMaxSize().padding(horizontal = MuzoGutter),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    start = MuzoGutter,
+                    end = MuzoGutter,
+                    bottom = with(density) { composerHeight.toDp() } + composerBottom + 8.dp,
+                ),
+                modifier = Modifier.fillMaxSize().then(Modifier.hazeSource(haze)),
             ) {
                 items(rows, key = { r ->
                     when (r) {
@@ -206,16 +218,23 @@ fun MuzoChatScreen(navController: NavController, userId: String, name: String, u
                     }
                 }
             }
+            com.mochyy.mochymusic.ui.component.ScrollHazeBar(
+                haze,
+                Modifier.align(Alignment.TopCenter).fillMaxWidth().height(28.dp),
+            )
+            Composer(
+                draft = draft,
+                onDraft = { draft = it },
+                canShare = shareable != null,
+                onShare = { sendSong() },
+                onSend = { sendText() },
+                onPeople = { navController.navigate("listen_together") },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = composerBottom)
+                    .onSizeChanged { composerHeight = it.height },
+            )
         }
-
-        Composer(
-            draft = draft,
-            onDraft = { draft = it },
-            canShare = shareable != null,
-            onShare = { sendSong() },
-            onSend = { sendText() },
-            onPeople = { navController.navigate("listen_together") },
-        )
     }
 }
 

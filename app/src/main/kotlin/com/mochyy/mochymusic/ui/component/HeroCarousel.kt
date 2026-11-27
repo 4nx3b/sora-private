@@ -990,7 +990,7 @@ private fun HeroMedia(
     val imageRequest = remember(item.thumbnailUrl, context) {
         ImageRequest.Builder(context)
             .data(item.thumbnailUrl?.resize(1200, 1200))
-            .crossfade(300)
+            .transitionFactory(com.mochyy.mochymusic.utils.NetworkCrossfade(300))
             .build()
     }
     val mediaLayer = rememberGraphicsLayer()
@@ -1052,7 +1052,7 @@ private fun TvHeroArt(item: HeroCarouselItem, art: @Composable (Modifier) -> Uni
         ImageRequest.Builder(context)
             .data(item.thumbnailUrl?.resize(96, 96))
             .size(96)
-            .crossfade(300)
+            .transitionFactory(com.mochyy.mochymusic.utils.NetworkCrossfade(300))
             .build()
     }
     val coverSize = heroHeight() * TvCoverFraction

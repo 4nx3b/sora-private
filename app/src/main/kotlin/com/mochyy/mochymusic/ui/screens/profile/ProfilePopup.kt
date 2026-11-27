@@ -73,11 +73,14 @@ import com.mochyy.mochymusic.utils.rememberPreference
 object ProfilePopup {
     internal val visible = MutableTransitionState(false)
 
-    var anchor: androidx.compose.ui.geometry.Rect? = null
+    internal var anchor: androidx.compose.ui.geometry.Rect? = null
+        private set
 
     internal var morph by androidx.compose.runtime.mutableFloatStateOf(0f)
 
-    fun open() {
+    /** [anchor] is the tapped avatar in window coordinates; the popup grows out of it and shrinks back into it */
+    fun open(anchor: androidx.compose.ui.geometry.Rect?) {
+        if (!visible.targetState) this.anchor = anchor
         visible.targetState = true
     }
 
@@ -152,9 +155,13 @@ fun ProfilePopupHost(navController: NavController) {
                     }
                     .graphicsLayer {
                         val p = morph.value.coerceIn(0f, 1.2f)
-                        val from = ProfilePopup.anchor
+                        val from = ProfilePopup.anchor?.takeIf { it.width > 0f && it.height > 0f }
                         val to = cardBounds
-                        if (from != null && to != null && to.width > 0f && to.height > 0f) {
+                        if (to == null || to.width <= 0f || to.height <= 0f) {
+                            alpha = 0f
+                            return@graphicsLayer
+                        }
+                        if (from != null) {
                             val sx = from.width / to.width
                             val sy = from.height / to.height
                             scaleX = sx + (1f - sx) * p

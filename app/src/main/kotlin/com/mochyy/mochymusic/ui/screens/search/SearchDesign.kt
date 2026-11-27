@@ -414,6 +414,7 @@ fun SearchGlassTopBar(
 fun SearchAvatar(
     imageUrl: String?,
     onClick: () -> Unit,
+    onBounds: (androidx.compose.ui.geometry.Rect) -> Unit = {},
     modifier: Modifier = Modifier,
     size: Dp = 36.dp,
     shape: androidx.compose.ui.graphics.Shape = CircleShape,
@@ -430,7 +431,7 @@ fun SearchAvatar(
     Box(
         modifier = modifier
             .size(size)
-            .onGloballyPositioned { com.mochyy.mochymusic.ui.screens.profile.ProfilePopup.anchor = it.boundsInWindow() }
+            .onGloballyPositioned { onBounds(it.boundsInWindow()) }
             .clip(shape)
             .background(SearchColors.TileHigh)
             .clickable(onClick = onClick),

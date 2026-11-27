@@ -772,4 +772,5 @@
     <string name="player_align_start">Start</string>
     <string name="player_align_center">Centre</string>
     <string name="player_align_end">End</string>
+    <string name="custom_player_icon_colour">Icon colour</string>
 </resources>

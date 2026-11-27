@@ -1939,6 +1939,13 @@ private fun PlayerSheet(
                     } else {
                         studio.settleOn(focused, repicked || playerStyle != PlayerStyle.MODULE) { moduleCustomiseOpen = true }
                     }
+                } else if (playerStyles.getOrNull(focused)?.hasModuleEditor == true) {
+                    val target = playerStyles[focused]
+                    val restyled = playerStyle != target
+                    if (restyled) onPlayerStyleChange(target)
+                    studio.settleOn(focused, restyled) {
+                        com.mochyy.mochymusic.ui.player.styles.StyleEditor.open = true
+                    }
                 } else if (playerStyles.getOrNull(focused) == PlayerStyle.POSTER) {
                     // its one edit is its visualizer: back to the player, with the poster's sheet
                     val restyled = playerStyle != PlayerStyle.POSTER

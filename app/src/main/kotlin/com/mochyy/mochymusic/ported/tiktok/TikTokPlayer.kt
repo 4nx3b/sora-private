@@ -217,7 +217,7 @@ fun TikTokPlayerContent(
                     .Builder(prefetchContext)
                     .data(sized)
                     .memoryCacheKey(sized)
-                    .diskCacheKey(sized)
+                    .diskCacheKey(com.mochyy.mochymusic.utils.stableImageKey(url))
                     .diskCachePolicy(CachePolicy.ENABLED)
                     .networkCachePolicy(CachePolicy.ENABLED)
                     .build(),

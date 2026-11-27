@@ -94,7 +94,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import com.mochyy.mochymusic.ui.component.liquid.isGlassSupported
 import com.mochyy.mochymusic.ui.component.liquid.lightweightGlass
-import com.mochyy.mochymusic.ui.component.liquid.glassChrome
+import com.mochyy.mochymusic.ui.component.hazeSource
 import com.mochyy.mochymusic.ui.component.liquid.LocalGlass
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -275,6 +275,7 @@ private fun ChatScreenContent(
     }
 
     val lazyListState = rememberLazyListState()
+    val chatHaze = com.mochyy.mochymusic.ui.component.rememberListScrollHaze(lazyListState)
     val focusManager = LocalFocusManager.current
     val coroutineScope = rememberCoroutineScope()
     val clipboardManager = LocalClipboardManager.current
@@ -476,7 +477,12 @@ private fun ChatScreenContent(
                 } else {
                     LazyColumn(
                         state = lazyListState,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().then(
+                            with(com.mochyy.mochymusic.ui.component.liquid.LocalGlass.current) {
+                                val glassOn = (enabled || acrylic) && isGlassSupported()
+                                Modifier.hazeSource(chatHaze, alsoWhen = { glassOn })
+                            },
+                        ),
                         // the history now renders all the way behind the composer and the
                         // mini player; the padding is what scrolls the last message clear
                         contentPadding = PaddingValues(
@@ -525,6 +531,11 @@ private fun ChatScreenContent(
                     }
                 }
             }
+
+            com.mochyy.mochymusic.ui.component.ScrollHazeBar(
+                chatHaze,
+                Modifier.align(Alignment.TopCenter).fillMaxWidth().height(28.dp),
+            )
 
             JumpToLatestButton(
                 visible = !atBottom && timeline.isNotEmpty(),
@@ -592,6 +603,7 @@ private fun ChatScreenContent(
                     onShareTrack = { showSongPicker = true },
                     onEmoji = { showComposerEmoji = true },
                     motion = motion,
+                    glass = chatHaze.state,
                 )
             } else {
                 Row(
@@ -845,6 +857,7 @@ private fun ChatInputArea(
     onShareTrack: () -> Unit,
     onEmoji: () -> Unit,
     motion: Boolean,
+    glass: com.mochyy.mochymusic.ui.component.GlassState,
     modifier: Modifier = Modifier,
 ) {
     val hint = stringResource(R.string.type_message)
@@ -875,14 +888,15 @@ private fun ChatInputArea(
                 // on, acrylic when acrylic is on (glassChrome switches internally), a flat
                 // raised field only when glass is off entirely
                 val fieldGlass = (liquid.enabled || liquid.acrylic) && isGlassSupported()
+                Box(Modifier.heightIn(min = 48.dp)) {
+                if (fieldGlass) {
+                    com.mochyy.mochymusic.ui.component.ChromeGlassPill(glass, glassShape, MuzoColors.Field, Modifier.matchParentSize())
+                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .heightIn(min = 48.dp)
-                        .then(
-                            if (fieldGlass) Modifier.glassChrome(glassShape)
-                            else Modifier.lightweightGlass(glassShape, MuzoColors.Raised),
-                        )
+                        .then(if (fieldGlass) Modifier else Modifier.lightweightGlass(glassShape, MuzoColors.Raised))
                         .padding(start = 18.dp, end = 2.dp),
                 ) {
                     Box(Modifier.weight(1f).padding(vertical = 10.dp)) {
@@ -904,6 +918,7 @@ private fun ChatInputArea(
                             modifier = Modifier.size(22.dp),
                         )
                     }
+                }
                 }
             },
         )
@@ -2493,7 +2508,7 @@ internal fun ShareSongPickerSheet(
 
 
 @Composable
-private fun chatComposerBottomPadding(): androidx.compose.ui.unit.Dp {
+internal fun chatComposerBottomPadding(): androidx.compose.ui.unit.Dp {
     val density = androidx.compose.ui.platform.LocalDensity.current
     val ime = WindowInsets.ime.getBottom(density)
     val bars = com.mochyy.mochymusic.LocalPlayerAwareWindowInsets.current.getBottom(density)

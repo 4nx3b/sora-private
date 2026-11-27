@@ -828,7 +828,9 @@ enum class PlayerStyle(val displayName: String, val selectorName: String) {
     // a look module's own player, drawn from its layout; kept last so the others keep their places, and only offered while such a module is on
     MODULE("Module", "Module");
 
-    val editable: Boolean get() = this == FLAGSHIP || this == TURNTABLE || this == POSTER || this == IPOD || isBedside
+    val editable: Boolean get() = this == FLAGSHIP || this == TURNTABLE || this == POSTER || this == IPOD || isBedside || hasModuleEditor
+
+    val hasModuleEditor: Boolean get() = this == HALO || this == AURORA || this == PULSE || this == PAPER || this == STACK || this == CUSTOM
 
     // the two nightstand styles share their sheet, their night look and their lock screen rules
     val isBedside: Boolean get() = this == BEDSIDE || this == BEDSIDE_TILES

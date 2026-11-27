@@ -190,6 +190,9 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.mochyy.mochymusic.ui.component.navigateToTab
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 
 sealed class HomeSection(val id: String) {
     data object RecentlyPlayed : HomeSection("recently_played")
@@ -760,7 +763,7 @@ fun HomeScreen(
             ImageRequest.Builder(context)
                 .data(imageUrl)
                 .diskCachePolicy(CachePolicy.ENABLED)
-                .diskCacheKey(imageUrl)
+                .diskCacheKey(com.mochyy.mochymusic.utils.stableImageKey(imageUrl))
                 .build()
         }
     }
@@ -1883,6 +1886,7 @@ fun HomeScreen(
                         )
                     }
 
+                    var heroAvatarRect by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
                     Box(
                         modifier = Modifier
                             .launchRise(order = 0, distance = HomeTopBarRise)
@@ -1894,7 +1898,8 @@ fun HomeScreen(
                             }
                             .height(44.dp)
                             .clip(RoundedCornerShape(50))
-                            .clickable { com.mochyy.mochymusic.ui.screens.profile.ProfilePopup.open() },
+                            .onGloballyPositioned { heroAvatarRect = it.boundsInWindow() }
+                            .clickable { com.mochyy.mochymusic.ui.screens.profile.ProfilePopup.open(heroAvatarRect) },
                         contentAlignment = Alignment.CenterEnd
                     ) {
                         Row(

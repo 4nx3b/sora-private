@@ -146,6 +146,10 @@ private fun BlockPanel(block: CustomBlock, onChange: (CustomBlock) -> Unit) {
         ChipRow(CustomAlign.entries.map { it.name }, block.align.ordinal) { haptics.tick(); onChange(block.copy(align = CustomAlign.entries[it])) }
         Label(R.string.custom_player_colour)
         ChipRow(CustomColor.entries.map { it.name }, block.color.ordinal) { haptics.tick(); onChange(block.copy(color = CustomColor.entries[it])) }
+        if (block.kind == com.mochyy.mochymusic.ui.player.styles.custom.CustomKind.Controls) {
+            Label(R.string.custom_player_icon_colour)
+            ChipRow(CustomColor.entries.map { it.name }, block.controlsIcon().ordinal) { haptics.tick(); onChange(block.copy(iconColor = CustomColor.entries[it])) }
+        }
         CustomPlayer.VariantCount[block.kind]?.let { variants ->
             Label(R.string.custom_player_variant)
             ChipRow(variants, block.variant.coerceIn(0, variants.lastIndex)) { haptics.tick(); onChange(block.copy(variant = it)) }
