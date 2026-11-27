@@ -1586,3 +1586,4 @@ val ListenTogetherChatHideNavBarKey = booleanPreferencesKey("listenTogetherChatH
 val SettingsLayoutKey = stringPreferencesKey("settingsLayout")
 val NavBarListenTogetherKey = booleanPreferencesKey("navBarListenTogether")
 val ArchivePoolKeyKey = stringPreferencesKey("archivePoolKey")
+val SettingsShowBarsKey = booleanPreferencesKey("settingsShowBars")

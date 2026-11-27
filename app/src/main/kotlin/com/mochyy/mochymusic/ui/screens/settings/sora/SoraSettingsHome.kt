@@ -200,11 +200,13 @@ private fun TileList(
         val halves = (maxWidth - TileGap) / 2 >= MinHalfTile
         val rows = remember(layout.items, halves, editing) { tileRows(layout.items, halves, editing) }
         val render = remember(style) { SettingsRenderSpec.from(style) }
+        val gapPx = with(androidx.compose.ui.platform.LocalDensity.current) { render.rowGapDp.dp.toPx() }
         Column(verticalArrangement = Arrangement.spacedBy(render.rowGapDp.dp)) {
             rows.forEachIndexed { rowIndex, row ->
                 androidx.compose.runtime.key(row.key) {
                     var dragY by remember { mutableFloatStateOf(0f) }
                     val latest by androidx.compose.runtime.rememberUpdatedState(layout)
+                    val latestRows by androidx.compose.runtime.rememberUpdatedState(rows)
                     val firstItem = row.items.first()
                     var rowHeight by remember { mutableFloatStateOf(1f) }
                     val lift by animateFloatAsState(if (dragY != 0f) 1.03f else 1f, SoraMotion.move(), label = "tile-lift")
@@ -222,26 +224,35 @@ private fun TileList(
                             .animateContentSize(SoraMotion.move())
                             .then(
                                 if (editing) Modifier.pointerInput(row.key) {
+                                    // the row follows the finger and lands once, when it's let go: moving it while
+                                    // dragging re-pairs the rows, which tore the gesture down before
                                     detectDragGesturesAfterLongPress(
                                         onDragStart = { haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
-                                        onDragEnd = { dragY = 0f },
+                                        onDragEnd = {
+                                            val items = latest.items
+                                            val from = items.indexOf(firstItem)
+                                            val stride = rowHeight + gapPx
+                                            val steps = kotlin.math.round(dragY / stride).toInt()
+                                            val allRows = latestRows
+                                            val here = allRows.indexOfFirst { firstItem in it.items }
+                                            val target = allRows.getOrNull((here + steps).coerceIn(0, allRows.lastIndex))
+                                            val to = when {
+                                                target == null || steps == 0 -> from
+                                                steps > 0 -> (target.firstIndex + target.items.size - 1).coerceAtMost(items.lastIndex)
+                                                else -> target.firstIndex
+                                            }
+                                            dragY = 0f
+                                            if (from >= 0 && to != from) {
+                                                sHaptics.tick()
+                                                onChange(latest.move(from, to))
+                                            }
+                                        },
                                         onDragCancel = { dragY = 0f },
                                     ) { change, amount ->
                                         change.consume()
+                                        val before = kotlin.math.round(dragY / (rowHeight + gapPx))
                                         dragY += amount.y
-                                        val items = latest.items
-                                        val from = items.indexOf(firstItem)
-                                        val step = when {
-                                            dragY > rowHeight * 0.6f -> 1
-                                            dragY < -rowHeight * 0.6f -> -1
-                                            else -> 0
-                                        }
-                                        val to = from + step
-                                        if (step != 0 && from >= 0 && to in items.indices) {
-                                            sHaptics.tick()
-                                            onChange(latest.move(from, to))
-                                            dragY -= step * rowHeight
-                                        }
+                                        if (kotlin.math.round(dragY / (rowHeight + gapPx)) != before) sHaptics.tick()
                                     }
                                 } else Modifier,
                             ),
@@ -322,7 +333,7 @@ private fun SettingsTile(
         when {
             selected -> MuzoColors.Raised
             style.icons == TileIcons.Filled -> MuzoColors.Raised
-            else -> MuzoColors.Field
+            else -> MuzoColors.Surface
         },
         SoraMotion.fade(),
         label = "tile-fill",
@@ -337,7 +348,7 @@ private fun SettingsTile(
             .background(fill)
             .then(if (style.dividers == Dividers.Thick) Modifier.border(BorderStroke(2.dp, MuzoColors.Divider), shape) else Modifier)
             .then(if (style.icons == TileIcons.Accent) Modifier.border(1.dp, accent.copy(alpha = 0.45f), shape) else Modifier)
-            .combinedClickable(onClick = onClick, onLongClick = onLongPress),
+            .then(if (editing) Modifier.clickable(onClick = onClick) else Modifier.combinedClickable(onClick = onClick, onLongClick = onLongPress)),
     ) {
         if (style.iconPosition == IconPosition.Above) {
             // the artwork sits above the tile's name, module-store style, instead of

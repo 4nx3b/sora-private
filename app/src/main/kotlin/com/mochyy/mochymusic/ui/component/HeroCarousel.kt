@@ -71,6 +71,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
@@ -798,7 +799,7 @@ private fun HeroPager(
 
     // the hero animates nearly all the time (video, gacha drift, the switch); bounded, that only
     // ever repaints the hero instead of the whole screen and every glass surface sampling it
-    Box(modifier = Modifier.fillMaxSize().damageBoundary()) {
+    Box(modifier = Modifier.fillMaxSize().clipToBounds().damageBoundary()) {
         androidx.compose.runtime.CompositionLocalProvider(LocalHeroPeek provides peek) {
         HorizontalPager(
             state = pagerState,
@@ -853,10 +854,25 @@ private fun HeroPager(
             }
         }
         }
+        // the seam into the rows: drawn once over every page, so a moving, scaled or blurred page
+        // never shows its own last row of pixels at the hero's bottom edge
+        Box(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(HeroSeamHeight)
+                .drawBehind {
+                    val solid = 4.dp.toPx()
+                    drawRect(Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black, endY = size.height - solid))
+                    drawRect(Color.Black, topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - solid), size = androidx.compose.ui.geometry.Size(size.width, solid))
+                },
+        )
     }
 }
 
 /** signed distance of [page] from the settled position: 0 on screen, +1 one page to the right */
+private val HeroSeamHeight = 28.dp
+
 private fun PagerState.offsetOf(page: Int): Float =
     (page - currentPage) - currentPageOffsetFraction
 

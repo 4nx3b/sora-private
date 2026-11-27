@@ -535,6 +535,7 @@ private fun ChatScreenContent(
             com.mochyy.mochymusic.ui.component.ScrollHazeBar(
                 chatHaze,
                 Modifier.align(Alignment.TopCenter).fillMaxWidth().height(28.dp),
+                tint = MuzoColors.Surface,
             )
 
             JumpToLatestButton(

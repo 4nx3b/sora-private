@@ -2,15 +2,12 @@
 // the Sources tab — the order songs are looked for in, with a switch per source — and the
 // Remote libraries tab, the WebDAV and SMB servers a library can also live on.
 
-package com.mochyy.mochymusic.ui.screens.settings.integrations
+package com.mochyy.mochymusic.ui.screens.settings.modules
 
-import com.mochyy.mochymusic.ui.screens.settings.previews.SourcesPreview
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
@@ -26,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,7 +30,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.module.AccountState
@@ -50,24 +45,19 @@ import com.mochyy.mochymusic.ui.component.DefaultDialog
 import com.mochyy.mochymusic.ui.component.SettingsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
-import com.mochyy.mochymusic.ui.screens.audiolab.LabSegmented
 import com.mochyy.mochymusic.ui.screens.audiolab.ProviderOrder
 import com.mochyy.mochymusic.ui.screens.audiolab.providerLogo
 import com.mochyy.mochymusic.viewmodels.ModulesViewModel
 import kotlinx.coroutines.launch
 
-const val SourcesRoute = "sources_settings"
-
 @Composable
-fun SourcesScreen(
+internal fun ModulesSourcesSection(
     navController: NavController,
-    modules: ModulesViewModel = hiltViewModel(),
+    modules: ModulesViewModel,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var tab by rememberSaveable { mutableStateOf(0) }
     var servers by remember { mutableStateOf<List<RemoteServer>>(emptyList()) }
     var serverStatus by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var dialog by remember { mutableStateOf<String?>(null) }
@@ -78,7 +68,6 @@ fun SourcesScreen(
         scope.launch { servers = RemoteLibraries.servers(context) }
     }
 
-    /** a remote library's root listing, the connection's own answer */
     fun testServer(server: RemoteServer) {
         scope.launch {
             val result = when (server.kind) {
@@ -94,68 +83,46 @@ fun SourcesScreen(
         }
     }
 
-    SubSettingsScaffold(
-        title = stringResource(R.string.sources),
-        onBack = { navController.navigateUp() },
-    ) {
-        com.mochyy.mochymusic.ui.screens.gesture.PortedPreviewHeader { SourcesPreview() }
-        androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(16.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            // the horizontal switch pill the page turns on: the sources on one side, the remote libraries on the other
-            LabSegmented(
-                options = listOf(stringResource(R.string.sources_tab_sources), stringResource(R.string.sources_tab_libraries)),
-                selectedIndex = tab,
-                onSelect = { tab = it },
-                height = 40.dp,
-            )
-
-            when (tab) {
-                0 -> SourcesTab(
-                    modules = modules,
-                    onOpenModule = { id -> navController.navigate(com.mochyy.mochymusic.ui.screens.settings.modules.moduleRoute(id)) },
-                    onOpenChecks = { navController.navigate(SourceChecksRoute) },
-                )
-
-                else -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    // ── the remote libraries: a WebDAV URL or an SMB share ──
-                    SettingsGroup(
-                        title = stringResource(R.string.remote_libraries),
-                        style = SettingsGroupStyle.Grouped,
-                        items = buildList {
-                            servers.forEach { server ->
-                                add(
-                                    SettingsItem(
-                                        title = { Text(server.id) },
-                                        descriptionText = serverStatus[server.id] ?: server.address,
-                                        icon = androidx.compose.ui.res.painterResource(R.drawable.cloud),
-                                        iconShape = CircleShape,
-                                        onClick = { testServer(server) },
-                                        trailingContent = {
-                                            TextButton(onClick = {
-                                                scope.launch {
-                                                    RemoteLibraries.remove(context, server.id)
-                                                    refresh()
-                                                }
-                                            }) { Text(stringResource(R.string.remove)) }
-                                        },
-                                    ),
-                                )
-                            }
-                            add(
-                                SettingsItem(
-                                    title = { Text(stringResource(R.string.add_remote_library)) },
-                                    descriptionText = stringResource(R.string.remote_libraries_desc),
-                                    icon = androidx.compose.ui.res.painterResource(R.drawable.add),
-                                    iconShape = CircleShape,
-                                    onClick = { dialog = "webdav" },
-                                ),
-                            )
-                        },
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        SourcesTab(
+            modules = modules,
+            onOpenModule = { id -> navController.navigate(com.mochyy.mochymusic.ui.screens.settings.modules.moduleRoute(id)) },
+            onOpenChecks = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.integrations.SourceChecksRoute) },
+        )
+        SettingsGroup(
+            title = stringResource(R.string.remote_libraries),
+            style = SettingsGroupStyle.Grouped,
+            items = buildList {
+                servers.forEach { server ->
+                    add(
+                        SettingsItem(
+                            title = { Text(server.id) },
+                            descriptionText = serverStatus[server.id] ?: server.address,
+                            icon = androidx.compose.ui.res.painterResource(R.drawable.cloud),
+                            iconShape = CircleShape,
+                            onClick = { testServer(server) },
+                            trailingContent = {
+                                TextButton(onClick = {
+                                    scope.launch {
+                                        RemoteLibraries.remove(context, server.id)
+                                        refresh()
+                                    }
+                                }) { Text(stringResource(R.string.remove)) }
+                            },
+                        ),
                     )
                 }
-            }
-            Spacer(Modifier.height(40.dp))
-        }
+                add(
+                    SettingsItem(
+                        title = { Text(stringResource(R.string.add_remote_library)) },
+                        descriptionText = stringResource(R.string.remote_libraries_desc),
+                        icon = androidx.compose.ui.res.painterResource(R.drawable.add),
+                        iconShape = CircleShape,
+                        onClick = { dialog = "webdav" },
+                    ),
+                )
+            },
+        )
     }
 
     when (dialog) {

@@ -128,7 +128,9 @@ extensions.configure<ApplicationExtension> {
         // Discord sends the login back to discord-<id>:/authorize/callback, so the manifest needs it too.
         // Without one, the Discord page says so instead of opening a login that can't come back.
         val discordClientId = localProperties.getProperty("DISCORD_CLIENT_ID")
-            ?: System.getenv("DISCORD_CLIENT_ID") ?: ""
+            ?: System.getenv("DISCORD_CLIENT_ID")?.takeIf { it.isNotBlank() }
+            ?: (project.findProperty("DISCORD_APPLICATION_ID") as String?)?.takeIf { it.isNotBlank() }
+            ?: "1165706613961789445"
         buildConfigField("String", "DISCORD_CLIENT_ID", "\"$discordClientId\"")
         val archivePoolKey = localProperties.getProperty("ARCHIVEPOOL_API_KEY")
             ?: (project.findProperty("ARCHIVEPOOL_API_KEY") as String?)

@@ -23,6 +23,10 @@ class Round9PureTest {
         assertFalse(isSettingsRoute("home"))
         assertFalse(isSettingsRoute("album/{id}"))
         assertFalse(isSettingsRoute(null))
+        assertFalse(isSettingsRoute("listen_together_chat"))
+        assertFalse(isSettingsRoute("muzo_chat/1"))
+        assertTrue(isSettingsRoute("integrations_settings"))
+        assertTrue(isSettingsRoute("mochy_settings"))
     }
 
     @Test

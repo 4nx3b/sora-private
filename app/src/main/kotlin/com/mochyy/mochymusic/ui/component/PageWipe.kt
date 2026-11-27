@@ -209,7 +209,7 @@ private fun PageWipeCopy(
             // the wipe's soft edge is an element blur, it stays crisp with element blur off
             if (a < PageWipeSettled || a >= PageWipeHidden || !AppMotion.elementBlur) 0f else BlurEffectCache.effectiveRadius(a * blurPx)
         },
-        tileMode = Shader.TileMode.CLAMP,
+        tileMode = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) Shader.TileMode.DECAL else Shader.TileMode.CLAMP,
         mask = null,
         offscreen = { abs(pageOffset()) in PageWipeSettled..PageWipeHidden },
         modifier = Modifier.fillMaxSize(),

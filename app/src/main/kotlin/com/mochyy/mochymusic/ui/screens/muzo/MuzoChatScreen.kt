@@ -152,42 +152,8 @@ fun MuzoChatScreen(navController: NavController, userId: String, name: String, u
     val density = androidx.compose.ui.platform.LocalDensity.current
     var composerHeight by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val composerBottom = com.mochyy.mochymusic.ported.together.ui.chatComposerBottomPadding()
+    var headerHeight by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     MuzoPage {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(horizontal = MuzoGutter, vertical = 8.dp),
-        ) {
-            MuzoRoundIconButton(R.drawable.arrow_back_ios, stringResource(R.string.back_content_desc), { navController.navigateUp() })
-            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
-                        .padding(horizontal = 12.dp)
-                        .clip(RoundedCornerShape(percent = 50))
-                        .background(MuzoColors.Raised)
-                        .padding(horizontal = 32.dp, vertical = 6.dp),
-                ) {
-                    Text(name, color = MuzoColors.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        stringResource(if (online == true) R.string.muzo_online else R.string.muzo_offline),
-                        color = MuzoColors.Muted,
-                        fontSize = 14.sp,
-                    )
-                }
-            }
-            val openProfile = stringResource(R.string.muzo_open_profile)
-            MuzoAvatar(
-                avatar,
-                48.dp,
-                Modifier.clickable(enabled = username.isNotBlank(), role = Role.Button, onClickLabel = openProfile) {
-                    navController.navigate(muzoProfileRoute(username))
-                }.semantics { contentDescription = openProfile },
-            )
-        }
-
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (val l = messages) {
                 MuzoLoad.Loading -> if (pending.isEmpty()) MuzoNote(stringResource(R.string.muzo_loading))
@@ -200,6 +166,7 @@ fun MuzoChatScreen(navController: NavController, userId: String, name: String, u
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(
                     start = MuzoGutter,
                     end = MuzoGutter,
+                    top = with(density) { headerHeight.toDp() } + 4.dp,
                     bottom = with(density) { composerHeight.toDp() } + composerBottom + 8.dp,
                 ),
                 modifier = Modifier.fillMaxSize().then(Modifier.hazeSource(haze)),
@@ -220,8 +187,45 @@ fun MuzoChatScreen(navController: NavController, userId: String, name: String, u
             }
             com.mochyy.mochymusic.ui.component.ScrollHazeBar(
                 haze,
-                Modifier.align(Alignment.TopCenter).fillMaxWidth().height(28.dp),
+                Modifier.align(Alignment.TopCenter).fillMaxWidth().height(with(density) { headerHeight.toDp() } + 24.dp),
+                tint = MuzoColors.Surface,
             )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .onSizeChanged { headerHeight = it.height }
+                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .padding(horizontal = MuzoGutter, vertical = 8.dp),
+            ) {
+                MuzoRoundIconButton(R.drawable.arrow_back_ios, stringResource(R.string.back_content_desc), { navController.navigateUp() })
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .clip(RoundedCornerShape(percent = 50))
+                            .background(MuzoColors.Raised.copy(alpha = 0.55f))
+                            .padding(horizontal = 32.dp, vertical = 6.dp),
+                    ) {
+                        Text(name, color = MuzoColors.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            stringResource(if (online == true) R.string.muzo_online else R.string.muzo_offline),
+                            color = MuzoColors.Muted,
+                            fontSize = 14.sp,
+                        )
+                    }
+                }
+                val openProfile = stringResource(R.string.muzo_open_profile)
+                MuzoAvatar(
+                    avatar,
+                    48.dp,
+                    Modifier.clickable(enabled = username.isNotBlank(), role = Role.Button, onClickLabel = openProfile) {
+                        navController.navigate(muzoProfileRoute(username))
+                    }.semantics { contentDescription = openProfile },
+                )
+            }
             Composer(
                 draft = draft,
                 onDraft = { draft = it },

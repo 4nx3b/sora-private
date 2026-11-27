@@ -401,7 +401,7 @@
     <string name="restore_failed">Failed to restore backup</string>
 
     <string name="discord_integration">Discord Integration</string>
-    <string name="discord_information">mochy uses the KizzyRPC library to set your Discord account\'s status. This involves using the Discord Gateway connection, which may be considered a violation of Discord\'s TOS. However, there are no known cases of user accounts being suspended for this reason. Use at your own risk.\n\mochy will only extract your token, and everything else is stored locally.</string>
+    <string name="discord_information">sora uses the KizzyRPC library to set your Discord account\'s status. This involves using the Discord Gateway connection, which may be considered a violation of Discord\'s TOS. However, there are no known cases of user accounts being suspended for this reason. Use at your own risk.\n\sora will only extract your token, and everything else is stored locally.</string>
     <string name="dismiss">Dismiss</string>
     <string name="options">Options</string>
     <string name="preview">Preview</string>
@@ -773,4 +773,6 @@
     <string name="player_align_center">Centre</string>
     <string name="player_align_end">End</string>
     <string name="custom_player_icon_colour">Icon colour</string>
+    <string name="navigation_bar_in_settings">Tab bar and mini player in Settings</string>
+    <string name="navigation_bar_in_settings_desc">Off: Settings and its pages use the whole screen</string>
 </resources>

@@ -771,7 +771,9 @@ class MainActivity : ComponentActivity() {
                 val navRowHeight = wideBar?.rowHeight
                     ?: (NavigationBarHeight + if (com.mochyy.mochymusic.modules.skin.ActiveSkin.bar == null) navBarStyle.extraHeight else 0.dp)
                 val (chatHideNavPref) = rememberPreference(com.mochyy.mochymusic.constants.ListenTogetherChatHideNavBarKey, defaultValue = false)
-                val chatHidesNav = com.mochyy.mochymusic.ported.together.ui.chatHidesNavBar(currentRoute, chatHideNavPref, wideBar != null)
+                val (settingsShowBars) = rememberPreference(com.mochyy.mochymusic.constants.SettingsShowBarsKey, defaultValue = false)
+                val settingsHidesBars = !settingsShowBars && wideBar == null && com.mochyy.mochymusic.ui.motion.isSettingsRoute(currentRoute)
+                val chatHidesNav = settingsHidesBars || com.mochyy.mochymusic.ported.together.ui.chatHidesNavBar(currentRoute, chatHideNavPref, wideBar != null)
                 val navPadding = if (chatHidesNav) 0.dp else if (slimNav && wideBar == null) SlimNavBarHeight else navRowHeight
 
                 val playerBottomSheetState = rememberBottomSheetState(
@@ -794,10 +796,11 @@ class MainActivity : ComponentActivity() {
                     playerBottomSheetState.isDismissed,
                     sharedBarRow,
                     chatHidesNav,
+                    settingsHidesBars,
                 ) {
                     var bottom = bottomInset + if (chatHidesNav) 0.dp else navRowHeight
                     // in the wide bar the mini player shares the tabs' row, so it takes no room of its own
-                    if (!playerBottomSheetState.isDismissed && !sharedBarRow) bottom += MiniPlayerHeight
+                    if (!playerBottomSheetState.isDismissed && !sharedBarRow && !settingsHidesBars) bottom += MiniPlayerHeight
                     windowsInsets
                         .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
                         .add(WindowInsets(top = AppBarHeight, bottom = bottom))
@@ -1152,11 +1155,22 @@ class MainActivity : ComponentActivity() {
                                         androidx.compose.runtime.CompositionLocalProvider(
                                             com.mochyy.mochymusic.ui.component.LocalMiniPillFrame provides miniPill,
                                         ) {
+                                            // settings pages keep the screen to themselves: the collapsed mini player slides
+                                            // below the edge (playback and the opened player are untouched)
+                                            val miniAway by androidx.compose.animation.core.animateFloatAsState(
+                                                if (settingsHidesBars && playerBottomSheetState.isCollapsed) 1f else 0f,
+                                                label = "miniAway",
+                                            )
                                             BottomSheetPlayer(
                                                 state = playerBottomSheetState,
                                                 navController = navController,
                                                 pureBlack = pureBlack,
-                                                modifier = Modifier.launchRise(order = 3),
+                                                modifier = Modifier
+                                                    .launchRise(order = 3)
+                                                    .graphicsLayer {
+                                                        translationY = miniAway * (MiniPlayerHeight + bottomInset + 16.dp).toPx()
+                                                        alpha = 1f - miniAway
+                                                    },
                                             )
                                         }
 

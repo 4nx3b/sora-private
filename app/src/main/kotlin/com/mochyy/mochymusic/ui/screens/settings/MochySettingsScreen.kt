@@ -177,6 +177,7 @@ private val SettingsIndex = listOf(
     SettingsEntry("Player styles", "Customisation", "customisation_settings", "flagship turntable ipod poster timeline lyrics studio customize player cover"),
     SettingsEntry("Home styles", "Customisation", "customisation_settings", "mochyy listen now hop in hero layout grid"),
     SettingsEntry("Navigation bar", "Customisation", NavigationBarSettingsRoute, "navigation bar nav tabs bottom bar size shape", R.string.navigation_bar_settings_title),
+    SettingsEntry("Tab bar and mini player in Settings", "Navigation bar", NavigationBarSettingsRoute, "hide show tab bar navigation mini player settings pages full screen", R.string.navigation_bar_in_settings),
     SettingsEntry("AOD custom", "Customisation", AodSettingsRoute, "aod always on display screen saver dream bedside clock battery brightness dimming pixel shift touch lock", R.string.aod_title),
     SettingsEntry("Font", "Customisation", FontSettingsRoute, "font typeface type text sf pro inter system custom ttf otf", R.string.font),
     SettingsEntry("SF Pro fonts", "Customisation", FontCatalogRoute, "sf pro apple font catalog download kouzu", R.string.sf_pro_fonts),
@@ -288,9 +289,9 @@ private val SettingsIndex = listOf(
     SettingsEntry("Deezer", "Modules", "module/deezer", "deezer flac cd 16 bit arl account"),
     SettingsEntry("SoundCloud", "Modules", "module/soundcloud", "soundcloud aac 160 uploads remixes sets client id"),
     SettingsEntry("Spotify", "Modules", "module/spotify", "spotify web player cdn widevine aac free account sp_dc"),
-    SettingsEntry("Provider order", "Integrations", com.mochyy.mochymusic.ui.screens.settings.integrations.SourcesRoute, "source order apple music monochrome youtube priority", R.string.sources_tab_sources),
-    SettingsEntry("YouTube Music", "Integrations", com.mochyy.mochymusic.ui.screens.settings.integrations.SourcesRoute, "youtube turn off disable provider only monochrome apple music"),
-    SettingsEntry("Sources", "Integrations", com.mochyy.mochymusic.ui.screens.settings.integrations.SourcesRoute, "sources addons plugins webdav smb remote library stream", R.string.sources),
+    SettingsEntry("Provider order", "Integrations", com.mochyy.mochymusic.ui.screens.settings.modules.ModulesRoute, "source order apple music monochrome youtube priority", R.string.sources_tab_sources),
+    SettingsEntry("YouTube Music", "Integrations", com.mochyy.mochymusic.ui.screens.settings.modules.ModulesRoute, "youtube turn off disable provider only monochrome apple music"),
+    SettingsEntry("Sources", "Integrations", com.mochyy.mochymusic.ui.screens.settings.modules.ModulesRoute, "sources addons plugins webdav smb remote library stream", R.string.sources),
 
     // Integrations
     SettingsEntry("Discord", "Integrations", DiscordRoute, "discord rich presence rpc status activity listening playing profile behaviour pause clear"),

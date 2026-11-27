@@ -19,9 +19,7 @@ import com.mochyy.mochymusic.ui.screens.gesture.PreviewCard
 import com.mochyy.mochymusic.ui.screens.settings.previews.DevicesPreview
 import com.mochyy.mochymusic.ui.screens.settings.previews.DiscordPreview
 import com.mochyy.mochymusic.ui.screens.settings.previews.ListenBrainzPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.ListenTogetherPreview
 import com.mochyy.mochymusic.ui.screens.settings.previews.ScrobblePreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.SourcesPreview
 import com.mochyy.mochymusic.ui.screens.settings.previews.YouTubeSyncPreview
 import com.mochyy.mochymusic.constants.WorkOutGenresKey
 import com.mochyy.mochymusic.utils.rememberPreference
@@ -94,23 +92,12 @@ fun IntegrationsScreen(navController: NavController) {
                 title = stringResource(R.string.module_youtube_name),
                 onClick = { navController.navigate(YouTubeSyncRoute) },
             ) { YouTubeSyncPreview() }
-            // the listen together rooms, ported from Neiro, live here with the other things that reach out
-            PreviewCard(
-                category = stringResource(R.string.preview_cat_together),
-                title = stringResource(R.string.ported_listen_together),
-                onClick = { navController.navigate("listen_together") },
-            ) { ListenTogetherPreview() }
             // device integration opens as a sheet rather than its own page
             PreviewCard(
                 category = stringResource(R.string.preview_cat_devices),
                 title = stringResource(R.string.devices_title),
                 onClick = { sheets.showDeviceIntegration(devices) },
             ) { DevicesPreview() }
-            PreviewCard(
-                category = stringResource(R.string.preview_cat_sources),
-                title = stringResource(R.string.sources),
-                onClick = { navController.navigate(SourcesRoute) },
-            ) { SourcesPreview() }
         }
 
         Spacer(Modifier.height(140.dp))

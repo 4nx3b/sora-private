@@ -49,13 +49,13 @@ fun Modifier.hazeSource(haze: ScrollHaze, alsoWhen: () -> Boolean = { false }): 
 }
 
 @Composable
-fun ScrollHazeBar(haze: ScrollHaze, modifier: Modifier = Modifier) {
+fun ScrollHazeBar(haze: ScrollHaze, modifier: Modifier = Modifier, tint: Color = Color.Black) {
     val progressive = rememberProgressiveBlur()
     Box(modifier.graphicsLayer { alpha = haze.progress() }) {
         ProgressiveGlassBackground(
             state = haze.state,
             maxBlurRadius = { 40f * haze.progress() },
-            foundationColor = Color.Black.copy(alpha = 0.55f),
+            foundationColor = tint.copy(alpha = if (tint == Color.Black) 0.55f else 0.18f),
             direction = BlurDirection.BottomToTop,
             steps = 2,
             modifier = Modifier.fillMaxSize(),
@@ -65,14 +65,23 @@ fun ScrollHazeBar(haze: ScrollHaze, modifier: Modifier = Modifier) {
                 .fillMaxSize()
                 .drawWithCache {
                     val gradient = if (progressive) {
-                        Brush.verticalGradient(
-                            0f to Color.Black.copy(alpha = 0.90f),
-                            0.20f to Color.Black.copy(alpha = 0.50f),
-                            0.45f to Color.Black.copy(alpha = 0.18f),
-                            0.75f to Color.Transparent,
-                        )
+                        if (tint == Color.Black) {
+                            Brush.verticalGradient(
+                                0f to Color.Black.copy(alpha = 0.90f),
+                                0.20f to Color.Black.copy(alpha = 0.50f),
+                                0.45f to Color.Black.copy(alpha = 0.18f),
+                                0.75f to Color.Transparent,
+                            )
+                        } else {
+                            Brush.verticalGradient(
+                                0f to tint.copy(alpha = 0.45f),
+                                0.25f to tint.copy(alpha = 0.20f),
+                                0.55f to tint.copy(alpha = 0.06f),
+                                0.85f to Color.Transparent,
+                            )
+                        }
                     } else {
-                        SolidColor(Color.Black.copy(alpha = FlatBarScrimAlpha))
+                        SolidColor(tint.copy(alpha = if (tint == Color.Black) FlatBarScrimAlpha else 0.35f))
                     }
                     onDrawBehind { drawRect(brush = gradient) }
                 },
