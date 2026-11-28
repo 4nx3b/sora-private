@@ -52,6 +52,8 @@ object TdLibNativeLibrary {
             .readTimeout(120, TimeUnit.SECONDS)
             .build()
 
+    internal fun assetName(abi: String): String = "libtdjni-$abi.so.gz"
+
     private val abi: String?
         get() = Build.SUPPORTED_ABIS.firstOrNull { it in DIGESTS }
 
@@ -215,7 +217,7 @@ object TdLibNativeLibrary {
                 return@withContext false
             }
 
-            val url = "$base/libtdjni-$abi.so.gz"
+            val url = "$base/${assetName(abi)}"
             TdStartTrace.step(context, "download-begin", "abi=$abi")
             val destination = target(context)
             destination.parentFile?.mkdirs()

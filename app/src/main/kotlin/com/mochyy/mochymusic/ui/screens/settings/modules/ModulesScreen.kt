@@ -129,6 +129,20 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
         Spacer(Modifier.height(12.dp))
         DashedSlot(stringResource(R.string.modules_add_more), onClick = findMore, compact = true)
         Spacer(Modifier.height(28.dp))
+        com.mochyy.mochymusic.ui.component.SettingsGroup(
+            title = null,
+            style = com.mochyy.mochymusic.ui.component.SettingsGroupStyle.Grouped,
+            items = listOf(
+                com.mochyy.mochymusic.ui.component.SettingsItem(
+                    title = { androidx.compose.material3.Text(stringResource(R.string.telegram_title)) },
+                    descriptionText = stringResource(R.string.telegram_desc),
+                    icon = androidx.compose.ui.res.painterResource(R.drawable.provider_telegram),
+                    iconShape = androidx.compose.foundation.shape.CircleShape,
+                    onClick = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.telegram.TelegramSettingsRoute) },
+                ),
+            ),
+        )
+        Spacer(Modifier.height(12.dp))
         ModulesSourcesSection(navController, viewModel)
         Spacer(Modifier.height(120.dp))
     }

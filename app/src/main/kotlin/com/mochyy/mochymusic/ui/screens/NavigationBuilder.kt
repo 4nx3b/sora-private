@@ -675,6 +675,9 @@ fun NavGraphBuilder.navigationBuilder(
     composable(com.mochyy.mochymusic.ui.screens.settings.modules.ModulesRoute) {
         com.mochyy.mochymusic.ui.screens.settings.modules.ModulesScreen(navController = navController)
     }
+    composable(com.mochyy.mochymusic.ui.screens.settings.telegram.TelegramSettingsRoute) {
+        com.mochyy.mochymusic.ui.screens.settings.telegram.TelegramSettingsScreen(navController = navController)
+    }
     // a module's card grows into its store page like a playlist's cover, and the store recedes behind it
     coverSourceComposable(com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute) {
         com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserScreen(navController = navController)

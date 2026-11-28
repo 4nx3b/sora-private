@@ -1234,6 +1234,9 @@ interface DatabaseDao {
         songId: String,
     ): Int
 
+    @Query("SELECT MAX(position) FROM playlist_song_map WHERE playlistId = :playlistId")
+    fun maxPlaylistSongPosition(playlistId: String): Int?
+
     /** Just the ids, for ticking off songs that are already in the playlist without loading them. */
     @Query("SELECT songId FROM playlist_song_map WHERE playlistId = :playlistId")
     fun playlistSongIds(playlistId: String): Flow<List<String>>

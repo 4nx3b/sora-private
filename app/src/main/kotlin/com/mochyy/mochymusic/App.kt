@@ -414,6 +414,7 @@ class App : Application(), SingletonImageLoader.Factory {
             components {
                 add(coil3.network.okhttp.OkHttpNetworkFetcherFactory(callFactory = { AppProxy.sharedClient }))
                 add(SvgDecoder.Factory())
+                add(com.mochyy.mochymusic.telegram.TelegramThumbnailFetcher.Factory())
                 add(com.mochyy.mochymusic.utils.StableImageCache)
                 add(com.mochyy.mochymusic.utils.ImageRetry)
             }

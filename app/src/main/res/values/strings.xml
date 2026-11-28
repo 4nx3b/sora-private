@@ -775,4 +775,21 @@
     <string name="custom_player_icon_colour">Icon colour</string>
     <string name="navigation_bar_in_settings">Tab bar and mini player in Settings</string>
     <string name="navigation_bar_in_settings_desc">Off: Settings and its pages use the whole screen</string>
+    <string name="telegram_title">Telegram</string>
+    <string name="telegram_desc">Play audio from your channels</string>
+    <string name="telegram_downloading">Downloading Telegram’s engine for this phone…</string>
+    <string name="telegram_starting">Starting Telegram…</string>
+    <string name="telegram_engine_failed">Telegram couldn’t start on this phone.</string>
+    <string name="telegram_retry">Retry</string>
+    <string name="telegram_phone">Phone number with country code</string>
+    <string name="telegram_code">Code</string>
+    <string name="telegram_code_sent">Telegram sent a code to %1$s</string>
+    <string name="telegram_password">Two-step password</string>
+    <string name="telegram_password_hint">Hint: %1$s</string>
+    <string name="telegram_continue">Continue</string>
+    <string name="telegram_find_channel">Find a channel</string>
+    <string name="telegram_search">Search</string>
+    <string name="telegram_channels">Channels</string>
+    <string name="telegram_sync_hint">Tap to save its audio as a playlist</string>
+    <string name="telegram_log_out">Log out</string>
 </resources>

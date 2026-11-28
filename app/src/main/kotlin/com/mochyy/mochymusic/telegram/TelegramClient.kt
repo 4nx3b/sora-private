@@ -397,8 +397,22 @@ object TelegramClient {
         chatCache.clear()
     }
 
-    suspend fun submitPhoneNumber(phoneNumber: String) {
-        requireStarted()
+    /**
+     * Leaving the Telegram page while nobody is signed in: the engine was only started to show the
+     * login, so it is closed again instead of running on in the background for the rest of the session.
+     */
+    fun releaseIfSignedOut() {
+        if (isReady || account != null) return
+        if (!TdEngine.isRunning) return
+        scope.launch {
+            runCatching { withTimeout(LOGOUT_RPC_TIMEOUT_MS) { TdEngine.send<TdApi.Ok>(TdApi.Close()) } }
+            TdEngine.reset()
+            _nativeDownloadProgress.value = null
+            if (_authState.value !is TelegramAuthState.Unsupported) _authState.value = TelegramAuthState.Idle
+        }
+    }
+
+    suspend fun submitPhoneNumber(phoneNumber: String) {        requireStarted()
         TdEngine.send<TdApi.Ok>(
             TdApi.SetAuthenticationPhoneNumber(phoneNumber.trim(), null),
         )
