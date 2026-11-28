@@ -78,9 +78,19 @@ object ProfilePopup {
 
     internal var morph by androidx.compose.runtime.mutableFloatStateOf(0f)
 
-    /** [anchor] is the tapped avatar in window coordinates; the popup grows out of it and shrinks back into it */
+    private var lastAnchor: androidx.compose.ui.geometry.Rect? = null
+
+    internal fun usable(rect: androidx.compose.ui.geometry.Rect?): Boolean =
+        rect != null && rect.width > 1f && rect.height > 1f && rect.left >= 0f && rect.top >= 0f
+
+    /**
+     * [anchor] is the tapped avatar in window coordinates; the popup grows out of it and shrinks back into it.
+     * An avatar that isn't laid out yet or sits off screen (mid page switch) falls back to the last good one.
+     */
     fun open(anchor: androidx.compose.ui.geometry.Rect?) {
-        if (!visible.targetState) this.anchor = anchor
+        if (!visible.targetState) {
+            this.anchor = if (usable(anchor)) anchor.also { lastAnchor = it } else lastAnchor
+        }
         visible.targetState = true
     }
 
@@ -155,26 +165,24 @@ fun ProfilePopupHost(navController: NavController) {
                     }
                     .graphicsLayer {
                         val p = morph.value.coerceIn(0f, 1.2f)
-                        val from = ProfilePopup.anchor?.takeIf { it.width > 0f && it.height > 0f }
                         val to = cardBounds
                         if (to == null || to.width <= 0f || to.height <= 0f) {
                             alpha = 0f
                             return@graphicsLayer
                         }
-                        if (from != null) {
-                            val sx = from.width / to.width
-                            val sy = from.height / to.height
-                            scaleX = sx + (1f - sx) * p
-                            scaleY = sy + (1f - sy) * p
-                            transformOrigin = TransformOrigin(0f, 0f)
-                            translationX = (from.left - to.left) * (1f - p)
-                            translationY = (from.top - to.top) * (1f - p)
-                        } else {
-                            scaleX = 0.92f + 0.08f * p
-                            scaleY = scaleX
-                        }
+                        // no avatar to grow from: the top-end corner, where the avatar usually is, never the centre
+                        val avatar = 40.dp.toPx()
+                        val from = ProfilePopup.anchor?.takeIf { ProfilePopup.usable(it) }
+                            ?: androidx.compose.ui.geometry.Rect(to.right - avatar, to.top, to.right, to.top + avatar)
+                        val sx = from.width / to.width
+                        val sy = from.height / to.height
+                        scaleX = sx + (1f - sx) * p
+                        scaleY = sy + (1f - sy) * p
+                        transformOrigin = TransformOrigin(0f, 0f)
+                        translationX = (from.left - to.left) * (1f - p)
+                        translationY = (from.top - to.top) * (1f - p)
                         alpha = (p * 3f).coerceIn(0f, 1f)
-                        shape = RoundedCornerShape(lerpDp(from?.width?.div(2f)?.toDp() ?: 28.dp, 28.dp, p.coerceIn(0f, 1f)))
+                        shape = RoundedCornerShape(lerpDp((from.width / 2f).toDp(), 28.dp, p.coerceIn(0f, 1f)))
                         clip = true
                     },
             ) {

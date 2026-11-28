@@ -766,7 +766,6 @@ private fun SettingsAccountCard(
             .heightIn(min = 72.dp)
             .clip(RoundedCornerShape(24.dp))
             .lightweightGlass(RoundedCornerShape(24.dp), MuzoColors.Field)
-            .onGloballyPositioned { cardRect = it.boundsInWindow() }
             .clickable { ProfilePopup.open(cardRect) }
             .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
@@ -777,7 +776,7 @@ private fun SettingsAccountCard(
                 else -> "file://$it"
             }
         }
-        MuzoAvatar(model, 52.dp)
+        MuzoAvatar(model, 52.dp, Modifier.onGloballyPositioned { cardRect = it.boundsInWindow() })
         Spacer(modifier = Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(

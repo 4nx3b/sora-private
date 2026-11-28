@@ -1858,7 +1858,6 @@ fun HomeScreen(
                             }
                             .height(44.dp)
                             .clip(RoundedCornerShape(50))
-                            .onGloballyPositioned { heroAvatarRect = it.boundsInWindow() }
                             .clickable { com.mochyy.mochymusic.ui.screens.profile.ProfilePopup.open(heroAvatarRect) },
                         contentAlignment = Alignment.CenterEnd
                     ) {
@@ -1866,7 +1865,7 @@ fun HomeScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.padding(vertical = 4.dp)
                         ) {
-            val avatarBoundsModifier = Modifier
+                            val avatarBoundsModifier = Modifier.onGloballyPositioned { heroAvatarRect = it.boundsInWindow() }
                             if (profileImageUrl != null) {
                                 AsyncImage(
                                     model = profileImageRequest,

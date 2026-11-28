@@ -136,6 +136,19 @@ extensions.configure<ApplicationExtension> {
             ?: (project.findProperty("ARCHIVEPOOL_API_KEY") as String?)
             ?: System.getenv("ARCHIVEPOOL_API_KEY") ?: ""
         buildConfigField("String", "ARCHIVEPOOL_API_KEY", "\"$archivePoolKey\"")
+        // Telegram: TDLib's public test credentials from the ArchiveTune reference unless local.properties or the env set your own
+        val telegramApiId = (localProperties.getProperty("TELEGRAM_API_ID")?.takeIf { it.isNotBlank() }
+            ?: System.getenv("TELEGRAM_API_ID")?.takeIf { it.isNotBlank() } ?: "2040").trim()
+        val telegramApiHash = (localProperties.getProperty("TELEGRAM_API_HASH")?.takeIf { it.isNotBlank() }
+            ?: System.getenv("TELEGRAM_API_HASH")?.takeIf { it.isNotBlank() } ?: "b18441a1ff607e10a989891a5462e627").trim()
+        buildConfigField("int", "TELEGRAM_API_ID", telegramApiId)
+        buildConfigField("String", "TELEGRAM_API_HASH", "\"$telegramApiHash\"")
+        buildConfigField("boolean", "TDLIB_BUNDLED", "false")
+        buildConfigField(
+            "String",
+            "TDLIB_NATIVE_BASE_URL",
+            "\"${project.findProperty("tdlibNativeBaseUrl") as String? ?: "https://github.com/4nx3B/ArchiveTune/releases/download/tdlight-2b51b33"}\"",
+        )
         manifestPlaceholders["discordRedirectScheme"] =
             if (discordClientId.isNotBlank()) "discord-$discordClientId" else "mochy-discord-unset"
 
@@ -356,6 +369,8 @@ extensions.configure<ApplicationExtension> {
     packaging {
         jniLibs {
             useLegacyPackaging = false
+            // TDLib (Telegram) is downloaded for the device's ABI when Telegram is opened, never shipped
+            excludes += "**/libtdjni.so"
             keepDebugSymbols += listOf(
                 "**/libandroidx.graphics.path.so",
                 "**/libdatastore_shared_counter.so"
@@ -544,6 +559,7 @@ dependencies {
     implementation(project(":providers:genius"))
     implementation(project(":providers:wikipedia"))
     implementation(project(":modules:api"))
+    implementation(project(":modules:tdlib"))
     implementation(project(":modules:applemusic"))
     implementation(project(":modules:monochrome"))
     implementation(project(":modules:jiosaavn"))
