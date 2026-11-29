@@ -244,7 +244,7 @@ fun CustomisationScreen(navController: NavController) {
                             left.forEachIndexed { index, section ->
                                 if (index > 0) SectionRule()
                                 Box(Modifier.highlightTarget(section.keys)) {
-                                    CustomiseSectionContent(section, fontSectionState, bleedPager = false)
+                                    CustomiseSectionContent(section, fontSectionState, bleedPager = false, $CB
                                 }
                             }
                         }
@@ -252,7 +252,7 @@ fun CustomisationScreen(navController: NavController) {
                             right.forEachIndexed { index, section ->
                                 if (index > 0) SectionRule()
                                 Box(Modifier.highlightTarget(section.keys)) {
-                                    CustomiseSectionContent(section, fontSectionState, bleedPager = false)
+                                    CustomiseSectionContent(section, fontSectionState, bleedPager = false, $CB
                                 }
                             }
                         }
@@ -261,7 +261,7 @@ fun CustomisationScreen(navController: NavController) {
                     shown.forEachIndexed { index, section ->
                         if (index > 0) SectionRule()
                         Box(Modifier.highlightTarget(section.keys)) {
-                            CustomiseSectionContent(section, fontSectionState, bleedPager = !landscape)
+                            CustomiseSectionContent(section, fontSectionState, bleedPager = !landscape, $CB
                         }
                     }
                 }
@@ -271,7 +271,15 @@ fun CustomisationScreen(navController: NavController) {
 }
 
 @Composable
-private fun CustomiseSectionContent(section: CustomiseSection, fontSectionState: FontSectionState, bleedPager: Boolean = true) {
+private fun CustomiseSectionContent(
+    section: CustomiseSection,
+    fontSectionState: FontSectionState,
+    bleedPager: Boolean = true,
+    onOpenGlass: () -> Unit = {},
+    onOpenNavigationBar: () -> Unit = {},
+    onOpenAod: () -> Unit = {},
+    onOpenFont: () -> Unit = {},
+) {
     val pagerBleed = if (bleedPager) Modifier.bleedHorizontally(CustomisePageMargin) else Modifier
     when (section) {
         CustomiseSection.ICONS -> IconsSection()
