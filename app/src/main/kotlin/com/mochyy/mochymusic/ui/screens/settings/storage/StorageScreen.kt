@@ -71,7 +71,7 @@ private val CacheLimitSteps = listOf(0, 256, 512, 1024, 2048, 4096, 8192, -1)
 
 // the download queue's speed ceiling in kb/s, 0 = the line's full speed; and how many songs download at once
 private val DownloadSpeedSteps = listOf(0, 512, 1024, 2048, 5120, 12800, 25600)
-private val ParallelDownloadSteps = listOf(1, 2, 3, 4, 6, 8, 12, 16)
+private val ParallelDownloadSteps = com.mochyy.mochymusic.playback.DownloadThreads.steps
 
 @Composable
 fun StorageScreen(
@@ -468,7 +468,7 @@ private fun DownloadsRulesCard() {
 // the download queue's speed: how many songs go at once, and the ceiling every one of them shares
 @Composable
 private fun DownloadSpeedCard() {
-    val (parallel, onParallel) = rememberPreference(MaxParallelDownloadsKey, 6)
+    val (parallel, onParallel) = rememberPreference(MaxParallelDownloadsKey, com.mochyy.mochymusic.playback.DownloadThreads.DEFAULT)
     val (limitKb, onLimitKb) = rememberPreference(DownloadSpeedLimitKbKey, 0)
     StorageCardColumn {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -496,7 +496,7 @@ private fun DownloadSpeedCard() {
         Spacer(Modifier.height(16.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.storage_parallel_downloads), style = storageText(15f, FontWeight.SemiBold), modifier = Modifier.weight(1f))
-            Text(stringResource(R.string.storage_parallel_count, parallel), style = storageText(15f, FontWeight.Bold))
+            Text(stringResource(R.string.storage_parallel_count, com.mochyy.mochymusic.playback.DownloadThreads.clamp(parallel)), style = storageText(15f, FontWeight.Bold))
         }
         Spacer(Modifier.height(12.dp))
         StepSlider(steps = ParallelDownloadSteps, value = parallel, onValueChange = onParallel)

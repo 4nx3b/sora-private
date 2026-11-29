@@ -640,8 +640,8 @@ class MainActivity : ComponentActivity() {
                     .background(if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface)
             ) {
                 val glassState = remember { GlassState().also { rootGlassState = it } }
-                val liquidGlass = com.mochyy.mochymusic.ui.component.liquid.rememberLiquidGlassConfig()
-                val recordsBackdrop = androidx.compose.runtime.rememberUpdatedState(liquidGlass.anySurface)
+                val glassChrome = com.mochyy.mochymusic.ui.component.liquid.rememberGlassConfig()
+                val recordsBackdrop = androidx.compose.runtime.rememberUpdatedState(glassChrome.anySurface)
                 val appBackdrop = com.kyant.backdrop.backdrops.rememberLayerBackdrop(
                     onDraw = remember { { if (recordsBackdrop.value) drawContent() } },
                 )
@@ -659,8 +659,17 @@ class MainActivity : ComponentActivity() {
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 val (previousTab, setPreviousTab) = rememberSaveable { mutableStateOf("home") }
 
-                val navigationItems = remember {
-                        Screens.MainScreens
+                val (navListenTogether) = rememberPreference(com.mochyy.mochymusic.constants.NavBarListenTogetherKey, defaultValue = false)
+                val navigationItems = remember(navListenTogether) {
+                    com.mochyy.mochymusic.ui.screens.settings.layout.navBarTabs(navListenTogether).map {
+                        when (it) {
+                            com.mochyy.mochymusic.ui.screens.settings.layout.NavTab.Home -> Screens.Home
+                            com.mochyy.mochymusic.ui.screens.settings.layout.NavTab.Search -> Screens.Search
+                            com.mochyy.mochymusic.ui.screens.settings.layout.NavTab.Library -> Screens.Library
+                            com.mochyy.mochymusic.ui.screens.settings.layout.NavTab.Settings -> Screens.Settings
+                            com.mochyy.mochymusic.ui.screens.settings.layout.NavTab.ListenTogether -> Screens.ListenTogether
+                        }
+                    }
                 }
                 val (slimNav) = rememberPreference(SlimNavBarKey, defaultValue = false)
                 // Neiro's font choice: keeps the app's type on the font picked in Customisation > Font
@@ -761,7 +770,11 @@ class MainActivity : ComponentActivity() {
                 val navBarStyle = com.mochyy.mochymusic.ui.component.rememberNavBarStyle()
                 val navRowHeight = wideBar?.rowHeight
                     ?: (NavigationBarHeight + if (com.mochyy.mochymusic.modules.skin.ActiveSkin.bar == null) navBarStyle.extraHeight else 0.dp)
-                val navPadding = if (slimNav && wideBar == null) SlimNavBarHeight else navRowHeight
+                val (chatHideNavPref) = rememberPreference(com.mochyy.mochymusic.constants.ListenTogetherChatHideNavBarKey, defaultValue = false)
+                val (settingsShowBars) = rememberPreference(com.mochyy.mochymusic.constants.SettingsShowBarsKey, defaultValue = false)
+                val settingsHidesBars = !settingsShowBars && wideBar == null && com.mochyy.mochymusic.ui.motion.isSettingsRoute(currentRoute)
+                val chatHidesNav = settingsHidesBars || com.mochyy.mochymusic.ported.together.ui.chatHidesNavBar(currentRoute, chatHideNavPref, wideBar != null)
+                val navPadding = if (chatHidesNav) 0.dp else if (slimNav && wideBar == null) SlimNavBarHeight else navRowHeight
 
                 val playerBottomSheetState = rememberBottomSheetState(
                     dismissedBound = 0.dp,
@@ -782,10 +795,12 @@ class MainActivity : ComponentActivity() {
                     navRowHeight,
                     playerBottomSheetState.isDismissed,
                     sharedBarRow,
+                    chatHidesNav,
+                    settingsHidesBars,
                 ) {
-                    var bottom = bottomInset + navRowHeight
+                    var bottom = bottomInset + if (chatHidesNav) 0.dp else navRowHeight
                     // in the wide bar the mini player shares the tabs' row, so it takes no room of its own
-                    if (!playerBottomSheetState.isDismissed && !sharedBarRow) bottom += MiniPlayerHeight
+                    if (!playerBottomSheetState.isDismissed && !sharedBarRow && !settingsHidesBars) bottom += MiniPlayerHeight
                     windowsInsets
                         .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
                         .add(WindowInsets(top = AppBarHeight, bottom = bottom))
@@ -933,7 +948,7 @@ class MainActivity : ComponentActivity() {
 
                     LocalPlayerConnection provides playerConnection,
                     LocalGlassState provides glassState,
-                    com.mochyy.mochymusic.ui.component.liquid.LocalLiquidGlass provides liquidGlass,
+                    com.mochyy.mochymusic.ui.component.liquid.LocalGlass provides glassChrome,
                     com.mochyy.mochymusic.ui.component.liquid.LocalAppBackdrop provides appBackdrop,
                     LocalHideAppChrome provides hideAppChrome,
                     LocalDetailAccentColor provides detailAccentColor,
@@ -1079,7 +1094,7 @@ class MainActivity : ComponentActivity() {
 
                                     Box {
 
-                                        if (!hideAppChrome.value) {
+                                        if (!hideAppChrome.value && !chatHidesNav) {
                                         Box(
                                             modifier = Modifier
                                                 .align(Alignment.BottomCenter)
@@ -1140,11 +1155,22 @@ class MainActivity : ComponentActivity() {
                                         androidx.compose.runtime.CompositionLocalProvider(
                                             com.mochyy.mochymusic.ui.component.LocalMiniPillFrame provides miniPill,
                                         ) {
+                                            // settings pages keep the screen to themselves: the collapsed mini player slides
+                                            // below the edge (playback and the opened player are untouched)
+                                            val miniAway by androidx.compose.animation.core.animateFloatAsState(
+                                                if (settingsHidesBars && playerBottomSheetState.isCollapsed) 1f else 0f,
+                                                label = "miniAway",
+                                            )
                                             BottomSheetPlayer(
                                                 state = playerBottomSheetState,
                                                 navController = navController,
                                                 pureBlack = pureBlack,
-                                                modifier = Modifier.launchRise(order = 3),
+                                                modifier = Modifier
+                                                    .launchRise(order = 3)
+                                                    .graphicsLayer {
+                                                        translationY = miniAway * (MiniPlayerHeight + bottomInset + 16.dp).toPx()
+                                                        alpha = 1f - miniAway
+                                                    },
                                             )
                                         }
 
@@ -1164,7 +1190,7 @@ class MainActivity : ComponentActivity() {
                                                 shown = !playerBottomSheetState.isDismissed,
                                                 modifier = barMotion.fillMaxWidth(),
                                             )
-                                        } else {
+                                        } else if (!chatHidesNav) {
                                             AppNavigationBar(
                                                 navigationItems = navigationItems,
                                                 currentRoute = currentRoute,
@@ -1246,6 +1272,7 @@ class MainActivity : ComponentActivity() {
                                             .windowInsetsPadding(WindowInsets.stableSystemBars.only(WindowInsetsSides.Horizontal))
                                             .glassRoot(glassState, isActive = { true })
                                             .layerBackdrop(appBackdrop)
+                                            .then(com.mochyy.mochymusic.ui.screens.profile.profilePopupBackdropBlur())
                                     ) {
                                     if (settingsPane) {
                                         com.mochyy.mochymusic.ui.screens.settings.SettingsListPane(
@@ -1270,7 +1297,6 @@ class MainActivity : ComponentActivity() {
                                         startDestination = when (tabOpenedFromShortcut ?: defaultOpenTab) {
                                             NavigationTab.HOME -> Screens.Home
                                             NavigationTab.SEARCH -> Screens.Search
-                                            else -> Screens.Home
                                         }.route,
 
                                         // each page slides by the tab it belongs to, not by its own route: an
@@ -1359,6 +1385,13 @@ class MainActivity : ComponentActivity() {
 
                     // action feedback ("Added to Queue", "Undo"...) drops in over the sheets too
                     com.mochyy.mochymusic.ui.component.TopToastHost()
+                    com.mochyy.mochymusic.ui.screens.profile.ProfilePopupHost(navController)
+
+                    // the always-on screen the player menu opens, over everything with its own hand-off
+                    com.mochyy.mochymusic.aod.AodOverlayHost()
+
+                    // the always-on screen the player menu opens, over everything with its own hand-off
+                    com.mochyy.mochymusic.aod.AodOverlayHost()
 
                     // the Listen Together port's invite door: an invite link reveals the
                     // room page, which joins on its own once it is on screen

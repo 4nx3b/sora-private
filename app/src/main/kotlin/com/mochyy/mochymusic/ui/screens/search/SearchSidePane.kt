@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.screens.search
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -79,6 +81,7 @@ fun SearchSidePane(
     val pauseSearchHistory by rememberPreference(PauseSearchHistoryKey, defaultValue = false)
     val offlineMode by rememberPreference(OfflineModeKey, defaultValue = false)
     val profilePicStr by rememberPreference(ProfilePicUriKey, defaultValue = "")
+    var avatarRect by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
 
     val suggestionViewModel: OnlineSearchSuggestionViewModel = hiltViewModel()
     val suggestionState by suggestionViewModel.viewState.collectAsState()
@@ -155,7 +158,7 @@ fun SearchSidePane(
             pureBlack = pureBlack,
             title = stringResource(R.string.search),
             trailing = {
-                SearchAvatar(imageUrl = profilePicStr.ifBlank { null }, onClick = { navController.navigateToTab("settings") })
+                SearchAvatar(imageUrl = profilePicStr.ifBlank { null }, onBounds = { avatarRect = it }, onClick = { com.mochyy.mochymusic.ui.screens.profile.ProfilePopup.open(avatarRect) })
             },
         ) {
             SearchField(

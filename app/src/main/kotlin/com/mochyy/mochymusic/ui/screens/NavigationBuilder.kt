@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
@@ -67,6 +68,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -75,6 +77,11 @@ import androidx.navigation.compose.dialog
 import com.mochyy.mochymusic.ui.utils.motionEnter
 import com.mochyy.mochymusic.ui.utils.motionExit
 import androidx.navigation.navArgument
+import com.mochyy.mochymusic.ui.motion.MornyePage
+import com.mochyy.mochymusic.ui.motion.mornyeEnter
+import com.mochyy.mochymusic.ui.motion.mornyeExit
+import com.mochyy.mochymusic.ui.motion.mornyePopEnter
+import com.mochyy.mochymusic.ui.motion.mornyePopExit
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.LocalDatabase
 import com.mochyy.mochymusic.constants.DarkModeKey
@@ -191,19 +198,31 @@ private fun NavGraphBuilder.composable(
     popEnterTransition: NavEnter? = enterTransition,
     popExitTransition: NavExit? = exitTransition,
     content: @Composable androidx.compose.animation.AnimatedContentScope.(androidx.navigation.NavBackStackEntry) -> Unit,
-) = navigationComposable(
-    route = route,
-    arguments = arguments,
-    enterTransition = { motionEnter { enterTransition?.invoke(this) } },
-    exitTransition = { motionExit { exitTransition?.invoke(this) } },
-    popEnterTransition = { motionEnter { popEnterTransition?.invoke(this) } },
-    popExitTransition = { motionExit { popExitTransition?.invoke(this) } },
-    // a module's page can stand in for any page here, every route at once (ModuleTakeover)
-    content = { entry ->
-        val scope = this
-        com.mochyy.mochymusic.ui.screens.settings.modules.ModuleTakeover(route, entry) { scope.content(entry) }
-    },
-)
+): Unit {
+    val settings = com.mochyy.mochymusic.ui.motion.isSettingsRoute(route)
+    navigationComposable(
+        route = route,
+        arguments = arguments,
+        enterTransition = { motionEnter { enterTransition?.invoke(this) ?: if (settings) mornyeEnter() else null } },
+        exitTransition = { motionExit { exitTransition?.invoke(this) ?: if (settings && com.mochyy.mochymusic.ui.motion.isSettingsRoute(targetState.destination.route)) mornyeExit() else null } },
+        popEnterTransition = { motionEnter { popEnterTransition?.invoke(this) ?: if (settings && com.mochyy.mochymusic.ui.motion.isSettingsRoute(initialState.destination.route)) mornyePopEnter() else null } },
+        popExitTransition = { motionExit { popExitTransition?.invoke(this) ?: if (settings) mornyePopExit() else null } },
+        content = { entry ->
+            val scope = this
+            if (settings && com.mochyy.mochymusic.ui.utils.AppMotion.enabled) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.foundation.LocalOverscrollFactory provides com.mochyy.mochymusic.ui.component.rememberIosOverscrollFactory(),
+                ) {
+                    scope.MornyePage {
+                        com.mochyy.mochymusic.ui.screens.settings.modules.ModuleTakeover(route, entry) { scope.content(entry) }
+                    }
+                }
+            } else {
+                com.mochyy.mochymusic.ui.screens.settings.modules.ModuleTakeover(route, entry) { scope.content(entry) }
+            }
+        },
+    )
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.navigationBuilder(
@@ -428,8 +447,9 @@ fun NavGraphBuilder.navigationBuilder(
         com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationsScreen(navController = navController)
     }
 
-    composable(com.mochyy.mochymusic.ui.screens.settings.integrations.SourcesRoute) {
-        com.mochyy.mochymusic.ui.screens.settings.integrations.SourcesScreen(navController = navController)
+
+    composable(com.mochyy.mochymusic.ui.screens.settings.integrations.SourceChecksRoute) {
+        com.mochyy.mochymusic.ui.screens.settings.integrations.SourceChecksScreen(navController = navController)
     }
 
     composable(com.mochyy.mochymusic.ui.screens.settings.integrations.spotify.SpotifyRoute) {
@@ -468,23 +488,34 @@ fun NavGraphBuilder.navigationBuilder(
     // in Neiro's shape (the screens carry their own imePadding; the system
     // bars arrive through the padding they are handed here)
     composable("listen_together") {
-        com.mochyy.mochymusic.ported.together.ui.ListenTogetherScreen(
-            onOpenChat = { navController.navigate("listen_together_chat") },
-            onOpenSettings = { navController.navigate("listen_together_settings") },
-            contentPadding = androidx.compose.foundation.layout.WindowInsets.systemBars.asPaddingValues(),
-        )
+        com.mochyy.mochymusic.ui.screens.muzo.MuzoGate(navController) {
+            com.mochyy.mochymusic.ported.together.ui.SoraTogetherTheme {
+                com.mochyy.mochymusic.ported.together.ui.ListenTogetherScreen(
+                    onOpenChat = { navController.navigate("listen_together_chat") { launchSingleTop = true } },
+                    onOpenSettings = { navController.navigate("listen_together_settings") { launchSingleTop = true } },
+                    contentPadding = soraTogetherPadding(),
+                    onBack = { navController.popBackStack() },
+                )
+            }
+        }
     }
     composable("listen_together_settings") {
-        com.mochyy.mochymusic.ported.together.ui.ListenTogetherSettingsScreen(
-            onBack = { navController.popBackStack() },
-            contentPadding = androidx.compose.foundation.layout.WindowInsets.systemBars.asPaddingValues(),
-        )
+        com.mochyy.mochymusic.ported.together.ui.SoraTogetherTheme {
+            com.mochyy.mochymusic.ported.together.ui.ListenTogetherSettingsScreen(
+                onBack = { navController.popBackStack() },
+                contentPadding = soraTogetherPadding(horizontal = 0.dp),
+            )
+        }
     }
     composable("listen_together_chat") {
-        com.mochyy.mochymusic.ported.together.ui.ListenTogetherChatScreen(
-            onBack = { navController.popBackStack() },
-            modifier = androidx.compose.ui.Modifier.fillMaxSize(),
-        )
+        com.mochyy.mochymusic.ui.screens.muzo.MuzoGate(navController) {
+            com.mochyy.mochymusic.ported.together.ui.SoraTogetherTheme {
+                com.mochyy.mochymusic.ported.together.ui.ListenTogetherChatScreen(
+                    onBack = { navController.popBackStack() },
+                    modifier = androidx.compose.ui.Modifier.fillMaxSize().windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.systemBars),
+                )
+            }
+        }
     }
 
     composable("crossmix_settings") {
@@ -534,6 +565,42 @@ fun NavGraphBuilder.navigationBuilder(
         com.mochyy.mochymusic.ui.screens.settings.importsync.YouTubeSyncScreen(navController = navController)
     }
 
+    composable(com.mochyy.mochymusic.ui.screens.muzo.MuzoFriendsRoute) {
+        com.mochyy.mochymusic.ui.screens.muzo.MuzoGate(navController) {
+            com.mochyy.mochymusic.ui.screens.muzo.MuzoFriendsScreen(navController)
+        }
+    }
+
+    composable(
+        route = com.mochyy.mochymusic.ui.screens.muzo.MuzoProfileRoute,
+        arguments = listOf(navArgument("username") { type = NavType.StringType }),
+    ) { entry ->
+        com.mochyy.mochymusic.ui.screens.muzo.MuzoGate(navController) {
+            com.mochyy.mochymusic.ui.screens.muzo.MuzoProfileScreen(navController, entry.arguments?.getString("username").orEmpty())
+        }
+    }
+
+    composable(
+        route = com.mochyy.mochymusic.ui.screens.muzo.MuzoChatRoute,
+        arguments = listOf(
+            navArgument("userId") { type = NavType.StringType },
+            navArgument("name") { type = NavType.StringType; defaultValue = "" },
+            navArgument("username") { type = NavType.StringType; defaultValue = "" },
+            navArgument("avatar") { type = NavType.StringType; defaultValue = "" },
+        ),
+    ) { entry ->
+        val args = entry.arguments
+        com.mochyy.mochymusic.ui.screens.muzo.MuzoGate(navController) {
+            com.mochyy.mochymusic.ui.screens.muzo.MuzoChatScreen(
+                navController = navController,
+                userId = args?.getString("userId").orEmpty(),
+                name = args?.getString("name").orEmpty(),
+                username = args?.getString("username").orEmpty(),
+                avatar = args?.getString("avatar")?.takeIf { it.isNotBlank() },
+            )
+        }
+    }
+
     composable(
         route = com.mochyy.mochymusic.ui.screens.settings.importsync.AccountImportRoutePattern,
         arguments = listOf(
@@ -569,8 +636,8 @@ fun NavGraphBuilder.navigationBuilder(
     composable("customisation_settings") {
         com.mochyy.mochymusic.ui.screens.gesture.CustomisationScreen(navController = navController)
     }
-    composable(com.mochyy.mochymusic.ui.screens.settings.LiquidGlassSettingsRoute) {
-        com.mochyy.mochymusic.ui.screens.settings.LiquidGlassSettingsScreen(navController = navController)
+    composable(com.mochyy.mochymusic.ui.screens.settings.GlassSettingsRoute) {
+        com.mochyy.mochymusic.ui.screens.settings.GlassSettingsScreen(navController = navController)
     }
     composable(com.mochyy.mochymusic.ui.screens.settings.FontSettingsRoute) {
         com.mochyy.mochymusic.ui.screens.settings.FontSettingsScreen(navController = navController)
@@ -607,6 +674,9 @@ fun NavGraphBuilder.navigationBuilder(
 
     composable(com.mochyy.mochymusic.ui.screens.settings.modules.ModulesRoute) {
         com.mochyy.mochymusic.ui.screens.settings.modules.ModulesScreen(navController = navController)
+    }
+    composable(com.mochyy.mochymusic.ui.screens.settings.telegram.TelegramSettingsRoute) {
+        com.mochyy.mochymusic.ui.screens.settings.telegram.TelegramSettingsScreen(navController = navController)
     }
     // a module's card grows into its store page like a playlist's cover, and the store recedes behind it
     coverSourceComposable(com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute) {
@@ -928,4 +998,15 @@ fun NavGraphBuilder.navigationBuilder(
     coverSourceComposable("library/artists") {
         com.mochyy.mochymusic.ui.screens.library.LibraryArtistsScreen(navController = navController)
     }
+}
+
+@Composable
+private fun soraTogetherPadding(horizontal: androidx.compose.ui.unit.Dp = 16.dp): androidx.compose.foundation.layout.PaddingValues {
+    val bars = androidx.compose.foundation.layout.WindowInsets.systemBars.asPaddingValues()
+    return androidx.compose.foundation.layout.PaddingValues(
+        start = horizontal,
+        end = horizontal,
+        top = bars.calculateTopPadding() + 8.dp,
+        bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding() + 16.dp,
+    )
 }

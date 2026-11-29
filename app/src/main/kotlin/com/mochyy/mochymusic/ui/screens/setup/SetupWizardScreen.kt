@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -51,6 +52,8 @@ import com.mochyy.mochymusic.ui.screens.settings.importsync.onSignInTick
 import com.mochyy.mochymusic.ui.screens.settings.importsync.CaptureWebContent
 import com.mochyy.mochymusic.ui.screens.settings.importsync.YouTubeLoginWebContent
 import com.mochyy.mochymusic.ui.screens.settings.importsync.clearWebSession
+import com.mochyy.mochymusic.canvas.SpotifyCanvasProvider
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.AccountsPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.BehindScale
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.BlurCapability
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.BlurWarningPage
@@ -83,7 +86,7 @@ import com.mochyy.mochymusic.ui.component.backdropClick
 import com.mochyy.mochymusic.ui.component.SheetHandleRow
 
 private enum class Step {
-    Welcome, ImportAsk, ImportMode, Restoring, Providers, ProviderSetup, WhatToSync, SyncOptions,
+    Welcome, Accounts, ImportAsk, ImportMode, Restoring, Providers, ProviderSetup, WhatToSync, SyncOptions,
     Profile, Hello, BlurWarning, LastOne, Done,
 }
 
@@ -196,9 +199,10 @@ fun SetupWizardScreen(
     val browserPresence = remember { Animatable(0f) }
     var browserShown by remember { mutableStateOf(false) }
     var browserWanted by remember { mutableStateOf(false) }
+    var accountBrowser by remember { mutableStateOf<AccountService?>(null) }
 
     fun openBrowser() {
-        if (session == null || browserWanted) return
+        if ((session == null && accountBrowser == null) || browserWanted) return
         browserWanted = true
         browserShown = true
         scope.launch { browserPresence.animateTo(1f, BrowserSpring) }
@@ -209,7 +213,10 @@ fun SetupWizardScreen(
         browserWanted = false
         scope.launch {
             browserPresence.animateTo(0f, BrowserSpring)
-            if (!browserWanted) browserShown = false
+            if (!browserWanted) {
+                browserShown = false
+                accountBrowser = null
+            }
         }
     }
 
@@ -329,11 +336,24 @@ fun SetupWizardScreen(
                                     isLeavingWelcome = true
                                     scope.launch {
                                         delay(400)
-                                        go(Step.ImportAsk)
+                                        go(Step.Accounts)
                                         isLeavingWelcome = false
                                     }
                                 }
                             },
+                        )
+
+                        Step.Accounts -> AccountsPage(
+                            browserOpen = browserWanted,
+                            onYouTube = {
+                                accountBrowser = AccountService.YOUTUBE_MUSIC
+                                openBrowser()
+                            },
+                            onSpotify = {
+                                accountBrowser = AccountService.SPOTIFY
+                                openBrowser()
+                            },
+                            onContinue = { go(Step.ImportAsk) },
                         )
 
                         Step.ImportAsk -> ImportAskPage(
@@ -457,7 +477,49 @@ fun SetupWizardScreen(
                 }
             }
 
-            if (browserShown && session != null) {
+            val account = accountBrowser
+            if (browserShown && account != null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer { alpha = browserPresence.value }
+                        .background(Color.Black.copy(alpha = 0.45f))
+                        .backdropClick(::closeBrowser),
+                )
+                OnboardingBrowserSheet(
+                    service = account,
+                    presence = browserPresence,
+                    onClose = ::closeBrowser,
+                ) { onUrlChange, onLoadingChange, modifier ->
+                    if (account == AccountService.YOUTUBE_MUSIC) {
+                        YouTubeLoginWebContent(
+                            onSignedIn = { closeBrowser() },
+                            onExit = ::closeBrowser,
+                            onUrlChange = onUrlChange,
+                            onLoadingChange = onLoadingChange,
+                            modifier = modifier,
+                        )
+                    } else {
+                        val context = LocalContext.current
+                        CaptureWebContent(
+                            startUrl = account.loginUrl.orEmpty(),
+                            playerOrigins = account.playerOrigins,
+                            desktopSite = account.desktopSite,
+                            onHeader = { _, _, _ -> },
+                            onTick = {
+                                if (SpotifyCanvasProvider.signedInCookie() != null) {
+                                    closeBrowser()
+                                    SpotifyCanvasProvider.warmUp(context)
+                                }
+                            },
+                            onExit = ::closeBrowser,
+                            onUrlChange = onUrlChange,
+                            onLoadingChange = onLoadingChange,
+                            modifier = modifier,
+                        )
+                    }
+                }
+            } else if (browserShown && session != null) {
                 // dims the page behind, and a tap on that strip closes the browser
                 Box(
                     modifier = Modifier

@@ -2,14 +2,6 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
-import com.mochyy.mochymusic.ui.screens.settings.previews.StorageCategoryPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.PlaybackCategoryPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.IntegrationsCategoryPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.CustomisationCategoryPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.AudioLabCategoryPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.AppBehaviourCategoryPreview
-import com.mochyy.mochymusic.modules.browser.ModuleFeed
-import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
 import com.mochyy.mochymusic.ui.component.navigateToTab
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -20,6 +12,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,17 +33,26 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
@@ -79,6 +81,15 @@ import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.ui.motion.morphClip
 import com.mochyy.mochymusic.ui.motion.onHeld
+import com.mochyy.mochymusic.ui.screens.settings.layout.SearchBarPlace
+import com.mochyy.mochymusic.ui.screens.muzo.MuzoAvatar
+import com.mochyy.mochymusic.ui.screens.muzo.MuzoColors
+import com.mochyy.mochymusic.ui.component.liquid.lightweightGlass
+import com.mochyy.mochymusic.muzo.MuzoSession
+import com.mochyy.mochymusic.muzo.muzoCachedUser
+import com.mochyy.mochymusic.ui.screens.profile.ProfilePopup
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInWindow
 
 private data class SettingsEntry(
     val title: String,
@@ -166,6 +177,7 @@ private val SettingsIndex = listOf(
     SettingsEntry("Player styles", "Customisation", "customisation_settings", "flagship turntable ipod poster timeline lyrics studio customize player cover"),
     SettingsEntry("Home styles", "Customisation", "customisation_settings", "mochyy listen now hop in hero layout grid"),
     SettingsEntry("Navigation bar", "Customisation", NavigationBarSettingsRoute, "navigation bar nav tabs bottom bar size shape", R.string.navigation_bar_settings_title),
+    SettingsEntry("Tab bar and mini player in Settings", "Navigation bar", NavigationBarSettingsRoute, "hide show tab bar navigation mini player settings pages full screen", R.string.navigation_bar_in_settings),
     SettingsEntry("AOD custom", "Customisation", AodSettingsRoute, "aod always on display screen saver dream bedside clock battery brightness dimming pixel shift touch lock", R.string.aod_title),
     SettingsEntry("Font", "Customisation", FontSettingsRoute, "font typeface type text sf pro inter system custom ttf otf", R.string.font),
     SettingsEntry("SF Pro fonts", "Customisation", FontCatalogRoute, "sf pro apple font catalog download kouzu", R.string.sf_pro_fonts),
@@ -277,9 +289,9 @@ private val SettingsIndex = listOf(
     SettingsEntry("Deezer", "Modules", "module/deezer", "deezer flac cd 16 bit arl account"),
     SettingsEntry("SoundCloud", "Modules", "module/soundcloud", "soundcloud aac 160 uploads remixes sets client id"),
     SettingsEntry("Spotify", "Modules", "module/spotify", "spotify web player cdn widevine aac free account sp_dc"),
-    SettingsEntry("Provider order", "Integrations", com.mochyy.mochymusic.ui.screens.settings.integrations.SourcesRoute, "source order apple music monochrome youtube priority", R.string.sources_tab_sources),
-    SettingsEntry("YouTube Music", "Integrations", com.mochyy.mochymusic.ui.screens.settings.integrations.SourcesRoute, "youtube turn off disable provider only monochrome apple music"),
-    SettingsEntry("Sources", "Integrations", com.mochyy.mochymusic.ui.screens.settings.integrations.SourcesRoute, "sources addons plugins webdav smb remote library stream", R.string.sources),
+    SettingsEntry("Provider order", "Integrations", com.mochyy.mochymusic.ui.screens.settings.modules.ModulesRoute, "source order apple music monochrome youtube priority", R.string.sources_tab_sources),
+    SettingsEntry("YouTube Music", "Integrations", com.mochyy.mochymusic.ui.screens.settings.modules.ModulesRoute, "youtube turn off disable provider only monochrome apple music"),
+    SettingsEntry("Sources", "Integrations", com.mochyy.mochymusic.ui.screens.settings.modules.ModulesRoute, "sources addons plugins webdav smb remote library stream", R.string.sources),
 
     // Integrations
     SettingsEntry("Discord", "Integrations", DiscordRoute, "discord rich presence rpc status activity listening playing profile behaviour pause clear"),
@@ -342,11 +354,26 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
     val glassState = remember { GlassState() }
 
     val (profilePicUri) = rememberPreference(ProfilePicUriKey, "")
+    val (savedLayout, saveLayout) = com.mochyy.mochymusic.ui.screens.settings.sora.rememberSettingsLayout()
+    var editing by remember { mutableStateOf(false) }
+    var draft by remember { mutableStateOf<com.mochyy.mochymusic.ui.screens.settings.layout.SettingsLayout?>(null) }
+    val pageStyle = (draft ?: savedLayout).style
+    BackHandler(enabled = editing) { draft = null; editing = false }
 
     var query by remember { mutableStateOf(TextFieldValue()) }
     var isSearchFocused by remember { mutableStateOf(false) }
 
     val isSearching = isSearchFocused || query.text.isNotBlank()
+
+    // the search bar's placement is a page-style choice: the top bar only carries it in Top,
+    // Bottom and InPage pin it where the layout asked for it, Hidden removes it entirely
+    val searchBarTop = pageStyle.searchBar == SearchBarPlace.Top
+    val renderSpec = remember(pageStyle) { com.mochyy.mochymusic.ui.screens.settings.layout.SettingsRenderSpec.from(pageStyle) }
+    val compactSearch = renderSpec.compactSearch
+    val pageSwitching = com.mochyy.mochymusic.ui.motion.LocalPageTransitionRunning.current
+    // the haze behind the top bar is off at the top and comes in over the first 48 dp of scroll
+    val hazeRangePx = with(androidx.compose.ui.platform.LocalDensity.current) { 48.dp.toPx() }
+    val searchGlass = renderSpec.blurBehindSearch && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
 
     BackHandler(enabled = isSearching) {
         query = TextFieldValue()
@@ -356,7 +383,16 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
 
     val context = LocalContext.current
     // picked again each time the list opens, so a tip that was just followed stops showing
-    val recommendations = remember(context) { pickRecommendations(context) }
+
+    // the account header mirrors whichever account is live: Muzo's own name and
+    // email when signed in there, else the local profile, else a sign-in prompt
+    val muzoToken by remember(context) { MuzoSession.tokenFlow(context) }.collectAsState(MuzoSession.token(context))
+    var muzoUser by remember { mutableStateOf<com.mochyy.mochymusic.muzo.MuzoAuthService.MuzoUser?>(null) }
+    LaunchedEffect(muzoToken, context) {
+        muzoUser = if (muzoToken != null) muzoCachedUser(context) else null
+    }
+    val (accountName) = rememberPreference(com.mochyy.mochymusic.constants.AccountNameKey, "")
+
     val results = remember(query.text, context) {
         val q = query.text.trim()
         if (q.isBlank()) {
@@ -375,6 +411,18 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
     // Same latch-and-settle collapse as Library/Search: crossing the threshold always finishes
     // the morph, even after the user stops scrolling mid-gesture.
     val collapseProgress by rememberScrollCollapseProgress(scrollState)
+    var bottomSearchCompact by remember { mutableStateOf(false) }
+    LaunchedEffect(scrollState) {
+        var last = scrollState.value
+        snapshotFlow { scrollState.value }.collect { now ->
+            when {
+                now <= 0 -> bottomSearchCompact = false
+                now - last > 12 -> bottomSearchCompact = true
+                last - now > 12 -> bottomSearchCompact = false
+            }
+            last = now
+        }
+    }
 
     // Animated fade for content when search bar is tapped
     val contentAlpha by animateFloatAsState(
@@ -393,14 +441,17 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .glassRoot(glassState, isActive = { !scrollState.isScrollInProgress && collapseProgress > 0f }),
+                .glassRoot(glassState, isActive = { !pageSwitching && (searchGlass || scrollState.value > 0 || pageStyle.searchBar == SearchBarPlace.Bottom) }),
         ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
         ) {
-            Spacer(modifier = Modifier.height(searchTopBarHeight(titleBlockHeight = SettingsTitleBlockHeight)))
+            Spacer(modifier = Modifier.height(searchTopBarHeight(
+                titleBlockHeight = SettingsTitleBlockHeight,
+                withField = searchBarTop,
+            )))
 
             // Search results view when user types
             AnimatedVisibility(
@@ -481,86 +532,78 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         .fillMaxWidth()
                         .graphicsLayer { alpha = contentAlpha }
                 ) {
-                    RecommendedCard(recommendations = recommendations, open = open)
+                    // the account row the settings page opens with: avatar, the live account's
+                    // name and email, opening the liquid-glass profile popup on tap
+                    SettingsAccountCard(
+                        avatarUrl = muzoUser?.avatar_url ?: muzoUser?.avatar
+                            ?: profilePicUri.ifBlank { null },
+                        name = muzoUser?.name?.ifBlank { null } ?: muzoUser?.username
+                            ?: accountName.ifBlank { null }
+                            ?: stringResource(R.string.sora_popup_guest),
+                        subtitle = muzoUser?.email?.ifBlank { null }
+                            ?: muzoUser?.username?.let { "@$it" }
+                            ?: stringResource(R.string.sora_popup_sign_in),
+                    )
 
-                    // a build without the module feed (most forks) has no store to open
-                    if (ModuleFeed.FeedUrl.isNotBlank()) {
+                    // the page-style's search bar, in the page: the same field the top bar
+                    // carries, pinned into the content instead of the header
+                    if (pageStyle.searchBar == SearchBarPlace.InPage) {
                         Spacer(modifier = Modifier.height(14.dp))
-                        ModuleStoreCard(
-                            onClick = { navController.navigate(ModuleBrowserRoute) },
-                            modifier = Modifier.padding(horizontal = 20.dp),
+                        SearchField(
+                            value = query,
+                            onValueChange = { query = it },
+                            onSearch = {},
+                            placeholder = stringResource(R.string.settings_search_placeholder),
+                            focused = isSearchFocused,
+                            onFocusChanged = { isSearchFocused = it },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp)
+                                .then(
+                                    if (pageStyle.glassBehindBottomBar) {
+                                        Modifier.lightweightGlass(RoundedCornerShape(28.dp), MuzoColors.Field)
+                                    } else {
+                                        Modifier.background(MuzoColors.Field, RoundedCornerShape(28.dp))
+                                    },
+                                )
+                                .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(28.dp)),
+                            trailing = if (query.text.isNotEmpty()) {
+                                {
+                                    Icon(
+                                        painter = painterResource(R.drawable.close),
+                                        contentDescription = stringResource(R.string.settings_clear_search),
+                                        tint = Color.White.copy(alpha = 0.7f),
+                                        modifier = Modifier
+                                            .size(20.dp)
+                                            .clip(CircleShape)
+                                            .clickable { query = TextFieldValue() },
+                                    )
+                                }
+                            } else {
+                                null
+                            },
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(18.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
 
-                    // Divider
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp)
-                            .height(0.8.dp)
-                            .background(Color.White.copy(alpha = 0.1f))
+                    com.mochyy.mochymusic.ui.screens.settings.sora.SoraSettingsHome(
+                        selected = selected,
+                        open = open,
+                        editing = editing,
+                        onEditingChange = { on -> if (on) draft = savedLayout; editing = on },
+                        draft = draft,
+                        onDraftChange = { draft = it },
+                        saved = savedLayout,
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
                     )
-
-                    Spacer(modifier = Modifier.height(18.dp))
-
-                    // Separate Bubble Pills for Categories (No outlines, individually bubble-wrapped)
+                    Spacer(modifier = Modifier.height(12.dp))
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        // in the order of the design: sound first, then how the app acts and looks, then the rest
-                        com.mochyy.mochymusic.ui.screens.gesture.PreviewCard(
-                            category = stringResource(R.string.preview_cat_sound),
-                            title = stringResource(R.string.settings_audio_lab_category),
-                            selected = selected == "audio_lab",
-                            onClick = { open("audio_lab") },
-                            height = SettingsCategoryCardHeight,
-                        ) { AudioLabCategoryPreview() }
-
-                        com.mochyy.mochymusic.ui.screens.gesture.PreviewCard(
-                            category = stringResource(R.string.preview_cat_listening),
-                            title = stringResource(R.string.settings_playback_category),
-                            selected = selected == PlaybackSettingsRoute,
-                            onClick = { open(PlaybackSettingsRoute) },
-                            height = SettingsCategoryCardHeight,
-                        ) { PlaybackCategoryPreview() }
-
-                        com.mochyy.mochymusic.ui.screens.gesture.PreviewCard(
-                            category = stringResource(R.string.preview_cat_behaviour),
-                            title = stringResource(R.string.settings_app_behaviour),
-                            selected = selected == "general_settings",
-                            onClick = { open("general_settings") },
-                            height = SettingsCategoryCardHeight,
-                        ) { AppBehaviourCategoryPreview() }
-
-                        com.mochyy.mochymusic.ui.screens.gesture.PreviewCard(
-                            category = stringResource(R.string.preview_cat_look),
-                            title = stringResource(R.string.settings_customisation_category),
-                            selected = selected == "customisation_settings",
-                            onClick = { open("customisation_settings") },
-                            height = SettingsCategoryCardHeight,
-                        ) { CustomisationCategoryPreview() }
-
-                        com.mochyy.mochymusic.ui.screens.gesture.PreviewCard(
-                            category = stringResource(R.string.preview_cat_space),
-                            title = stringResource(R.string.storage),
-                            selected = selected == "storage_settings",
-                            onClick = { open("storage_settings") },
-                            height = SettingsCategoryCardHeight,
-                        ) { StorageCategoryPreview() }
-
-                        com.mochyy.mochymusic.ui.screens.gesture.PreviewCard(
-                            category = stringResource(R.string.preview_cat_connected),
-                            title = stringResource(R.string.integrations),
-                            selected = selected == IntegrationsRoute,
-                            onClick = { open(IntegrationsRoute) },
-                            height = SettingsCategoryCardHeight,
-                        ) { IntegrationsCategoryPreview() }
-
                         // pages the modules that are on bring to settings, right under the categories
                         com.mochyy.mochymusic.ui.screens.settings.modules.ModuleSettingsPages(open = open, selected = selected)
                     }
@@ -576,42 +619,98 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
         }
         }
 
+        com.mochyy.mochymusic.ui.screens.settings.sora.SoraEditorBar(
+            visible = editing,
+            onDiscard = { draft = null; editing = false },
+            onReset = { draft = savedLayout },
+            onDone = { draft?.let(saveLayout); draft = null; editing = false },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = com.mochyy.mochymusic.LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding() + 12.dp),
+        )
+
+        // the page-style's search bar, at the bottom: the same field, floating over the
+        // content above the player's bars, frosted when the layout asked for glass there
+        if (pageStyle.searchBar == SearchBarPlace.Bottom && !editing) {
+            val compact = compactSearch && bottomSearchCompact && !isSearching
+            val barWidth by androidx.compose.animation.core.animateFloatAsState(
+                if (compact) 0f else 1f,
+                com.mochyy.mochymusic.ui.motion.SoraMotion.move(),
+                label = "bottom-search-width",
+            )
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 16.dp)
+                    .fillMaxWidth()
+                    .wrapContentWidth(Alignment.End)
+                    .fillMaxWidth(0.14f + 0.86f * barWidth)
+                    .heightIn(min = 44.dp)
+                    .padding(
+                        bottom = com.mochyy.mochymusic.LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding() + 12.dp,
+                    ),
+            ) {
+                if (searchGlass) {
+                    SettingsSearchGlass(glassState, Modifier.matchParentSize(), strong = true)
+                } else {
+                    Box(
+                        Modifier
+                            .matchParentSize()
+                            .shadow(12.dp, RoundedCornerShape(percent = 50), ambientColor = Color.Black, spotColor = Color.Black)
+                            .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(percent = 50))
+                            .background(MuzoColors.Field, RoundedCornerShape(percent = 50)),
+                    )
+                }
+                SearchField(
+                    value = query,
+                    onValueChange = { query = it },
+                    onSearch = {},
+                    placeholder = stringResource(R.string.settings_search_placeholder),
+                    focused = isSearchFocused,
+                    onFocusChanged = { isSearchFocused = it },
+                    containerColor = Color.Transparent,
+                    modifier = Modifier.fillMaxWidth(),
+                    trailing = if (query.text.isNotEmpty()) {
+                        {
+                            Icon(
+                                painter = painterResource(R.drawable.close),
+                                contentDescription = stringResource(R.string.settings_clear_search),
+                                tint = Color.White.copy(alpha = 0.7f),
+                                modifier = Modifier
+                                    .size(20.dp)
+                                    .clip(CircleShape)
+                                    .clickable { query = TextFieldValue() },
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                )
+            }
+        }
+
         // Top bar: Mochy mark + "Settings" title slide away on scroll (progressive glass blur
         // behind the gradient, matching Library/Search) while the search field glides up to sit
         // beside the profile avatar.
         SearchGlassTopBar(
             glassState = glassState,
             progressProvider = { collapseProgress },
+            hazeProvider = { (scrollState.value / hazeRangePx).coerceIn(0f, 1f) },
             pureBlack = true,
             title = stringResource(R.string.settings),
             titleBlockHeight = SettingsTitleBlockHeight,
             titleContent = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_mochy_mark),
-                        contentDescription = "Mochy",
-                        tint = Color.White,
-                        modifier = Modifier.size(SettingsMarkSize),
-                    )
-                    Text(
-                        text = stringResource(R.string.settings),
-                        fontFamily = InterFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 34.sp,
-                        lineHeight = 40.sp,
-                        color = Color.White,
-                        maxLines = 1,
-                    )
-                }
+                com.mochyy.mochymusic.ui.screens.settings.sora.SoraSettingsTitle(pageStyle)
             },
             trailing = {
                 // at rest it sits beside the mark like the design, and drops to the search field's middle as the header folds
-                SearchAvatar(
+                if (pageStyle.showAvatar) SearchAvatar(
                     modifier = Modifier.graphicsLayer {
                         val lift = (SettingsTitleBlockHeight / 2 - SettingsMarkSize / 2).toPx()
                         translationY = -(1f - collapseProgress) * lift
                     },
                     imageUrl = profilePicUri.ifBlank { null },
+                    shape = with(com.mochyy.mochymusic.ui.screens.settings.sora.ShapeChoiceShapes) { pageStyle.avatarShape.toShape() },
                     onClick = {
                         // back to the profile page these were opened from, not a second copy of it on top
                         if (!navController.popBackStack("settings", inclusive = false)) navController.navigateToTab("settings")
@@ -619,30 +718,91 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                 )
             },
         ) {
-            SearchField(
-                value = query,
-                onValueChange = { query = it },
-                onSearch = {},
-                placeholder = stringResource(R.string.settings_search_placeholder),
-                focused = isSearchFocused,
-                onFocusChanged = { isSearchFocused = it },
-                trailing = if (query.text.isNotEmpty()) {
-                    {
-                        Icon(
-                            painter = painterResource(R.drawable.close),
-                            contentDescription = stringResource(R.string.settings_clear_search),
-                            tint = Color.White.copy(alpha = 0.7f),
-                            modifier = Modifier
-                                .size(20.dp)
-                                .clip(CircleShape)
-                                .clickable { query = TextFieldValue() },
-                        )
-                    }
-                } else {
-                    null
-                },
+            if (searchBarTop) Box {
+                if (searchGlass) SettingsSearchGlass(glassState, Modifier.matchParentSize())
+                SearchField(
+                    height = com.mochyy.mochymusic.ui.screens.search.SearchFieldHeight +
+                        (40.dp - com.mochyy.mochymusic.ui.screens.search.SearchFieldHeight) * (if (compactSearch) collapseProgress else 0f),
+                    containerColor = if (searchGlass) Color.Transparent else null,
+                    value = query,
+                    onValueChange = { query = it },
+                    onSearch = {},
+                    placeholder = stringResource(R.string.settings_search_placeholder),
+                    focused = isSearchFocused,
+                    onFocusChanged = { isSearchFocused = it },
+                    trailing = if (query.text.isNotEmpty()) {
+                        {
+                            Icon(
+                                painter = painterResource(R.drawable.close),
+                                contentDescription = stringResource(R.string.settings_clear_search),
+                                tint = Color.White.copy(alpha = 0.7f),
+                                modifier = Modifier
+                                    .size(20.dp)
+                                    .clip(CircleShape)
+                                    .clickable { query = TextFieldValue() },
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsAccountCard(
+    avatarUrl: String?,
+    name: String,
+    subtitle: String,
+) {
+    var cardRect by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp)
+            .heightIn(min = 72.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .lightweightGlass(RoundedCornerShape(24.dp), MuzoColors.Field)
+            .clickable { ProfilePopup.open(cardRect) }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    ) {
+        // local photo paths need the file scheme for coil to load them
+        val model = avatarUrl?.trim()?.takeIf { it.isNotBlank() }?.let {
+            when {
+                it.startsWith("content://") || it.startsWith("file://") || it.startsWith("http://") || it.startsWith("https://") -> it
+                else -> "file://$it"
+            }
+        }
+        MuzoAvatar(model, 52.dp, Modifier.onGloballyPositioned { cardRect = it.boundsInWindow() })
+        Spacer(modifier = Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = name,
+                fontFamily = InterFontFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 18.sp,
+                color = Color.White,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = subtitle,
+                fontFamily = InterFontFamily,
+                fontSize = 13.sp,
+                color = Color.White.copy(alpha = 0.55f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
+        Icon(
+            painter = painterResource(R.drawable.navigate_next),
+            contentDescription = null,
+            tint = Color.White.copy(alpha = 0.5f),
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 
@@ -697,4 +857,29 @@ internal fun CategoryBubble(
             )
         }
     }
+}
+
+/** the page's own backdrop, blurred behind the settings search pill and tinted like the field */
+@Composable
+private fun SettingsSearchGlass(state: com.mochyy.mochymusic.ui.component.GlassState, modifier: Modifier, strong: Boolean = false) {
+    val pill = RoundedCornerShape(percent = 50)
+    val blurs = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+    val tint = when {
+        !blurs -> 0.8f
+        strong -> 0.42f
+        else -> 0.6f
+    }
+    val body = if (strong) modifier.border(1.dp, Color.White.copy(alpha = 0.10f), pill) else modifier
+    com.mochyy.mochymusic.ui.component.GlassPillBackground(
+        state = state,
+        blurRadius = { com.mochyy.mochymusic.ui.component.GlassChromeBlurRadius },
+        tint = MuzoColors.Field.copy(alpha = tint),
+        shape = pill,
+        modifier = body.clip(pill).then(
+            if (strong && blurs) Modifier.drawWithContent {
+                drawContent()
+                drawRect(brush = com.mochyy.mochymusic.ui.component.liquid.acrylicGrainBrush(), alpha = 0.06f)
+            } else Modifier,
+        ),
+    )
 }

@@ -25,6 +25,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.content.getSystemService
 import androidx.core.net.toUri
+import com.mochyy.mochymusic.telegram.isTelegramMediaId
 import androidx.datastore.preferences.core.edit
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -4215,6 +4216,7 @@ class MusicService :
         val upstream = LocalBypassDataSource.Factory(
             com.mochyy.mochymusic.remote.SmbDataSource.RoutingFactory(this, DefaultDataSource.Factory(this)),
             createCacheDataSource(),
+            com.mochyy.mochymusic.telegram.TelegramDataSource.Factory(),
         )
         return ResolvingDataSource.Factory(upstream) { dataSpec ->
             // a stream a source module or backend resolved to a real URL (an HLS playlist, given
@@ -4225,6 +4227,9 @@ class MusicService :
                 if (scheme == "https" || scheme == "http" || scheme == "data") return@Factory dataSpec
                 error("No media id")
             }
+
+            // a channel's audio is fetched by TDLib itself, so the id is the address and nothing below applies
+            if (mediaId.isTelegramMediaId()) return@Factory dataSpec
 
             // A DASH stream's init and media segments (a source module's Tidal stream) are keyed by
             // their own URL, not the song's: Media3 drops the MediaItem's custom cache key for

@@ -498,7 +498,7 @@ private fun PlayerSheet(
     // either page fully up: the style under it stops drawing, and its clocks stop with it
     var styleCovered by remember { mutableStateOf(false) }
     var styleQueueCovered by remember { mutableStateOf(false) }
-    val styleCoveredNow = remember { { styleCovered || styleQueueCovered } }
+    val styleCoveredNow = remember { { styleCovered || styleQueueCovered || com.mochyy.mochymusic.aod.AodLauncher.covering } }
     // the rotate button on the styles' menus, each style remembering its own; never on a tv, which doesn't turn
     val styleCanTurn = playerStyle.turnable && !onTv
     val (styleTurnedSaved, setStyleTurned) = rememberPreference(
@@ -1938,6 +1938,13 @@ private fun PlayerSheet(
                         styleActions.onOpenRoute(com.mochyy.mochymusic.ui.screens.settings.modules.modulePageRoute(moduleStyle.skin.moduleId, editor))
                     } else {
                         studio.settleOn(focused, repicked || playerStyle != PlayerStyle.MODULE) { moduleCustomiseOpen = true }
+                    }
+                } else if (playerStyles.getOrNull(focused)?.hasModuleEditor == true) {
+                    val target = playerStyles[focused]
+                    val restyled = playerStyle != target
+                    if (restyled) onPlayerStyleChange(target)
+                    studio.settleOn(focused, restyled) {
+                        com.mochyy.mochymusic.ui.player.styles.StyleEditor.open = true
                     }
                 } else if (playerStyles.getOrNull(focused) == PlayerStyle.POSTER) {
                     // its one edit is its visualizer: back to the player, with the poster's sheet

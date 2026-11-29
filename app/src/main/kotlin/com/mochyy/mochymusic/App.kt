@@ -10,15 +10,15 @@ import android.content.res.Configuration
 import android.os.Build
 import androidx.datastore.preferences.core.edit
 import coil3.ImageLoader
+import coil3.bitmapFactoryMaxParallelism
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
 import coil3.disk.directory
 import coil3.memory.MemoryCache
 import coil3.svg.SvgDecoder
-import coil3.request.CachePolicy
 import coil3.request.allowHardware
-import coil3.request.crossfade
+import coil3.request.transitionFactory
 import com.music.innertube.YouTube
 import com.music.innertube.models.IpVersion
 import com.music.innertube.models.YouTubeLocale
@@ -42,7 +42,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import javax.inject.Inject
@@ -68,6 +67,9 @@ class App : Application(), SingletonImageLoader.Factory {
     @Inject
     lateinit var phoneLink: dagger.Lazy<com.mochyy.mochymusic.link.phone.PhoneLinkHost>
 
+    @Inject
+    lateinit var importService: dagger.Lazy<com.mochyy.mochymusic.importer.MusicImportService>
+
     override fun onCreate() {
         // init random-key vault first so transfer restore and settings can use it right away
         com.mochyy.mochymusic.utils.SecretVault.init(this)
@@ -91,12 +93,23 @@ class App : Application(), SingletonImageLoader.Factory {
 
         PreferencesCache.start(this, applicationScope)
         applicationScope.launch(Dispatchers.IO) { com.mochyy.mochymusic.utils.CrashReporter.exportPending(this@App) }
+        applicationScope.launch(Dispatchers.IO) {
+            var first = true
+            var prev: String? = null
+            com.mochyy.mochymusic.muzo.MuzoSession.tokenFlow(this@App).collect { next ->
+                if (com.mochyy.mochymusic.muzo.MuzoRestore.isFreshSignIn(prev, next, first)) {
+                    launch { runCatching { com.mochyy.mochymusic.muzo.MuzoRestore.run(this@App, importService.get(), musicDatabase) } }
+                }
+                first = false
+                prev = next
+            }
+        }
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             applicationScope.launch(Dispatchers.Default) {
                 val prefs = dataStore.data.first()
-                val glassSurface = listOf(LiquidGlassNavBarKey, LiquidGlassMiniPlayerKey, LiquidGlassSlidersKey, LiquidGlassTogglesKey)
+                val glassSurface = listOf(GlassNavBarKey, GlassMiniPlayerKey, GlassSlidersKey, GlassTogglesKey)
                     .any { prefs[it] == true }
-                if (prefs[LiquidGlassEnabledKey] == true && glassSurface) com.kyant.backdrop.prewarmBackdropShaders()
+                if (prefs[GlassEnabledKey] == true && glassSurface) com.kyant.backdrop.prewarmBackdropShaders()
             }
         }
         // tokens saved before the vault existed are sealed on the first start after the update
@@ -385,14 +398,28 @@ class App : Application(), SingletonImageLoader.Factory {
     override fun newImageLoader(context: PlatformContext): ImageLoader {
         // read from the already-warmed preferences cache so the first image never blocks the main thread
         val cacheSize = com.mochyy.mochymusic.utils.PreferencesCache.current(dataStore)[MaxImageCacheSizeKey] ?: 512
+        val decoders = com.mochyy.mochymusic.playback.DownloadThreads.thumbnailDecoders(Runtime.getRuntime().availableProcessors())
         return ImageLoader.Builder(this).apply {
+            bitmapFactoryMaxParallelism(decoders)
+            decoderCoroutineContext(kotlinx.coroutines.Dispatchers.IO.limitedParallelism(decoders))
+            if (BuildConfig.DEBUG) {
+                eventListener(
+                    object : coil3.EventListener() {
+                        override fun onSuccess(request: coil3.request.ImageRequest, result: coil3.request.SuccessResult) {
+                            Timber.tag("Covers").d("%s %s", result.dataSource, request.diskCacheKey ?: request.data)
+                        }
+                    },
+                )
+            }
             components {
                 add(coil3.network.okhttp.OkHttpNetworkFetcherFactory(callFactory = { AppProxy.sharedClient }))
                 add(SvgDecoder.Factory())
+                add(com.mochyy.mochymusic.telegram.TelegramThumbnailFetcher.Factory())
+                add(com.mochyy.mochymusic.utils.StableImageCache)
                 add(com.mochyy.mochymusic.utils.ImageRetry)
             }
             // covers ease in as they arrive; coil skips the fade for ones already in memory, so scrolling back never flickers
-            crossfade(150)
+            transitionFactory(com.mochyy.mochymusic.utils.NetworkCrossfade(150))
             allowHardware(Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
 
             memoryCache {
@@ -402,16 +429,12 @@ class App : Application(), SingletonImageLoader.Factory {
                     .maxSizePercent(context, 0.25)
                     .build()
             }
-            if (cacheSize == 0) {
-                diskCachePolicy(CachePolicy.DISABLED)
-            } else {
-                diskCache(
-                    DiskCache.Builder()
-                        .directory(cacheDir.resolve("coil"))
-                        .maxSizeBytes(cacheSize * 1024 * 1024L)
-                        .build()
-                )
-            }
+            diskCache(
+                DiskCache.Builder()
+                    .directory(cacheDir.resolve("coil"))
+                    .maxSizeBytes(com.mochyy.mochymusic.utils.imageDiskCacheMb(cacheSize) * 1024 * 1024L)
+                    .build()
+            )
         }.build()
     }
 

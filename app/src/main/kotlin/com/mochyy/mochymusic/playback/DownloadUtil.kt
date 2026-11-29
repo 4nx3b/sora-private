@@ -269,7 +269,7 @@ constructor(
             Executor(Runnable::run)
         ).apply {
             // the queue starts as fast as the settings ask and follows their changes live (see the collector in init)
-            maxParallelDownloads = context.dataStore[MaxParallelDownloadsKey] ?: DEFAULT_PARALLEL_DOWNLOADS
+            maxParallelDownloads = DownloadThreads.clamp(context.dataStore[MaxParallelDownloadsKey])
             minRetryCount = 5
             addListener(
                 object : DownloadManager.Listener {
@@ -343,7 +343,7 @@ constructor(
         scope.launch {
             context.dataStore.data
                 .map {
-                    (it[MaxParallelDownloadsKey] ?: DEFAULT_PARALLEL_DOWNLOADS) to
+                    DownloadThreads.clamp(it[MaxParallelDownloadsKey]) to
                         (it[DownloadSpeedLimitKbKey] ?: 0)
                 }
                 .distinctUntilChanged()
@@ -619,6 +619,5 @@ constructor(
         const val LOG_TAG = "MochyDownload"
 
         /** twice media3's own 3: an album comes down together instead of three at a time */
-        const val DEFAULT_PARALLEL_DOWNLOADS = 6
     }
 }
