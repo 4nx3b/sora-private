@@ -150,8 +150,9 @@ constructor(
                                 IpVersion.IPV6 -> addresses.filter { it is Inet6Address }.ifEmpty { addresses }
                                 IpVersion.AUTO -> addresses
                             }
-                        })
-                        .build(),
+                        }
+                    })
+                    .build(),
             ),
             ),
         ) { dataSpec ->
