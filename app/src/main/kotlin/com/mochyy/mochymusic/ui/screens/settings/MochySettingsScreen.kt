@@ -103,7 +103,7 @@ private data class SettingsRow(
 }
 
 // search ids stay english so rows can find themselves, what's shown and matched follows the app's language
-private val LocalizedSettingsTitles = mapOf(
+private val LocalizedRowTitles = mapOf(
     "Customisation" to R.string.settings_customisation_category,
     "Blur" to R.string.appearance_blur,
     "Progressive blur" to R.string.appearance_progressive_blur,
@@ -158,7 +158,7 @@ private val LocalizedSettingsTitles = mapOf(
     "Swipe down anywhere to close" to R.string.customise_swipe_down_anywhere,
     "Open with your finger" to R.string.customise_swipe_up_follows,
 )
-private val LocalizedSettingsPages = mapOf(
+private val LocalizedRowPages = mapOf(
     "App behaviour" to R.string.settings_app_behaviour,
     "Playback" to R.string.settings_playback_category,
     "Now playing" to R.string.settings_now_playing,
@@ -169,7 +169,7 @@ private val LocalizedSettingsPages = mapOf(
     "Integrations" to R.string.integrations,
 )
 
-private val SettingsIndex = listOf(
+private val SettingsRowIndex = listOf(
     // Customisation
     SettingsRow("Customisation", "Customisation", "customisation_settings", "customize cover rounding playlist player home styles gesture swipe blur animation lyrics"),
     SettingsRow("Cover rounding", "Customisation", "customisation_settings", "square rounded corner radius px thumbnail art"),
@@ -398,10 +398,10 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
         if (q.isBlank()) {
             emptyList()
         } else {
-            SettingsIndex.filter {
+            SettingsRowIndex.filter {
                 it.title.contains(q, ignoreCase = true) ||
-                    (it.titleRes ?: LocalizedSettingsTitles[it.title])?.let { id -> context.getString(id).contains(q, ignoreCase = true) } == true ||
-                    (it.pageRes ?: LocalizedSettingsPages[it.page])?.let { id -> context.getString(id).contains(q, ignoreCase = true) } == true ||
+                    (it.titleRes ?: LocalizedRowTitles[it.title])?.let { id -> context.getString(id).contains(q, ignoreCase = true) } == true ||
+                    (it.pageRes ?: LocalizedRowPages[it.page])?.let { id -> context.getString(id).contains(q, ignoreCase = true) } == true ||
                     it.keywords.contains(q, ignoreCase = true) ||
                     it.page.contains(q, ignoreCase = true)
             }
@@ -505,14 +505,14 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                                     Spacer(modifier = Modifier.width(11.dp))
                                     Column {
                                         Text(
-                                            text = (entry.titleRes ?: LocalizedSettingsTitles[entry.title])?.let { stringResource(it) } ?: entry.title,
+                                            text = (entry.titleRes ?: LocalizedRowTitles[entry.title])?.let { stringResource(it) } ?: entry.title,
                                             fontFamily = InterFontFamily,
                                             fontWeight = FontWeight.SemiBold,
                                             fontSize = 16.sp,
                                             color = Color.White
                                         )
                                         Text(
-                                            text = (entry.pageRes ?: LocalizedSettingsPages[entry.page])?.let { stringResource(it) } ?: entry.page,
+                                            text = (entry.pageRes ?: LocalizedRowPages[entry.page])?.let { stringResource(it) } ?: entry.page,
                                             fontFamily = InterFontFamily,
                                             fontSize = 12.sp,
                                             color = Color.White.copy(alpha = 0.55f)
