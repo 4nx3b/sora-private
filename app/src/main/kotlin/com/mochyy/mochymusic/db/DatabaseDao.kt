@@ -294,6 +294,7 @@ interface DatabaseDao {
     @Query("SELECT COALESCE(SUM(playTime), 0) FROM event")
     fun totalListeningTimeMs(): Flow<Long>
 
+    @Transaction
     @Query(
         """
         SELECT s.*
@@ -1233,6 +1234,9 @@ interface DatabaseDao {
         playlistId: String,
         songId: String,
     ): Int
+
+    @Query("SELECT MAX(position) FROM playlist_song_map WHERE playlistId = :playlistId")
+    fun maxPlaylistSongPosition(playlistId: String): Int?
 
     /** Just the ids, for ticking off songs that are already in the playlist without loading them. */
     @Query("SELECT songId FROM playlist_song_map WHERE playlistId = :playlistId")

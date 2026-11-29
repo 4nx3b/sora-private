@@ -1,7 +1,10 @@
 package com.mochyy.mochymusic.ui.screens.muzo
 
+import com.mochyy.mochymusic.ui.component.hazeSource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -100,25 +103,35 @@ fun MuzoProfileScreen(navController: NavController, username: String) {
             is MuzoLoad.Failed -> MuzoNote(stringResource(R.string.muzo_load_failed, l.error))
             is MuzoLoad.Ready -> {
                 val self = me != null && me.equals(l.value.username, ignoreCase = true)
-                LazyColumn(contentPadding = muzoBottomPadding()) {
-                    item {
-                        ProfileHeader(l.value, self, navController, onChange = { load = MuzoLoad.Ready(it) })
-                    }
-                    item {
-                        MuzoSegmented(
-                            listOf(
-                                stringResource(R.string.muzo_stat_playlists),
-                                stringResource(R.string.muzo_tab_stats),
-                            ),
-                            tab,
-                            { tab = it },
-                            Modifier.padding(horizontal = MuzoGutter).padding(top = 32.dp, bottom = 16.dp),
-                        )
-                    }
-                    when (tab) {
-                        0 -> playlistItems(l.value)
-                        else -> statItems(l.value)
-                    }
+                val profileList = androidx.compose.foundation.lazy.rememberLazyListState()
+                val haze = com.mochyy.mochymusic.ui.component.rememberListScrollHaze(profileList)
+                Box(Modifier.fillMaxSize()) {
+                    LazyColumn(state = profileList, contentPadding = muzoBottomPadding(), modifier = Modifier.hazeSource(haze)) {
+                                    item {
+                                        ProfileHeader(l.value, self, navController, onChange = { load = MuzoLoad.Ready(it) })
+                                    }
+                                    item {
+                                        MuzoSegmented(
+                                            listOf(
+                                                stringResource(R.string.muzo_stat_playlists),
+                                                stringResource(R.string.muzo_tab_stats),
+                                            ),
+                                            tab,
+                                            { tab = it },
+                                            Modifier.padding(horizontal = MuzoGutter).padding(top = 32.dp, bottom = 16.dp),
+                                        )
+                                    }
+                                    when (tab) {
+                                        0 -> playlistItems(l.value)
+                                        else -> statItems(l.value)
+                                    }
+                                }
+                    com.mochyy.mochymusic.ui.component.ScrollHazeBar(
+                        haze,
+                        Modifier.align(Alignment.TopCenter).fillMaxWidth().height(
+                            WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 24.dp,
+                        ),
+                    )
                 }
             }
         }

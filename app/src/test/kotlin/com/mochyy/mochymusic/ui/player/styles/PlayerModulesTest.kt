@@ -1,11 +1,13 @@
 package com.mochyy.mochymusic.ui.player.styles
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PlayerModulesTest {
 
-    private val all = PlayerModule.entries.size
+    private val all = PlayerModules.PaperDefault.size
 
     @Test
     fun blankFallsBack() {
@@ -45,5 +47,33 @@ class PlayerModulesTest {
         val down = PlayerModules.move(PlayerModules.PaperDefault, PlayerModule.LYRICS, 10)
         assertEquals(PlayerModule.LYRICS, down.last().module)
         assertEquals(PlayerModules.PaperDefault, PlayerModules.move(PlayerModules.PaperDefault, PlayerModule.COVER, -1))
+    }
+
+    @Test
+    fun newStylesHaveTheirVisualLayerAndKeepToTheirOwnModules() {
+        for (d in listOf(PlayerModules.HaloDefault, PlayerModules.AuroraDefault, PlayerModules.PulseDefault)) {
+            assertEquals(PlayerModule.VISUAL, d.first().module)
+            assertTrue(d.first().on)
+            val off = PlayerModules.toggle(d, PlayerModule.VISUAL)
+            assertEquals(d, PlayerModules.parse(PlayerModules.serialize(PlayerModules.toggle(off, PlayerModule.VISUAL)), d))
+            assertFalse(PlayerModule.VISUAL in PlayerModules.shown(off))
+        }
+        assertFalse(PlayerModules.parse("visual,cover", PlayerModules.PaperDefault).any { it.module == PlayerModule.VISUAL })
+        assertEquals(PlayerModules.PaperDefault.size, PlayerModules.parse("visual,cover", PlayerModules.PaperDefault).size)
+    }
+
+    @Test
+    fun sizeAndAlignmentRoundTripAndOldStringsStillLoad() {
+        val d = PlayerModules.HaloDefault
+        val edited = PlayerModules.realign(PlayerModules.resize(d, PlayerModule.COVER, 1.25f), PlayerModule.TITLE, ModuleAlign.End)
+        val back = PlayerModules.parse(PlayerModules.serialize(edited), d)
+        assertEquals(edited, back)
+        assertEquals(1.25f, PlayerModules.slotOf(back, PlayerModule.COVER).size)
+        assertEquals(ModuleAlign.End, PlayerModules.slotOf(back, PlayerModule.TITLE).align)
+        assertEquals(PlayerModules.MaxSize, PlayerModules.resize(d, PlayerModule.SEEK, 9f).first { it.module == PlayerModule.SEEK }.size)
+        val old = PlayerModules.parse("visual,cover,-title,seek,controls,lyrics,queue", d)
+        assertTrue(old.all { it.size == 1f && it.align == ModuleAlign.Default })
+        assertFalse(PlayerModules.slotOf(old, PlayerModule.TITLE).on)
+        assertEquals("cover@0.8:s", PlayerModules.serialize(listOf(ModuleSlot(PlayerModule.COVER, true, 0.8f, ModuleAlign.Start))))
     }
 }

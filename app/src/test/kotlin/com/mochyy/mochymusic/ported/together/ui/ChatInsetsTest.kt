@@ -26,5 +26,8 @@ class ChatInsetsTest {
         assertFalse(chatHidesNavBar("listen_together", hidePreference = true, wideLayout = false))
         assertFalse(chatHidesNavBar("listen_together_chat", hidePreference = true, wideLayout = true))
         assertFalse(chatHidesNavBar(null, hidePreference = true, wideLayout = false))
+        assertTrue(chatHidesNavBar("muzo_chat/{userId}?name={name}", hidePreference = false, wideLayout = false))
+        assertFalse(chatHidesNavBar("muzo_chat/{userId}?name={name}", hidePreference = false, wideLayout = true))
+        assertFalse(chatHidesNavBar("muzo_friends", hidePreference = true, wideLayout = false))
     }
 }

@@ -36,9 +36,11 @@ fun AppSwitch(
     enabled: Boolean = true,
     thumbContent: (@Composable () -> Unit)? = null,
 ) {
-    val glass = com.mochyy.mochymusic.ui.component.liquid.LocalLiquidGlass.current
+    val haptics = com.mochyy.mochymusic.ui.component.rememberSettingsHaptics()
+    val onCheckedChange: ((Boolean) -> Unit)? = onCheckedChange?.let { change -> { on -> haptics.toggle(on); change(on) } }
+    val glass = com.mochyy.mochymusic.ui.component.liquid.LocalGlass.current
     if (onCheckedChange != null && glass.surface(glass.toggles)) {
-        com.mochyy.mochymusic.ui.component.liquid.LiquidGlassSwitch(
+        com.mochyy.mochymusic.ui.component.liquid.GlassSwitch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             modifier = modifier,

@@ -77,6 +77,11 @@ import androidx.navigation.compose.dialog
 import com.mochyy.mochymusic.ui.utils.motionEnter
 import com.mochyy.mochymusic.ui.utils.motionExit
 import androidx.navigation.navArgument
+import com.mochyy.mochymusic.ui.motion.MornyePage
+import com.mochyy.mochymusic.ui.motion.mornyeEnter
+import com.mochyy.mochymusic.ui.motion.mornyeExit
+import com.mochyy.mochymusic.ui.motion.mornyePopEnter
+import com.mochyy.mochymusic.ui.motion.mornyePopExit
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.LocalDatabase
 import com.mochyy.mochymusic.constants.DarkModeKey
@@ -193,19 +198,31 @@ private fun NavGraphBuilder.composable(
     popEnterTransition: NavEnter? = enterTransition,
     popExitTransition: NavExit? = exitTransition,
     content: @Composable androidx.compose.animation.AnimatedContentScope.(androidx.navigation.NavBackStackEntry) -> Unit,
-) = navigationComposable(
-    route = route,
-    arguments = arguments,
-    enterTransition = { motionEnter { enterTransition?.invoke(this) } },
-    exitTransition = { motionExit { exitTransition?.invoke(this) } },
-    popEnterTransition = { motionEnter { popEnterTransition?.invoke(this) } },
-    popExitTransition = { motionExit { popExitTransition?.invoke(this) } },
-    // a module's page can stand in for any page here, every route at once (ModuleTakeover)
-    content = { entry ->
-        val scope = this
-        com.mochyy.mochymusic.ui.screens.settings.modules.ModuleTakeover(route, entry) { scope.content(entry) }
-    },
-)
+): Unit {
+    val settings = com.mochyy.mochymusic.ui.motion.isSettingsRoute(route)
+    navigationComposable(
+        route = route,
+        arguments = arguments,
+        enterTransition = { motionEnter { enterTransition?.invoke(this) ?: if (settings) mornyeEnter() else null } },
+        exitTransition = { motionExit { exitTransition?.invoke(this) ?: if (settings && com.mochyy.mochymusic.ui.motion.isSettingsRoute(targetState.destination.route)) mornyeExit() else null } },
+        popEnterTransition = { motionEnter { popEnterTransition?.invoke(this) ?: if (settings && com.mochyy.mochymusic.ui.motion.isSettingsRoute(initialState.destination.route)) mornyePopEnter() else null } },
+        popExitTransition = { motionExit { popExitTransition?.invoke(this) ?: if (settings) mornyePopExit() else null } },
+        content = { entry ->
+            val scope = this
+            if (settings && com.mochyy.mochymusic.ui.utils.AppMotion.enabled) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.foundation.LocalOverscrollFactory provides com.mochyy.mochymusic.ui.component.rememberIosOverscrollFactory(),
+                ) {
+                    scope.MornyePage {
+                        com.mochyy.mochymusic.ui.screens.settings.modules.ModuleTakeover(route, entry) { scope.content(entry) }
+                    }
+                }
+            } else {
+                com.mochyy.mochymusic.ui.screens.settings.modules.ModuleTakeover(route, entry) { scope.content(entry) }
+            }
+        },
+    )
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.navigationBuilder(
@@ -430,8 +447,9 @@ fun NavGraphBuilder.navigationBuilder(
         com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationsScreen(navController = navController)
     }
 
-    composable(com.mochyy.mochymusic.ui.screens.settings.integrations.SourcesRoute) {
-        com.mochyy.mochymusic.ui.screens.settings.integrations.SourcesScreen(navController = navController)
+
+    composable(com.mochyy.mochymusic.ui.screens.settings.integrations.SourceChecksRoute) {
+        com.mochyy.mochymusic.ui.screens.settings.integrations.SourceChecksScreen(navController = navController)
     }
 
     composable(com.mochyy.mochymusic.ui.screens.settings.integrations.spotify.SpotifyRoute) {
@@ -618,8 +636,8 @@ fun NavGraphBuilder.navigationBuilder(
     composable("customisation_settings") {
         com.mochyy.mochymusic.ui.screens.gesture.CustomisationScreen(navController = navController)
     }
-    composable(com.mochyy.mochymusic.ui.screens.settings.LiquidGlassSettingsRoute) {
-        com.mochyy.mochymusic.ui.screens.settings.LiquidGlassSettingsScreen(navController = navController)
+    composable(com.mochyy.mochymusic.ui.screens.settings.GlassSettingsRoute) {
+        com.mochyy.mochymusic.ui.screens.settings.GlassSettingsScreen(navController = navController)
     }
     composable(com.mochyy.mochymusic.ui.screens.settings.FontSettingsRoute) {
         com.mochyy.mochymusic.ui.screens.settings.FontSettingsScreen(navController = navController)
@@ -656,6 +674,9 @@ fun NavGraphBuilder.navigationBuilder(
 
     composable(com.mochyy.mochymusic.ui.screens.settings.modules.ModulesRoute) {
         com.mochyy.mochymusic.ui.screens.settings.modules.ModulesScreen(navController = navController)
+    }
+    composable(com.mochyy.mochymusic.ui.screens.settings.telegram.TelegramSettingsRoute) {
+        com.mochyy.mochymusic.ui.screens.settings.telegram.TelegramSettingsScreen(navController = navController)
     }
     // a module's card grows into its store page like a playlist's cover, and the store recedes behind it
     coverSourceComposable(com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute) {

@@ -62,7 +62,6 @@ fun PlaybackSettingsScreen(navController: NavController) {
         SettingsSection(stringResource(R.string.settings_section_failures), failureItems().matching(query))
         SettingsSection(stringResource(R.string.settings_section_content_preferences), contentItems().matching(query))
         SettingsSection(stringResource(R.string.settings_section_local_music), localMusicItems().matching(query))
-        SettingsSection(stringResource(R.string.settings_related), relatedItems(navController).matching(query))
         Spacer(Modifier.height(140.dp))
     }
 }
@@ -305,26 +304,3 @@ private fun failureItems(): List<SettingsItem> {
         ),
     )
 }
-
-// the sound side of playback lives in audio lab, these take people there
-@Composable
-private fun relatedItems(navController: NavController): List<SettingsItem> = listOf(
-    linkItem(
-        key = "Transition crossfade",
-        title = stringResource(R.string.transition_title),
-        description = stringResource(R.string.settings_transition_link_desc),
-        icon = painterResource(R.drawable.linear_scale),
-        onClick = { navController.navigate("crossmix_settings") },
-        category = androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.preview_cat_between_songs),
-        preview = { TransitionsPreview() },
-    ),
-    linkItem(
-        key = "Audio Pass output usb dac",
-        title = stringResource(R.string.audiopass_hub_title),
-        description = stringResource(R.string.settings_audio_pass_desc),
-        icon = rememberVectorPainter(Icons.Rounded.GraphicEq),
-        onClick = { navController.navigate("audio_pass") },
-        category = androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.preview_cat_output),
-        preview = { AudioPassPreview() },
-    ),
-)

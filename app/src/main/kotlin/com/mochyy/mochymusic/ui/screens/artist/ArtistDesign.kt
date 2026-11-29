@@ -118,6 +118,8 @@ import com.mochyy.mochymusic.ui.utils.stableStatusBarsPadding
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.motion.morphClip
 import com.mochyy.mochymusic.ui.motion.onHeld
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInWindow
 
 // the round photo sits this far down the banner, and the page's header starts there
 internal const val ArtistAvatarAt = 0.45f
@@ -766,7 +768,7 @@ internal fun ArtistTopBar(
     profileImage: String?,
     onBackClick: () -> Unit,
     onBackLongClick: () -> Unit,
-    onProfileClick: () -> Unit,
+    onProfileClick: (androidx.compose.ui.geometry.Rect?) -> Unit,
 ) {
     val density = LocalDensity.current
     val showChrome by remember { derivedStateOf { morph() > 0.01f } }
@@ -831,7 +833,8 @@ internal fun ArtistTopBar(
                         translationY = with(density) { 10.dp.toPx() } * (1f - m)
                     },
             )
-            SearchAvatar(imageUrl = profileImage, onClick = onProfileClick, size = 32.dp)
+            var avatarRect by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+            SearchAvatar(imageUrl = profileImage, onBounds = { avatarRect = it }, onClick = { onProfileClick(avatarRect) }, size = 32.dp)
         }
     }
 }

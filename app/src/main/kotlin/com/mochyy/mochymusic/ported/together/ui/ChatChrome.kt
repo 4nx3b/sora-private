@@ -28,7 +28,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.mochyy.mochymusic.ui.component.liquid.lightweightLiquidGlass
+import com.mochyy.mochymusic.ui.component.liquid.lightweightGlass
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -80,7 +80,7 @@ internal fun ChatHeader(
                 modifier = Modifier
                     .padding(horizontal = 12.dp)
                     .clip(RoundedCornerShape(percent = 50))
-                    .lightweightLiquidGlass(RoundedCornerShape(percent = 50), MuzoColors.Raised)
+                    .lightweightGlass(RoundedCornerShape(percent = 50), MuzoColors.Raised)
                     .padding(horizontal = 24.dp, vertical = 6.dp),
             ) {
                 Text(

@@ -45,9 +45,9 @@ fun VolumeSlider(
     onValueChangeFinished: (() -> Unit)? = null,
     accentColor: Color = MaterialTheme.colorScheme.primary
 ) {
-    val glass = com.mochyy.mochymusic.ui.component.liquid.LocalLiquidGlass.current
+    val glass = com.mochyy.mochymusic.ui.component.liquid.LocalGlass.current
     if (glass.surface(glass.sliders)) {
-        com.mochyy.mochymusic.ui.component.liquid.LiquidGlassSlider(
+        com.mochyy.mochymusic.ui.component.liquid.GlassSlider(
             value = value,
             onValueChange = onValueChange,
             modifier = modifier,

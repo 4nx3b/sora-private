@@ -197,9 +197,9 @@ internal fun StepSlider(
 
     // the liquid glass sliders switch, when it is on, is the look of every slider in the app;
     // the step snapping rides on top of the glass capsule as it does on the pill below
-    val glass = com.mochyy.mochymusic.ui.component.liquid.LocalLiquidGlass.current
+    val glass = com.mochyy.mochymusic.ui.component.liquid.LocalGlass.current
     if (glass.surface(glass.sliders)) {
-        com.mochyy.mochymusic.ui.component.liquid.LiquidGlassSlider(
+        com.mochyy.mochymusic.ui.component.liquid.GlassSlider(
             value = index / last,
             onValueChange = { fraction ->
                 val i = (fraction * last).roundToInt()
