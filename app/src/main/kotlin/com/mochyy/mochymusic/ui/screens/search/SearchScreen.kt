@@ -132,6 +132,7 @@ fun SearchScreen(
     val pauseSearchHistory by rememberPreference(PauseSearchHistoryKey, defaultValue = false)
     val offlineMode by rememberPreference(com.mochyy.mochymusic.constants.OfflineModeKey, defaultValue = false)
     val profilePicStr by rememberPreference(ProfilePicUriKey, defaultValue = "")
+    var avatarRect by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
 
     var query by rememberSaveable(stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue())
@@ -287,7 +288,7 @@ fun SearchScreen(
             pureBlack = pureBlack,
             title = stringResource(R.string.search),
             trailing = {
-                SearchAvatar(imageUrl = profilePicStr.ifBlank { null }, onClick = { com.mochyy.mochymusic.ui.screens.profile.ProfilePopup.open() })
+                SearchAvatar(imageUrl = profilePicStr.ifBlank { null }, onBounds = { avatarRect = it }, onClick = { com.mochyy.mochymusic.ui.screens.profile.ProfilePopup.open(avatarRect) })
             },
         ) {
             SearchField(

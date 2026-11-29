@@ -294,9 +294,9 @@ private fun RoundingSwatch(radiusPx: Float, modifier: Modifier) {
 @Composable
 private fun BareSlider(fraction: Float, onFractionChange: (Float) -> Unit, enabled: Boolean) {
     // the liquid glass sliders switch, when it is on, is the look of every slider in the app
-    val glass = com.mochyy.mochymusic.ui.component.liquid.LocalLiquidGlass.current
+    val glass = com.mochyy.mochymusic.ui.component.liquid.LocalGlass.current
     if (glass.surface(glass.sliders)) {
-        com.mochyy.mochymusic.ui.component.liquid.LiquidGlassSlider(
+        com.mochyy.mochymusic.ui.component.liquid.GlassSlider(
             value = fraction.coerceIn(0f, 1f),
             onValueChange = onFractionChange,
             enabled = enabled,

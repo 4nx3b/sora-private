@@ -398,7 +398,7 @@ internal fun SimilarPage(
             profileImage = profilePic.ifBlank { null },
             onBackClick = { navController.navigateUp() },
             onBackLongClick = { navController.backToMain() },
-            onProfileClick = { com.mochyy.mochymusic.ui.screens.profile.ProfilePopup.open() },
+            onProfileClick = { rect -> com.mochyy.mochymusic.ui.screens.profile.ProfilePopup.open(rect) },
         )
     }
 }

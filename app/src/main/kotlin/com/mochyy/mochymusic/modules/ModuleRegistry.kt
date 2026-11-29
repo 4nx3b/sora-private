@@ -54,6 +54,8 @@ import com.mochyy.mochymusic.utils.get
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dalvik.system.PathClassLoader
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -168,7 +170,18 @@ class ModuleRegistry @Inject constructor(
         ActiveSkin.restorePick(prefs.getString(PlayerPickKey, null).orEmpty())
         ActiveSkin.onPick = { key -> prefs.edit { putString(PlayerPickKey, key) } }
         // lyrics modules have to be in the lyrics sources before the first song asks for lyrics
+        com.mochyy.mochymusic.module.qobuz.QobuzModule.defaultPoolKey = com.mochyy.mochymusic.BuildConfig.ARCHIVEPOOL_API_KEY
+        com.mochyy.mochymusic.module.tidal.TidalModule.defaultPoolKey = com.mochyy.mochymusic.BuildConfig.ARCHIVEPOOL_API_KEY
         scope.launch { refresh() }
+        scope.launch {
+            context.dataStore.data
+                .map { it[com.mochyy.mochymusic.constants.ArchivePoolKeyKey]?.takeIf(String::isNotBlank) ?: com.mochyy.mochymusic.BuildConfig.ARCHIVEPOOL_API_KEY }
+                .distinctUntilChanged()
+                .collect {
+                    com.mochyy.mochymusic.module.qobuz.QobuzModule.defaultPoolKey = it
+                    com.mochyy.mochymusic.module.tidal.TidalModule.defaultPoolKey = it
+                }
+        }
     }
 
     fun module(id: String): MochyModule? = modules.firstOrNull { it.first.info.id == id }?.first
@@ -612,6 +625,7 @@ class ModuleRegistry @Inject constructor(
             JioSaavnModule(),
             // the sources ported from the ArchiveTune fork
             com.mochyy.mochymusic.module.qobuz.QobuzModule(),
+            com.mochyy.mochymusic.module.tidal.TidalModule(),
             com.mochyy.mochymusic.module.deezer.DeezerModule(),
             com.mochyy.mochymusic.module.soundcloud.SoundCloudModule(),
             // the Spotify web player client, ported from Stopify

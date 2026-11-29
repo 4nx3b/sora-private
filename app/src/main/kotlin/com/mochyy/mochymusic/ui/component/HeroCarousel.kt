@@ -71,6 +71,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
@@ -103,7 +104,7 @@ import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import coil3.imageLoader
 import coil3.request.ImageRequest
-import coil3.request.crossfade
+import coil3.request.transitionFactory
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.canvas.CanvasArtwork
 import com.mochyy.mochymusic.constants.CanvasThumbnailAnimationKey
@@ -371,7 +372,6 @@ internal fun heroCarouselItems(
     lastPlayedSong: MediaMetadata?,
     dailyDiscover: List<DailyDiscoverItem>?,
     extras: List<HeroCarouselItem>,
-    playlistPicks: List<PlaylistPickItem>,
     keepListening: List<com.mochyy.mochymusic.db.entities.LocalItem>?,
     starterItems: List<HeroCarouselItem>,
     showGacha: Boolean,
@@ -394,9 +394,6 @@ internal fun heroCarouselItems(
         if (id == null || shown.add(id)) add(card)
     }
 
-    // the user's own playlists between the recommendations, a couple at a time
-    addAll(playlistPicks.take(2))
-
     val regular = count { !it.isSpecialCard }
     if (regular < 5) {
         keepListening?.filterIsInstance<com.mochyy.mochymusic.db.entities.Song>()
@@ -407,7 +404,7 @@ internal fun heroCarouselItems(
             }
     }
 
-    // nothing played yet: start from the imported playlists or the picked artists' songs
+    // nothing played yet: start from the picked artists' songs (the listener's own playlists never go here)
     if (none { !it.isSpecialCard }) addAll(starterItems.take(5))
 }
 
@@ -469,32 +466,8 @@ data object GachaItem : HeroCarouselItem {
 }
 
 /**
- * One of the user's own playlists, put forward like any other recommendation; the pill plays it.
- * [play] does the loading, since the songs live in the database and this runs on a tap.
- */
-class PlaylistPickItem(
-    val id: String,
-    val name: String,
-    override val thumbnailUrl: String?,
-    private val play: () -> Unit,
-) : HeroCarouselItem {
-    override fun label(isPlaying: Boolean): HeroLabel = HeroLabel("From your playlists", textRes = R.string.pc_hero_from_playlists)
-    override val mainText: String = name
-    override val subText: String = ""
-    override val mediaId: String? = null
-    override val songTitle: String? = null
-    override val artistName: String? = null
-    override val albumTitle: String? = null
-
-    override fun onPlay(playerConnection: PlayerConnection, navController: NavController) = play()
-
-    override fun equals(other: Any?): Boolean = other is PlaylistPickItem && other.id == id
-    override fun hashCode(): Int = id.hashCode()
-}
-
-/**
- * A brand-new install has nothing played yet, so the hero starts from what onboarding brought in:
- * the playlists just imported, or else the artists picked on "Let's build your home".
+ * A brand-new install has nothing played yet, so the hero starts from the artists picked on
+ * "Let's build your home" when their songs couldn't be fetched.
  */
 data class StarterItem(
     val kind: Kind,
@@ -503,13 +476,10 @@ data class StarterItem(
     val detail: String,
     override val thumbnailUrl: String?,
 ) : HeroCarouselItem {
-    enum class Kind { Playlist, Artist }
+    enum class Kind { Artist }
 
     override fun label(isPlaying: Boolean): HeroLabel =
-        HeroLabel(
-            if (kind == Kind.Playlist) "From your import" else "Recommended from",
-            textRes = if (kind == Kind.Playlist) R.string.pc_hero_from_import else R.string.pc_hero_recommended_from,
-        )
+        HeroLabel("Recommended from", textRes = R.string.pc_hero_recommended_from)
     override val mainText: String = title
     override val subText: String = ""
     override val mediaId: String? = null
@@ -519,7 +489,7 @@ data class StarterItem(
     override val opensPage: Boolean = true
 
     override fun onPlay(playerConnection: PlayerConnection, navController: NavController) {
-        navController.navigate(if (kind == Kind.Playlist) "local_playlist/$id" else "artist/$id")
+        navController.navigate("artist/$id")
     }
 }
 
@@ -592,7 +562,6 @@ fun HeroCarousel(
     hold: Boolean = false,
     gachaPool: List<MediaMetadata> = emptyList(),
     starterItems: List<HeroCarouselItem> = emptyList(),
-    playlistPicks: List<PlaylistPickItem> = emptyList(),
     similarRecommendations: List<SimilarRecommendation>? = null,
     onRepeat: List<com.mochyy.mochymusic.db.entities.Song>? = null,
     forgottenFavorites: List<com.mochyy.mochymusic.db.entities.Song>? = null,
@@ -608,8 +577,8 @@ fun HeroCarousel(
         onRepeat?.firstOrNull()?.id,
         forgottenFavorites?.firstOrNull()?.id,
     ) { extraHeroPicks(similarRecommendations, onRepeat, forgottenFavorites) }
-    val carouselItems = remember(keepListening, lastPlayedSong, dailyDiscover, showGacha, starterItems, playlistPicks, extras, speedDial) {
-        heroCarouselItems(lastPlayedSong, dailyDiscover, extras, playlistPicks, keepListening, starterItems, showGacha, speedDial)
+    val carouselItems = remember(keepListening, lastPlayedSong, dailyDiscover, showGacha, starterItems, extras, speedDial) {
+        heroCarouselItems(lastPlayedSong, dailyDiscover, extras, keepListening, starterItems, showGacha, speedDial)
     }
 
     val heroHeight = heroHeight()
@@ -830,7 +799,7 @@ private fun HeroPager(
 
     // the hero animates nearly all the time (video, gacha drift, the switch); bounded, that only
     // ever repaints the hero instead of the whole screen and every glass surface sampling it
-    Box(modifier = Modifier.fillMaxSize().damageBoundary()) {
+    Box(modifier = Modifier.fillMaxSize().clipToBounds().damageBoundary()) {
         androidx.compose.runtime.CompositionLocalProvider(LocalHeroPeek provides peek) {
         HorizontalPager(
             state = pagerState,
@@ -838,6 +807,8 @@ private fun HeroPager(
             userScrollEnabled = !isSingleItem && gacha.phase != GachaPhase.Rolling,
             pageSize = if (peek) PeekPageSize else androidx.compose.foundation.pager.PageSize.Fill,
             pageSpacing = if (peek) PeekPageGap else 0.dp,
+            // the neighbour is composed and its cover decoded before a hand drag reveals it
+            beyondViewportPageCount = 1,
             modifier = Modifier.fillMaxSize()
         ) { page ->
             val item = items[page.mod(items.size)]
@@ -883,10 +854,25 @@ private fun HeroPager(
             }
         }
         }
+        // the seam into the rows: drawn once over every page, so a moving, scaled or blurred page
+        // never shows its own last row of pixels at the hero's bottom edge
+        Box(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(HeroSeamHeight)
+                .drawBehind {
+                    val solid = 4.dp.toPx()
+                    drawRect(Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black, endY = size.height - solid))
+                    drawRect(Color.Black, topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - solid), size = androidx.compose.ui.geometry.Size(size.width, solid))
+                },
+        )
     }
 }
 
 /** signed distance of [page] from the settled position: 0 on screen, +1 one page to the right */
+private val HeroSeamHeight = 28.dp
+
 private fun PagerState.offsetOf(page: Int): Float =
     (page - currentPage) - currentPageOffsetFraction
 
@@ -990,7 +976,7 @@ private fun HeroMedia(
     val imageRequest = remember(item.thumbnailUrl, context) {
         ImageRequest.Builder(context)
             .data(item.thumbnailUrl?.resize(1200, 1200))
-            .crossfade(300)
+            .transitionFactory(com.mochyy.mochymusic.utils.NetworkCrossfade(300))
             .build()
     }
     val mediaLayer = rememberGraphicsLayer()
@@ -1052,7 +1038,7 @@ private fun TvHeroArt(item: HeroCarouselItem, art: @Composable (Modifier) -> Uni
         ImageRequest.Builder(context)
             .data(item.thumbnailUrl?.resize(96, 96))
             .size(96)
-            .crossfade(300)
+            .transitionFactory(com.mochyy.mochymusic.utils.NetworkCrossfade(300))
             .build()
     }
     val coverSize = heroHeight() * TvCoverFraction

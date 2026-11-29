@@ -817,14 +817,20 @@ enum class PlayerStyle(val displayName: String, val selectorName: String) {
     TIKTOK("TikTok", "TikTok"),
     // the modern one: a big rounded cover in a breathing glow of its own colour, the transport in a glass bar
     HALO("Halo", "Halo"),
+    AURORA("Aurora", "Aurora"),
+    PULSE("Pulse", "Pulse"),
     // minimal and modular: plain black, centred, built from the parts the listener switches on and orders
     PAPER("Paper", "Paper"),
     // minimal and modular too: the cover's quiet tone, every part flush left in one column
     STACK("Stack", "Stack"),
+    // the listener's own: built block by block in its editor, drawn by the module-skin renderer
+    CUSTOM("Your own", "Your own"),
     // a look module's own player, drawn from its layout; kept last so the others keep their places, and only offered while such a module is on
     MODULE("Module", "Module");
 
-    val editable: Boolean get() = this == FLAGSHIP || this == TURNTABLE || this == POSTER || this == IPOD || isBedside
+    val editable: Boolean get() = this == FLAGSHIP || this == TURNTABLE || this == POSTER || this == IPOD || isBedside || hasModuleEditor
+
+    val hasModuleEditor: Boolean get() = this == HALO || this == AURORA || this == PULSE || this == PAPER || this == STACK || this == CUSTOM
 
     // the two nightstand styles share their sheet, their night look and their lock screen rules
     val isBedside: Boolean get() = this == BEDSIDE || this == BEDSIDE_TILES
@@ -870,13 +876,15 @@ enum class PlayerStyle(val displayName: String, val selectorName: String) {
             listOf(APPLE_MUSIC),
             listOf(TIKTOK),
             // sora's own: the modern halo, and the two modular minimal looks stacked under one card
-            listOf(HALO),
+            listOf(HALO, AURORA, PULSE),
             listOf(PAPER, STACK),
+            listOf(CUSTOM),
         )
     }
 }
 
 val PlayerStyleKey = stringPreferencesKey("playerStyle")
+val CustomPlayerKey = stringPreferencesKey("customPlayerJson")
 // the Paper and Stack styles' parts, in order, as PlayerModules writes them ("cover,title,-lyrics")
 val PlayerPaperModulesKey = stringPreferencesKey("playerPaperModules")
 val PlayerStackModulesKey = stringPreferencesKey("playerStackModules")
@@ -1492,45 +1500,45 @@ val AnimationSpeedKey = floatPreferencesKey("animationSpeed")
 
 // Neiro's liquid glass and acrylic, each one opt-in: the two materials exclude each other, every surface has its own switch,
 // and every tuning value only counts while its own switch is on (off, it's Neiro's default)
-val LiquidGlassEnabledKey = booleanPreferencesKey("liquidGlass")
+val GlassEnabledKey = booleanPreferencesKey("liquidGlass")
 val AcrylicBlurKey = booleanPreferencesKey("acrylicBlur")
-val LiquidGlassNavBarKey = booleanPreferencesKey("liquidGlassNavBar")
-val LiquidGlassMiniPlayerKey = booleanPreferencesKey("liquidGlassMiniPlayer")
-val LiquidGlassSlidersKey = booleanPreferencesKey("liquidGlassSliders")
-val LiquidGlassTogglesKey = booleanPreferencesKey("liquidGlassToggles")
-val LiquidGlassPerformanceKey = booleanPreferencesKey("liquidGlassPerformance")
-val LiquidGlassDepth3DKey = booleanPreferencesKey("liquidGlassDepth3D")
-val LiquidGlassChromaticAberrationKey = booleanPreferencesKey("liquidGlassChromaticAberration")
-val LiquidGlassVibrancyKey = booleanPreferencesKey("liquidGlassVibrancy")
-val LiquidGlassAdaptiveLuminanceKey = booleanPreferencesKey("liquidGlassAdaptiveLuminance")
-val LiquidGlassIntensityKey = stringPreferencesKey("liquidGlassIntensity")
-val LiquidGlassIntensityEnabledKey = booleanPreferencesKey("liquidGlassIntensityEnabled")
-val LiquidGlassRefractionHeightKey = floatPreferencesKey("liquidGlassRefractionHeight")
-val LiquidGlassRefractionHeightEnabledKey = booleanPreferencesKey("liquidGlassRefractionHeightEnabled")
-val LiquidGlassRefractionAmountKey = floatPreferencesKey("liquidGlassRefractionAmount")
-val LiquidGlassRefractionAmountEnabledKey = booleanPreferencesKey("liquidGlassRefractionAmountEnabled")
-val LiquidGlassRefractionWidthKey = floatPreferencesKey("liquidGlassRefractionWidth")
-val LiquidGlassRefractionWidthEnabledKey = booleanPreferencesKey("liquidGlassRefractionWidthEnabled")
-val LiquidGlassBlurRadiusKey = floatPreferencesKey("liquidGlassBlurRadius")
-val LiquidGlassBlurRadiusEnabledKey = booleanPreferencesKey("liquidGlassBlurRadiusEnabled")
-val LiquidGlassTintOpacityKey = floatPreferencesKey("liquidGlassTintOpacity")
-val LiquidGlassTintOpacityEnabledKey = booleanPreferencesKey("liquidGlassTintOpacityEnabled")
-val LiquidGlassShadowDepthKey = floatPreferencesKey("liquidGlassShadowDepth")
-val LiquidGlassShadowDepthEnabledKey = booleanPreferencesKey("liquidGlassShadowDepthEnabled")
-val LiquidGlassCornerRadiusKey = floatPreferencesKey("liquidGlassCornerRadius")
-val LiquidGlassCornerRadiusEnabledKey = booleanPreferencesKey("liquidGlassCornerRadiusEnabled")
-val LiquidGlassChromaticAmountKey = floatPreferencesKey("liquidGlassChromaticAmount")
-val LiquidGlassChromaticAmountEnabledKey = booleanPreferencesKey("liquidGlassChromaticAmountEnabled")
-val LiquidGlassClarityKey = floatPreferencesKey("liquidGlassClarity")
-val LiquidGlassClarityEnabledKey = booleanPreferencesKey("liquidGlassClarityEnabled")
-val LiquidGlassSaturationKey = floatPreferencesKey("liquidGlassSaturation")
-val LiquidGlassSaturationEnabledKey = booleanPreferencesKey("liquidGlassSaturationEnabled")
-val LiquidGlassRainbowKey = floatPreferencesKey("liquidGlassRainbow")
-val LiquidGlassRainbowEnabledKey = booleanPreferencesKey("liquidGlassRainbowEnabled")
-val LiquidGlassRimKey = floatPreferencesKey("liquidGlassRim")
-val LiquidGlassRimEnabledKey = booleanPreferencesKey("liquidGlassRimEnabled")
-val LiquidGlassQualityKey = floatPreferencesKey("liquidGlassQuality")
-val LiquidGlassQualityEnabledKey = booleanPreferencesKey("liquidGlassQualityEnabled")
+val GlassNavBarKey = booleanPreferencesKey("liquidGlassNavBar")
+val GlassMiniPlayerKey = booleanPreferencesKey("liquidGlassMiniPlayer")
+val GlassSlidersKey = booleanPreferencesKey("liquidGlassSliders")
+val GlassTogglesKey = booleanPreferencesKey("liquidGlassToggles")
+val GlassPerformanceKey = booleanPreferencesKey("liquidGlassPerformance")
+val GlassDepth3DKey = booleanPreferencesKey("liquidGlassDepth3D")
+val GlassChromaticAberrationKey = booleanPreferencesKey("liquidGlassChromaticAberration")
+val GlassVibrancyKey = booleanPreferencesKey("liquidGlassVibrancy")
+val GlassAdaptiveLuminanceKey = booleanPreferencesKey("liquidGlassAdaptiveLuminance")
+val GlassIntensityKey = stringPreferencesKey("liquidGlassIntensity")
+val GlassIntensityEnabledKey = booleanPreferencesKey("liquidGlassIntensityEnabled")
+val GlassRefractionHeightKey = floatPreferencesKey("liquidGlassRefractionHeight")
+val GlassRefractionHeightEnabledKey = booleanPreferencesKey("liquidGlassRefractionHeightEnabled")
+val GlassRefractionAmountKey = floatPreferencesKey("liquidGlassRefractionAmount")
+val GlassRefractionAmountEnabledKey = booleanPreferencesKey("liquidGlassRefractionAmountEnabled")
+val GlassRefractionWidthKey = floatPreferencesKey("liquidGlassRefractionWidth")
+val GlassRefractionWidthEnabledKey = booleanPreferencesKey("liquidGlassRefractionWidthEnabled")
+val GlassBlurRadiusKey = floatPreferencesKey("liquidGlassBlurRadius")
+val GlassBlurRadiusEnabledKey = booleanPreferencesKey("liquidGlassBlurRadiusEnabled")
+val GlassTintOpacityKey = floatPreferencesKey("liquidGlassTintOpacity")
+val GlassTintOpacityEnabledKey = booleanPreferencesKey("liquidGlassTintOpacityEnabled")
+val GlassShadowDepthKey = floatPreferencesKey("liquidGlassShadowDepth")
+val GlassShadowDepthEnabledKey = booleanPreferencesKey("liquidGlassShadowDepthEnabled")
+val GlassCornerRadiusKey = floatPreferencesKey("liquidGlassCornerRadius")
+val GlassCornerRadiusEnabledKey = booleanPreferencesKey("liquidGlassCornerRadiusEnabled")
+val GlassChromaticAmountKey = floatPreferencesKey("liquidGlassChromaticAmount")
+val GlassChromaticAmountEnabledKey = booleanPreferencesKey("liquidGlassChromaticAmountEnabled")
+val GlassClarityKey = floatPreferencesKey("liquidGlassClarity")
+val GlassClarityEnabledKey = booleanPreferencesKey("liquidGlassClarityEnabled")
+val GlassSaturationKey = floatPreferencesKey("liquidGlassSaturation")
+val GlassSaturationEnabledKey = booleanPreferencesKey("liquidGlassSaturationEnabled")
+val GlassRainbowKey = floatPreferencesKey("liquidGlassRainbow")
+val GlassRainbowEnabledKey = booleanPreferencesKey("liquidGlassRainbowEnabled")
+val GlassRimKey = floatPreferencesKey("liquidGlassRim")
+val GlassRimEnabledKey = booleanPreferencesKey("liquidGlassRimEnabled")
+val GlassQualityKey = floatPreferencesKey("liquidGlassQuality")
+val GlassQualityEnabledKey = booleanPreferencesKey("liquidGlassQualityEnabled")
 // the phone's status bar over the open player, off hides it on every player style, the ipod too
 val PlayerStatusBarKey = booleanPreferencesKey("playerStatusBar")
 // out of the box the open player runs to the top of the screen with the status bar hidden
@@ -1577,3 +1585,5 @@ val ListenTogetherChatHideNavBarKey = booleanPreferencesKey("listenTogetherChatH
 
 val SettingsLayoutKey = stringPreferencesKey("settingsLayout")
 val NavBarListenTogetherKey = booleanPreferencesKey("navBarListenTogether")
+val ArchivePoolKeyKey = stringPreferencesKey("archivePoolKey")
+val SettingsShowBarsKey = booleanPreferencesKey("settingsShowBars")
