@@ -684,38 +684,46 @@ fun LocalPlaylistScreen(
                 val isThisQueue = queueTitle == currentPlaylist.playlist.name &&
                     (!mixItEnabled || activePlaylistId == currentPlaylist.id)
                 val savedRemote = currentPlaylist.playlist.browseId != null && !currentPlaylist.playlist.isEditable
-                PlaylistHeader(
-                    modifier = androidx.compose.ui.Modifier.fanOnce(-3f),
-                    onSearchClick = { isSearching = true },
-                    title = currentPlaylist.playlist.name,
-                    creators = creators,
-                    onCreatorClick = onCreatorClick,
-                    stats = playlistStats(
-                        context.resources.getQuantityString(R.plurals.n_song, songs.size, songs.size),
-                        playlistLength,
-                    ),
-                    isPlaying = isThisQueue && isPlaying,
-                    onPlayClick = {
-                        if (isThisQueue && (!mixItEnabled || queueMatchesPlaylistOrder(playerConnection, songs))) {
-                            playerConnection.togglePlayPause()
-                        } else {
-                            play(songs)
-                        }
-                    },
-                    onShuffleClick = { play(songs.shuffled(), shuffled = true) },
-                    isSaved = if (savedRemote) currentPlaylist.playlist.bookmarkedAt != null else null,
-                    onSaveClick = {
-                        database.query { update(currentPlaylist.playlist.toggleLike()) }
-                    },
-                    sortControl = {
-                        PlaylistSortControl(
-                            current = sortType,
-                            descending = sortDescending,
-                            options = PlaylistSongSortType.entries,
-                            label = { stringResource(playlistSortLabel(it)) },
-                            onSelect = selectSortType,
-                            onToggleDirection = { onSortDescendingChange(!sortDescending) },
-                            showDirection = { it != PlaylistSongSortType.CUSTOM },
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    PlaylistHeader(
+                        onSearchClick = { isSearching = true },
+                        title = currentPlaylist.playlist.name,
+                        creators = creators,
+                        onCreatorClick = onCreatorClick,
+                        stats = playlistStats(
+                            context.resources.getQuantityString(R.plurals.n_song, songs.size, songs.size),
+                            playlistLength,
+                        ),
+                        isPlaying = isThisQueue && isPlaying,
+                        onPlayClick = {
+                            if (isThisQueue && (!mixItEnabled || queueMatchesPlaylistOrder(playerConnection, songs))) {
+                                playerConnection.togglePlayPause()
+                            } else {
+                                play(songs)
+                            }
+                        },
+                        onShuffleClick = { play(songs.shuffled(), shuffled = true) },
+                        isSaved = if (savedRemote) currentPlaylist.playlist.bookmarkedAt != null else null,
+                        onSaveClick = {
+                            database.query { update(currentPlaylist.playlist.toggleLike()) }
+                        },
+                        sortControl = {
+                            PlaylistSortControl(
+                                current = sortType,
+                                descending = sortDescending,
+                                options = PlaylistSongSortType.entries,
+                                label = { stringResource(playlistSortLabel(it)) },
+                                onSelect = selectSortType,
+                                onToggleDirection = { onSortDescendingChange(!sortDescending) },
+                                showDirection = { it != PlaylistSongSortType.CUSTOM },
+                            )
+                        },
+                    )
+                    if (mixItEnabled && !isMixItMode && !inSelectMode && songs.size >= 2) {
+                        MixItActiveBanner(
+                            customCount = activeCustomCount,
+                            fallbackLabel = fallbackLabel,
+                            onOpenMixIt = { enterMixItMode() },
                         )
                     }
                 }

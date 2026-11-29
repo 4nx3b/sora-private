@@ -481,7 +481,6 @@ val LibreFmSessionKey = stringPreferencesKey("librefmSession")
 val LibreFmUsernameKey = stringPreferencesKey("librefmUsername")
 val EnableLibreFmScrobblingKey = booleanPreferencesKey("librefmScrobblingEnable")
 
-val ListenBrainzTokenKey = stringPreferencesKey("listenbrainzToken")
 val ListenBrainzUsernameKey = stringPreferencesKey("listenbrainzUsername")
 val EnableListenBrainzScrobblingKey = booleanPreferencesKey("listenbrainzScrobblingEnable")
 
@@ -607,6 +606,8 @@ val VideoModeReturnStyleKey = stringPreferencesKey("videoModeReturnStyle")
 
 // the full video mode shows the whole picture with room round it, instead of zooming it to fill the screen
 val VideoModeWholeVideoKey = booleanPreferencesKey("videoModeWholeVideo")
+
+val LocalSongAutoMetadataKey = booleanPreferencesKey("local_song_auto_metadata")
 
 enum class LibraryViewType {
     LIST,
@@ -1608,5 +1609,4 @@ val SettingsShowBarsKey = booleanPreferencesKey("settingsShowBars")
 
 val AppFontModeKey = stringPreferencesKey("appFontMode")
 val CustomFontIdKey = stringPreferencesKey("customFontId")
-val CustomFontNameKey = stringPreferencesKey("customFontName")
 val FontCustomizerConfigKey = stringPreferencesKey("fontCustomizerConfig")
