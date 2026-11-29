@@ -66,12 +66,6 @@ private object CanvasVideoCache {
     // limit lands from the next start, the same way the song cache's does
     private const val DefaultLimitMb = 300
 
-    // empties it when keep animated covers is turned off; a canvas reading a file right now still has it open
-    fun clear(context: Context) {
-        val all = get(context)
-        all.keys.toList().forEach { key -> runCatching { all.removeResource(key) } }
-    }
-
     fun get(context: Context): SimpleCache =
         cache ?: synchronized(this) {
             val limitMb = runCatching {

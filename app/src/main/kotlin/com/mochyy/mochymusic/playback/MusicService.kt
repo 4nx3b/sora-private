@@ -3005,11 +3005,15 @@ class MusicService :
             relatedSongs(currentMediaId, hideExplicit, hideVideoSongs)
         }
 
-        var radioItems = runCatching {
-            withContext(Dispatchers.IO) { radioQueue.getInitialStatus().items }
-        }.onFailure {
-            Timber.tag(TAG).w(it, "The radio for $currentMediaId didn't load, trying its related songs")
-        }.getOrDefault(emptyList()).cleanRadio()
+        // the fork's muzo-first radio above seeds the items; the upstream cleanup below takes
+        // the self-seed, explicit and video songs out of whatever queue answered
+        fun List<MediaItem>.cleanRadio(): List<MediaItem> {
+            val noSelf = filter { it.mediaId != currentMediaId && it.mediaId !in NotRecommended }
+            val noExplicit = noSelf.filterExplicit(hideExplicit)
+            val noVideo = noExplicit.filterVideoSongs(hideVideoSongs)
+            return noVideo.ifEmpty { noExplicit }.distinctBy { it.mediaId }
+        }
+        var radioItems = loaded.cleanRadio()
 
         // RDAMVM can succeed with just the seed song itself (no exception thrown); fall through to
         // Related songs and then artist songs whenever no similar tracks came back.
