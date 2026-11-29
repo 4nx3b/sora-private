@@ -407,6 +407,18 @@ fun PlayerActionMenu(
                 Spacer(modifier = Modifier.height(8.dp))
                 KeepScreenOnRow()
                 Spacer(modifier = Modifier.height(8.dp))
+                val (currentStyleName) = com.mochyy.mochymusic.utils.rememberPreference(com.mochyy.mochymusic.constants.PlayerStyleKey, "")
+                if (com.mochyy.mochymusic.constants.PlayerStyle.entries.firstOrNull { it.name == currentStyleName }?.let { it in com.mochyy.mochymusic.ui.player.styles.EditableStyles } == true) {
+                    MenuRow(
+                        icon = R.drawable.tune,
+                        title = stringResource(R.string.player_edit_layout),
+                        onClick = {
+                            onDismiss()
+                            com.mochyy.mochymusic.ui.player.styles.StyleEditor.open = true
+                        },
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
                 MenuRow(
                     icon = R.drawable.bedtime,
                     title = stringResource(R.string.menu_always_on_display),
@@ -581,12 +593,14 @@ internal fun MenuRow(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val contentAlpha = if (enabled) 1f else 0.35f
+    val rowBg = resolvedSheetRowSurface()
+    val rowCorner = resolvedSheetRowCorner()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(MenuRowSurface)
+            .clip(RoundedCornerShape(rowCorner))
+            .background(rowBg)
             .clickable(
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },

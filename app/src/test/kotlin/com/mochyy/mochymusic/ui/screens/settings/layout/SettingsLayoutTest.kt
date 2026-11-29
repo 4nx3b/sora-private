@@ -19,6 +19,7 @@ class SettingsLayoutTest {
         assertEquals(listOf("equalizer", "player", "playback", "appearance"), ids(l.move(0, 2)))
         assertEquals(listOf("equalizer", "player", "appearance", "playback"), ids(l.move(0, 99)))
         assertEquals(l, l.move(9, 0))
+        assertEquals(listOf("appearance", "playback", "equalizer", "player"), ids(l.move(3, 0)))
     }
 
     @Test

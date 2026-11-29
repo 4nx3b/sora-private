@@ -106,6 +106,9 @@ fun SubSettingsScaffold(
 ) {
     val scrollState = rememberScrollState()
     val glassState = remember { GlassState() }
+    val pageSwitching = com.mochyy.mochymusic.ui.motion.LocalPageTransitionRunning.current
+    // the haze is off at the top and comes in over the first 48 dp of scroll
+    val hazeRangePx = with(androidx.compose.ui.platform.LocalDensity.current) { 48.dp.toPx() }
 
     val headerFoundationColor = Color.Black
 
@@ -146,7 +149,7 @@ fun SubSettingsScaffold(
             modifier = Modifier
                 .fillMaxSize()
 
-                .glassRoot(glassState, isActive = { !scrollState.isScrollInProgress })
+                .glassRoot(glassState, isActive = { !pageSwitching && scrollState.value > 0 && (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S || !scrollState.isScrollInProgress) })
                 .verticalScroll(scrollState)
                 .padding(horizontal = PagePadding)
         ) {
@@ -169,11 +172,11 @@ fun SubSettingsScaffold(
                 .fillMaxWidth()
                 .height(totalHeaderHeight)
                 .align(Alignment.TopCenter)
-                .graphicsLayer { alpha = collapseProgress }
+                .graphicsLayer { alpha = (scrollState.value / hazeRangePx).coerceIn(0f, 1f) }
         ) {
             ProgressiveGlassBackground(
                 state = glassState,
-                maxBlurRadius = { 40f * collapseProgress },
+                maxBlurRadius = { 40f * (scrollState.value / hazeRangePx).coerceIn(0f, 1f) },
                 foundationColor = headerFoundationColor.copy(alpha = 0.55f),
                 direction = BlurDirection.BottomToTop,
                 steps = 2,

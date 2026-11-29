@@ -22,6 +22,10 @@
 
 package com.mochyy.mochymusic.ported.together.ui
 
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.WindowInsets
+import com.mochyy.mochymusic.ui.component.hazeSource
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -391,10 +395,14 @@ fun ListenTogetherScreen(
 
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
 
+    val roomList = rememberLazyListState()
+    val haze = com.mochyy.mochymusic.ui.component.rememberListScrollHaze(roomList)
+    Box(modifier.fillMaxSize()) {
     LazyColumn(
-        state = rememberLazyListState(),
-        modifier = modifier
+        state = roomList,
+        modifier = Modifier
             .fillMaxSize()
+            .hazeSource(haze)
             .background(MuzoColors.Surface)
             .imePadding(),
         contentPadding = contentPadding,
@@ -585,6 +593,11 @@ fun ListenTogetherScreen(
                 }
             }
         }
+    }
+    com.mochyy.mochymusic.ui.component.ScrollHazeBar(
+        haze,
+        Modifier.align(Alignment.TopCenter).fillMaxWidth().height(WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 24.dp),
+    )
     }
 }
 

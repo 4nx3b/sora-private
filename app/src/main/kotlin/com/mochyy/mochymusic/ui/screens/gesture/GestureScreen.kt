@@ -94,6 +94,7 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.draw.drawWithContent
@@ -116,13 +117,10 @@ private val CardPadding = 20.dp
 private val PageMaxWidth = 680.dp
 private val LandscapePageMaxWidth = 1080.dp
 
-private val PageTitleStyle = TextStyle(
-    fontFamily = InterFontFamily,
-    fontWeight = FontWeight.Bold,
-    fontSize = 34.sp,
-    lineHeight = 38.sp,
-    letterSpacing = (-0.04).em,
+private val PageTitleStyleCache = com.mochyy.mochymusic.ui.theme.headingTextStyle(
+    TextStyle(fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 38.sp, letterSpacing = (-0.04).em),
 )
+private val PageTitleStyle: TextStyle get() = PageTitleStyleCache.current()
 
 @Composable
 fun GestureScreen(navController: NavController) = CustomisationScreen(navController)
@@ -130,6 +128,7 @@ fun GestureScreen(navController: NavController) = CustomisationScreen(navControl
 // the customize page's parts in order, with what a search or a settings result can find each one by
 private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List<String>, val words: String) {
     ICONS(R.string.customise_icons, listOf("Icons", "App icon"), "icon icons app launcher home screen mochy outline anime material you white black dark transparent"),
+    FONT(R.string.customise_font, listOf(FontHighlightKey), "font typeface ttf otf import system heading subheading global bold italic light customizer 폰트 글꼴"),
     ROUNDING(R.string.customise_cover_rounding, listOf("Cover rounding"), "cover rounding corner radius square rounded art"),
     FONT(R.string.font, listOf("Font", "SF Pro fonts"), "font typeface type text sf pro inter system custom ttf otf apple catalog"),
     PLAYLIST(R.string.customise_playlist_styles, listOf("Playlist styles"), "playlist styles flow classic minimal header"),
@@ -138,7 +137,7 @@ private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List
     BLUR(R.string.appearance_blur, listOf("Blur", "Progressive blur", "Blur quality", "Blur strength"), "blur glass frosted progressive flat quality low high strength px"),
     NAVIGATION_BAR(R.string.navigation_bar_settings_title, listOf("Navigation bar"), "navigation bar nav tabs labels glow width height opacity transparency corner radius spacing dimensions"),
     AOD(R.string.aod_title, listOf("AOD custom"), "aod always on display screen saver dream bedside clock battery dim brightness pixel shift"),
-    LIQUID_GLASS(R.string.customise_liquid_glass, listOf("Liquid glass", "Acrylic blur"), "liquid glass acrylic refraction lens blur frosted nav bar miniplayer slider toggle switch"),
+    LIQUID_GLASS(R.string.customise_liquid_glass, listOf("Blur", "Acrylic blur", "Frosted blur"), "blur acrylic frosted glass grain tint saturation nav bar miniplayer slider toggle switch liquid glass"),
     ELEMENT_BLUR(R.string.customise_element_blur, listOf("Element blur"), "element blur lyrics lines cover zoom titles menus page swipes"),
     ANIMATION(R.string.appearance_animation, listOf("Animation", "Animation speed"), "animation speed motion transitions off faster slower"),
     LYRICS(R.string.appearance_lyrics_animation, listOf("Lyrics animation"), "lyrics animation style 1 2 boring plain shader glow wave"),
@@ -162,7 +161,8 @@ private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CustomisationScreen(navController: NavController) {
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
+    val fontSectionState = rememberFontSectionState()
     val statusTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
     val bottomInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
     val direction = LocalLayoutDirection.current
@@ -245,10 +245,7 @@ fun CustomisationScreen(navController: NavController) {
                             left.forEachIndexed { index, section ->
                                 if (index > 0) SectionRule()
                                 Box(Modifier.highlightTarget(section.keys)) {
-                                    CustomiseSectionContent(section, bleedPager = false, onOpenLiquidGlass = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.LiquidGlassSettingsRoute) },
-                                onOpenNavigationBar = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.NavigationBarSettingsRoute) },
-                                onOpenAod = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.AodSettingsRoute) },
-                                onOpenFont = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.FontSettingsRoute) },)
+                                    CustomiseSectionContent(section, fontSectionState, bleedPager = false)
                                 }
                             }
                         }
@@ -256,10 +253,7 @@ fun CustomisationScreen(navController: NavController) {
                             right.forEachIndexed { index, section ->
                                 if (index > 0) SectionRule()
                                 Box(Modifier.highlightTarget(section.keys)) {
-                                    CustomiseSectionContent(section, bleedPager = false, onOpenLiquidGlass = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.LiquidGlassSettingsRoute) },
-                                onOpenNavigationBar = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.NavigationBarSettingsRoute) },
-                                onOpenAod = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.AodSettingsRoute) },
-                                onOpenFont = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.FontSettingsRoute) },)
+                                    CustomiseSectionContent(section, fontSectionState, bleedPager = false)
                                 }
                             }
                         }
@@ -268,14 +262,7 @@ fun CustomisationScreen(navController: NavController) {
                     shown.forEachIndexed { index, section ->
                         if (index > 0) SectionRule()
                         Box(Modifier.highlightTarget(section.keys)) {
-                            CustomiseSectionContent(
-                                section,
-                                bleedPager = !landscape,
-                                onOpenLiquidGlass = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.LiquidGlassSettingsRoute) },
-                                onOpenNavigationBar = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.NavigationBarSettingsRoute) },
-                                onOpenAod = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.AodSettingsRoute) },
-                                onOpenFont = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.FontSettingsRoute) },
-                            )
+                            CustomiseSectionContent(section, fontSectionState, bleedPager = !landscape)
                         }
                     }
                 }
@@ -285,17 +272,11 @@ fun CustomisationScreen(navController: NavController) {
 }
 
 @Composable
-private fun CustomiseSectionContent(
-    section: CustomiseSection,
-    bleedPager: Boolean = true,
-    onOpenLiquidGlass: () -> Unit = {},
-    onOpenNavigationBar: () -> Unit = {},
-    onOpenAod: () -> Unit = {},
-    onOpenFont: () -> Unit = {},
-) {
+private fun CustomiseSectionContent(section: CustomiseSection, fontSectionState: FontSectionState, bleedPager: Boolean = true) {
     val pagerBleed = if (bleedPager) Modifier.bleedHorizontally(CustomisePageMargin) else Modifier
     when (section) {
         CustomiseSection.ICONS -> IconsSection()
+        CustomiseSection.FONT -> FontSection(fontSectionState)
         CustomiseSection.ROUNDING -> {
             val (coverRadiusPx, onCoverRadiusChange) = rememberPreference(ThumbnailCornerRadiusKey, defaultValue = DefaultCoverRadius)
             CoverRoundingSection(
@@ -335,7 +316,7 @@ private fun CustomiseSectionContent(
         CustomiseSection.NAVIGATION_BAR -> NavigationBarSection(onOpen = onOpenNavigationBar)
         CustomiseSection.FONT -> FontSection(onOpen = onOpenFont)
         CustomiseSection.AOD -> AodSection(onOpen = onOpenAod)
-        CustomiseSection.LIQUID_GLASS -> LiquidGlassSection(onOpen = onOpenLiquidGlass)
+        CustomiseSection.LIQUID_GLASS -> GlassSection(onOpen = onOpenGlass)
         CustomiseSection.ELEMENT_BLUR -> ElementBlurSection()
         CustomiseSection.ANIMATION -> AnimationSection()
         CustomiseSection.LYRICS -> LyricsStyleSection(modifier = pagerBleed)
