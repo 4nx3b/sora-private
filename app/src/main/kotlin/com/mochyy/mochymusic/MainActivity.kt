@@ -1297,7 +1297,6 @@ class MainActivity : ComponentActivity() {
                                         startDestination = when (tabOpenedFromShortcut ?: defaultOpenTab) {
                                             NavigationTab.HOME -> Screens.Home
                                             NavigationTab.SEARCH -> Screens.Search
-                                            else -> Screens.Home
                                         }.route,
 
                                         // each page slides by the tab it belongs to, not by its own route: an

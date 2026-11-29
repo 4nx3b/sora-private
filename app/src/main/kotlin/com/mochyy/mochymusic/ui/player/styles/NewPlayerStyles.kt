@@ -287,7 +287,6 @@ private fun ColumnScope.ModuleDetails(
                 PlayerModule.CONTROLS -> transport()
                 PlayerModule.LYRICS -> LyricLine(tones, position, preview, center = here)
                 PlayerModule.QUEUE -> QueuePeek(tones, center = here)
-                else -> Unit
             }
         }
     }
