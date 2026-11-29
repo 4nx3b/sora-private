@@ -244,7 +244,11 @@ fun CustomisationScreen(navController: NavController) {
                             left.forEachIndexed { index, section ->
                                 if (index > 0) SectionRule()
                                 Box(Modifier.highlightTarget(section.keys)) {
-                                    CustomiseSectionContent(section, fontSectionState, bleedPager = false, $CB
+                                    CustomiseSectionContent(section, fontSectionState, bleedPager = false
+                                    onOpenGlass = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.GlassSettingsRoute) },
+                                    onOpenNavigationBar = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.NavigationBarSettingsRoute) },
+                                    onOpenAod = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.AodSettingsRoute) },
+                                    onOpenFont = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.FontSettingsRoute) })
                                 }
                             }
                         }
@@ -252,7 +256,11 @@ fun CustomisationScreen(navController: NavController) {
                             right.forEachIndexed { index, section ->
                                 if (index > 0) SectionRule()
                                 Box(Modifier.highlightTarget(section.keys)) {
-                                    CustomiseSectionContent(section, fontSectionState, bleedPager = false, $CB
+                                    CustomiseSectionContent(section, fontSectionState, bleedPager = false
+                                    onOpenGlass = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.GlassSettingsRoute) },
+                                    onOpenNavigationBar = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.NavigationBarSettingsRoute) },
+                                    onOpenAod = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.AodSettingsRoute) },
+                                    onOpenFont = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.FontSettingsRoute) })
                                 }
                             }
                         }
@@ -261,7 +269,11 @@ fun CustomisationScreen(navController: NavController) {
                     shown.forEachIndexed { index, section ->
                         if (index > 0) SectionRule()
                         Box(Modifier.highlightTarget(section.keys)) {
-                            CustomiseSectionContent(section, fontSectionState, bleedPager = !landscape, $CB
+                            CustomiseSectionContent(section, fontSectionState, bleedPager = !landscape
+                                    onOpenGlass = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.GlassSettingsRoute) },
+                                    onOpenNavigationBar = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.NavigationBarSettingsRoute) },
+                                    onOpenAod = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.AodSettingsRoute) },
+                                    onOpenFont = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.FontSettingsRoute) })
                         }
                     }
                 }
