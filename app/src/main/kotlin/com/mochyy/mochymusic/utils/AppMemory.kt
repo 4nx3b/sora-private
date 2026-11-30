@@ -26,9 +26,13 @@ object AppMemory {
     @Suppress("DEPRECATION")
     fun onTrimMemory(context: Context, level: Int, scope: CoroutineScope) {
         val imageCache = SingletonImageLoader.get(context).memoryCache
+        applyTrim(
+            trimActionFor(level),
+            trimToHalf = { imageCache?.let { it.trimToSize(it.size / 2) } },
+            clear = { imageCache?.clear() },
+        )
         when {
             level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN -> {
-                imageCache?.clear()
                 BlurEffectCache.clear()
                 YouTubeVideoSessions.releaseIdle()
                 LyricsUtils.releaseKuromoji()
@@ -50,7 +54,6 @@ object AppMemory {
                 }
             }
             level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW -> {
-                imageCache?.trimToSize(imageCache.size / 2)
                 LyricsUtils.releaseKuromoji()
                 scope.launch(Dispatchers.IO) {
                     runCatching { SQLiteDatabase.releaseMemory() }

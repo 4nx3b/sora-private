@@ -179,6 +179,11 @@ private fun libraryReturnFrom(route: String?): androidx.compose.animation.EnterT
         fadeIn(tween(150))
     }
 
+private val TabRoutes: Set<String> by lazy { Screens.MainScreens.map { it.route }.toSet() + "library" }
+
+private fun androidx.compose.animation.AnimatedContentTransitionScope<androidx.navigation.NavBackStackEntry>.tabSwitch(): Boolean =
+    com.mochyy.mochymusic.ui.motion.isTabSwitch(initialState.destination.route, targetState.destination.route, TabRoutes)
+
 private typealias NavEnter =
     androidx.compose.animation.AnimatedContentTransitionScope<androidx.navigation.NavBackStackEntry>.() -> androidx.compose.animation.EnterTransition?
 private typealias NavExit =
@@ -203,8 +208,8 @@ private fun NavGraphBuilder.composable(
     navigationComposable(
         route = route,
         arguments = arguments,
-        enterTransition = { motionEnter { enterTransition?.invoke(this) ?: if (settings) mornyeEnter() else null } },
-        exitTransition = { motionExit { exitTransition?.invoke(this) ?: if (settings && com.mochyy.mochymusic.ui.motion.isSettingsRoute(targetState.destination.route)) mornyeExit() else null } },
+        enterTransition = { motionEnter { if (tabSwitch()) androidx.compose.animation.fadeIn(com.mochyy.mochymusic.ui.motion.SoraMotion.crossfade()) else enterTransition?.invoke(this) ?: if (settings) mornyeEnter() else null } },
+        exitTransition = { motionExit { if (tabSwitch()) androidx.compose.animation.fadeOut(com.mochyy.mochymusic.ui.motion.SoraMotion.crossfade()) else exitTransition?.invoke(this) ?: if (settings && com.mochyy.mochymusic.ui.motion.isSettingsRoute(targetState.destination.route)) mornyeExit() else null } },
         popEnterTransition = { motionEnter { popEnterTransition?.invoke(this) ?: if (settings && com.mochyy.mochymusic.ui.motion.isSettingsRoute(initialState.destination.route)) mornyePopEnter() else null } },
         popExitTransition = { motionExit { popExitTransition?.invoke(this) ?: if (settings) mornyePopExit() else null } },
         content = { entry ->

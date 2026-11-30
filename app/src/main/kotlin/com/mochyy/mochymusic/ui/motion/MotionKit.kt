@@ -304,4 +304,19 @@ object SoraMotion {
 
     fun <T> fade(): androidx.compose.animation.core.FiniteAnimationSpec<T> =
         if (motionOn()) spring(dampingRatio = 1f, stiffness = 400f) else androidx.compose.animation.core.snap()
+
+    fun <T> press(): androidx.compose.animation.core.FiniteAnimationSpec<T> =
+        if (motionOn()) androidx.compose.animation.core.tween(durationMillis = 90) else androidx.compose.animation.core.snap()
+
+    fun <T> release(): androidx.compose.animation.core.FiniteAnimationSpec<T> =
+        if (motionOn()) spring(dampingRatio = 0.8f, stiffness = 400f) else androidx.compose.animation.core.snap()
+
+    fun <T> indicator(): androidx.compose.animation.core.FiniteAnimationSpec<T> =
+        if (motionOn()) spring(dampingRatio = 0.85f, stiffness = 500f) else androidx.compose.animation.core.snap()
+
+    fun <T> expand(): androidx.compose.animation.core.FiniteAnimationSpec<T> =
+        if (motionOn()) spring(dampingRatio = 1f, stiffness = 380f) else androidx.compose.animation.core.snap()
+
+    fun <T> crossfade(): androidx.compose.animation.core.FiniteAnimationSpec<T> =
+        if (motionOn()) androidx.compose.animation.core.tween(durationMillis = 150) else androidx.compose.animation.core.snap()
 }

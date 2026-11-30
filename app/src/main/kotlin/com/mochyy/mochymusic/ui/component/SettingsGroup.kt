@@ -15,6 +15,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import com.mochyy.mochymusic.ui.motion.pressScale
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.motion.columnFold
 import androidx.compose.ui.draw.drawBehind
@@ -100,8 +101,8 @@ private fun ClassicItems(items: List<SettingsItem>) {
         items.forEach { item ->
             AnimatedVisibility(
                 visible = item.isVisible,
-                enter = expandVertically(animationSpec = tween(300)) + fadeIn(animationSpec = tween(300)),
-                exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
+                enter = expandVertically(animationSpec = com.mochyy.mochymusic.ui.motion.SoraMotion.expand()) + fadeIn(animationSpec = com.mochyy.mochymusic.ui.motion.SoraMotion.crossfade()),
+                exit = shrinkVertically(animationSpec = com.mochyy.mochymusic.ui.motion.SoraMotion.expand()) + fadeOut(animationSpec = com.mochyy.mochymusic.ui.motion.SoraMotion.crossfade())
             ) {
 
                 val shape = RoundedCornerShape(20.dp)
@@ -156,8 +157,8 @@ private fun GroupedItems(items: List<SettingsItem>) {
             clusters.forEach { cluster ->
                 AnimatedVisibility(
                     visible = cluster.parent.isVisible,
-                    enter = expandVertically(animationSpec = tween(300)) + fadeIn(animationSpec = tween(300)),
-                    exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
+                    enter = expandVertically(animationSpec = com.mochyy.mochymusic.ui.motion.SoraMotion.expand()) + fadeIn(animationSpec = com.mochyy.mochymusic.ui.motion.SoraMotion.crossfade()),
+                    exit = shrinkVertically(animationSpec = com.mochyy.mochymusic.ui.motion.SoraMotion.expand()) + fadeOut(animationSpec = com.mochyy.mochymusic.ui.motion.SoraMotion.crossfade())
                 ) {
                     ClusterRows(cluster)
                 }
@@ -196,8 +197,8 @@ private fun ClusterRows(cluster: ItemCluster) {
             cluster.subs.forEach { sub ->
                 AnimatedVisibility(
                     visible = sub.isVisible,
-                    enter = expandVertically(animationSpec = tween(300)) + fadeIn(animationSpec = tween(300)),
-                    exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
+                    enter = expandVertically(animationSpec = com.mochyy.mochymusic.ui.motion.SoraMotion.expand()) + fadeIn(animationSpec = com.mochyy.mochymusic.ui.motion.SoraMotion.crossfade()),
+                    exit = shrinkVertically(animationSpec = com.mochyy.mochymusic.ui.motion.SoraMotion.expand()) + fadeOut(animationSpec = com.mochyy.mochymusic.ui.motion.SoraMotion.crossfade())
                 ) {
                     SettingsItemRow(item = sub, style = SettingsGroupStyle.Grouped)
                 }
@@ -247,6 +248,7 @@ private fun SettingsItemRow(
     )
     val highlightColor = MaterialTheme.colorScheme.primary
 
+    val rowInteraction = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -257,7 +259,10 @@ private fun SettingsItemRow(
                     drawRect(color = highlightColor.copy(alpha = 0.22f * highlightAlpha))
                 }
             }
+            .pressScale(rowInteraction)
             .combinedClickable(
+                interactionSource = rowInteraction,
+                indication = androidx.compose.foundation.LocalIndication.current,
                 enabled = item.enabled && (item.onClick != null || item.descriptionText != null),
                 onClick = { item.onClick?.invoke() },
                 // holding a row shows its whole description, since the line under it is cut to one
