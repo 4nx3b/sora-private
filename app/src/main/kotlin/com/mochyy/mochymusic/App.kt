@@ -27,12 +27,14 @@ import com.mochyy.mochymusic.constants.*
 import com.mochyy.mochymusic.di.ApplicationScope
 import com.mochyy.mochymusic.i18n.AppLanguage
 import com.mochyy.mochymusic.extensions.toEnum
+import com.mochyy.mochymusic.ui.theme.AppFonts
 import com.mochyy.mochymusic.utils.CrashReporter
 import com.mochyy.mochymusic.utils.PreferencesCache
 import com.mochyy.mochymusic.utils.cipher.CipherDeobfuscator
 import com.mochyy.mochymusic.utils.dataStore
 import com.mochyy.mochymusic.utils.AppProxy
 import com.mochyy.mochymusic.utils.BotDetectionMitigator
+import com.mochyy.mochymusic.utils.isMainProcess
 import com.mochyy.mochymusic.utils.reportException
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
@@ -70,6 +72,12 @@ class App : Application(), SingletonImageLoader.Factory {
     @Inject
     lateinit var importService: dagger.Lazy<com.mochyy.mochymusic.importer.MusicImportService>
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        // a profile switch moves the data folders, so it happens before any content provider or preference opens a file
+        com.mochyy.mochymusic.profiles.ProfileSwap.applyPending(this)
+    }
+
     override fun onCreate() {
         // init random-key vault first so transfer restore and settings can use it right away
         com.mochyy.mochymusic.utils.SecretVault.init(this)
@@ -92,6 +100,8 @@ class App : Application(), SingletonImageLoader.Factory {
         Timber.plant(com.mochyy.mochymusic.utils.CrashLogTree())
 
         PreferencesCache.start(this, applicationScope)
+        com.mochyy.mochymusic.profiles.ProfileIdentity.start(this, applicationScope)
+        if (!isTelevision() && isMainProcess(this)) AppFonts.start(this, applicationScope)
         applicationScope.launch(Dispatchers.IO) { com.mochyy.mochymusic.utils.CrashReporter.exportPending(this@App) }
         applicationScope.launch(Dispatchers.IO) {
             var first = true
@@ -191,8 +201,9 @@ class App : Application(), SingletonImageLoader.Factory {
         }
 
         applicationScope.launch(Dispatchers.IO) {
-            // a paired device can reach this phone again as soon as mochy is up, after the intro has had the main thread
-            if (isTelevision() || !com.mochyy.mochymusic.link.phone.PhoneLinkHost.hasPairedDevices(this@App)) return@launch
+            // only boot the background link service at process start when the user opted in and a paired tv needs it;
+            // otherwise MainActivity.onStart brings the link up while on screen and tears it down when closed
+            if (isTelevision() || !com.mochyy.mochymusic.link.phone.PhoneLinkHost.shouldStartInBackground(this@App)) return@launch
             com.mochyy.mochymusic.ui.launch.LaunchGate.awaitIntro()
             phoneLink.get().refresh()
             com.mochyy.mochymusic.link.phone.PhoneLinkService.start(this@App)
@@ -467,13 +478,22 @@ class App : Application(), SingletonImageLoader.Factory {
             com.mochyy.mochymusic.importer.PendingYouTubeLikes.clear(context)
             com.mochyy.mochymusic.importer.PlaylistAddedHere.clearAll(context)
 
-            Timber.d("forgetAccount: Clearing WebView CookieManager")
+            Timber.d("forgetAccount: Clearing WebView CookieManager & WebStorage")
             withContext(Dispatchers.Main) {
                 android.webkit.CookieManager.getInstance().apply {
                     removeAllCookies { removed ->
                         Timber.d("forgetAccount: CookieManager.removeAllCookies callback: removed=$removed")
                     }
                     flush()
+                }
+                android.webkit.WebStorage.getInstance().apply {
+                    listOf(
+                        "https://music.youtube.com",
+                        "https://www.youtube.com",
+                        "https://youtube.com",
+                        "https://accounts.google.com",
+                        "https://google.com",
+                    ).forEach { origin -> runCatching { deleteOrigin(origin) } }
                 }
             }
             Timber.d("forgetAccount: Logout process complete")
