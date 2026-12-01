@@ -4,11 +4,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.runtime.remember
-import com.mochyy.mochymusic.ui.motion.pressScale
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -50,6 +46,8 @@ import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.R
 
 object MuzoColors {
+    val LogWarn = Color(0xFFFFD60A)
+    val LogError = Color(0xFFFF6961)
     val Surface = Color(0xFF1C1C1E)
     val Raised = Color(0xFF3A3A3C)
     val Field = Color(0xFF2C2C2E)
@@ -83,15 +81,13 @@ fun MuzoRoundIconButton(
     size: Dp = 48.dp,
     iconSize: Dp = 20.dp,
 ) {
-    val interaction = remember { MutableInteractionSource() }
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(size)
-            .pressScale(interaction)
             .clip(CircleShape)
             .background(MuzoColors.Raised)
-            .clickable(interactionSource = interaction, indication = LocalIndication.current, enabled = enabled, role = Role.Button, onClickLabel = contentDescription, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Button, onClickLabel = contentDescription, onClick = onClick)
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f },
     ) {
         Icon(painterResource(icon), contentDescription = contentDescription, tint = MuzoColors.Text, modifier = Modifier.size(iconSize))
@@ -107,15 +103,13 @@ fun MuzoPillButton(
     enabled: Boolean = true,
     horizontalPadding: Dp = 24.dp,
 ) {
-    val interaction = remember { MutableInteractionSource() }
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .heightIn(min = 48.dp)
-            .pressScale(interaction)
             .clip(RoundedCornerShape(percent = 50))
             .background(if (primary) MuzoColors.Text else MuzoColors.Raised)
-            .clickable(interactionSource = interaction, indication = LocalIndication.current, enabled = enabled, role = Role.Button, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
             .padding(horizontal = horizontalPadding, vertical = 10.dp),
     ) {
@@ -140,7 +134,7 @@ fun MuzoSegmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit,
             .padding(3.dp),
     ) {
         val segment = maxWidth / options.size
-        val offset by animateDpAsState(segment * selected, com.mochyy.mochymusic.ui.motion.SoraMotion.indicator(), label = "segment")
+        val offset by animateDpAsState(segment * selected, tween(220, easing = FastOutSlowInEasing), label = "segment")
         Box(
             Modifier
                 .offset(x = offset)

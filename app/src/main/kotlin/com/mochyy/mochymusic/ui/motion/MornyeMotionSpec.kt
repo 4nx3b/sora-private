@@ -62,7 +62,7 @@ val SettingsRoutes: Set<String> = setOf(
     "playback_settings", "general_settings", "customisation_settings", "gesture_settings", "storage_settings",
     "now_playing_settings", "internet_settings", "proxy_settings", "cipher_settings", "crossmix_settings",
     "experimental_settings", "listen_together_settings", "aod_settings",
-    "font_settings", "navigation_bar_settings", "app_behaviour_settings",
+    "font_settings", "navigation_bar_settings", "app_behaviour_settings", "debug_logs",
     "audio_lab", "audio_fx", "audio_quality", "audio_stage", "audio_pass", "equalizer",
     "playback_diagnostics", "stats", "import_sync", "import_providers", "import_progress", "import_tunemymusic",
     "youtube_sync", "youtube_login", "modules", "telegram_settings", "module_browser", "module_store", "module", "module_page", "developer_playground",

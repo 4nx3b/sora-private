@@ -1504,7 +1504,7 @@ private fun JoinCreateRoomSection(
                         },
                     )
 
-                    AnimatedVisibility(visible = roomCodeInput.isNotBlank(), enter = com.mochyy.mochymusic.ui.motion.soraExpandEnter(), exit = com.mochyy.mochymusic.ui.motion.soraExpandExit()) {
+                    AnimatedVisibility(visible = roomCodeInput.isNotBlank()) {
                         androidx.compose.material3.FilledIconButton(
                             onClick = {
                                 onRoomCodeChange("")
@@ -1525,8 +1525,8 @@ private fun JoinCreateRoomSection(
             // Waiting for approval indicator (only when not in room)
             AnimatedVisibility(
                 visible = isJoiningRoom && !isInRoom,
-                enter = com.mochyy.mochymusic.ui.motion.soraExpandEnter(),
-                exit = com.mochyy.mochymusic.ui.motion.soraExpandExit(),
+                enter = fadeIn() + slideInVertically(),
+                exit = fadeOut() + slideOutVertically(),
             ) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
@@ -1559,8 +1559,8 @@ private fun JoinCreateRoomSection(
 
             AnimatedVisibility(
                 visible = joinErrorMessage != null && !isInRoom,
-                enter = com.mochyy.mochymusic.ui.motion.soraExpandEnter(),
-                exit = com.mochyy.mochymusic.ui.motion.soraExpandExit(),
+                enter = fadeIn() + slideInVertically(),
+                exit = fadeOut() + slideOutVertically(),
             ) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
@@ -1600,7 +1600,7 @@ private fun JoinCreateRoomSection(
                 val hasRoomCode = roomCodeInput.length == 8
 
                 // Morphing Create/Join Button
-                AnimatedVisibility(visible = hasUsername, enter = com.mochyy.mochymusic.ui.motion.soraExpandEnter(), exit = com.mochyy.mochymusic.ui.motion.soraExpandExit()) {
+                AnimatedVisibility(visible = hasUsername) {
                     TogetherPill(
                         text = stringResource(if (hasRoomCode) R.string.join_room else R.string.create_room),
                         primary = true,

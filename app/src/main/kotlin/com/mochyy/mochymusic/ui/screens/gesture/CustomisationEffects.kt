@@ -81,12 +81,10 @@ private const val DefaultBlurStrength = 25f
 private val BlurPreviewWidth = 104.dp
 
 private val PillShape = RoundedCornerShape(14.dp)
-private val PillTextStyle = TextStyle(
-    fontFamily = InterFontFamily,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 11.sp,
-    letterSpacing = (-0.02).em,
+private val PillTextStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
+    TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = (-0.02).em),
 )
+private val PillTextStyle: TextStyle get() = PillTextStyleCache.current()
 
 // glass blur: on or off, progressive or flat bars, low or high quality, and how strong, with the app's own glass as the preview
 @Composable
@@ -415,8 +413,8 @@ internal fun GlassSection(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val (acrylic) = rememberPreference(com.mochyy.mochymusic.constants.AcrylicBlurKey, defaultValue = false)
     EffectCard(
         title = stringResource(R.string.customise_liquid_glass),
-        checked = enabled,
-        onCheckedChange = { com.mochyy.mochymusic.ui.component.liquid.setGlassMaterial(context, liquid = it) },
+        checked = null,
+        onCheckedChange = null,
         value = if (acrylic) stringResource(R.string.customise_acrylic_on) else null,
         onClick = onOpen,
         preview = { GlassPreview() },

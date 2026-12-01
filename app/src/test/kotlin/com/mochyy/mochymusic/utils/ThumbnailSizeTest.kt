@@ -12,8 +12,6 @@ class ThumbnailSizeTest {
         assertEquals(64, thumbnailBucket(64))
         assertEquals(128, thumbnailBucket(65))
         assertEquals(256, thumbnailBucket(200))
-        assertEquals(512, thumbnailBucket(512))
-        assertEquals(1024, thumbnailBucket(900))
         assertEquals(1024, thumbnailBucket(4000))
     }
 

@@ -14,7 +14,7 @@ fun Modifier.pressScale(interactionSource: InteractionSource): Modifier = compos
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed) PressedScale else 1f,
-        animationSpec = if (pressed) SoraMotion.press() else SoraMotion.release(),
+        animationSpec = SoraMotion.move(),
         label = "press",
     )
     graphicsLayer {

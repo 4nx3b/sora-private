@@ -179,11 +179,6 @@ private fun libraryReturnFrom(route: String?): androidx.compose.animation.EnterT
         fadeIn(tween(150))
     }
 
-private val TabRoutes: Set<String> by lazy { Screens.MainScreens.map { it.route }.toSet() + "library" }
-
-private fun androidx.compose.animation.AnimatedContentTransitionScope<androidx.navigation.NavBackStackEntry>.tabSwitch(): Boolean =
-    com.mochyy.mochymusic.ui.motion.isTabSwitch(initialState.destination.route, targetState.destination.route, TabRoutes)
-
 private typealias NavEnter =
     androidx.compose.animation.AnimatedContentTransitionScope<androidx.navigation.NavBackStackEntry>.() -> androidx.compose.animation.EnterTransition?
 private typealias NavExit =
@@ -208,8 +203,8 @@ private fun NavGraphBuilder.composable(
     navigationComposable(
         route = route,
         arguments = arguments,
-        enterTransition = { motionEnter { if (tabSwitch()) androidx.compose.animation.fadeIn(com.mochyy.mochymusic.ui.motion.SoraMotion.crossfade()) else enterTransition?.invoke(this) ?: if (settings) mornyeEnter() else null } },
-        exitTransition = { motionExit { if (tabSwitch()) androidx.compose.animation.fadeOut(com.mochyy.mochymusic.ui.motion.SoraMotion.crossfade()) else exitTransition?.invoke(this) ?: if (settings && com.mochyy.mochymusic.ui.motion.isSettingsRoute(targetState.destination.route)) mornyeExit() else null } },
+        enterTransition = { motionEnter { enterTransition?.invoke(this) ?: if (settings) mornyeEnter() else null } },
+        exitTransition = { motionExit { exitTransition?.invoke(this) ?: if (settings && com.mochyy.mochymusic.ui.motion.isSettingsRoute(targetState.destination.route)) mornyeExit() else null } },
         popEnterTransition = { motionEnter { popEnterTransition?.invoke(this) ?: if (settings && com.mochyy.mochymusic.ui.motion.isSettingsRoute(initialState.destination.route)) mornyePopEnter() else null } },
         popExitTransition = { motionExit { popExitTransition?.invoke(this) ?: if (settings) mornyePopExit() else null } },
         content = { entry ->
@@ -435,6 +430,10 @@ fun NavGraphBuilder.navigationBuilder(
         }
     }
 
+    composable(com.mochyy.mochymusic.ui.screens.settings.DebugLogsRoute) {
+        com.mochyy.mochymusic.ui.screens.settings.DebugLogsScreen(navController = navController)
+    }
+
     // app behaviour kept general's route, so old links and search results still land on it
     composable("general_settings") {
         com.mochyy.mochymusic.ui.screens.settings.AppBehaviourSettingsScreen(navController = navController)
@@ -626,9 +625,6 @@ fun NavGraphBuilder.navigationBuilder(
         com.mochyy.mochymusic.ui.screens.settings.importsync.AccountImportScreen(navController = navController)
     }
 
-    composable(com.mochyy.mochymusic.ui.screens.settings.importsync.YouTubeLoginRoute) {
-        com.mochyy.mochymusic.ui.screens.settings.importsync.YouTubeLoginScreen(navController = navController)
-    }
 
     composable("equalizer") {
         com.mochyy.mochymusic.ui.screens.equalizer.EqualizerScreen(navController = navController)
@@ -667,6 +663,18 @@ fun NavGraphBuilder.navigationBuilder(
 
     composable("audio_stage") {
         com.mochyy.mochymusic.ui.screens.audiolab.stage.StageScreen(navController = navController)
+    }
+
+    composable("audio_mixer") {
+        com.mochyy.mochymusic.ui.screens.audiolab.mixer.MixerScreen(navController = navController)
+    }
+
+    composable("audio_mixer_bus/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) { entry ->
+        com.mochyy.mochymusic.ui.screens.audiolab.mixer.BusScreen(navController = navController, busId = entry.arguments?.getInt("id") ?: 0)
+    }
+
+    composable("audio_liveprog/{uid}", arguments = listOf(navArgument("uid") { type = NavType.LongType })) { entry ->
+        com.mochyy.mochymusic.ui.screens.audiolab.mixer.LiveprogEditorScreen(navController = navController, uid = entry.arguments?.getLong("uid") ?: 0L)
     }
 
     composable("audio_quality") {
@@ -889,10 +897,14 @@ fun NavGraphBuilder.navigationBuilder(
     }
 
     composable(
-        route = "local_playlist/{playlistId}",
+        route = "local_playlist/{playlistId}?mixIt={mixIt}",
         arguments = listOf(
             navArgument("playlistId") {
                 type = NavType.StringType
+            },
+            navArgument("mixIt") {
+                type = NavType.BoolType
+                defaultValue = false
             },
         ),
         enterTransition = { fadeIn(tween(300)) },
