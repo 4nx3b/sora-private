@@ -139,7 +139,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.librarySearchResults
         }
         return
     }
-    items(results, key = { it.id }) { item ->
+    items(results, key = { it.id }, contentType = { "library_result" }) { item ->
         val subtitle = when (item) {
             is SongItem -> item.artists.joinToString { it.name }
             is AlbumItem -> stringResource(R.string.lib_album)

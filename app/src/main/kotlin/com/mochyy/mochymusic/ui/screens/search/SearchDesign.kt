@@ -739,7 +739,7 @@ fun SearchCategoryRow(
         contentPadding = PaddingValues(horizontal = SearchHorizontalPadding),
         horizontalArrangement = Arrangement.spacedBy(Space.s),
     ) {
-        itemsIndexed(categories) { index, label ->
+        itemsIndexed(categories, key = { index, label -> "$index:$label" }, contentType = { _, _ -> "category" }) { index, label ->
             val selected = index == selectedIndex
             Box(
                 modifier = Modifier

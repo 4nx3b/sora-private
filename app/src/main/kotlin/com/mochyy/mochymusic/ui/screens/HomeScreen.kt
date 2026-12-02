@@ -1628,12 +1628,12 @@ fun HomeScreen(
                                         horizontalArrangement = Arrangement.spacedBy(HomeCardSpacing)
                                     ) {
                                         localPlaylists?.let { items ->
-                                            items(items = items, key = { it.id }) { item ->
+                                            items(items = items, key = { it.id }, contentType = { "home_shelf_item" }) { item ->
                                                 localItemCard(item)
                                             }
                                         }
                                         accountPlaylists?.let { items ->
-                                            items(items = items, key = { it.id }) { item ->
+                                            items(items = items, key = { it.id }, contentType = { "home_shelf_item" }) { item ->
                                                 ytItemCard(item)
                                             }
                                         }

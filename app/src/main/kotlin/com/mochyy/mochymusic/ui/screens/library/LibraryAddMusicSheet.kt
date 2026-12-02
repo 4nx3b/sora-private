@@ -269,7 +269,7 @@ private fun ColumnScope.SongPickerContent(
         verticalArrangement = Arrangement.spacedBy(6.dp),
         contentPadding = PaddingValues(bottom = 12.dp),
     ) {
-        items(shown, key = { it.key }) { song ->
+        items(shown, key = { it.key }, contentType = { "add_song" }) { song ->
             PickerRow(song = song, checked = song.key in selection.keys, onToggle = { selection.toggle(song.key) })
         }
     }

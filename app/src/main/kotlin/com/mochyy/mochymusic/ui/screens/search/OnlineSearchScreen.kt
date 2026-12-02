@@ -170,7 +170,7 @@ fun OnlineSearchScreen(
             }
         }
 
-        itemsIndexed(viewState.history, key = { _, it -> "history_${it.query}" }) { index, history ->
+        itemsIndexed(viewState.history, key = { _, it -> "history_${it.query}" }, contentType = { _, _ -> "history" }) { index, history ->
             SuggestionItem(
                 query = history.query,
                 online = false,
@@ -210,7 +210,7 @@ fun OnlineSearchScreen(
             }
         }
 
-        itemsIndexed(viewState.suggestions, key = { _, it -> "suggestion_$it" }) { index, query ->
+        itemsIndexed(viewState.suggestions, key = { _, it -> "suggestion_$it" }, contentType = { _, _ -> "suggestion" }) { index, query ->
             SuggestionItem(
                 query = query,
                 online = true,
@@ -248,7 +248,7 @@ fun OnlineSearchScreen(
             }
         }
 
-        itemsIndexed(viewState.items, key = { _, it -> "item_${it.id}" }) { index, item ->
+        itemsIndexed(viewState.items, key = { _, it -> "item_${it.id}" }, contentType = { _, _ -> "result" }) { index, item ->
             val active = when (item) {
                 is SongItem -> mediaMetadata?.id == item.id
                 is AlbumItem -> mediaMetadata?.album?.id == item.id

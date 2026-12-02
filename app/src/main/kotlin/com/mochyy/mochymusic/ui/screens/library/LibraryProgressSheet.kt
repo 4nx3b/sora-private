@@ -137,7 +137,7 @@ private fun ColumnScope.TransferSheetContent(kind: TransferKind, batch: Transfer
         verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(bottom = 12.dp),
     ) {
-        items(batch.items, key = { it.key }) { item -> TransferRow(item) }
+        items(batch.items, key = { it.key }, contentType = { "transfer" }) { item -> TransferRow(item) }
     }
 }
 

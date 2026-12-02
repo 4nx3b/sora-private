@@ -123,7 +123,7 @@ fun LibraryGridScreen(
             Spacer(modifier = Modifier.height(20.dp))
         }
 
-        items(rows.size, key = { rows[it].first().id }) { index ->
+        items(rows.size, key = { rows[it].first().id }, contentType = { "grid_row" }) { index ->
             val row = rows[index]
             androidx.compose.foundation.layout.Row(
                 modifier = Modifier

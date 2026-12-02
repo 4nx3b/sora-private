@@ -149,7 +149,7 @@ fun LocalSearchScreen(
 
         distinctResultMap.forEach { (filter, items) ->
             if (result.filter == LocalFilter.ALL) {
-                item(key = filter) {
+                item(key = filter, contentType = "filter") {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(Space.l),
                         verticalAlignment = Alignment.CenterVertically,
