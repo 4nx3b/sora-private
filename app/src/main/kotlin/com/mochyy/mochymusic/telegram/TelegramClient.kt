@@ -610,7 +610,7 @@ object TelegramClient {
         }.onFailure { Timber.tag(TAG).w(it, "Failed to join by Telegram invite link") }.getOrNull()
 
     suspend fun joinChat(chatId: Long): Boolean =
-        runCatching { TdEngine.send<TdApi.Ok>(TdApi.JoinChat(chatId)) }
+        runCatching { TdEngine.send<TdApi.ChatJoinResult>(TdApi.JoinChat(chatId)) }
             .onFailure { Timber.tag(TAG).w(it, "Failed to join Telegram chat") }
             .isSuccess
 

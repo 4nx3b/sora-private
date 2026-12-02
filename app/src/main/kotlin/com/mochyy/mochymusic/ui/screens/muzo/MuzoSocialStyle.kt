@@ -50,7 +50,7 @@ object MuzoColors {
     val LogError = Color(0xFFFF6961)
     val Surface = Color(0xFF1C1C1E)
     val Raised = Color(0xFF3A3A3C)
-    val Field = Color(0xFF2C2C2E)
+    val Field = Color(0xFF1F1F21)
     val Track = Color(0xFF48484A)
     val Scrim = Color(0x99000000)
     val Selected = Color(0xFF636366)
