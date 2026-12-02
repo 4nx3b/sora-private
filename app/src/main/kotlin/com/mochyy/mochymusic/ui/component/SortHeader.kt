@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -142,7 +143,7 @@ inline fun <reified T : Enum<T>> SortHeader(
                 }
             }
         },
-        modifier = modifier.padding(vertical = 8.dp)
+        modifier = modifier.padding(vertical = Space.s)
     )
 
     DropdownMenu(
@@ -155,7 +156,7 @@ inline fun <reified T : Enum<T>> SortHeader(
                 text = {
                     Text(
                         text = stringResource(sortTypeText(type)),
-                        fontSize = 16.sp,
+                        style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Normal,
                     )
                 },

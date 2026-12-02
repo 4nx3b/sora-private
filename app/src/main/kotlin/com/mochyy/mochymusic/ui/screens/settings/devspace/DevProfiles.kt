@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.devspace
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -131,7 +132,7 @@ internal fun DevProfilePage(
                 modifier = Modifier.padding(top = 10.dp).rise(0),
             )
             Column(Modifier.rise(1)) {
-                Rule(Modifier.padding(top = 16.dp))
+                Rule(Modifier.padding(top = Space.l))
                 Text(
                     person.bio,
                     style = devText(15f, FontWeight.SemiBold, DevLinkText, -0.4f),
@@ -151,7 +152,7 @@ internal fun DevProfilePage(
                     if (person.socials.isNotEmpty()) {
                         val context = LocalContext.current
                         SectionTitle("Socials")
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                             person.socials.forEach { social ->
                                 DevLinkRow(social.label) { context.openDevUrl(social.url) }
                             }
@@ -162,7 +163,7 @@ internal fun DevProfilePage(
             }
 
             Column(
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(Space.m),
                 modifier = Modifier.rise(3).padding(top = 22.dp),
                 content = below,
             )

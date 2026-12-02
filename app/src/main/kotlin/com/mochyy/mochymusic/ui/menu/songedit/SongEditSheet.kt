@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.menu.songedit
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -83,7 +85,7 @@ private class SongEditFlow(
         var handle: PopupSheetHandle? = null
         handle = show(
             buttonBar = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                     SheetPillButton(
                         text = stringResource(R.string.song_edit_add_to_library),
                         onClick = {
@@ -102,12 +104,12 @@ private class SongEditFlow(
             Text(
                 text = stringResource(R.string.song_edit_need_library),
                 color = Color.White,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 96.dp),
+                    .padding(horizontal = Space.xl, vertical = 96.dp),
             )
         }
     }

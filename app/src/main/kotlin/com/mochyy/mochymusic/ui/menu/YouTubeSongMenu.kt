@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.component.SheetActionCard
 import com.mochyy.mochymusic.ui.component.SheetActionCardRow
 import com.mochyy.mochymusic.ui.component.SheetDownloadCard
@@ -148,7 +149,7 @@ fun YouTubeSongMenu(
                             showSelectArtistDialog = false
                             onDismiss()
                         }
-                        .padding(horizontal = 12.dp),
+                        .padding(horizontal = Space.m),
                 ) {
                     Box(
                         contentAlignment = Alignment.CenterStart,
@@ -161,11 +162,11 @@ fun YouTubeSongMenu(
                                 showSelectArtistDialog = false
                                 onDismiss()
                             }
-                            .padding(horizontal = 24.dp),
+                            .padding(horizontal = Space.xl),
                     ) {
                         Text(
                             text = artist.name,
-                            fontSize = 18.sp,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,

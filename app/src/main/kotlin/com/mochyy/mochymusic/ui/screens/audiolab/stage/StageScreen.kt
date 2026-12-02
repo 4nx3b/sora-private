@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab.stage
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -158,8 +159,8 @@ private fun OutputCard(viewModel: AudioLabViewModel, stage: State<StageSettings>
 
     LabCard(padding = 14.dp) {
         Column(Modifier.padding(horizontal = 6.dp)) {
-            Text(stringResource(R.string.stage_output), fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary)
-            Text(outputName(output), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = LabColors.Primary)
+            Text(stringResource(R.string.stage_output), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary)
+            Text(outputName(output), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium, color = LabColors.Primary)
         }
         Spacer(Modifier.height(10.dp))
         LabSegmented(
@@ -208,7 +209,7 @@ private fun Footnote(text: String) {
     Text(
         text,
         fontFamily = InterFontFamily,
-        fontSize = 12.sp,
+        style = MaterialTheme.typography.bodySmall,
         lineHeight = 16.sp,
         color = LabColors.Secondary,
         modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),

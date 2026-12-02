@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.equalizer
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -129,16 +131,16 @@ fun EqGraphSection(
     LabSectionLabel(stringResource(R.string.eqx_graph_editor))
     LabCard(padding = 12.dp) {
         val node = nodes.getOrNull(index)
-        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = Space.xs), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.eqx_freq_response),
-                fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.2.sp,
+                fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium, letterSpacing = 1.2.sp,
                 color = LabColors.Secondary, modifier = Modifier.weight(1f),
             )
             if (node != null) {
                 Text(
                     "${frequencyLabel(node.frequency)} ${gainLabel(node.nodeGain())}",
-                    fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp,
+                    fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium,
                     color = LabColors.node(index),
                 )
             }
@@ -148,7 +150,7 @@ fun EqGraphSection(
         Spacer(Modifier.height(10.dp))
         Text(
             stringResource(R.string.eqx_graph_hint),
-            fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Faint,
+            fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Faint,
             modifier = Modifier.padding(horizontal = 6.dp),
         )
     }
@@ -439,12 +441,12 @@ private fun NodeDetail(
             Column(Modifier.weight(1f)) {
                 Text(
                     stringResource(R.string.eqx_node_title, frequencyLabel(node.frequency)),
-                    fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Color.White,
+                    fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, color = Color.White,
                 )
                 Text(
                     "${stringResource(filterTypeRes(node.filterType)).lowercase()} · Q ${String.format("%.1f", node.q)}" +
                         if (node.filterType == FilterType.LPQ || node.filterType == FilterType.HPQ) "" else " · ${gainLabel(node.gain)}",
-                    fontFamily = InterFontFamily, fontSize = 13.sp, color = LabColors.Secondary,
+                    fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, color = LabColors.Secondary,
                 )
             }
             AppSwitch(checked = node.enabled, onCheckedChange = { on -> onUpdate { it.copy(enabled = on) } })
@@ -472,7 +474,7 @@ private fun NodeDetail(
                         },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(stringResource(filterTypeRes(type)), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = fg)
+                    Text(stringResource(filterTypeRes(type)), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = fg)
                 }
             }
         }
@@ -511,7 +513,7 @@ private fun NodeDetail(
                     .clickable(onClick = onRemove),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(R.string.eqx_remove_node), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
+                Text(stringResource(R.string.eqx_remove_node), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium,
                     color = Color(0xFFFF8A80))
             }
         }

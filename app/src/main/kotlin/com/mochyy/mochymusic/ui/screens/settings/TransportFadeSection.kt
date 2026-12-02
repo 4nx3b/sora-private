@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -113,18 +115,18 @@ fun TransportFadeSection() {
                 )
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
-                Text(secondsText(TransportFadeMinSeconds), fontFamily = InterFontFamily, fontSize = 11.sp, color = LabColors.Secondary, modifier = Modifier.weight(1f))
-                Text(secondsText(TransportFadeMaxSeconds), fontFamily = InterFontFamily, fontSize = 11.sp, color = LabColors.Secondary)
+                Text(secondsText(TransportFadeMinSeconds), fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, color = LabColors.Secondary, modifier = Modifier.weight(1f))
+                Text(secondsText(TransportFadeMaxSeconds), fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, color = LabColors.Secondary)
             }
         }
         LabCollapsible(enabled) {
             Spacer(Modifier.height(14.dp))
             Column(Modifier.padding(horizontal = 6.dp)) {
-                Text(stringResource(R.string.xmix_layered_effect), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = LabColors.Primary)
+                Text(stringResource(R.string.xmix_layered_effect), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = LabColors.Primary)
                 Text(
                     stringResource(R.string.xmix_layered_effect_desc),
                     fontFamily = InterFontFamily,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     lineHeight = 15.sp,
                     color = LabColors.Secondary,
                 )
@@ -158,10 +160,10 @@ private fun BlendAheadRow(ahead: Int, dataSaving: Boolean, onAheadChange: (Int) 
         Text(
             text = stringResource(if (dataSaving) R.string.settings_blend_ahead_saver else R.string.settings_blend_ahead_desc),
             fontFamily = InterFontFamily,
-            fontSize = 12.sp,
+            style = MaterialTheme.typography.bodySmall,
             lineHeight = 15.sp,
             color = LabColors.Secondary,
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.padding(top = Space.xs),
         )
     }
 }

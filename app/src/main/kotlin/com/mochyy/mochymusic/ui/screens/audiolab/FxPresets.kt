@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -57,7 +58,7 @@ internal fun FxPresetsSection(viewModel: AudioLabViewModel) {
             stringResource(R.string.fx_presets),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 20.sp,
+            style = MaterialTheme.typography.titleLarge,
             letterSpacing = (-0.02).em,
             color = Color.White,
             modifier = Modifier.weight(1f),

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -146,8 +147,8 @@ fun HomeSectionTitle(
             .padding(
                 start = HomeContentInset - SectionTapMargin,
                 end = HomeContentInset - SectionTapMargin,
-                top = 4.dp,
-                bottom = 4.dp,
+                top = Space.xs,
+                bottom = Space.xs,
             ),
     ) {
         if (thumbnail != null) {
@@ -341,7 +342,7 @@ fun HomeVideoCard(
             shape = shape,
             modifier = Modifier.fillMaxSize(),
         )
-        Column(modifier = Modifier.padding(start = 18.dp, top = 16.dp, end = 18.dp)) {
+        Column(modifier = Modifier.padding(start = 18.dp, top = Space.l, end = 18.dp)) {
             Text(
                 text = title,
                 style = HomeVideoTitleStyle,
@@ -629,7 +630,7 @@ fun HomeCompactTopBones(
                 }
             }
         } else {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 repeat(3) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

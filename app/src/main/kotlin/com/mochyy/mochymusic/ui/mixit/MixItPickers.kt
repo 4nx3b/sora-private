@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.mixit
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -103,27 +106,27 @@ internal fun PopupSheetState.showMixItEffectsPicker(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = 12.dp),
+                .padding(bottom = Space.m),
         ) {
             Text(
                 text = stringResource(R.string.mixit_effects_title),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 24.sp,
+                style = MaterialTheme.typography.headlineMedium,
                 color = Color.White,
             )
             Spacer(Modifier.height(2.dp))
             Text(
                 text = (if (isOutgoing) "Song 1 · " else "Song 2 · ") + songTitle,
                 fontFamily = InterFontFamily,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MixItColors.TextSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(14.dp))
 
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 options.forEach { fx ->
                     val isSelected = selected == fx
                     Row(
@@ -138,13 +141,13 @@ internal fun PopupSheetState.showMixItEffectsPicker(
                                 shape = RoundedCornerShape(14.dp),
                             )
                             .clickable { selected = fx }
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                            .padding(horizontal = Space.l, vertical = 14.dp),
                     ) {
                         Text(
                             text = fx.label,
                             fontFamily = InterFontFamily,
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = 15.sp,
+                            style = MaterialTheme.typography.titleSmall,
                             color = if (isSelected) MixItColors.GoldBright else Color.White,
                             modifier = Modifier.weight(1f),
                         )
@@ -233,13 +236,13 @@ internal fun PopupSheetState.showMixItStemMixer(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = 12.dp),
+                .padding(bottom = Space.m),
         ) {
             Text(
                 text = stringResource(R.string.mixit_mix_title),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 23.sp,
+                style = MaterialTheme.typography.headlineMedium,
                 color = Color.White,
             )
             Spacer(Modifier.height(12.dp))
@@ -251,7 +254,7 @@ internal fun PopupSheetState.showMixItStemMixer(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
                     .background(MixItColors.CardSurface)
-                    .padding(4.dp),
+                    .padding(Space.xs),
             ) {
                 listOf(
                     0 to (stringResource(R.string.mixit_mix_song1) to outSong.song.thumbnailUrl),
@@ -266,7 +269,7 @@ internal fun PopupSheetState.showMixItStemMixer(
                             .clip(RoundedCornerShape(10.dp))
                             .background(if (selected) MixItColors.Gold else Color.Transparent)
                             .clickable { tab = idx }
-                            .padding(vertical = 8.dp, horizontal = 8.dp),
+                            .padding(vertical = Space.s, horizontal = Space.s),
                     ) {
                         AsyncImage(
                             model = pair.second?.resize(100, 100),
@@ -282,7 +285,7 @@ internal fun PopupSheetState.showMixItStemMixer(
                             text = pair.first,
                             fontFamily = InterFontFamily,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.labelMedium,
                             color = if (selected) MixItColors.OnGold else Color.White.copy(alpha = 0.72f),
                             maxLines = 1,
                         )
@@ -294,7 +297,7 @@ internal fun PopupSheetState.showMixItStemMixer(
             Text(
                 text = activeSong.song.title,
                 fontFamily = InterFontFamily,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 color = MixItColors.TextSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -335,7 +338,7 @@ internal fun PopupSheetState.showMixItStemMixer(
                             text = chip.label,
                             fontFamily = InterFontFamily,
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = 11.sp,
+                            style = MaterialTheme.typography.labelSmall,
                             color = if (matches) MixItColors.GoldBright else Color.White.copy(alpha = 0.84f),
                             maxLines = 1,
                         )
@@ -382,13 +385,13 @@ internal fun PopupSheetState.showMixItStemMixer(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
                     .background(MixItColors.CardSurface)
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .padding(horizontal = Space.l, vertical = 10.dp),
             ) {
                 Text(
                     text = stringResource(R.string.mixit_bass_swap),
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 14.5.sp,
+                    style = MaterialTheme.typography.titleSmall,
                     color = Color.White,
                     modifier = Modifier.weight(1f),
                 )
@@ -420,7 +423,7 @@ private fun StemSliderRow(
                 text = title,
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 color = Color.White,
                 modifier = Modifier.weight(1f),
             )
@@ -428,13 +431,13 @@ private fun StemSliderRow(
                 text = if (pct == 0) "CUT" else "$pct%",
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.labelMedium,
                 color = if (pct < 100) MixItColors.GoldBright else MixItColors.TextSecondary,
                 modifier = Modifier
                     .clip(CircleShape)
                     .background(if (pct < 100) MixItColors.GoldSoft else Color.White.copy(alpha = 0.06f))
                     .clickable { onValueChange(if (pct > 0) 0f else 1f) }
-                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                    .padding(horizontal = Space.s, vertical = 2.dp),
             )
         }
         Slider(
@@ -464,13 +467,13 @@ internal fun PopupSheetState.showMixItPresetsPicker(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = 16.dp),
+                .padding(bottom = Space.l),
         ) {
             Text(
                 text = stringResource(R.string.mixit_presets_title),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 24.sp,
+                style = MaterialTheme.typography.headlineMedium,
                 color = Color.White,
             )
             Spacer(Modifier.height(14.dp))
@@ -486,7 +489,7 @@ internal fun PopupSheetState.showMixItPresetsPicker(
                         onSmartAutoPick()
                         handle?.dismiss()
                     }
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                    .padding(horizontal = Space.l, vertical = 14.dp),
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -507,14 +510,14 @@ internal fun PopupSheetState.showMixItPresetsPicker(
                     text = stringResource(R.string.mixit_smart_pick),
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
+                    style = MaterialTheme.typography.titleSmall,
                     color = MixItColors.GoldBright,
                 )
             }
 
             Spacer(Modifier.height(12.dp))
 
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 MixItPreset.entries.forEach { preset ->
                     val isCurrent = currentPresetName == preset.title
                     Row(
@@ -532,25 +535,25 @@ internal fun PopupSheetState.showMixItPresetsPicker(
                                 onSelectPreset(preset)
                                 handle?.dismiss()
                             }
-                            .padding(horizontal = 16.dp, vertical = 13.dp),
+                            .padding(horizontal = Space.l, vertical = 13.dp),
                     ) {
                         Text(
                             text = preset.title,
                             fontFamily = InterFontFamily,
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = 15.sp,
+                            style = MaterialTheme.typography.titleSmall,
                             color = if (isCurrent) MixItColors.GoldBright else Color.White,
                             modifier = Modifier.weight(1f),
                         )
                         Text(
                             text = "${preset.durationBeats} beats",
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 11.sp,
+                            style = MaterialTheme.typography.labelSmall,
                             color = MixItColors.Gold.copy(alpha = 0.9f),
                             modifier = Modifier
                                 .clip(CircleShape)
                                 .background(MixItColors.Gold.copy(alpha = 0.12f))
-                                .padding(horizontal = 8.dp, vertical = 3.dp),
+                                .padding(horizontal = Space.s, vertical = 3.dp),
                         )
                     }
                 }
@@ -595,13 +598,13 @@ internal fun PopupSheetState.showMixItBeatMatchCustomizer(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = 12.dp),
+                .padding(bottom = Space.m),
         ) {
             Text(
                 text = stringResource(R.string.mixit_beatmatch_title),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 23.sp,
+                style = MaterialTheme.typography.headlineMedium,
                 color = Color.White,
             )
 
@@ -635,12 +638,12 @@ internal fun PopupSheetState.showMixItBeatMatchCustomizer(
                         modifier = Modifier
                             .weight(1f)
                             .height(38.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(Radius.m))
                             .background(if (selected) MixItColors.Gold else MixItColors.CardSurface)
                             .border(
                                 width = 1.dp,
                                 color = if (selected) MixItColors.Gold else MixItColors.Hairline,
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(Radius.m),
                             )
                             .clickable {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -652,7 +655,7 @@ internal fun PopupSheetState.showMixItBeatMatchCustomizer(
                             text = shortTitle,
                             fontFamily = InterFontFamily,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 12.5.sp,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = if (selected) MixItColors.OnGold else Color.White.copy(alpha = 0.85f),
                             maxLines = 1,
                         )
@@ -695,7 +698,7 @@ internal fun PopupSheetState.showMixItBeatMatchCustomizer(
                     text = stringResource(R.string.mixit_auto_align_beats),
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MixItColors.GoldBright,
                 )
             }
@@ -708,17 +711,17 @@ internal fun PopupSheetState.showMixItBeatMatchCustomizer(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
                     .background(MixItColors.CardSurface)
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                    .padding(horizontal = Space.l, vertical = Space.xs),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = Space.s),
                 ) {
                     Text(
                         text = stringResource(R.string.mixit_snap_to_beat),
                         fontFamily = InterFontFamily,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 14.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = Color.White,
                         modifier = Modifier.weight(1f),
                     )
@@ -733,13 +736,13 @@ internal fun PopupSheetState.showMixItBeatMatchCustomizer(
                 Box(Modifier.fillMaxWidth().height(1.dp).background(MixItColors.Hairline))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = Space.s),
                 ) {
                     Text(
                         text = stringResource(R.string.mixit_bass_swap),
                         fontFamily = InterFontFamily,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 14.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = Color.White,
                         modifier = Modifier.weight(1f),
                     )
@@ -768,21 +771,21 @@ internal fun PopupSheetState.showMixItBeatMatchCustomizer(
                         text = stringResource(R.string.mixit_beat_nudge),
                         fontFamily = InterFontFamily,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 13.5.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = Color.White,
                         modifier = Modifier.weight(1f),
                     )
                     Text(
                         text = if (working.beatNudgeMs == 0) "0 ms" else "%+d ms".format(working.beatNudgeMs),
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 12.sp,
+                        style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MixItColors.Gold,
                     )
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Space.s),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     listOf(-25, -10, 0, 10, 25).forEach { step ->
@@ -803,13 +806,13 @@ internal fun PopupSheetState.showMixItBeatMatchCustomizer(
                                     working = working.copy(beatNudgeMs = next)
                                     onApply(working)
                                 }
-                                .padding(vertical = 8.dp),
+                                .padding(vertical = Space.s),
                         ) {
                             Text(
                                 text = label,
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.SemiBold,
-                                fontSize = 11.5.sp,
+                                style = MaterialTheme.typography.labelMedium,
                                 color = if (step == 0) MixItColors.GoldBright else Color.White,
                             )
                         }
@@ -833,7 +836,7 @@ internal fun PopupSheetState.showMixItBeatMatchCustomizer(
                         text = stringResource(R.string.mixit_custom_tempo),
                         fontFamily = InterFontFamily,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 13.5.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = Color.White,
                         modifier = Modifier.weight(1f),
                     )
@@ -841,7 +844,7 @@ internal fun PopupSheetState.showMixItBeatMatchCustomizer(
                         text = if (working.customSpeedRatio == 0f) "Auto · ${(activeRatio * 100).roundToInt()}%"
                         else "${(working.customSpeedRatio * 100).roundToInt()}%",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 12.sp,
+                        style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MixItColors.Gold,
                         modifier = Modifier
@@ -914,7 +917,7 @@ private fun VisualBeatMatchStage(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
             modifier = Modifier.fillMaxWidth(),
         ) {
             // Song 1 Tile
@@ -944,7 +947,7 @@ private fun VisualBeatMatchStage(
                     text = arrowSymbol,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = if (summary.isLocked) MixItColors.Gold else MixItColors.TextMuted,
                 )
                 Spacer(Modifier.height(3.dp))
@@ -993,7 +996,7 @@ private fun VisualBeatMatchStage(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(30.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(Radius.s))
                 .background(Color.Black.copy(alpha = 0.35f)),
         ) {
             val beats = 8
@@ -1064,7 +1067,7 @@ private fun VisualTrackSyncTile(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(Radius.m))
             .background(if (isLeader || isAdapting) Color.White.copy(alpha = 0.05f) else Color.White.copy(alpha = 0.025f))
             .border(
                 width = if (isAdapting) 1.2.dp else 1.dp,
@@ -1073,9 +1076,9 @@ private fun VisualTrackSyncTile(
                     isLeader -> MixItColors.Gold.copy(alpha = 0.4f)
                     else -> Color.White.copy(alpha = 0.06f)
                 },
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(Radius.m),
             )
-            .padding(8.dp),
+            .padding(Space.s),
     ) {
         AsyncImage(
             model = artUrl?.resize(140, 140),
@@ -1083,7 +1086,7 @@ private fun VisualTrackSyncTile(
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(34.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(Radius.s))
                 .background(MixItColors.CardSurface),
         )
         Spacer(Modifier.height(5.dp))
@@ -1091,7 +1094,7 @@ private fun VisualTrackSyncTile(
             text = title,
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 11.sp,
+            style = MaterialTheme.typography.labelSmall,
             color = Color.White,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -1137,13 +1140,13 @@ internal fun PopupSheetState.showMixItPlaylistOptions(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = 12.dp),
+                .padding(bottom = Space.m),
         ) {
             Text(
                 text = stringResource(R.string.mixit_playlist_settings_title),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 22.sp,
+                style = MaterialTheme.typography.titleLarge,
                 color = Color.White,
             )
             Spacer(Modifier.height(14.dp))
@@ -1154,13 +1157,13 @@ internal fun PopupSheetState.showMixItPlaylistOptions(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
                     .background(MixItColors.CardSurface)
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = Space.l, vertical = Space.m),
             ) {
                 Text(
                     text = stringResource(R.string.mixit_enable_for_playlist),
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 15.sp,
+                    style = MaterialTheme.typography.titleSmall,
                     color = Color.White,
                     modifier = Modifier.weight(1f),
                 )
@@ -1177,7 +1180,7 @@ internal fun PopupSheetState.showMixItPlaylistOptions(
             SectionMiniLabel(stringResource(R.string.mixit_unconfigured_heading))
             Spacer(Modifier.height(8.dp))
 
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 MixItFallbackMode.entries.forEach { option ->
                     val selected = fallbackState == option
                     Row(
@@ -1201,7 +1204,7 @@ internal fun PopupSheetState.showMixItPlaylistOptions(
                             text = option.label,
                             fontFamily = InterFontFamily,
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = 14.5.sp,
+                            style = MaterialTheme.typography.titleSmall,
                             color = if (selected) MixItColors.GoldBright else Color.White,
                             modifier = Modifier.weight(1f),
                         )
@@ -1234,7 +1237,7 @@ internal fun PopupSheetState.showMixItPlaylistOptions(
                                 confirmClear = true
                             }
                         }
-                        .padding(vertical = 12.dp),
+                        .padding(vertical = Space.m),
                 ) {
                     Text(
                         text = if (confirmClear) {
@@ -1244,7 +1247,7 @@ internal fun PopupSheetState.showMixItPlaylistOptions(
                         },
                         fontFamily = InterFontFamily,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 13.5.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = Color(0xFFFF7A84),
                     )
                 }
@@ -1259,7 +1262,7 @@ private fun SectionMiniLabel(text: String) {
         text = text.uppercase(),
         fontFamily = InterFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 11.sp,
+        style = MaterialTheme.typography.labelSmall,
         letterSpacing = 0.8.sp,
         color = MixItColors.TextSecondary,
         modifier = Modifier.padding(start = 2.dp),
@@ -1287,7 +1290,7 @@ internal fun MixItGoldActionButton(
             text = text,
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.titleSmall,
             color = MixItColors.OnGold,
             maxLines = 1,
         )

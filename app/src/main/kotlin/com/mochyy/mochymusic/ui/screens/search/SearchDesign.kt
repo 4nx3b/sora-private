@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.background
@@ -510,7 +512,7 @@ fun SearchField(
                     Modifier
                 }
             )
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = Space.l),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leading != null) {
@@ -716,7 +718,7 @@ private fun BoxScope.LayeredCover(
                 translationY = with(density) { offsetY.toPx() }
                 this.alpha = alpha
 
-                shape = RoundedCornerShape(8.dp)
+                shape = RoundedCornerShape(Radius.s)
                 clip = true
             }
             .background(SearchColors.TileHigh),
@@ -753,7 +755,7 @@ fun SearchCategoryRow(
     LazyRow(
         modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = SearchHorizontalPadding),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
     ) {
         itemsIndexed(categories) { index, label ->
             val selected = index == selectedIndex
@@ -763,7 +765,7 @@ fun SearchCategoryRow(
                     .clip(RoundedCornerShape(50))
                     .background(if (selected) Color.White else SearchColors.Tile)
                     .clickable { onSelect(index) }
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = Space.l),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -792,7 +794,7 @@ fun SearchSimpleRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = SearchHorizontalPadding, vertical = 4.dp)
+            .padding(horizontal = SearchHorizontalPadding, vertical = Space.xs)
             .clip(RoundedCornerShape(if (pill) 14.dp else 0.dp))
             .then(if (pill) Modifier.background(SearchColors.Tile) else Modifier)
             .clickable(onClick = onClick)

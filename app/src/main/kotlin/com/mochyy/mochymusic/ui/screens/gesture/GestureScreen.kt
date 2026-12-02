@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.widget.Toast
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
@@ -228,9 +230,9 @@ fun CustomisationScreen(navController: NavController) {
                     Text(
                         text = stringResource(R.string.customise_nothing_matches, query),
                         fontFamily = InterFontFamily,
-                        fontSize = 15.sp,
+                        style = MaterialTheme.typography.titleSmall,
                         color = Color.White.copy(alpha = 0.6f),
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
+                        modifier = Modifier.padding(horizontal = Space.xs, vertical = Space.m),
                     )
 } else if (landscape && shown.size > 1) {
                     // two balanced columns in landscape so cards use the wide screen cleanly without crowding
@@ -390,7 +392,7 @@ private fun LandscapePlayerCard() {
             stringResource(R.string.customise_landscape_player),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 20.sp,
+            style = MaterialTheme.typography.titleLarge,
             letterSpacing = (-0.02).em,
             color = LabColors.Primary,
         )
@@ -398,7 +400,7 @@ private fun LandscapePlayerCard() {
             stringResource(R.string.customise_landscape_player_desc),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             color = LabColors.Secondary,
             modifier = Modifier.padding(top = 2.dp),
         )
@@ -507,7 +509,7 @@ private fun SwipeCard(
             title,
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 20.sp,
+            style = MaterialTheme.typography.titleLarge,
             letterSpacing = (-0.02).em,
             color = LabColors.Primary,
         )
@@ -515,7 +517,7 @@ private fun SwipeCard(
             subtitle,
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             color = LabColors.Secondary,
             modifier = Modifier.padding(top = 2.dp),
         )
@@ -552,7 +554,7 @@ private fun ActionDropdown(action: SongSwipeAction, onClick: () -> Unit) {
                 stringResource(shown.title),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleSmall,
                 letterSpacing = (-0.01).em,
                 color = LabColors.Primary,
                 textAlign = TextAlign.Center,
@@ -572,7 +574,7 @@ private fun ActionDropdown(action: SongSwipeAction, onClick: () -> Unit) {
 
 @Composable
 private fun ActionPicker(selected: SongSwipeAction, onPick: (SongSwipeAction) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.s), modifier = Modifier.padding(bottom = Space.m)) {
         SongSwipeAction.entries.forEach { option ->
             SheetOptionRow(
                 title = stringResource(option.title),
@@ -619,7 +621,7 @@ private fun PlayerGestureCard() {
             stringResource(R.string.customise_player_gestures),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 20.sp,
+            style = MaterialTheme.typography.titleLarge,
             letterSpacing = (-0.02).em,
             color = LabColors.Primary,
         )
@@ -627,7 +629,7 @@ private fun PlayerGestureCard() {
             stringResource(R.string.customise_player_gestures_desc),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             color = LabColors.Secondary,
             modifier = Modifier.padding(top = 2.dp),
         )

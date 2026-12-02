@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import com.mochyy.mochymusic.ui.utils.stableSystemBars
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -335,7 +337,7 @@ private fun HomeCompactTop(
 }
 
 private val HomeCardShape = RoundedCornerShape(HomeCardCornerRadius)
-private val CommunityThumbShape = RoundedCornerShape(12.dp)
+private val CommunityThumbShape = RoundedCornerShape(Radius.m)
 private val CommunityCardScrim = Brush.verticalGradient(
     colors = listOf(
         Color.Transparent,
@@ -386,13 +388,13 @@ fun CommunityPlaylistCard(
                         }
                 ) {
                     Column(
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(Space.s),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
                             .fillMaxSize()
                             .wrapContentSize(Alignment.Center)
                     ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                             item.songs.take(3).forEach { song ->
                                 AsyncImage(
                                     model = song.thumbnail.resize(256, 256),
@@ -404,7 +406,7 @@ fun CommunityPlaylistCard(
                                 )
                             }
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                             item.songs.drop(3).take(2).forEach { song ->
                                 AsyncImage(
                                     model = song.thumbnail.resize(256, 256),
@@ -429,7 +431,7 @@ fun CommunityPlaylistCard(
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(start = 24.dp, bottom = 28.dp, end = 16.dp, top = 16.dp)
+                    .padding(start = Space.xl, bottom = 28.dp, end = Space.l, top = Space.l)
             ) {
                 Text(
                     text = item.playlist.title,
@@ -492,7 +494,7 @@ fun AllTimeHitsCard(
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(12.dp)
+                .padding(Space.m)
         )
     }
 }
@@ -1871,7 +1873,7 @@ fun HomeScreen(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(vertical = 4.dp)
+                            modifier = Modifier.padding(vertical = Space.xs)
                         ) {
                             val avatarBoundsModifier = Modifier.onGloballyPositioned { heroAvatarRect = it.boundsInWindow() }
                             if (profileImageUrl != null) {

@@ -1,5 +1,8 @@
 package com.mochyy.mochymusic.ui.screens.muzo
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -116,7 +119,7 @@ fun MuzoPillButton(
         Text(
             text,
             color = if (primary) MuzoColors.OnPrimary else MuzoColors.Text,
-            fontSize = 18.sp,
+            style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
         )
@@ -153,7 +156,7 @@ fun MuzoSegmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit,
                         .clip(RoundedCornerShape(percent = 50))
                         .clickable(role = Role.Tab) { onSelect(index) },
                 ) {
-                    Text(label, color = MuzoColors.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(label, color = MuzoColors.Text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -173,7 +176,7 @@ fun MuzoAvatar(url: String?, size: Dp, modifier: Modifier = Modifier) {
 
 @Composable
 fun MuzoArt(url: String?, size: Dp, modifier: Modifier = Modifier) {
-    Box(modifier.size(size).clip(RoundedCornerShape(8.dp)).background(MuzoColors.Raised), contentAlignment = Alignment.Center) {
+    Box(modifier.size(size).clip(RoundedCornerShape(Radius.s)).background(MuzoColors.Raised), contentAlignment = Alignment.Center) {
         if (url.isNullOrBlank()) {
             Icon(painterResource(R.drawable.music_note), contentDescription = null, tint = MuzoColors.Muted, modifier = Modifier.size(size / 3))
         } else {
@@ -184,7 +187,7 @@ fun MuzoArt(url: String?, size: Dp, modifier: Modifier = Modifier) {
 
 @Composable
 fun MuzoNote(text: String, modifier: Modifier = Modifier) {
-    Text(text, color = MuzoColors.Muted, fontSize = 16.sp, modifier = modifier.padding(horizontal = MuzoGutter, vertical = 24.dp))
+    Text(text, color = MuzoColors.Muted, style = MaterialTheme.typography.bodyLarge, modifier = modifier.padding(horizontal = MuzoGutter, vertical = Space.xl))
 }
 
 @Composable

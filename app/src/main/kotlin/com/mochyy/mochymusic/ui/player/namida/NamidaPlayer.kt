@@ -11,6 +11,7 @@
 
 package com.mochyy.mochymusic.ui.player.namida
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -214,7 +215,7 @@ fun NamidaPlayerStyle(actions: StyleActions, modifier: Modifier, preview: Boolea
                             .size(38.dp)
                             .clip(CircleShape)
                             .clickable(enabled = !preview) { pageTarget = 1f; sheet?.collapseSoft() }
-                            .padding(8.dp),
+                            .padding(Space.s),
                     )
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -223,7 +224,7 @@ fun NamidaPlayerStyle(actions: StyleActions, modifier: Modifier, preview: Boolea
                             .clickable(enabled = !preview && metadata?.album?.id != null) {
                                 metadata?.album?.id?.let(actions.onOpenAlbum)
                             }
-                            .padding(horizontal = 8.dp),
+                            .padding(horizontal = Space.s),
                     ) {
                         Text(
                             text = "${windowIndex + 1}/${queueItems?.size ?: 0}",
@@ -252,7 +253,7 @@ fun NamidaPlayerStyle(actions: StyleActions, modifier: Modifier, preview: Boolea
                             .clip(CircleShape)
                             .background(palette.secondaryContainer.copy(alpha = 0.2f))
                             .clickable(enabled = !preview) { menuOpen = true }
-                            .padding(8.dp),
+                            .padding(Space.s),
                     )
                 }
 
@@ -331,7 +332,7 @@ fun NamidaPlayerStyle(actions: StyleActions, modifier: Modifier, preview: Boolea
                         .offset { IntOffset(0, scale.dp(geometry.vOffsetWaveform).roundToPx()) }
                         .fillMaxWidth()
                         .height(waveformHeight)
-                        .padding(horizontal = 16.dp)
+                        .padding(horizontal = Space.l)
                         .graphicsLayer { alpha = 1f - (p - 1f).coerceIn(0f, 1f) * 0.85f },
                 ) {
                     NamidaWaveform(
@@ -496,7 +497,7 @@ fun NamidaPlayerStyle(actions: StyleActions, modifier: Modifier, preview: Boolea
                                     }
                                 }
                             }
-                            .padding(8.dp),
+                            .padding(Space.s),
                     )
                     Icon(
                         painter = painterResource(R.drawable.namida_sound),
@@ -510,7 +511,7 @@ fun NamidaPlayerStyle(actions: StyleActions, modifier: Modifier, preview: Boolea
                             .size(36.dp)
                             .clip(CircleShape)
                             .clickable(enabled = !preview) { connection?.toggleMute() }
-                            .padding(8.dp),
+                            .padding(Space.s),
                     )
                     Icon(
                         painter = painterResource(R.drawable.namida_document),
@@ -520,7 +521,7 @@ fun NamidaPlayerStyle(actions: StyleActions, modifier: Modifier, preview: Boolea
                             .size(36.dp)
                             .clip(CircleShape)
                             .clickable(enabled = !preview && lyrics.lines.isNotEmpty()) { lyricsOpen = true }
-                            .padding(8.dp),
+                            .padding(Space.s),
                     )
                     Icon(
                         painter = painterResource(R.drawable.namida_row_vertical),
@@ -530,7 +531,7 @@ fun NamidaPlayerStyle(actions: StyleActions, modifier: Modifier, preview: Boolea
                             .size(36.dp)
                             .clip(CircleShape)
                             .clickable(enabled = !preview) { pageTarget = if (pageTarget > 1.5f) 1f else 2f }
-                            .padding(8.dp),
+                            .padding(Space.s),
                     )
                 }
 

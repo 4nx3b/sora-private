@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab.mixer
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -97,9 +99,9 @@ fun LiveprogEditorScreen(
                     singleLine = true,
                     textStyle = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = LabColors.Primary),
                     cursorBrush = SolidColor(LabColors.Primary),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = Space.xs),
                     decorationBox = { field ->
-                        if (name.isEmpty()) Text(stringResource(R.string.liveprog_name_hint), fontFamily = InterFontFamily, fontSize = 18.sp, color = LabColors.Faint)
+                        if (name.isEmpty()) Text(stringResource(R.string.liveprog_name_hint), fontFamily = InterFontFamily, style = MaterialTheme.typography.titleMedium, color = LabColors.Faint)
                         field()
                     },
                 )
@@ -107,7 +109,7 @@ fun LiveprogEditorScreen(
                     if (parsed.knobs.isEmpty()) stringResource(R.string.liveprog_no_knobs)
                     else pluralStringResource(R.plurals.liveprog_knobs_found, parsed.knobs.size, parsed.knobs.size),
                     fontFamily = InterFontFamily,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = LabColors.Secondary,
                     modifier = Modifier.padding(horizontal = 6.dp),
                 )
@@ -121,12 +123,12 @@ fun LiveprogEditorScreen(
                     Text(
                         text = if (result.isEmpty()) stringResource(R.string.liveprog_builds) else stringResource(R.string.mixer_problem_compile, result.removePrefix("compile:")),
                         fontFamily = InterFontFamily,
-                        fontSize = 13.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = if (result.isEmpty()) Color(0xFF8FD98B) else Color(0xFFF28B8B),
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = Space.xs),
                     )
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
                     LabTextAction(stringResource(R.string.liveprog_check)) {
                         scope.launch { verdict = withContext(Dispatchers.Default) { if (MixerNative.loaded) MixerNative.checkScript(text) else "" } }
                     }
@@ -137,7 +139,7 @@ fun LiveprogEditorScreen(
                     }
                 }
                 if (dirty) {
-                    Text(stringResource(R.string.liveprog_unsaved), fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary, modifier = Modifier.padding(horizontal = 6.dp))
+                    Text(stringResource(R.string.liveprog_unsaved), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, modifier = Modifier.padding(horizontal = 6.dp))
                 }
             }
         }
@@ -155,15 +157,15 @@ private fun CodeEditor(text: String, minHeight: Dp, onChange: (String) -> Unit) 
             .heightIn(min = minHeight)
             .clip(RoundedCornerShape(16.dp))
             .background(LabColors.Stage)
-            .padding(vertical = 12.dp),
+            .padding(vertical = Space.m),
     ) {
-        Text(numbers, style = CodeStyle.copy(color = LabColors.Faint, textAlign = TextAlign.End), modifier = Modifier.width(36.dp).padding(end = 8.dp))
+        Text(numbers, style = CodeStyle.copy(color = LabColors.Faint, textAlign = TextAlign.End), modifier = Modifier.width(36.dp).padding(end = Space.s))
         BasicTextField(
             value = text,
             onValueChange = onChange,
             textStyle = CodeStyle,
             cursorBrush = SolidColor(Color.White),
-            modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(end = 12.dp),
+            modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(end = Space.m),
         )
     }
 }

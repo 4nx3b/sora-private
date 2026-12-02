@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -171,7 +172,7 @@ fun PlaylistScreenHeader(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = Space.xl)
                 .padding(bottom = 28.dp)
                 .graphicsLayer { alpha = headerContentAlpha }
         ) {

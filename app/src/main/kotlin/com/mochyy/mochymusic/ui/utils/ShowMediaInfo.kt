@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.utils
 
+import com.mochyy.mochymusic.ui.theme.Space
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.text.format.Formatter
@@ -90,8 +91,8 @@ fun ShowMediaInfo(videoId: String) {
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .padding(bottom = windowInsets.asPaddingValues().calculateBottomPadding())
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp)
+            .padding(horizontal = Space.l),
+        verticalArrangement = Arrangement.spacedBy(Space.xl)
     ) {
 
         item {
@@ -135,7 +136,7 @@ fun ShowMediaInfo(videoId: String) {
         if (song != null || info != null) {
             item {
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(24.dp)
+                    verticalArrangement = Arrangement.spacedBy(Space.xl)
                 ) {
 
                     Row(
@@ -282,7 +283,7 @@ fun ShowMediaInfo(videoId: String) {
             }
 
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                     Text(
                         text = stringResource(R.string.description),
                         style = MaterialTheme.typography.labelMedium.copy(
@@ -320,7 +321,7 @@ fun ShowMediaInfo(videoId: String) {
                     contentAlignment = Alignment.Center
                 ) {
                     ShimmerHost {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                             TextPlaceholder()
                             TextPlaceholder()
                             TextPlaceholder()
@@ -346,13 +347,13 @@ fun InfoItem(
     val copiedMessage = stringResource(R.string.media_info_copied, label)
     Column(
         modifier = modifier
-            .padding(end = 8.dp)
+            .padding(end = Space.s)
             .clickable {
                 val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager
                 cm.setPrimaryClip(ClipData.newPlainText(label, value))
                 Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT).show()
             },
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.spacedBy(Space.xs)
     ) {
         Text(
             text = label,

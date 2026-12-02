@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.component.SheetHeaderGap
 import com.mochyy.mochymusic.ui.component.SheetHeaderButton
 import com.mochyy.mochymusic.ui.component.SheetHeader
@@ -212,7 +213,7 @@ fun YouTubeAlbumMenu(
                             showSelectArtistDialog = false
                             onDismiss()
                         }
-                        .padding(horizontal = 12.dp),
+                        .padding(horizontal = Space.m),
                 ) {
                     Box(
                         contentAlignment = Alignment.CenterStart,
@@ -224,11 +225,11 @@ fun YouTubeAlbumMenu(
                                 onDismiss()
                                 navController.navigate("artist/${artist.id}")
                             }
-                            .padding(horizontal = 24.dp),
+                            .padding(horizontal = Space.xl),
                     ) {
                         Text(
                             text = artist.name,
-                            fontSize = 18.sp,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -367,7 +368,7 @@ fun YouTubeAlbumMenu(
                         )
                     },
                 ),
-                modifier = Modifier.padding(bottom = 12.dp),
+                modifier = Modifier.padding(bottom = Space.m),
                 columns = if (false) 1 else 3
             )
         }

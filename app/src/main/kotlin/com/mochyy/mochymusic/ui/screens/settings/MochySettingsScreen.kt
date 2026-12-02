@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.component.navigateToTab
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -471,22 +474,22 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         Text(
                             text = stringResource(R.string.settings_nothing_matches, query.text),
                             fontFamily = InterFontFamily,
-                            fontSize = 15.sp,
+                            style = MaterialTheme.typography.titleSmall,
                             color = Color.White.copy(alpha = 0.6f),
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp)
+                            modifier = Modifier.padding(horizontal = Space.xs, vertical = Space.m)
                         )
                     } else {
                         results.forEach { entry ->
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(20.dp))
+                                    .clip(RoundedCornerShape(Radius.l))
                                     .background(BubbleColor)
                                     .clickable {
                                         SettingsHighlight.pending = entry.highlightKey
                                         open(entry.route)
                                     }
-                                    .padding(horizontal = 16.dp, vertical = 14.dp)
+                                    .padding(horizontal = Space.l, vertical = 14.dp)
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Box(
@@ -509,13 +512,13 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                                             text = (entry.titleRes ?: LocalizedRowTitles[entry.title])?.let { stringResource(it) } ?: entry.title,
                                             fontFamily = InterFontFamily,
                                             fontWeight = FontWeight.SemiBold,
-                                            fontSize = 16.sp,
+                                            style = MaterialTheme.typography.titleMedium,
                                             color = Color.White
                                         )
                                         Text(
                                             text = (entry.pageRes ?: LocalizedRowPages[entry.page])?.let { stringResource(it) } ?: entry.page,
                                             fontFamily = InterFontFamily,
-                                            fontSize = 12.sp,
+                                            style = MaterialTheme.typography.bodySmall,
                                             color = Color.White.copy(alpha = 0.55f)
                                         )
                                     }
@@ -603,7 +606,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(Space.m)
                     ) {
                         // pages the modules that are on bring to settings, right under the categories
                         com.mochyy.mochymusic.ui.screens.settings.modules.ModuleSettingsPages(open = open, selected = selected)
@@ -642,7 +645,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = Space.l)
                     .fillMaxWidth()
                     .wrapContentWidth(Alignment.End)
                     .fillMaxWidth(0.14f + 0.86f * barWidth)
@@ -768,7 +771,7 @@ private fun SettingsAccountCard(
             .clip(RoundedCornerShape(24.dp))
             .lightweightGlass(RoundedCornerShape(24.dp), MuzoColors.Field)
             .clickable { ProfilePopup.open(cardRect) }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = Space.m),
     ) {
         // local photo paths need the file scheme for coil to load them
         val model = avatarUrl?.trim()?.takeIf { it.isNotBlank() }?.let {
@@ -784,7 +787,7 @@ private fun SettingsAccountCard(
                 text = name,
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 18.sp,
+                style = MaterialTheme.typography.titleMedium,
                 color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -792,7 +795,7 @@ private fun SettingsAccountCard(
             Text(
                 text = subtitle,
                 fontFamily = InterFontFamily,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.55f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -827,7 +830,7 @@ internal fun CategoryBubble(
             .clip(RoundedCornerShape(22.dp))
             .background(if (selected) SelectedBubbleColor else BubbleColor)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = Space.l),
         contentAlignment = Alignment.CenterStart
     ) {
         Row(
@@ -853,7 +856,7 @@ internal fun CategoryBubble(
                 text = title,
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 17.sp,
+                style = MaterialTheme.typography.titleMedium,
                 color = Color.White,
             )
         }

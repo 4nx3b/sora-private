@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.graphics.Shader
 import android.os.Build
 import androidx.compose.ui.draw.drawWithCache
@@ -141,7 +143,7 @@ fun ModuleStoreScreen(navController: NavController, post: String, viewModel: Mod
             .coverTintBackground(art, seed = post),
     ) {
         // on a tablet or a phone on its side the words stay in a readable column under the full-width banner
-        val column = Modifier.widthIn(max = StorePageMaxWidth).fillMaxWidth().padding(horizontal = 24.dp)
+        val column = Modifier.widthIn(max = StorePageMaxWidth).fillMaxWidth().padding(horizontal = Space.xl)
         Column(Modifier.fillMaxSize().verticalScroll(scroll), horizontalAlignment = Alignment.CenterHorizontally) {
             // like home's hero: as the page scrolls the banner zooms, blurs and dissolves, read at draw time so it never recomposes
             ScrollAwayCover(
@@ -156,7 +158,7 @@ fun ModuleStoreScreen(navController: NavController, post: String, viewModel: Mod
                 return@Column
             }
             if (module == null) {
-                Text(stringResource(R.string.module_store_gone), color = PageSoft, fontFamily = InterFontFamily, fontSize = 15.sp, modifier = column)
+                Text(stringResource(R.string.module_store_gone), color = PageSoft, fontFamily = InterFontFamily, style = MaterialTheme.typography.titleSmall, modifier = column)
                 return@Column
             }
             val action = actionFor(module, added)
@@ -186,7 +188,7 @@ fun ModuleStoreScreen(navController: NavController, post: String, viewModel: Mod
                         removing = false
                     },
                 ) {
-                    Text(stringResource(R.string.module_remove_body), fontFamily = InterFontFamily, fontSize = 14.sp, lineHeight = 20.sp)
+                    Text(stringResource(R.string.module_remove_body), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp)
                 }
             }
             if (module.previews.isNotEmpty()) {
@@ -199,7 +201,7 @@ fun ModuleStoreScreen(navController: NavController, post: String, viewModel: Mod
                     Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(26.dp)).background(PageCard).clickable { context.openDevUrl(module.postUrl) },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(stringResource(R.string.module_store_open_post), color = PageInk, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                    Text(stringResource(R.string.module_store_open_post), color = PageInk, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
                 }
             }
             Spacer(Modifier.height(bottom + 40.dp))
@@ -259,11 +261,11 @@ private fun StoreHeader(module: FeedModule, action: BrowserAction, fetching: Boo
         Column(Modifier.weight(1f)) {
             Text(
                 module.name, color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold,
-                fontSize = 26.sp, lineHeight = 30.sp, letterSpacing = (-0.8).sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.headlineMedium, lineHeight = 30.sp, letterSpacing = (-0.8).sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
             module.author?.let {
                 Spacer(Modifier.height(2.dp))
-                Text(stringResource(R.string.module_browser_by, it), color = PageSoft, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.module_browser_by, it), color = PageSoft, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         // a pack has no one thing to get, its modules each have their own button below
@@ -284,14 +286,14 @@ private fun UpdateNotice(module: FeedModule, installed: String?, fetching: Boole
         Icon(painterResource(R.drawable.update), null, tint = Color.White, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.module_store_update_title), color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text(stringResource(R.string.module_store_update_title), color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
             val known = installed?.takeIf { it.isNotBlank() }
             val detail = if (known != null && module.version != null && known != module.version) {
                 stringResource(R.string.module_store_update_versions, known, module.version)
             } else {
                 stringResource(R.string.module_store_update_newer)
             }
-            Text(detail, color = PageSoft, fontFamily = InterFontFamily, fontSize = 13.sp, lineHeight = 17.sp)
+            Text(detail, color = PageSoft, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 17.sp)
         }
         Spacer(Modifier.width(10.dp))
         ActionPill(BrowserAction.Update, fetching, onClick = onUpdate)
@@ -378,7 +380,7 @@ private fun Flairs(tags: List<String>) {
         tags.take(2).forEach { tag ->
             Text(
                 tag, color = PageInk, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 9.sp, lineHeight = 11.sp, maxLines = 1,
-                modifier = Modifier.clip(CircleShape).background(PageCard).padding(horizontal = 8.dp, vertical = 2.dp),
+                modifier = Modifier.clip(CircleShape).background(PageCard).padding(horizontal = Space.s, vertical = 2.dp),
             )
         }
     }
@@ -386,21 +388,21 @@ private fun Flairs(tags: List<String>) {
 
 @Composable
 private fun BigFact(text: String) {
-    Text(text, color = PageInk, fontFamily = InterFontFamily, fontWeight = FontWeight.Normal, fontSize = 26.sp, letterSpacing = (-0.8).sp, maxLines = 1)
+    Text(text, color = PageInk, fontFamily = InterFontFamily, fontWeight = FontWeight.Normal, style = MaterialTheme.typography.headlineMedium, letterSpacing = (-0.8).sp, maxLines = 1)
 }
 
 @Composable
 private fun DateFact(date: String) {
     Column {
         Text(stringResource(R.string.module_store_updated), color = PageSoft, fontFamily = InterFontFamily, fontWeight = FontWeight.Normal, fontSize = 10.sp)
-        Text(date, color = PageInk, fontFamily = InterFontFamily, fontWeight = FontWeight.Normal, fontSize = 17.sp, maxLines = 1)
+        Text(date, color = PageInk, fontFamily = InterFontFamily, fontWeight = FontWeight.Normal, style = MaterialTheme.typography.titleMedium, maxLines = 1)
     }
 }
 
 /** a pack's modules, each with its own button, added one by one */
 @Composable
 private fun PackList(module: FeedModule, added: AddedModules, fetching: String?, onAdd: (PackItem) -> Unit) {
-    Text(stringResource(R.string.module_store_pack_title), color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 21.sp, letterSpacing = (-0.5).sp)
+    Text(stringResource(R.string.module_store_pack_title), color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, letterSpacing = (-0.5).sp)
     Spacer(Modifier.height(12.dp))
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         module.pack.forEach { item ->
@@ -417,12 +419,12 @@ private fun PackRow(item: PackItem, action: BrowserAction, fetching: Boolean, on
     } else {
         remember(item) { listOfNotNull(item.version, item.size?.let { Formatter.formatShortFileSize(context, it) }).joinToString(" · ") }
     }
-    Row(Modifier.fillMaxWidth().clip(CardShape).background(PageCard).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clip(CardShape).background(PageCard).padding(Space.m), verticalAlignment = Alignment.CenterVertically) {
         ModuleLogo(item.moduleId ?: item.id, item.name, size = 52, art = item.icon, corner = 0.28f, fromStore = true)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(item.name, color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (detail.isNotBlank()) Text(detail, color = PageSoft, fontFamily = InterFontFamily, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(item.name, color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (detail.isNotBlank()) Text(detail, color = PageSoft, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(10.dp))
         ActionPill(action, fetching, onClick = onAction)
@@ -433,12 +435,12 @@ private fun PackRow(item: PackItem, action: BrowserAction, fetching: Boolean, on
 @Composable
 private fun AboutCard(module: FeedModule) {
     Column(Modifier.fillMaxWidth().clip(CardShape).background(PageCard).padding(horizontal = 22.dp, vertical = 18.dp)) {
-        Text(stringResource(R.string.module_store_about), color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 21.sp, letterSpacing = (-0.5).sp)
+        Text(stringResource(R.string.module_store_about), color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, letterSpacing = (-0.5).sp)
         Spacer(Modifier.height(6.dp))
         if (module.description.isNotBlank()) {
             DiscordFormattedText(module.description, TextStyle(color = PageInk, fontFamily = InterFontFamily, fontSize = 14.sp, lineHeight = 20.sp))
         } else {
-            Text(stringResource(R.string.module_store_no_about), color = PageSoft, fontFamily = InterFontFamily, fontSize = 14.sp)
+            Text(stringResource(R.string.module_store_no_about), color = PageSoft, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -447,7 +449,7 @@ private fun AboutCard(module: FeedModule) {
 @Composable
 private fun StorePreviews(module: FeedModule, column: Modifier, wide: Boolean) {
     val width: Dp = if (wide) 220.dp else 170.dp
-    Text(stringResource(R.string.module_store_previews), color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 21.sp, letterSpacing = (-0.5).sp, modifier = column)
+    Text(stringResource(R.string.module_store_previews), color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, letterSpacing = (-0.5).sp, modifier = column)
     Spacer(Modifier.height(12.dp))
     val description = stringResource(R.string.module_store_preview, module.name)
     val row = rememberLazyListState()
@@ -455,7 +457,7 @@ private fun StorePreviews(module: FeedModule, column: Modifier, wide: Boolean) {
         Modifier.widthIn(max = StorePageMaxWidth).fillMaxWidth().scrollEdgeFade(row, 28.dp),
         state = row,
         contentPadding = PaddingValues(horizontal = 24.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.m),
     ) {
         items(module.previews, key = { it }, contentType = { "preview" }) { picture ->
             AsyncImage(

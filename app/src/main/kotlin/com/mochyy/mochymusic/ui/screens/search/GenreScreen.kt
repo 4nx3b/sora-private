@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -544,7 +546,7 @@ private fun GenreItemCard(
         modifier =
             Modifier
                 .width(146.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(Radius.m))
                 .clickable(onClick = onClick),
     ) {
         SearchArtwork(
@@ -588,7 +590,7 @@ private fun GenreCommunityCard(
             Modifier
                 .width(268.dp)
                 .height(320.dp)
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(Radius.l))
                 .background(Color(0xFF151519))
                 .searchCardBorder(20.dp)
                 .clickable(onClick = onClick),
@@ -607,27 +609,27 @@ private fun GenreCommunityCard(
                     },
         ) {
             Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(Space.s),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.fillMaxSize().wrapContentSize(Alignment.Center),
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                     item.songs.take(3).forEach { song ->
                         AsyncImage(
                             model = song.thumbnail.resize(256, 256),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(82.dp).clip(RoundedCornerShape(12.dp)),
+                            modifier = Modifier.size(82.dp).clip(RoundedCornerShape(Radius.m)),
                         )
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                     item.songs.drop(3).take(2).forEach { song ->
                         AsyncImage(
                             model = song.thumbnail.resize(256, 256),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(82.dp).clip(RoundedCornerShape(12.dp)),
+                            modifier = Modifier.size(82.dp).clip(RoundedCornerShape(Radius.m)),
                         )
                     }
                 }
@@ -652,7 +654,7 @@ private fun GenreCommunityCard(
             modifier =
                 Modifier
                     .align(Alignment.BottomStart)
-                    .padding(start = 20.dp, end = 16.dp, bottom = 22.dp),
+                    .padding(start = 20.dp, end = Space.l, bottom = 22.dp),
         ) {
             Text(
                 text = item.playlist.title,

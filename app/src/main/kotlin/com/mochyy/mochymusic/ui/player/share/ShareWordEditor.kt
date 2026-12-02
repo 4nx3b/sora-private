@@ -5,6 +5,8 @@
 
 package com.mochyy.mochymusic.ui.player.share
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
@@ -177,7 +179,7 @@ private fun ColumnScope.WordEditorContent(session: LyricsShareSession) {
                         text,
                         fontFamily = InterFontFamily,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 13.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         letterSpacing = (-0.2).sp,
                         color = Color.White,
                         modifier = Modifier.padding(top = 2.dp),
@@ -208,7 +210,7 @@ private fun ColumnScope.WordEditorContent(session: LyricsShareSession) {
     }
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.s),
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.4f).dp)
@@ -262,7 +264,7 @@ private fun ColumnScope.WordEditorContent(session: LyricsShareSession) {
     ) {
         val m = mode
         session.chosen.forEach { (line, text) ->
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.xs), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
                 wordsOf(text).forEachIndexed { i, word ->
                     val key = WordKey(line, i)
                     val look = session.look(key)
@@ -281,12 +283,12 @@ private fun ColumnScope.WordEditorContent(session: LyricsShareSession) {
 
     Spacer(Modifier.height(28.dp))
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.s), modifier = Modifier.fillMaxWidth()) {
         val pick: (WordMode) -> Unit = { picked ->
             mode = if (mode == picked) null else picked
             hinting = false
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.s), modifier = Modifier.fillMaxWidth()) {
             MakeItCard(WordMode.GLOW, mode == WordMode.GLOW, nudge, Modifier.weight(1f)) { pick(WordMode.GLOW) }
             MakeItCard(WordMode.CAPS, mode == WordMode.CAPS, nudge, Modifier.weight(1f)) { pick(WordMode.CAPS) }
         }
@@ -385,7 +387,7 @@ private fun MakeItCard(
             .clip(RoundedCornerShape(14.dp))
             .drawBehind { drawRect(lerp(MenuRowSurface, CardLit, lit.value.coerceIn(0f, 1f))) }
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = Space.m, vertical = 10.dp),
     ) {
         AnimatedContent(
             targetState = active,

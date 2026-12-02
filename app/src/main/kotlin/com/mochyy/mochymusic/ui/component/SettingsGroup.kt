@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -79,7 +81,7 @@ fun SettingsGroup(
                 text = it,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(bottom = 8.dp, top = 8.dp)
+                modifier = Modifier.padding(bottom = Space.s, top = Space.s)
             )
         }
 
@@ -104,12 +106,12 @@ private fun ClassicItems(items: List<SettingsItem>) {
                 exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
             ) {
 
-                val shape = RoundedCornerShape(20.dp)
+                val shape = RoundedCornerShape(Radius.l)
 
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 8.dp),
+                        .padding(bottom = Space.s),
                     shape = shape,
                     colors = CardDefaults.cardColors(
                         containerColor = com.mochyy.mochymusic.ui.screens.search.SearchColors.Field

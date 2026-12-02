@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings.importsync
 
+import com.mochyy.mochymusic.ui.theme.Space
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -108,7 +109,7 @@ fun ImportProgressScreen(
             }
             if (progress.isDone || progress.processedTracks > 0) {
                 Spacer(Modifier.height(12.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
                     SummaryLine(
                         stringResource(R.string.import_progress_found_ytm),
                         stringResource(R.string.import_progress_fraction, progress.matchedTracks, progress.totalTracks),

@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.bedside
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
@@ -131,7 +132,7 @@ private fun BarsTile(time: BedsideTime, ink: BedsideInk, live: Boolean, visible:
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .height(maxHeight * 0.4f)
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = Space.m),
         )
     }
 }
@@ -157,7 +158,7 @@ private fun DialBarsTile(time: BedsideTime, ink: BedsideInk, live: Boolean, visi
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .height(maxHeight * 0.4f)
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = Space.m),
         )
     }
 }

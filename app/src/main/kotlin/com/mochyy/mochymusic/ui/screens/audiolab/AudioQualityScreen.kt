@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.content.Context
 import android.net.ConnectivityManager
 import androidx.annotation.StringRes
@@ -212,7 +214,7 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
 private fun Footnote(text: String) {
     Text(
         text,
-        fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 16.sp, color = LabColors.Secondary,
+        fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp, color = LabColors.Secondary,
         modifier = Modifier.padding(top = 10.dp, start = 6.dp, end = 6.dp),
     )
 }
@@ -237,8 +239,8 @@ private fun ProviderCaption(logo: Int?, name: String, status: String, on: Boolea
         Box(Modifier.graphicsLayer { alpha = if (on) 1f else 0.45f }) { ProviderLogo(logo, size = 24, name = name) }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(name, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White)
-            Text(status, fontFamily = InterFontFamily, fontSize = 11.sp, lineHeight = 14.sp, color = LabColors.Secondary)
+            Text(name, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, color = Color.White)
+            Text(status, fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, lineHeight = 14.sp, color = LabColors.Secondary)
         }
     }
 }
@@ -275,12 +277,12 @@ internal fun QualityRow(title: String, description: String, selected: Boolean, e
             .background(bg)
             .border(1.dp, if (selected) Color.White.copy(alpha = 0.22f) else Color.Transparent, RoundedCornerShape(18.dp))
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 12.dp),
+            .padding(horizontal = 18.dp, vertical = Space.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-            Text(description, fontFamily = InterFontFamily, fontSize = 11.sp, lineHeight = 14.sp, color = LabColors.Secondary)
+            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, color = Color.White)
+            Text(description, fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, lineHeight = 14.sp, color = LabColors.Secondary)
         }
         Spacer(Modifier.width(10.dp))
         Box(

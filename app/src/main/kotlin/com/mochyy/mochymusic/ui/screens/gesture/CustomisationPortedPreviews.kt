@@ -5,6 +5,7 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -233,7 +234,7 @@ private fun FontSample(family: FontFamily, fontName: String, weight: Animatable<
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
-        modifier = Modifier.fillMaxSize().padding(start = 10.dp, end = 10.dp, bottom = 16.dp),
+        modifier = Modifier.fillMaxSize().padding(start = 10.dp, end = 10.dp, bottom = Space.l),
     ) {
         Box(contentAlignment = Alignment.Center) {
             val sample = TextStyle(fontFamily = family, fontSize = 40.sp, color = Color.White)

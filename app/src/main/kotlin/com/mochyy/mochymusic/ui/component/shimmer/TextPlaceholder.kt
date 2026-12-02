@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component.shimmer
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,7 +27,7 @@ fun TextPlaceholder(
 ) {
     Box(
         modifier = modifier
-            .padding(vertical = 4.dp)
+            .padding(vertical = Space.xs)
             .height(height)
             .fillMaxWidth(remember { 0.25f + Random.nextFloat() * 0.5f })
             .clip(shape)

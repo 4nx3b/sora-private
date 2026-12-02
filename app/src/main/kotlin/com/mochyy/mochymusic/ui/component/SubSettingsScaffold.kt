@@ -415,7 +415,7 @@ fun SubSettingsSearchBar(
                         Text(
                             text = stringResource(R.string.settings_search_placeholder),
                             fontFamily = com.mochyy.mochymusic.ui.theme.InterFontFamily,
-                            fontSize = 16.sp,
+                            style = MaterialTheme.typography.bodyLarge,
                             color = Color.White.copy(alpha = 0.5f)
                         )
                     }

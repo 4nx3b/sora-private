@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
@@ -1254,7 +1256,7 @@ private fun CreatorRow(creators: List<CreatorUi>, onClick: ((CreatorUi) -> Unit)
         // the lead creator opens; an album by several artists leads with the first of them
         modifier = if (onClick != null) {
             Modifier
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(Radius.s))
                 .clickable { onClick(creators.first()) }
         } else {
             Modifier
@@ -1334,9 +1336,9 @@ fun <T : Enum<T>> PlaylistSortControl(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(Radius.s))
                 .clickable { expanded = true }
-                .padding(vertical = 4.dp)
+                .padding(vertical = Space.xs)
         ) {
             Text(
                 text = label(current).lowercase(),
@@ -1430,7 +1432,7 @@ fun PlaylistTrackRow(
                 onClick = onClick,
                 onLongClick = onLongClick,
             )
-            .padding(start = PlaylistInset, end = 24.dp, top = verticalPadding, bottom = verticalPadding)
+            .padding(start = PlaylistInset, end = Space.xl, top = verticalPadding, bottom = verticalPadding)
     ) {
         Box(
             modifier = Modifier
@@ -1600,10 +1602,10 @@ fun PlaylistSectionTitle(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
-            .padding(start = PlaylistInset - 4.dp, end = PlaylistInset)
+            .padding(start = PlaylistInset - Space.xs, end = PlaylistInset)
             .clip(RoundedCornerShape(10.dp))
             .clickable(enabled = onClick != null) { onClick?.invoke() }
-            .padding(horizontal = 4.dp, vertical = 4.dp)
+            .padding(horizontal = Space.xs, vertical = Space.xs)
     ) {
         Text(text = title, style = SectionTitleStyle, color = Color.White, maxLines = 1)
         if (showChevron) {
@@ -1642,7 +1644,7 @@ fun FeaturedArtistsRow(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
                         .width(95.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(Radius.m))
                         .clickable { onArtistClick(artist) }
                 ) {
                     Box(

@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.recap
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,13 +77,13 @@ internal fun RecapPausedPill(alpha: () -> Float, modifier: Modifier = Modifier) 
             }
             .clip(CircleShape)
             .background(Color.Black.copy(alpha = 0.42f))
-            .padding(horizontal = 12.dp, vertical = 5.dp),
+            .padding(horizontal = Space.m, vertical = 5.dp),
     ) {
         Text(
             text = stringResource(R.string.rc_new_paused),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 11.5.sp,
+            style = MaterialTheme.typography.labelMedium,
             color = Color.White.copy(alpha = 0.92f),
         )
     }
@@ -127,7 +129,7 @@ private fun HintRow(label: String) {
             text = label,
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.titleSmall,
             color = Color.White.copy(alpha = 0.90f),
         )
     }

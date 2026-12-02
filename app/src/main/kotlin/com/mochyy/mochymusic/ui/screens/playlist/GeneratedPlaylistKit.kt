@@ -8,6 +8,7 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -164,7 +165,7 @@ fun GeneratedSearchCapsule(
             .height(SearchFieldHeight)
             .clip(RoundedCornerShape(50))
             .background(Color.White.copy(alpha = if (focused) 0.16f else 0.1f))
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = Space.l),
     ) {
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (query.text.isEmpty()) {
@@ -232,7 +233,7 @@ fun GeneratedNoResults(query: String, modifier: Modifier = Modifier) {
         text = stringResource(R.string.platform_generated_empty, query),
         style = PlaylistStatsStyle.copy(fontSize = 13.sp),
         color = Color.White.copy(alpha = 0.6f),
-        modifier = modifier.padding(horizontal = PlaylistInset, vertical = 24.dp),
+        modifier = modifier.padding(horizontal = PlaylistInset, vertical = Space.xl),
     )
 }
 

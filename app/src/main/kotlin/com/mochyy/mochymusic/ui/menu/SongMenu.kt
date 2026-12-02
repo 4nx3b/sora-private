@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.theme.Space
 import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -227,10 +228,10 @@ fun SongMenu(
                             showSelectArtistDialog = false
                             onDismiss()
                         }
-                        .padding(horizontal = 12.dp),
+                        .padding(horizontal = Space.m),
                 ) {
                     Box(
-                        modifier = Modifier.padding(8.dp),
+                        modifier = Modifier.padding(Space.s),
                         contentAlignment = Alignment.Center,
                     ) {
                         AsyncImage(
@@ -243,13 +244,13 @@ fun SongMenu(
                     }
                     Text(
                         text = artist.name,
-                        fontSize = 18.sp,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .weight(1f)
-                            .padding(horizontal = 8.dp),
+                            .padding(horizontal = Space.s),
                     )
                 }
             }

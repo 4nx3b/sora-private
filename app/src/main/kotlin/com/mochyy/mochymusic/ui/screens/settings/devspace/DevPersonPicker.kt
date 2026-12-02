@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.devspace
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -93,7 +94,7 @@ internal fun DevPersonPicker(
             if (i > 0) {
                 Box(
                     Modifier
-                        .padding(horizontal = 4.dp)
+                        .padding(horizontal = Space.xs)
                         .width(1.dp)
                         .height(14.dp)
                         .background(Color.White.copy(alpha = 0.55f)),

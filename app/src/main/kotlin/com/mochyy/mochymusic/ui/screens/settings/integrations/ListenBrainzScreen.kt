@@ -5,6 +5,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations
 
+import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.screens.settings.previews.ListenBrainzPreview
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -68,7 +69,7 @@ fun ListenBrainzScreen(navController: NavController) {
         com.mochyy.mochymusic.ui.screens.gesture.PortedPreviewHeader { ListenBrainzPreview() }
         androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(16.dp))
         Column(
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(Space.l),
         ) {
             SettingsGroup(
                 title = stringResource(R.string.scrobble_account),
@@ -148,7 +149,7 @@ internal fun ScrobbleTimingGroup(
             text = stringResource(R.string.scrobble_timing),
             style = MaterialTheme.typography.titleSmall,
             color = Color.White.copy(alpha = 0.8f),
-            modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = Space.xs, vertical = 6.dp),
         )
         TimingSlider(
             label = stringResource(R.string.scrobble_min_duration),
@@ -195,7 +196,7 @@ private fun TimingSlider(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 8.dp),
+            .padding(horizontal = 20.dp, vertical = Space.s),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(

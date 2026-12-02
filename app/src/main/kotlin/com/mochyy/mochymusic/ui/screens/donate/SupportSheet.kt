@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.donate
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -73,14 +75,14 @@ private fun SupportSheetContent() {
             Spacer(Modifier.height(14.dp))
             Text(
                 text = stringResource(R.string.supplemental_support_enjoying),
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = DonateSoftText,
             )
             Spacer(Modifier.height(6.dp))
             Text(
                 text = stringResource(R.string.supplemental_support_title),
-                fontSize = 32.sp,
+                style = MaterialTheme.typography.headlineLarge,
                 lineHeight = 36.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-1).sp,
@@ -90,7 +92,7 @@ private fun SupportSheetContent() {
             Spacer(Modifier.height(14.dp))
             Text(
                 text = stringResource(R.string.supplemental_support_body),
-                fontSize = 13.5.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 lineHeight = 18.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
@@ -104,8 +106,8 @@ private fun SupportSheetContent() {
 @Composable
 private fun SupportButtons(popup: PopupSheetState) {
     val context = LocalContext.current
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             DonatePillButton(
                 text = stringResource(R.string.supplemental_support_donate),
                 onClick = { popup.showDonateSheet() },

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab.mixer
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,18 +61,18 @@ private fun AddEffectPicker(kinds: List<FxKind>, actions: AddEffectActions) {
     val builtIn = kinds.filter { it.origin == KindOrigin.BuiltIn }.groupBy { it.category }
     val fromModules = kinds.filter { it.origin is KindOrigin.Module }.groupBy { (it.origin as KindOrigin.Module).moduleName }
     Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.s),
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
             .padding(top = sheetHandleRoom(), bottom = 12.dp + navBottom),
     ) {
-        SheetLabel(stringResource(R.string.mixer_add_title), Modifier.padding(start = 4.dp, bottom = 4.dp))
+        SheetLabel(stringResource(R.string.mixer_add_title), Modifier.padding(start = Space.xs, bottom = Space.xs))
         builtIn.entries.forEachIndexed { group, (category, list) ->
-            SheetLabel(fxText(category), Modifier.padding(start = 4.dp, top = 8.dp))
+            SheetLabel(fxText(category), Modifier.padding(start = Space.xs, top = Space.s))
             for (kind in list) KindRow(kind, LabColors.node(group), actions.onPick)
         }
-        SheetLabel(stringResource(R.string.mixer_add_scripts), Modifier.padding(start = 4.dp, top = 8.dp))
+        SheetLabel(stringResource(R.string.mixer_add_scripts), Modifier.padding(start = Space.xs, top = Space.s))
         SheetOptionRow(
             title = stringResource(R.string.mixer_new_script),
             subtitle = null,
@@ -85,7 +86,7 @@ private fun AddEffectPicker(kinds: List<FxKind>, actions: AddEffectActions) {
             leading = { Dot(LabColors.node(7)) },
         )
         for ((module, list) in fromModules) {
-            SheetLabel(stringResource(R.string.mixer_from_module, module), Modifier.padding(start = 4.dp, top = 8.dp))
+            SheetLabel(stringResource(R.string.mixer_from_module, module), Modifier.padding(start = Space.xs, top = Space.s))
             for (kind in list) KindRow(kind, LabColors.node(8), actions.onPick)
         }
     }

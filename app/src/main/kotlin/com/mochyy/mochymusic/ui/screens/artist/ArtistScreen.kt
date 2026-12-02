@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -608,7 +610,7 @@ private fun LazyListScope.artistShelves(
                 onClick = section.moreEndpoint?.let { { onOpenMore(it) } },
                 menu = topSongsMenu,
                 modifier = Modifier
-                    .padding(top = 30.dp, bottom = 8.dp)
+                    .padding(top = 30.dp, bottom = Space.s)
                     .revealOnAppear(key = "top_songs_title", seenState = revealSeen),
             )
         }
@@ -768,7 +770,7 @@ private fun LazyListScope.coverShelf(
             title = title,
             onClick = moreEndpoint?.let { { onOpenMore(it) } },
             modifier = Modifier
-                .padding(top = 30.dp, bottom = 8.dp)
+                .padding(top = 30.dp, bottom = Space.s)
                 .revealOnAppear(key = "${key}_title", seenState = revealSeen),
         )
     }
@@ -825,7 +827,7 @@ private fun LazyListScope.videoShelf(
             title = title,
             onClick = moreEndpoint?.let { { onOpenMore(it) } },
             modifier = Modifier
-                .padding(top = 30.dp, bottom = 8.dp)
+                .padding(top = 30.dp, bottom = Space.s)
                 .revealOnAppear(key = "${key}_title", seenState = revealSeen),
         )
     }
@@ -901,7 +903,7 @@ private fun LazyListScope.librarySection(
             ArtistShelfTitle(
                 title = stringResource(R.string.artist_saved_albums_of, artistName),
                 onClick = onAlbumsTitle,
-                modifier = Modifier.padding(top = 22.dp, bottom = 8.dp),
+                modifier = Modifier.padding(top = 22.dp, bottom = Space.s),
             )
         }
         item(key = "library_albums", contentType = "cover_row") {
@@ -953,7 +955,7 @@ private fun ArtistAbout(name: String, bio: String, modifier: Modifier = Modifier
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .animateContentSize(spring(dampingRatio = 0.9f, stiffness = 420f))
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(Radius.s))
                 .clickable(interactionSource = null, indication = RemoteFocus) { expanded = !expanded },
         )
     }
@@ -974,7 +976,7 @@ private fun ArtistRetry(onRetry: () -> Unit) {
             modifier = Modifier
                 .clip(RoundedCornerShape(50))
                 .clickable(onClick = onRetry)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = Space.l, vertical = 10.dp),
         )
     }
 }

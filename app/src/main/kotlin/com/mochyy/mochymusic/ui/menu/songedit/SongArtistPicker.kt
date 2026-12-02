@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.menu.songedit
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -195,7 +196,7 @@ private fun ArtistCircle(artist: EditedArtist, picked: Boolean, label: String, o
         Text(
             text = label,
             color = Color.White.copy(alpha = if (picked) 1f else 0.7f),
-            fontSize = 11.sp,
+            style = MaterialTheme.typography.labelSmall,
             fontWeight = if (picked) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

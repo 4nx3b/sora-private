@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -129,17 +131,17 @@ private fun ModuleSafetyBanner(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
         modifier = Modifier
             .fillMaxWidth()
             .background(Color(0xFF141417))
             .stableStatusBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = Space.l, vertical = 10.dp),
     ) {
         Icon(painterResource(R.drawable.puzzle), null, tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(16.dp))
         Text(
             stringResource(R.string.module_settings_styled_by, moduleName),
-            fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 12.sp,
+            fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodySmall,
             color = Color.White.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
@@ -158,7 +160,7 @@ private fun SafetyChip(label: String, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 5.dp),
     ) {
-        Text(label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = Color.White, maxLines = 1)
+        Text(label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelSmall, color = Color.White, maxLines = 1)
     }
 }
 

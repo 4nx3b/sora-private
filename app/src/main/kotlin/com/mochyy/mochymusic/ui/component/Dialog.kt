@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -65,7 +66,7 @@ fun DefaultDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            modifier = Modifier.padding(24.dp),
+            modifier = Modifier.padding(Space.xl),
             shape = AlertDialogDefaults.shape,
             color = AlertDialogDefaults.containerColor,
             tonalElevation = AlertDialogDefaults.TonalElevation
@@ -73,7 +74,7 @@ fun DefaultDialog(
             Column(
                 horizontalAlignment = horizontalAlignment,
                 modifier = modifier
-                    .padding(24.dp)
+                    .padding(Space.xl)
             ) {
                 if (icon != null) {
                     CompositionLocalProvider(LocalContentColor provides AlertDialogDefaults.iconContentColor) {
@@ -189,7 +190,7 @@ fun ListDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Surface(
-            modifier = Modifier.padding(24.dp),
+            modifier = Modifier.padding(Space.xl),
             shape = AlertDialogDefaults.shape,
             color = AlertDialogDefaults.containerColor,
             tonalElevation = AlertDialogDefaults.TonalElevation,
@@ -197,7 +198,7 @@ fun ListDialog(
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = modifier
-                    .padding(vertical = 24.dp)
+                    .padding(vertical = Space.xl)
                     .imePadding(),
             ) {
                 LazyColumn(content = content)
@@ -211,18 +212,18 @@ fun InfoLabel(
     text: String
 ) = Row(
     verticalAlignment = Alignment.CenterVertically,
-    modifier = Modifier.padding(horizontal = 8.dp)
+    modifier = Modifier.padding(horizontal = Space.s)
 ) {
     Icon(
         painter = painterResource(id = R.drawable.info),
         contentDescription = null,
         tint = MaterialTheme.colorScheme.secondary,
-        modifier = Modifier.padding(4.dp)
+        modifier = Modifier.padding(Space.xs)
     )
     Text(
         text = text,
         style = MaterialTheme.typography.bodySmall,
-        modifier = Modifier.padding(horizontal = 4.dp)
+        modifier = Modifier.padding(horizontal = Space.xs)
     )
 }
 

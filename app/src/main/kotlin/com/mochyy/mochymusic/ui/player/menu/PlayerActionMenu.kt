@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -189,7 +190,7 @@ fun PlayerActionMenu(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(52.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(Radius.m))
                             .background(Color.White.copy(alpha = 0.08f)),
                     )
                     Spacer(modifier = Modifier.width(14.dp))
@@ -197,7 +198,7 @@ fun PlayerActionMenu(
                         Text(
                             text = trackInfo.title,
                             color = Color.White,
-                            fontSize = 16.sp,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -211,7 +212,7 @@ fun PlayerActionMenu(
                                 }
                             },
                             color = Color(0xFFB3B3B3),
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.bodySmall,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -614,7 +615,7 @@ internal fun MenuRow(
         Text(
             text = title,
             color = Color.White.copy(alpha = contentAlpha),
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f),
             maxLines = 1,
@@ -688,7 +689,7 @@ private fun SleepTimerRow(onClick: () -> Unit) {
                 Text(
                     text = label,
                     color = Color(0xFF9A9A9A),
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
         },
@@ -735,7 +736,7 @@ private fun DeviceVolumeRow() {
             Text(
                 text = android.os.Build.MODEL ?: stringResource(R.string.ps_device_this_device),
                 color = Color.White,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

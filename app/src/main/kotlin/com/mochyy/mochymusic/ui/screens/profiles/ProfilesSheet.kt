@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.profiles
 
+import androidx.compose.material3.MaterialTheme
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -212,7 +213,7 @@ internal fun ProfilesSheetContent(
         Text(
             stringResource(R.string.profiles_sheet_title),
             color = Color.White,
-            fontSize = 20.sp,
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(start = 2.dp, bottom = 14.dp),
         )
@@ -333,7 +334,7 @@ internal fun ProfileRowFace(profile: MochyProfile, modifier: Modifier = Modifier
             Text(
                 profile.name.ifBlank { stringResource(R.string.profiles_unnamed) },
                 color = Color.White,
-                fontSize = 16.sp,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

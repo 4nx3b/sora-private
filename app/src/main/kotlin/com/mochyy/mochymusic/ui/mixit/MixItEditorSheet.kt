@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.mixit
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -309,7 +311,7 @@ private fun MixItEditorContent(
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(bottom = 8.dp),
+            .padding(bottom = Space.s),
     ) {
         // ---- Top Header: "Transition Editor [BETA]" + Presets + Play/Stop Preview ----
         Row(
@@ -321,7 +323,7 @@ private fun MixItEditorContent(
                     text = stringResource(R.string.mixit_editor_title),
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 22.sp,
+                    style = MaterialTheme.typography.titleLarge,
                     lineHeight = 25.sp,
                     letterSpacing = (-0.5).sp,
                     color = Color.White,
@@ -335,7 +337,7 @@ private fun MixItEditorContent(
                         modifier = Modifier
                             .clip(CircleShape)
                             .border(1.dp, MixItColors.Gold.copy(alpha = 0.7f), CircleShape)
-                            .padding(horizontal = 8.dp, vertical = 2.dp),
+                            .padding(horizontal = Space.s, vertical = 2.dp),
                     ) {
                         Text(
                             text = stringResource(R.string.mixit_beta),
@@ -351,7 +353,7 @@ private fun MixItEditorContent(
                             text = draft.presetName!!,
                             fontFamily = InterFontFamily,
                             fontWeight = FontWeight.Medium,
-                            fontSize = 11.5.sp,
+                            style = MaterialTheme.typography.labelMedium,
                             color = MixItColors.TextSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -401,7 +403,7 @@ private fun MixItEditorContent(
                     text = stringResource(R.string.mixit_presets),
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.5.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = Color.White,
                 )
             }
@@ -461,7 +463,7 @@ private fun MixItEditorContent(
         // ---- Smart Control Bar: Beat-Match Customize + Edit Point Toggle ----
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
             modifier = Modifier.fillMaxWidth(),
         ) {
             // Visual Beat-Match pill (shows BPM sync direction directly, zero nasty descriptions!)
@@ -509,7 +511,7 @@ private fun MixItEditorContent(
                     text = bmLabel,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 11.sp,
+                    style = MaterialTheme.typography.labelSmall,
                     color = if (tempoSummary.isLocked) MixItColors.GoldBright else Color.White.copy(alpha = 0.85f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -639,7 +641,7 @@ private fun MixItEditorContent(
                 stringResource(R.string.mixit_hint_drag_waves)
             },
             fontFamily = InterFontFamily,
-            fontSize = 11.sp,
+            style = MaterialTheme.typography.labelSmall,
             color = MixItColors.TextMuted,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
@@ -680,7 +682,7 @@ private fun TrackHeaderStrip(
                     text = song.song.title,
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 13.5.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = Color.White,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -696,7 +698,7 @@ private fun TrackHeaderStrip(
                 Text(
                     text = artistText + fxText,
                     fontFamily = InterFontFamily,
-                    fontSize = 11.sp,
+                    style = MaterialTheme.typography.labelSmall,
                     color = MixItColors.TextSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -810,13 +812,13 @@ private fun MixItPreviewErrorBanner(
         Text(
             text = err,
             fontFamily = InterFontFamily,
-            fontSize = 11.5.sp,
+            style = MaterialTheme.typography.labelMedium,
             color = Color(0xFFFF8E96),
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(10.dp))
                 .background(Color(0xFFFF4D5A).copy(alpha = 0.14f))
-                .padding(horizontal = 12.dp, vertical = 6.dp),
+                .padding(horizontal = Space.m, vertical = 6.dp),
         )
     }
 }
@@ -859,7 +861,7 @@ private fun EditPointTogglePill(
             text = stringResource(R.string.mixit_edit_point),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 12.sp,
+            style = MaterialTheme.typography.labelMedium,
             color = editFg,
         )
     }
@@ -934,7 +936,7 @@ private fun LyricLineRow(entry: LyricsEntry, active: Boolean, alignEnd: Boolean)
         Text(
             text = entry.text,
             fontFamily = InterFontFamily,
-            fontSize = 11.5.sp,
+            style = MaterialTheme.typography.labelMedium,
             fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
             color = if (active) Color.White else MixItColors.TextMuted,
             maxLines = 1,

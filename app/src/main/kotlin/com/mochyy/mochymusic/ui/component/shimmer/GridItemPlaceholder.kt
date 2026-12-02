@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component.shimmer
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -38,11 +39,11 @@ fun GridItemPlaceHolder(
         modifier =
         if (fillMaxWidth) {
             modifier
-                .padding(12.dp)
+                .padding(Space.m)
                 .fillMaxWidth()
         } else {
             modifier
-                .padding(12.dp)
+                .padding(Space.m)
                 .width(gridHeight)
         },
     ) {

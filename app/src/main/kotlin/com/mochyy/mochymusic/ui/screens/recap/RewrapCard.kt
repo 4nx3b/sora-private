@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.recap
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -186,7 +188,7 @@ private fun RewrapCardSheet(bundle: RewarpBundle) {
     val capture = rememberGraphicsLayer()
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<Int?>(null) }
-    Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth().padding(bottom = Space.m), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth(0.78f).widthIn(max = 320.dp).clip(RoundedCornerShape(26.dp))) {
             RewrapShareCard(
                 bundle,
@@ -222,7 +224,7 @@ private fun RewrapCardSheet(bundle: RewarpBundle) {
         )
         status?.let {
             Spacer(Modifier.height(10.dp))
-            Text(stringResource(it), color = Color.White.copy(alpha = 0.6f), fontFamily = InterFontFamily, fontSize = 13.sp)
+            Text(stringResource(it), color = Color.White.copy(alpha = 0.6f), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

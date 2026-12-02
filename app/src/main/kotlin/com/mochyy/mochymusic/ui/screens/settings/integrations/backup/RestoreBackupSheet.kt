@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations.backup
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -53,10 +55,10 @@ internal fun RestoreBackupContent(viewModel: CloudBackupViewModel) {
     var picked by remember { mutableStateOf<CloudBackupFile?>(null) }
     val progress = stepText(step)
 
-    Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-        Text(stringResource(R.string.backup_restore_title), color = SearchColors.Primary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+    Column(Modifier.fillMaxWidth().padding(bottom = Space.m)) {
+        Text(stringResource(R.string.backup_restore_title), color = SearchColors.Primary, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.backup_restore_body), color = SearchColors.Secondary, fontSize = 14.sp, lineHeight = 20.sp)
+        Text(stringResource(R.string.backup_restore_body), color = SearchColors.Secondary, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp)
         Spacer(Modifier.height(20.dp))
 
         val current = list
@@ -72,7 +74,7 @@ internal fun RestoreBackupContent(viewModel: CloudBackupViewModel) {
             current is CloudBackupList.Found && current.backups.isEmpty() -> Notice(stringResource(R.string.backup_restore_empty))
             current is CloudBackupList.Found -> {
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(Space.s),
                     modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
                 ) {
                     current.backups.forEach { backup ->
@@ -92,7 +94,7 @@ internal fun RestoreBackupContent(viewModel: CloudBackupViewModel) {
 
 @Composable
 private fun Notice(text: String, color: Color = SearchColors.Secondary) {
-    Text(text, color = color, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp))
+    Text(text, color = color, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp, modifier = Modifier.padding(horizontal = Space.xs, vertical = Space.s))
 }
 
 // when it was made on top, which phone and how big underneath, ticked once picked
@@ -113,14 +115,14 @@ private fun BackupRow(backup: CloudBackupFile, isPicked: Boolean, onClick: () ->
             .clip(RowShape)
             .background(Color.White.copy(alpha = if (isPicked) 0.14f else 0.06f))
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.l, vertical = Space.m),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(made, color = SearchColors.Primary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(made, color = SearchColors.Primary, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Text(
                 stringResource(R.string.backup_restore_item, backup.device, formatSize(backup.bytes)),
                 color = SearchColors.Secondary,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
             )
         }
         if (isPicked) {

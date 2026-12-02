@@ -1,5 +1,8 @@
 package com.mochyy.mochymusic.ui.screens.muzo
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -197,23 +200,23 @@ fun MuzoChatScreen(navController: NavController, userId: String, name: String, u
                     .fillMaxWidth()
                     .onSizeChanged { headerHeight = it.height }
                     .windowInsetsPadding(WindowInsets.statusBars)
-                    .padding(horizontal = MuzoGutter, vertical = 8.dp),
+                    .padding(horizontal = MuzoGutter, vertical = Space.s),
             ) {
                 MuzoRoundIconButton(R.drawable.arrow_back_ios, stringResource(R.string.back_content_desc), { navController.navigateUp() })
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
-                            .padding(horizontal = 12.dp)
+                            .padding(horizontal = Space.m)
                             .clip(RoundedCornerShape(percent = 50))
                             .background(MuzoColors.Raised.copy(alpha = 0.55f))
-                            .padding(horizontal = 32.dp, vertical = 6.dp),
+                            .padding(horizontal = Space.xxl, vertical = 6.dp),
                     ) {
-                        Text(name, color = MuzoColors.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(name, color = MuzoColors.Text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
                             stringResource(if (online == true) R.string.muzo_online else R.string.muzo_offline),
                             color = MuzoColors.Muted,
-                            fontSize = 14.sp,
+                            style = MaterialTheme.typography.bodyMedium,
                         )
                     }
                 }
@@ -250,14 +253,14 @@ private fun time(ms: Long): String =
 
 @Composable
 private fun DaySeparator(date: LocalDate) {
-    Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
-        Text(date.format(dayFormat), color = MuzoColors.Muted, fontSize = 16.sp)
+    Box(Modifier.fillMaxWidth().padding(vertical = Space.m), contentAlignment = Alignment.Center) {
+        Text(date.format(dayFormat), color = MuzoColors.Muted, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
 @Composable
 private fun MessageBubble(message: MuzoMessage, onPlay: (MuzoSharedSong) -> Unit) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(Radius.l)
     val fill = if (message.fromMe) MuzoColors.Selected else MuzoColors.Raised
     Box(
         Modifier.fillMaxWidth(),
@@ -277,13 +280,13 @@ private fun MessageBubble(message: MuzoMessage, onPlay: (MuzoSharedSong) -> Unit
                 Text(
                     time(message.sentAt),
                     color = MuzoColors.Text,
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(8.dp)
+                        .padding(Space.s)
                         .clip(RoundedCornerShape(percent = 50))
                         .background(MuzoColors.Scrim)
-                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                        .padding(horizontal = Space.s, vertical = 2.dp),
                 )
             }
             else -> Row(
@@ -292,10 +295,10 @@ private fun MessageBubble(message: MuzoMessage, onPlay: (MuzoSharedSong) -> Unit
                     .widthIn(max = 300.dp)
                     .clip(shape)
                     .background(fill)
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .padding(horizontal = Space.l, vertical = 10.dp),
             ) {
-                Text(message.text.orEmpty(), color = MuzoColors.Text, fontSize = 20.sp, modifier = Modifier.weight(1f, fill = false))
-                Text(time(message.sentAt), color = MuzoColors.Muted, fontSize = 14.sp, modifier = Modifier.padding(start = 8.dp))
+                Text(message.text.orEmpty(), color = MuzoColors.Text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f, fill = false))
+                Text(time(message.sentAt), color = MuzoColors.Muted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = Space.s))
             }
         }
     }
@@ -309,7 +312,7 @@ private fun SongBubble(song: MuzoSharedSong, time: String, fill: androidx.compos
             .fillMaxWidth(0.75f)
             .clip(RoundedCornerShape(24.dp))
             .background(fill)
-            .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+            .padding(start = Space.m, end = Space.m, top = Space.s, bottom = Space.s),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -320,9 +323,9 @@ private fun SongBubble(song: MuzoSharedSong, time: String, fill: androidx.compos
                 .padding(10.dp),
         ) {
             MuzoArt(song.thumbnail, 64.dp)
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text(song.title, color = MuzoColors.Text, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(song.artist, color = MuzoColors.Muted, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Column(Modifier.weight(1f).padding(horizontal = Space.m)) {
+                Text(song.title, color = MuzoColors.Text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(song.artist, color = MuzoColors.Muted, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             val label = stringResource(R.string.muzo_play_song, song.title)
             Box(
@@ -332,7 +335,7 @@ private fun SongBubble(song: MuzoSharedSong, time: String, fill: androidx.compos
                 Icon(painterResource(R.drawable.play), contentDescription = label, tint = MuzoColors.Text, modifier = Modifier.size(28.dp))
             }
         }
-        if (time.isNotEmpty()) Text(time, color = MuzoColors.Muted, fontSize = 14.sp, modifier = Modifier.padding(start = 8.dp, top = 6.dp))
+        if (time.isNotEmpty()) Text(time, color = MuzoColors.Muted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = Space.s, top = 6.dp))
     }
 }
 
@@ -349,8 +352,8 @@ private fun Composer(
     val hint = stringResource(R.string.muzo_message_hint)
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier.fillMaxWidth().padding(horizontal = MuzoGutter, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
+        modifier = modifier.fillMaxWidth().padding(horizontal = MuzoGutter, vertical = Space.s),
     ) {
         MuzoRoundIconButton(R.drawable.group_outlined, stringResource(R.string.muzo_listen_together), onPeople, iconSize = 24.dp)
         BasicTextField(
@@ -369,10 +372,10 @@ private fun Composer(
                         .heightIn(min = 48.dp)
                         .clip(RoundedCornerShape(24.dp))
                         .background(MuzoColors.Raised)
-                        .padding(start = 18.dp, end = 4.dp),
+                        .padding(start = 18.dp, end = Space.xs),
                 ) {
                     Box(Modifier.weight(1f).padding(vertical = 10.dp)) {
-                        if (draft.isEmpty()) Text(hint, color = MuzoColors.Muted, fontSize = 17.sp, maxLines = 1)
+                        if (draft.isEmpty()) Text(hint, color = MuzoColors.Muted, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                         inner()
                     }
                     val share = stringResource(R.string.muzo_share_song)

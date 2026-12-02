@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.update
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
@@ -148,8 +151,8 @@ private fun MoveToNewMochyContent(
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(top = sheetHandleRoom())
-            .padding(horizontal = 24.dp)
-            .padding(top = 8.dp, bottom = 28.dp)
+            .padding(horizontal = Space.xl)
+            .padding(top = Space.s, bottom = 28.dp)
             .animateContentSize(),
     ) {
         Image(
@@ -161,7 +164,7 @@ private fun MoveToNewMochyContent(
         Text(
             stringResource(R.string.move_title, version),
             color = Color.White,
-            fontSize = 26.sp,
+            style = MaterialTheme.typography.headlineMedium,
             lineHeight = 30.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = (-1).sp,
@@ -179,7 +182,7 @@ private fun MoveToNewMochyContent(
 @Composable
 private fun WhatChangesCard(version: Int) {
     Column(
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.l),
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(28.dp))
@@ -203,7 +206,7 @@ private fun MoveSteps(version: Int, vm: MoveToNewMochyViewModel, onExport: () ->
     val installed by vm.newMochyInstalled.collectAsState()
     var exportFirstHint by remember { mutableStateOf(false) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
         StepCard(
             number = 1,
             text = stringResource(R.string.move_step_export),
@@ -258,12 +261,12 @@ private fun StepCard(
             .padding(start = 22.dp, end = 18.dp, top = 22.dp, bottom = 22.dp),
     ) {
         Row(modifier = Modifier.weight(1f)) {
-            Text("$number.", color = Muted, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(18.dp))
+            Text("$number.", color = Muted, style = MaterialTheme.typography.bodyMedium, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(18.dp))
             Column {
-                Text(text, color = Muted, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.2).sp)
+                Text(text, color = Muted, style = MaterialTheme.typography.bodyMedium, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.2).sp)
                 if (note != null) {
                     Spacer(Modifier.height(6.dp))
-                    Text(note, color = if (noteIsError) NoteRed else Color.White, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text(note, color = if (noteIsError) NoteRed else Color.White, style = MaterialTheme.typography.labelMedium, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -313,7 +316,7 @@ private fun RemindLaterRow(checked: Boolean, onToggle: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .padding(top = 18.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(Radius.m))
             .toggleable(
                 value = checked,
                 interactionSource = remember { MutableInteractionSource() },
@@ -321,17 +324,17 @@ private fun RemindLaterRow(checked: Boolean, onToggle: () -> Unit) {
                 role = Role.Checkbox,
                 onValueChange = { onToggle() },
             )
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(horizontal = 10.dp, vertical = Space.s),
     ) {
         PickBox(checked)
         Spacer(Modifier.width(10.dp))
-        Text(stringResource(R.string.move_remind_week), color = Muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.move_remind_week), color = Muted, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
     }
 }
 
 @Composable
 private fun CardText(text: String) {
-    Text(text, color = Muted, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.2).sp)
+    Text(text, color = Muted, style = MaterialTheme.typography.titleSmall, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.2).sp)
 }
 
 @Composable

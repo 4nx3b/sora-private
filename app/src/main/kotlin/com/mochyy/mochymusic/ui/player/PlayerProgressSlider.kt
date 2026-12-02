@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.StartOffset
@@ -278,7 +279,7 @@ fun PlayerProgressSlider(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = horizontalPadding + 4.dp)
+            .padding(horizontal = horizontalPadding + Space.xs)
     ) {
         val timeStyle = MaterialTheme.typography.labelMedium
         val restColor = Color.White.copy(alpha = TimeRestAlpha)
@@ -336,7 +337,7 @@ internal fun SeekBarStill(fraction: Float, elapsed: String, remaining: String, m
             horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = PlayerHorizontalPadding + 4.dp),
+                .padding(horizontal = PlayerHorizontalPadding + Space.xs),
         ) {
             val timeColor = Color.White.copy(alpha = TimeRestAlpha)
             Text(elapsed, style = MaterialTheme.typography.labelMedium, color = timeColor)

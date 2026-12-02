@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.studio
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -561,7 +562,7 @@ fun PlayerSelectorOverlay(
                         .then(if (w > h) Modifier.widthIn(max = 440.dp) else Modifier)
                         .fillMaxWidth()
                         .padding(horizontal = 30.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Space.s),
                 ) {
                     // edit stays in its place, only dimmed where there's nothing to edit, so set never moves under the finger
                     val editable = style?.editable == true ||

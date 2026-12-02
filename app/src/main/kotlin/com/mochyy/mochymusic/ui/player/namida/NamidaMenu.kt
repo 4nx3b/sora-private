@@ -8,6 +8,8 @@
 
 package com.mochyy.mochymusic.ui.player.namida
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -123,7 +125,7 @@ fun NamidaTrackMenu(
         // namida's Dialog inset: a horizontal margin around a bounded card
         Column(
             modifier = Modifier
-                .padding(horizontal = 34.dp, vertical = 24.dp)
+                .padding(horizontal = 34.dp, vertical = Space.xl)
                 .widthIn(max = 420.dp)
                 .graphicsLayer {
                     val s = 0.92f + 0.08f * appear.value
@@ -151,13 +153,13 @@ fun NamidaTrackMenu(
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(60.dp)
-                                .clip(RoundedCornerShape(8.dp)),
+                                .clip(RoundedCornerShape(Radius.s)),
                         )
                     } else {
                         Box(
                             Modifier
                                 .size(60.dp)
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(RoundedCornerShape(Radius.s))
                                 .background(palette.secondaryContainer),
                             contentAlignment = Alignment.Center,
                         ) {

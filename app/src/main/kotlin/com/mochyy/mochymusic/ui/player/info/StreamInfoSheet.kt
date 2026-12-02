@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player.info
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.content.Context
 import android.media.AudioManager
 import android.media.MediaCodecList
@@ -136,7 +138,7 @@ private fun ProviderRow(service: MusicService, from: PlayingFrom?, onForce: () -
             Text(
                 text = from.name,
                 color = Color.White,
-                fontSize = 18.sp,
+                style = MaterialTheme.typography.titleMedium,
                 lineHeight = 22.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.02).em,
@@ -147,11 +149,11 @@ private fun ProviderRow(service: MusicService, from: PlayingFrom?, onForce: () -
             val larp = com.mochyy.mochymusic.ui.player.rememberLarpMode()
             val quality = if (larp != null) com.mochyy.mochymusic.ui.player.larpQualityText(larp) else from.quality
             quality?.let {
-                Text(text = it, color = InfoMuted, fontSize = 12.sp, lineHeight = 16.sp)
+                Text(text = it, color = InfoMuted, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp)
             }
             Spacer(Modifier.height(8.dp))
             // side by side when they fit, the second one on its own line when they don't
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 // only a module that publishes its code gets the star; others say nothing rather than a dead button
                 val sourceUrl = service.sourceModules.module(from.providerId)?.info?.sourceUrl
                 if (sourceUrl != null) {
@@ -173,7 +175,7 @@ private fun StatCardView(card: StatCard) {
         Text(
             text = card.title,
             color = Color.White,
-            fontSize = 24.sp,
+            style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             letterSpacing = (-0.02).em,
         )

@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.unit.em
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
@@ -75,7 +77,7 @@ private val ControlMinHeight = 46.dp
 internal fun SheetLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        fontSize = 17.sp,
+        style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.Bold,
         color = Color.White,
         modifier = modifier,
@@ -158,7 +160,7 @@ private fun SheetFieldBox(
             .heightIn(min = ControlMinHeight)
             .clip(RoundedCornerShape(18.dp))
             .background(MenuRowSurface)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.l, vertical = Space.m),
     ) {
         if (leading != null) {
             leading()
@@ -168,7 +170,7 @@ private fun SheetFieldBox(
             if (empty) {
                 Text(
                     text = placeholder,
-                    fontSize = 15.sp,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Medium,
                     color = Color.White.copy(alpha = 0.4f),
                     maxLines = 1,
@@ -224,11 +226,11 @@ internal fun SheetPillButton(
                 indication = RemoteFocus,
                 onClick = onClick,
             )
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(horizontal = 20.dp, vertical = Space.m),
     ) {
         Text(
             text = text,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             color = Color.White,
             maxLines = 1,
@@ -271,7 +273,7 @@ internal fun SheetOptionRow(
                 indication = RemoteFocus,
                 onClick = onClick,
             )
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = Space.m),
     ) {
         leading()
         Spacer(Modifier.width(12.dp))
@@ -279,7 +281,7 @@ internal fun SheetOptionRow(
             Text(
                 text = title,
                 color = Color.White,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -288,7 +290,7 @@ internal fun SheetOptionRow(
                 Text(
                     text = subtitle,
                     color = Color.White.copy(alpha = 0.55f),
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     maxLines = subtitleLines,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -400,7 +402,7 @@ private fun SheetHeaderRow(
             Text(
                 text = title,
                 color = Color.White,
-                fontSize = 16.sp,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -409,7 +411,7 @@ private fun SheetHeaderRow(
                 Text(
                     text = subtitle,
                     color = Color.White.copy(alpha = 0.6f),
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -515,14 +517,14 @@ internal fun SheetActionCard(
                 indication = RemoteFocus,
                 onClick = onClick,
             )
-            .padding(16.dp),
+            .padding(Space.l),
     ) {
         icon()
         Spacer(Modifier.height(16.dp))
         Text(
             text = title,
             color = Color.White,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -592,11 +594,11 @@ internal fun SheetSearchLauncher(
                 indication = RemoteFocus,
                 onClick = onClick,
             )
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.l, vertical = Space.m),
     ) {
         Text(
             text = placeholder,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Medium,
             color = Color.White.copy(alpha = 0.4f),
             maxLines = 1,

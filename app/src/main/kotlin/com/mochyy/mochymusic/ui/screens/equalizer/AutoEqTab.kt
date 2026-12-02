@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.equalizer
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -107,8 +110,8 @@ fun AutoEqTab(viewModel: AudioLabViewModel, eq: EqSettings) {
 
     LabSectionLabel(stringResource(R.string.eqx_hp_correction))
     LabCard(padding = 12.dp) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.eqx_freq_response), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp,
+        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = Space.xs), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.eqx_freq_response), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium,
                 letterSpacing = 1.2.sp, color = LabColors.Secondary, modifier = Modifier.weight(1f))
             Legend(OriginalColor, stringResource(R.string.eqx_legend_original))
             Spacer(Modifier.width(10.dp))
@@ -132,7 +135,7 @@ fun AutoEqTab(viewModel: AudioLabViewModel, eq: EqSettings) {
     }
 
     AnimatedVisibility(error != null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-        Text(error.orEmpty(), fontFamily = InterFontFamily, fontSize = 13.sp, color = Color(0xFFFF8A80),
+        Text(error.orEmpty(), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, color = Color(0xFFFF8A80),
             modifier = Modifier.padding(top = 10.dp, start = 6.dp))
     }
 
@@ -145,7 +148,7 @@ private fun Legend(color: Color, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(7.dp).clip(CircleShape).background(color))
         Spacer(Modifier.width(4.dp))
-        Text(label, fontFamily = InterFontFamily, fontSize = 11.sp, color = LabColors.Secondary)
+        Text(label, fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, color = LabColors.Secondary)
     }
 }
 
@@ -209,7 +212,7 @@ private fun ResponseGraph(measurement: AutoEqMeasurement?, correction: AutoEqCor
     if (measurement == null) {
         Text(
             if (correction == null) stringResource(R.string.eqx_pick_headphones) else stringResource(R.string.eqx_loading_model, correction.model),
-            fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Faint,
+            fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Faint,
             modifier = Modifier.padding(top = 10.dp, start = 6.dp),
         )
     }
@@ -228,11 +231,11 @@ private fun SelectedHeadphone(
             FormGlyph(correction.form)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(correction.model, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp,
+                Text(correction.model, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium,
                     color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     listOfNotNull(stringResource(R.string.eqx_by_source, correction.source), correction.rig, pluralStringResource(R.plurals.eqx_filters_count, correction.filters.size, correction.filters.size)).joinToString(" · "),
-                    fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
             if (fitting) {
@@ -284,7 +287,7 @@ private fun SelectedHeadphone(
             )
         }
         Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             if (!tuning.isDefault) LabTextAction(stringResource(R.string.eqx_use_autoeq_fit), R.drawable.refresh, enabled = canTune) { viewModel.tune { AutoEqTuning() } }
             Spacer(Modifier.weight(1f))
             LabTextAction(stringResource(R.string.eqx_remove), R.drawable.close) { viewModel.clearCorrection() }
@@ -316,16 +319,16 @@ private fun Database(viewModel: AudioLabViewModel, selectedPath: String?, loadin
     var expanded by remember { mutableStateOf<String?>(null) }
 
     LabCard(padding = 14.dp) {
-        Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = Space.xs), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.eqx_database), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Color.White)
-                Text(stringResource(R.string.eqx_database_desc), fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary)
+                Text(stringResource(R.string.eqx_database), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = Color.White)
+                Text(stringResource(R.string.eqx_database_desc), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary)
             }
             val ready = index as? AutoEqIndex.Ready
             if (ready != null) {
                 Text(
                     stringResource(R.string.eqx_models_count, String.format("%,d", ready.models.size)),
-                    fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = LabColors.Secondary,
+                    fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = LabColors.Secondary,
                 )
             }
         }
@@ -345,21 +348,21 @@ private fun Database(viewModel: AudioLabViewModel, selectedPath: String?, loadin
                 .border(1.dp, LabColors.StageLine, RoundedCornerShape(18.dp)),
         ) {
             when (val state = index) {
-                AutoEqIndex.Loading -> Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                AutoEqIndex.Loading -> Column(Modifier.fillMaxSize().padding(Space.l), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     repeat(7) { ShimmerRow(it) }
                 }
                 is AutoEqIndex.Failed -> Column(
-                    Modifier.fillMaxSize().padding(24.dp),
+                    Modifier.fillMaxSize().padding(Space.xl),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(state.message, fontFamily = InterFontFamily, fontSize = 14.sp, color = LabColors.Secondary)
+                    Text(state.message, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, color = LabColors.Secondary)
                     Spacer(Modifier.height(12.dp))
                     LabTextAction(stringResource(R.string.eqx_try_again), R.drawable.refresh) { viewModel.loadIndex(refresh = true) }
                 }
                 is AutoEqIndex.Ready -> {
                     if (results.isEmpty()) {
-                        Text(stringResource(R.string.eqx_no_match, query), fontFamily = InterFontFamily, fontSize = 14.sp,
+                        Text(stringResource(R.string.eqx_no_match, query), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium,
                             color = LabColors.Secondary, modifier = Modifier.align(Alignment.Center))
                     }
                     LazyColumn(state = listState, modifier = Modifier.fillMaxSize().padding(end = 22.dp)) {
@@ -403,12 +406,12 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
             .height(48.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(LabColors.Row)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = Space.l),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.weight(1f)) {
             if (query.isEmpty()) {
-                Text(stringResource(R.string.eqx_search_hint), fontFamily = InterFontFamily, fontSize = 15.sp, color = LabColors.Faint)
+                Text(stringResource(R.string.eqx_search_hint), fontFamily = InterFontFamily, style = MaterialTheme.typography.titleSmall, color = LabColors.Faint)
             }
             BasicTextField(
                 value = query,
@@ -449,11 +452,11 @@ private fun ModelRow(
             Icon(painterResource(R.drawable.headset_applemusic), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(model.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
+                Text(model.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall,
                     color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     if (model.entries.size == 1) model.entries.first().sourceLabel else stringResource(R.string.eqx_profiles_count, model.entries.size),
-                    fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
             when {
@@ -473,14 +476,14 @@ private fun ModelRow(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 44.dp, end = 10.dp, bottom = 4.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .padding(start = 44.dp, end = 10.dp, bottom = Space.xs)
+                        .clip(RoundedCornerShape(Radius.m))
                         .background(if (entry.path == selectedPath) LabColors.RowSelected else LabColors.Row)
                         .clickable { onPick(entry) }
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                        .padding(horizontal = Space.m, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(entry.sourceLabel, fontFamily = InterFontFamily, fontSize = 13.sp, color = Color.White,
+                    Text(entry.sourceLabel, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, color = Color.White,
                         modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     when {
                         loadingPath == entry.path ->

@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.devices
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -78,7 +80,7 @@ fun ControllingPill(modifier: Modifier = Modifier) {
                 .background(PillSurface)
                 .border(1.dp, Color.White.copy(alpha = 0.1f), CircleShape)
                 .clickable(interactionSource = interaction, indication = RemoteFocus) { menu.showRemoteControl(link) }
-                .padding(start = 10.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
+                .padding(start = 10.dp, end = Space.m, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -100,7 +102,7 @@ fun ControllingPill(modifier: Modifier = Modifier) {
                 stringResource(R.string.remote_controlling, device.name),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.labelMedium,
                 color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

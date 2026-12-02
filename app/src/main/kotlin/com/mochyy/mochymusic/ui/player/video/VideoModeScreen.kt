@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.video
 
+import com.mochyy.mochymusic.ui.theme.Space
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -705,7 +706,7 @@ private fun VideoModePreview(modifier: Modifier) {
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = 40.dp, bottom = 8.dp)
+                    .padding(end = 40.dp, bottom = Space.s)
                     .size(60.dp, 3.dp)
                     .background(Color.White.copy(alpha = 0.6f), CircleShape),
             )

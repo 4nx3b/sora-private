@@ -10,6 +10,8 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.res.stringResource
 import com.mochyy.mochymusic.ui.component.containerTransformSource
 import androidx.compose.foundation.shape.CircleShape
@@ -100,7 +102,7 @@ fun LibrarySectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         color = SearchColors.Primary,
-        fontSize = 20.sp,
+        style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
         modifier = modifier.padding(horizontal = SearchHorizontalPadding),
     )
@@ -270,7 +272,7 @@ private fun LibraryCardLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         color = SearchColors.Primary,
-        fontSize = 15.sp,
+        style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Bold,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -298,7 +300,7 @@ fun LibraryEmptyState(modifier: Modifier = Modifier, text: String = stringResour
         Text(
             text = text,
             color = SearchColors.Secondary,
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
         )
     }
@@ -342,7 +344,7 @@ fun LibraryCategoryCard(
         Column(
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = 14.dp, top = 11.dp, end = 12.dp),
+                .padding(start = 14.dp, top = 11.dp, end = Space.m),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (icon != null) {

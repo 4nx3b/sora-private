@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
@@ -209,7 +210,7 @@ private fun M3Transport(
 
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(Space.m, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         M3RoundButton(

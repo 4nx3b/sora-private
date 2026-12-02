@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.screens.devices.showDeviceIntegration
 
 import androidx.compose.animation.animateColorAsState
@@ -2357,7 +2358,7 @@ private fun ExpandMenuOverlay(
                             Modifier
                         }
                     ),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(Space.l),
                 horizontalAlignment = if (fromLeft) Alignment.Start else Alignment.End
             ) {
                 menuItems.forEachIndexed { index, item ->

@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.storage
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -161,12 +163,12 @@ private fun PlaceSheetContent(viewModel: StorageViewModel, kind: StoredKind, pic
         }
     }
 
-    Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+    Column(Modifier.fillMaxWidth().padding(bottom = Space.s)) {
         SheetLabel(stringResource(if (kind == StoredKind.Downloads) R.string.storage_place_sheet_downloads else R.string.storage_place_sheet_cache))
         Text(
             stringResource(if (kind == StoredKind.Downloads) R.string.storage_place_note_downloads else R.string.storage_place_note_cache),
             style = storageText(13f, FontWeight.Medium, StorageMuted, -0.1f),
-            modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
+            modifier = Modifier.padding(top = Space.xs, bottom = Space.l),
         )
         if (choice == null) {
             // the rows' height, so the sheet doesn't jump once the places are read
@@ -180,7 +182,7 @@ private fun PlaceSheetContent(viewModel: StorageViewModel, kind: StoredKind, pic
             pick.picked?.let { picked -> if (none { it.root == picked.root }) add(picked) }
         }
         val activePlace = pick.picked ?: choice.current
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
             rows.forEach { place ->
                 PlaceRow(
                     place = place,
@@ -203,7 +205,7 @@ private fun PlaceSheetContent(viewModel: StorageViewModel, kind: StoredKind, pic
         Text(
             note,
             style = storageText(12f, FontWeight.Medium, if (failed || problem != null) StorageDanger else StorageMuted, -0.1f),
-            modifier = Modifier.padding(top = 14.dp, start = 4.dp, end = 4.dp),
+            modifier = Modifier.padding(top = 14.dp, start = Space.xs, end = Space.xs),
         )
     }
 }
@@ -215,14 +217,14 @@ private fun ChooseFolderRow(onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(Radius.l))
             .background(MenuRowSurface)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,
                 onClick = onClick,
             )
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = Space.l, vertical = 14.dp),
     ) {
         PlaceIcon(rememberVectorPainter(Icons.Rounded.CreateNewFolder))
         Spacer(Modifier.width(14.dp))
@@ -237,9 +239,9 @@ private fun AccessCard(folder: String, onAllow: () -> Unit) {
         modifier = Modifier
             .padding(top = 10.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(Radius.l))
             .background(MenuRowSurface)
-            .padding(16.dp),
+            .padding(Space.l),
     ) {
         Text(
             stringResource(R.string.storage_place_access_needed, folder),
@@ -248,7 +250,7 @@ private fun AccessCard(folder: String, onAllow: () -> Unit) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .padding(top = 12.dp)
+                .padding(top = Space.m)
                 .fillMaxWidth()
                 .height(42.dp)
                 .clip(CircleShape)
@@ -283,16 +285,16 @@ private fun PlaceRow(place: StoragePlace, selected: Boolean, isCurrent: Boolean,
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(Radius.l))
             .background(MenuRowSurface)
-            .border(1.5.dp, if (selected) Color.White.copy(alpha = 0.8f) else Color.Transparent, RoundedCornerShape(20.dp))
+            .border(1.5.dp, if (selected) Color.White.copy(alpha = 0.8f) else Color.Transparent, RoundedCornerShape(Radius.l))
             .clickable(
                 enabled = fits,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,
                 onClick = onClick,
             )
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = Space.l, vertical = 14.dp),
     ) {
         PlaceIcon(
             when {

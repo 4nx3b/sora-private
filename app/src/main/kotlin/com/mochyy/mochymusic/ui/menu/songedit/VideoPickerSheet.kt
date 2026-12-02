@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.menu.songedit
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -244,7 +247,7 @@ private fun VideoPickerContent(state: VideoPickState) {
             text = stringResource(R.string.video_pick_title),
             color = Color.White,
             fontFamily = InterFontFamily,
-            fontSize = 30.sp,
+            style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.Bold,
             letterSpacing = (-0.04).em,
         )
@@ -252,7 +255,7 @@ private fun VideoPickerContent(state: VideoPickState) {
             text = state.subtitle ?: stringResource(R.string.video_pick_subtitle),
             color = Color.White.copy(alpha = 0.55f),
             fontFamily = InterFontFamily,
-            fontSize = 19.sp,
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
             letterSpacing = (-0.03).em,
         )
@@ -298,7 +301,7 @@ private fun VideoPickerContent(state: VideoPickState) {
         if (state.searching && state.results.isEmpty()) {
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                modifier = Modifier.fillMaxWidth().padding(vertical = Space.xl),
             ) {
                 CircularProgressIndicator(
                     color = Color.White.copy(alpha = 0.7f),
@@ -328,8 +331,8 @@ private fun VideoPickerContent(state: VideoPickState) {
             Text(
                 text = stringResource(R.string.video_pick_nothing),
                 color = Color.White.copy(alpha = 0.5f),
-                fontSize = 13.sp,
-                modifier = Modifier.padding(start = 4.dp, top = 14.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(start = Space.xs, top = 14.dp),
             )
         }
     }
@@ -340,9 +343,9 @@ private val PickedRow = lerp(MenuRowSurface, Color.White, 0.12f)
 @Composable
 private fun ChoiceRow(title: String, detail: String, picked: Boolean, onClick: () -> Unit) {
     PickRow(picked = picked, onClick = onClick) {
-        Column(modifier = Modifier.weight(1f).padding(horizontal = 6.dp, vertical = 4.dp)) {
-            Text(text = title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-            Text(text = detail, color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp)
+        Column(modifier = Modifier.weight(1f).padding(horizontal = 6.dp, vertical = Space.xs)) {
+            Text(text = title, color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(text = detail, color = Color.White.copy(alpha = 0.55f), style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -358,7 +361,7 @@ private fun VideoRow(thumbnail: String?, title: String, detail: String?, picked:
             modifier = Modifier
                 .width(112.dp)
                 .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(Radius.m))
                 .background(Color.White.copy(alpha = 0.08f)),
         )
         Spacer(Modifier.width(14.dp))
@@ -366,7 +369,7 @@ private fun VideoRow(thumbnail: String?, title: String, detail: String?, picked:
             Text(
                 text = title,
                 color = Color.White,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -375,7 +378,7 @@ private fun VideoRow(thumbnail: String?, title: String, detail: String?, picked:
                 Text(
                     text = detail,
                     color = Color.White.copy(alpha = 0.55f),
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

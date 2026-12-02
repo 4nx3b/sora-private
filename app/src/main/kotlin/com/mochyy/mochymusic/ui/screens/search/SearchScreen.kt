@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -557,7 +558,7 @@ internal fun SearchActiveContent(
                             Text(
                                 text = stringResource(R.string.search_offline_no_matches),
                                 color = SearchColors.Secondary,
-                                fontSize = 13.sp,
+                                style = MaterialTheme.typography.bodyMedium,
                             )
                         } else {
                             SearchLoadingDots()
@@ -605,7 +606,7 @@ private fun SuggestionResultRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = SearchHorizontalPadding, vertical = 8.dp),
+            .padding(horizontal = SearchHorizontalPadding, vertical = Space.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SearchArtwork(

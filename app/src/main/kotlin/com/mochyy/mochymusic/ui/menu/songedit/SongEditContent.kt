@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.menu.songedit
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -83,7 +85,7 @@ internal fun SongEditContent(state: SongEditState, audioLab: AudioLabStore) {
             text = stringResource(R.string.edit_song),
             color = Color.White,
             fontFamily = InterFontFamily,
-            fontSize = 20.sp,
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
@@ -239,7 +241,7 @@ private fun SpeedSection(state: SongEditState) {
     )
     RangeLabels(stringResource(R.string.song_edit_speed_min), stringResource(R.string.song_edit_speed_max))
     Spacer(Modifier.height(6.dp))
-    Text(text = stringResource(R.string.song_edit_speed_hint), color = Color.White.copy(alpha = 0.5f), fontSize = 12.sp)
+    Text(text = stringResource(R.string.song_edit_speed_hint), color = Color.White.copy(alpha = 0.5f), style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
@@ -255,9 +257,9 @@ private fun ValuePill(text: String, description: String?, onClick: () -> Unit) {
                 onClickLabel = description,
                 onClick = onClick,
             )
-            .padding(horizontal = 12.dp, vertical = 4.dp),
+            .padding(horizontal = Space.m, vertical = Space.xs),
     ) {
-        Text(text = text, color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(text = text, color = Color.Black, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -290,7 +292,7 @@ private fun EqPresetSelect(state: SongEditState, audioLab: AudioLabStore) {
 private fun MoreDetails(state: SongEditState) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.weight(2f)) {
-            Text(text = stringResource(R.string.song_edit_album), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+            Text(text = stringResource(R.string.song_edit_album), color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(6.dp))
             SheetTextField(
                 value = state.album,
@@ -300,7 +302,7 @@ private fun MoreDetails(state: SongEditState) {
             )
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = stringResource(R.string.song_edit_year), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+            Text(text = stringResource(R.string.song_edit_year), color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(6.dp))
             SheetTextField(
                 value = state.year,
@@ -340,10 +342,10 @@ private fun VideoRow(songId: String, onClick: () -> Unit) {
         Text(
             text = stringResource(R.string.video_pick_title),
             color = Color.White,
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f),
         )
-        Text(text = stringResource(status), color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp)
+        Text(text = stringResource(status), color = Color.White.copy(alpha = 0.55f), style = MaterialTheme.typography.bodySmall)
     }
 }

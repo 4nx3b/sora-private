@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -91,14 +93,14 @@ internal fun EnableCard(entry: ModuleEntry, onChange: (Boolean) -> Unit) {
             Spacer(Modifier.width(12.dp))
             Text(
                 stringResource(R.string.module_enable), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp, color = Color.White, modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleSmall, color = Color.White, modifier = Modifier.weight(1f),
             )
             AppSwitch(checked = on, onCheckedChange = onChange, enabled = signedIn)
         }
         val detail = if (needsAccount && !signedIn) stringResource(R.string.module_use_sign_in_first) else what.joinToString(" ")
         if (detail.isNotBlank()) {
             Spacer(Modifier.height(8.dp))
-            Text(detail, fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 17.sp, color = PageSoftText)
+            Text(detail, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 17.sp, color = PageSoftText)
         }
     }
 }
@@ -116,7 +118,7 @@ internal fun InfoCard(entry: ModuleEntry, onRaise: () -> Unit) {
         is ModuleOrigin.Code -> origin.fileName
     }
     PageCard(padding = 18) {
-        Text(stringResource(R.string.module_info), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = PageSoftText)
+        Text(stringResource(R.string.module_info), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelSmall, color = PageSoftText)
         Spacer(Modifier.height(6.dp))
         added?.let { InfoLine(stringResource(R.string.module_info_added), it) }
         InfoLine(stringResource(R.string.module_info_source), source)
@@ -133,7 +135,7 @@ internal fun InfoCard(entry: ModuleEntry, onRaise: () -> Unit) {
 private fun CoveredNote(entry: ModuleEntry, onRaise: () -> Unit) {
     val above = entry.coveredBy?.takeIf { entry.active } ?: return
     Spacer(Modifier.height(8.dp))
-    Text(stringResource(R.string.module_look_covered, above), fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 17.sp, color = PageSoftText)
+    Text(stringResource(R.string.module_look_covered, above), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 17.sp, color = PageSoftText)
     Spacer(Modifier.height(10.dp))
     PillButton(text = stringResource(R.string.module_look_raise), filled = true, onClick = onRaise)
 }
@@ -153,14 +155,14 @@ private fun GlassNote(entry: ModuleEntry) {
         else -> return
     }
     Spacer(Modifier.height(8.dp))
-    Text(text, fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 17.sp, color = PageSoftText)
+    Text(text, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 17.sp, color = PageSoftText)
 }
 
 @Composable
 private fun InfoLine(label: String, value: String) {
     Row(Modifier.padding(vertical = 2.dp)) {
-        Text("$label ", fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-        Text(value, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 15.sp, color = Color.White.copy(alpha = 0.8f))
+        Text("$label ", fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, color = Color.White)
+        Text(value, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.8f))
     }
 }
 
@@ -180,7 +182,7 @@ internal fun AccountActions(entry: ModuleEntry, checking: Boolean, onSignIn: () 
         )
         return
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
         PillButton(
             text = when {
                 checking -> stringResource(R.string.module_checking)
@@ -210,12 +212,12 @@ internal fun DataSaverCard(entry: ModuleEntry) {
                 Icon(painterResource(R.drawable.speed), null, tint = Color.Black, modifier = Modifier.size(14.dp))
             }
             Spacer(Modifier.width(12.dp))
-            Text(stringResource(R.string.module_data_saver_on), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White)
+            Text(stringResource(R.string.module_data_saver_on), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = Color.White)
         }
         Spacer(Modifier.height(8.dp))
         Text(
             if (cap != null) stringResource(R.string.module_data_saver_capped, cap.label) else stringResource(R.string.module_data_saver_no_cap),
-            fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 17.sp, color = PageSoftText,
+            fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 17.sp, color = PageSoftText,
         )
     }
 }
@@ -240,7 +242,7 @@ internal fun PillButton(
             .clip(RoundedCornerShape(23.dp))
             .background(if (filled && enabled) Color.White else PageCardColor)
             .clickable(enabled = enabled && !busy, onClick = onClick)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = Space.l),
     ) {
         val ink = when {
             !enabled -> Color.White.copy(alpha = 0.35f)
@@ -254,7 +256,7 @@ internal fun PillButton(
             Icon(painterResource(icon), null, tint = ink, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = ink, maxLines = 1)
+        Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = ink, maxLines = 1)
     }
 }
 
@@ -262,10 +264,10 @@ internal fun PillButton(
 @Composable
 internal fun PageSectionTitle(text: String, subtitle: String? = null) {
     Spacer(Modifier.height(26.dp))
-    Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, letterSpacing = (-0.4).sp, color = Color.White)
+    Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, letterSpacing = (-0.4).sp, color = Color.White)
     subtitle?.let {
         Spacer(Modifier.height(2.dp))
-        Text(it, fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 17.sp, color = PageSoftText)
+        Text(it, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 17.sp, color = PageSoftText)
     }
     Spacer(Modifier.height(12.dp))
 }
@@ -284,11 +286,11 @@ internal fun UpdateCard(entry: ModuleEntry, updating: Boolean, checking: Boolean
     }
     Spacer(Modifier.height(10.dp))
     PageCard(padding = 16) {
-        Text(stringResource(R.string.module_update_title), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = PageSoftText)
+        Text(stringResource(R.string.module_update_title), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelSmall, color = PageSoftText)
         Spacer(Modifier.height(6.dp))
-        Text(headline, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp, color = Color.White)
+        Text(headline, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, lineHeight = 20.sp, color = Color.White)
         Spacer(Modifier.height(2.dp))
-        Text(stringResource(R.string.module_update_from, source.label), fontFamily = InterFontFamily, fontSize = 12.sp, color = PageSoftText)
+        Text(stringResource(R.string.module_update_from, source.label), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = PageSoftText)
         Spacer(Modifier.height(12.dp))
         if (update != null) {
             PillButton(

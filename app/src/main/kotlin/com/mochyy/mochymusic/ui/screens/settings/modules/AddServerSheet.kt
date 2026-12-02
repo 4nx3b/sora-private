@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -76,10 +78,10 @@ private fun AddServerContent(id: String, viewModel: ModulesViewModel, onAdded: (
         }
     }
 
-    Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-        Text(stringResource(R.string.module_server_add), color = SearchColors.Primary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+    Column(Modifier.fillMaxWidth().padding(bottom = Space.m)) {
+        Text(stringResource(R.string.module_server_add), color = SearchColors.Primary, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.module_server_add_body), color = SearchColors.Secondary, fontSize = 14.sp, lineHeight = 20.sp)
+        Text(stringResource(R.string.module_server_add_body), color = SearchColors.Secondary, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp)
         Spacer(Modifier.height(22.dp))
         SheetTextField(
             value = link,
@@ -92,7 +94,7 @@ private fun AddServerContent(id: String, viewModel: ModulesViewModel, onAdded: (
             keyboardActions = KeyboardActions(onDone = { add() }),
         )
         problem?.let {
-            Text(it, color = ProblemColor, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 10.dp, start = 4.dp))
+            Text(it, color = ProblemColor, style = MaterialTheme.typography.bodyMedium, lineHeight = 18.sp, modifier = Modifier.padding(top = 10.dp, start = Space.xs))
         }
         Spacer(Modifier.height(14.dp))
         SheetPillButton(

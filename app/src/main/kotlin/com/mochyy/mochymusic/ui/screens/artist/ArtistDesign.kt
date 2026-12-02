@@ -6,6 +6,7 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.theme.Space
 import android.graphics.Shader
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -528,7 +529,7 @@ private fun ArtistCard(onClick: () -> Unit, content: @Composable BoxScope.() -> 
             .background(Color.White.copy(alpha = 0.08f))
             .border(1.dp, Color.White.copy(alpha = 0.13f), ArtistCardShape)
             .clickable(onClick = onClick)
-            .padding(start = 16.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
+            .padding(start = Space.l, end = 14.dp, top = Space.m, bottom = Space.m),
         content = content,
     )
 }
@@ -658,14 +659,14 @@ internal fun ArtistShelfTitle(
     var menuOpen by remember { mutableStateOf(false) }
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.padding(start = PlaylistInset - 4.dp, end = PlaylistInset),
+        modifier = modifier.padding(start = PlaylistInset - Space.xs, end = PlaylistInset),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .clip(RoundedCornerShape(10.dp))
                 .clickable(enabled = onClick != null) { onClick?.invoke() }
-                .padding(horizontal = 4.dp, vertical = 4.dp)
+                .padding(horizontal = Space.xs, vertical = Space.xs)
         ) {
             Text(text = title, style = SectionTitleStyle, color = Color.White, maxLines = 1)
             if (menu == null && onClick != null) {
@@ -811,7 +812,7 @@ internal fun ArtistTopBar(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .weight(1f)
-                    .padding(start = 12.dp, end = 12.dp)
+                    .padding(start = Space.m, end = Space.m)
                     .graphicsLayer {
                         val m = morph()
                         alpha = m.coerceIn(0f, 1f)
@@ -828,7 +829,7 @@ internal fun ArtistTopBar(
 @Composable
 internal fun ArtistHeaderBones(modifier: Modifier = Modifier) {
     com.mochyy.mochymusic.ui.component.BonesHost(modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(start = PlaylistInset - 4.dp)) {
+        Column(modifier = Modifier.padding(start = PlaylistInset - Space.xs)) {
             com.mochyy.mochymusic.ui.component.Bone(width = ArtistAvatarSize, height = ArtistAvatarSize, shape = CircleShape)
             Spacer(Modifier.height(16.dp))
             com.mochyy.mochymusic.ui.component.Bone(width = 190.dp, height = 30.dp)

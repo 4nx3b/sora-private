@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab.mixer
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -78,7 +79,7 @@ fun FxKnobControl(
             text = label,
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 11.sp,
+            style = MaterialTheme.typography.labelSmall,
             color = LabColors.Secondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -135,7 +136,7 @@ fun FxKnobControl(
             text = formatKnob(knob, shown),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 12.sp,
+            style = MaterialTheme.typography.labelMedium,
             color = LabColors.Primary,
             maxLines = 1,
         )

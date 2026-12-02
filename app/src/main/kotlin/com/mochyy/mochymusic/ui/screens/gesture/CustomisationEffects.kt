@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
@@ -116,7 +118,7 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
             previewWidth = BlurPreviewWidth,
         ) {
             Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(Space.s),
                 modifier = Modifier.graphicsLayer { alpha = if (blurOn) 1f else 0.45f },
             ) {
                 PillSwitchRow(
@@ -130,7 +132,7 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
                         .fillMaxWidth()
                         .clip(PillShape)
                         .background(LabColors.Row)
-                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                        .padding(horizontal = Space.m, vertical = 9.dp),
                 ) {
                     Text(stringResource(R.string.appearance_blur_quality), style = PillTextStyle, color = Color.White)
                     Spacer(Modifier.height(7.dp))
@@ -466,7 +468,7 @@ private fun EffectCard(
             AppSwitch(
                 checked = checked,
                 onCheckedChange = onCheckedChange,
-                modifier = Modifier.align(Alignment.TopEnd).padding(top = 16.dp, end = 18.dp),
+                modifier = Modifier.align(Alignment.TopEnd).padding(top = Space.l, end = 18.dp),
             )
         } else {
             androidx.compose.material3.Icon(
@@ -490,7 +492,7 @@ private fun EffectCard(
                 style = CardValueStyle,
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(start = CardTextInset, bottom = 24.dp),
+                    .padding(start = CardTextInset, bottom = Space.xl),
             )
         }
     }
@@ -506,7 +508,7 @@ private fun PillSwitchRow(title: String, checked: Boolean, onCheckedChange: (Boo
             .clip(PillShape)
             .background(LabColors.Row)
             .clickable(enabled = enabled) { onCheckedChange(!checked) }
-            .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+            .padding(start = Space.m, end = 6.dp, top = 6.dp, bottom = 6.dp),
     ) {
         Text(title, style = PillTextStyle, color = Color.White, modifier = Modifier.weight(1f))
         Box(Modifier.size(width = 38.dp, height = 24.dp), contentAlignment = Alignment.Center) {
@@ -527,7 +529,7 @@ private fun MiniSegmented(options: List<String>, selectedIndex: Int, onSelect: (
         modifier = Modifier
             .fillMaxWidth()
             .height(24.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(Radius.m))
             .background(LabColors.Card)
             .padding(2.dp),
     ) {

@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player.info
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -54,7 +56,7 @@ fun AboutPreviewCard(about: SongAbout, onOpen: () -> Unit) {
             .clip(RoundedCornerShape(16.dp))
             .background(MenuRowSurface)
             .clickable(interactionSource = null, indication = RemoteFocus, onClick = onOpen)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = Space.m),
     ) {
         Box(Modifier.fillMaxWidth().height(textHeight)) {
             AnimatedContent(
@@ -73,7 +75,7 @@ fun AboutPreviewCard(about: SongAbout, onOpen: () -> Unit) {
                     shownText != null -> Text(
                         text = shownText,
                         color = Color.White,
-                        fontSize = 14.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         lineHeight = PreviewLineHeight,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = PreviewLines,
@@ -82,7 +84,7 @@ fun AboutPreviewCard(about: SongAbout, onOpen: () -> Unit) {
                     else -> Text(
                         text = stringResource(R.string.about_song_nothing_yet, shownSource.label),
                         color = InfoMuted,
-                        fontSize = 14.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         lineHeight = PreviewLineHeight,
                     )
                 }
@@ -92,7 +94,7 @@ fun AboutPreviewCard(about: SongAbout, onOpen: () -> Unit) {
         Text(
             text = stringResource(R.string.about_song_provided_by, source.label.lowercase()),
             color = InfoMuted,
-            fontSize = 12.sp,
+            style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.End,
             modifier = Modifier.fillMaxWidth(),

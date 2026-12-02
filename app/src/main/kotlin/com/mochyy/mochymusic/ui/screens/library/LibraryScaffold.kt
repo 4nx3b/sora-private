@@ -5,6 +5,8 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -131,8 +133,8 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.librarySearchResults
             Text(
                 text = stringResource(R.string.lib_no_results, query),
                 color = SearchColors.Secondary,
-                fontSize = 13.sp,
-                modifier = Modifier.padding(horizontal = SearchHorizontalPadding, vertical = 24.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(horizontal = SearchHorizontalPadding, vertical = Space.xl),
             )
         }
         return

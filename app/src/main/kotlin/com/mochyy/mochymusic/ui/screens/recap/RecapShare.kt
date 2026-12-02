@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.recap
 
+import com.mochyy.mochymusic.ui.theme.Space
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -245,7 +246,7 @@ private fun ExportStatus(state: RecapExportState) {
                         text = stringResource(res),
                         fontFamily = InterFontFamily,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 13.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = ShareMuted,
                         textAlign = TextAlign.Center,
                     )
@@ -255,7 +256,7 @@ private fun ExportStatus(state: RecapExportState) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Space.xs),
             ) {
                 Text(
                     text = when (mode) {
@@ -265,19 +266,19 @@ private fun ExportStatus(state: RecapExportState) {
                     },
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = Color.White.copy(alpha = 0.82f),
                 )
                 Text(
                     text = stringResource(R.string.rc_new_export_cancel),
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = Color.White.copy(alpha = 0.65f),
                     modifier = Modifier
                         .clip(CircleShape)
                         .clickable { state.cancel() }
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                        .padding(horizontal = 10.dp, vertical = Space.xs),
                 )
             }
             Spacer(Modifier.height(8.dp))
@@ -315,7 +316,7 @@ private fun ShareFormatTile(
                 enabled = enabled,
                 onClick = onClick,
             )
-            .padding(vertical = 18.dp, horizontal = 12.dp),
+            .padding(vertical = 18.dp, horizontal = Space.m),
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -327,9 +328,9 @@ private fun ShareFormatTile(
             Icon(painter = painterResource(iconRes), contentDescription = title, tint = Color(0xFF141414), modifier = Modifier.size(24.dp))
         }
         Spacer(Modifier.height(10.dp))
-        Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White, maxLines = 1)
+        Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, color = Color.White, maxLines = 1)
         Spacer(Modifier.height(2.dp))
-        Text(subtitle, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 11.5.sp, color = ShareMuted, maxLines = 1)
+        Text(subtitle, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.labelMedium, color = ShareMuted, maxLines = 1)
     }
 }
 
@@ -354,7 +355,7 @@ private fun ShareWideTile(
                 enabled = enabled,
                 onClick = onClick,
             )
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = Space.l, vertical = 14.dp),
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -367,9 +368,9 @@ private fun ShareWideTile(
         }
         Spacer(Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White, maxLines = 1)
+            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, color = Color.White, maxLines = 1)
             Spacer(Modifier.height(2.dp))
-            Text(subtitle, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 11.5.sp, color = ShareMuted, maxLines = 1)
+            Text(subtitle, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.labelMedium, color = ShareMuted, maxLines = 1)
         }
     }
 }
@@ -429,7 +430,7 @@ internal suspend fun exportRecapReceipt(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 24.dp, end = 24.dp, top = 44.dp, bottom = 58.dp),
+                            .padding(start = Space.xl, end = Space.xl, top = 44.dp, bottom = 58.dp),
                     ) {
                         RecapReceiptPaper(
                             bundle = request.bundle,

@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.screens.muzo
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.component.hazeSource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -80,7 +82,7 @@ fun MuzoProfileScreen(navController: NavController, username: String) {
             modifier = Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(horizontal = MuzoGutter, vertical = 8.dp),
+                .padding(horizontal = MuzoGutter, vertical = Space.s),
         ) {
             MuzoRoundIconButton(
                 R.drawable.arrow_back_ios,
@@ -91,7 +93,7 @@ fun MuzoProfileScreen(navController: NavController, username: String) {
             Text(
                 "@$username",
                 color = MuzoColors.Text,
-                fontSize = 22.sp,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -118,7 +120,7 @@ fun MuzoProfileScreen(navController: NavController, username: String) {
                                             ),
                                             tab,
                                             { tab = it },
-                                            Modifier.padding(horizontal = MuzoGutter).padding(top = 32.dp, bottom = 16.dp),
+                                            Modifier.padding(horizontal = MuzoGutter).padding(top = Space.xxl, bottom = Space.l),
                                         )
                                     }
                                     when (tab) {
@@ -176,19 +178,19 @@ private fun ProfileHeader(profile: MuzoProfile, self: Boolean, navController: Na
         }
     }
 
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(top = 24.dp)) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(top = Space.xl)) {
         MuzoAvatar(profile.avatarUrl, 128.dp)
         Spacer(Modifier.height(16.dp))
-        Text(profile.name, color = MuzoColors.Text, fontSize = 30.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = MuzoGutter))
+        Text(profile.name, color = MuzoColors.Text, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = MuzoGutter))
         Text(
             if (joined != null) stringResource(R.string.muzo_handle_joined, profile.username, joined) else "@${profile.username}",
             color = MuzoColors.Muted,
-            fontSize = 16.sp,
+            style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = MuzoGutter),
         )
         Spacer(Modifier.height(24.dp))
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = Space.s)) {
             val labelSize = if (maxWidth < 400.dp) 13.sp else 16.sp
             Row(Modifier.fillMaxWidth()) {
                 Stat(profile.followers, stringResource(R.string.muzo_stat_followers), labelSize)
@@ -251,7 +253,7 @@ private fun ProfileHeader(profile: MuzoProfile, self: Boolean, navController: Na
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.Stat(value: Int, label: String, labelSize: TextUnit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
-        Text(value.toString(), color = MuzoColors.Text, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(value.toString(), color = MuzoColors.Text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
         Text(label, color = MuzoColors.Muted, fontSize = labelSize, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -259,14 +261,14 @@ private fun androidx.compose.foundation.layout.RowScope.Stat(value: Int, label: 
 @Composable
 private fun MediaRow(art: String?, title: String, subtitle: String, divider: Boolean, onClick: (() -> Unit)? = null) {
     Column(Modifier.fillMaxWidth().let { if (onClick != null) it.clickable(onClick = onClick) else it }) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = MuzoGutter, vertical = 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = MuzoGutter, vertical = Space.s)) {
             MuzoArt(art, 76.dp)
-            Column(Modifier.weight(1f).padding(start = 16.dp)) {
-                Text(title, color = MuzoColors.Text, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(subtitle, color = MuzoColors.Muted, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Column(Modifier.weight(1f).padding(start = Space.l)) {
+                Text(title, color = MuzoColors.Text, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, color = MuzoColors.Muted, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        if (divider) HorizontalDivider(color = MuzoColors.Divider, thickness = 0.5.dp, modifier = Modifier.padding(start = MuzoGutter + 76.dp + 16.dp))
+        if (divider) HorizontalDivider(color = MuzoColors.Divider, thickness = 0.5.dp, modifier = Modifier.padding(start = MuzoGutter + 76.dp + Space.l))
     }
 }
 
@@ -286,9 +288,9 @@ private fun LazyListScope.statItems(p: MuzoProfile) {
         Text(
             pluralStringResource(R.plurals.muzo_play_count, p.totalPlays, p.totalPlays),
             color = MuzoColors.Text,
-            fontSize = 22.sp,
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(horizontal = MuzoGutter, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = MuzoGutter, vertical = Space.s),
         )
     }
     if (p.topSongs.isNotEmpty()) {
@@ -313,6 +315,6 @@ private fun LazyListScope.statItems(p: MuzoProfile) {
 
 @Composable
 private fun StatHeading(text: String) {
-    Text(text, color = MuzoColors.Text, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = MuzoGutter, end = MuzoGutter, top = 24.dp, bottom = 8.dp))
+    Text(text, color = MuzoColors.Text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = MuzoGutter, end = MuzoGutter, top = Space.xl, bottom = Space.s))
 }
 

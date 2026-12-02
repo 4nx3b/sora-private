@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -237,7 +238,7 @@ private fun EditorFooter(restingBottom: Float, progress: () -> Float) {
         }
         Spacer(Modifier.height(18.dp))
         Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 30.dp),
         ) {
             EditorButton(stringResource(R.string.ps_studio_edit), Modifier.weight(1f))

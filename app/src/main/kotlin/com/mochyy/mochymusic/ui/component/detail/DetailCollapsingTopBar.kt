@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.theme.Space
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -163,7 +164,7 @@ fun DetailCollapsingTopBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .stableStatusBarsPadding()
-                .padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 8.dp)
+                .padding(start = Space.xl, end = Space.xl, top = 20.dp, bottom = Space.s)
         ) {
             Box(
                 modifier = Modifier

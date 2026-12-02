@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
@@ -96,7 +98,7 @@ private fun LarpSheetContent(picked: MutableState<LarpLevel>) {
             color = Color.White,
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 24.sp,
+            style = MaterialTheme.typography.headlineMedium,
             lineHeight = 28.sp,
             letterSpacing = (-0.03).em,
             textAlign = TextAlign.Center,
@@ -107,7 +109,7 @@ private fun LarpSheetContent(picked: MutableState<LarpLevel>) {
             color = Color.White,
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             letterSpacing = (-0.02).em,
             textAlign = TextAlign.Center,
         )
@@ -118,8 +120,8 @@ private fun LarpSheetContent(picked: MutableState<LarpLevel>) {
 
 @Composable
 private fun LarpLevels(picked: MutableState<LarpLevel>) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        SheetLabel(stringResource(R.string.larp_sheet_levels), Modifier.padding(start = 4.dp, bottom = 4.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(Space.s), modifier = Modifier.fillMaxWidth()) {
+        SheetLabel(stringResource(R.string.larp_sheet_levels), Modifier.padding(start = Space.xs, bottom = Space.xs))
         for (level in LarpLevel.entries) {
             SheetOptionRow(
                 title = stringResource(level.title),

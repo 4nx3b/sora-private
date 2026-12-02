@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -114,14 +116,14 @@ fun PlaybackSpeedSheet(onDismiss: () -> Unit) {
                 // the full video mode's card is only as tall as the phone is wide, so the sliders scroll there
                 .verticalScroll(rememberScrollState())
                 .padding(top = sheetHandleRoom())
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = Space.xl)
                 .padding(top = 10.dp, bottom = 28.dp)
         ) {
             Spacer(modifier = Modifier.height(22.dp))
             Text(
                 text = stringResource(R.string.ps_speed_title),
                 color = Color.White,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(modifier = Modifier.height(18.dp))
@@ -160,7 +162,7 @@ fun PlaybackSpeedSheet(onDismiss: () -> Unit) {
                 Text(
                     text = stringResource(R.string.ps_speed_reset),
                     color = Color.White,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                 )
@@ -190,7 +192,7 @@ fun PlaybackSpeedSheet(onDismiss: () -> Unit) {
                 Text(
                     text = stringResource(android.R.string.ok),
                     color = Color.Black,
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                 )
@@ -214,20 +216,20 @@ private fun OnlyThisSongRow(checked: Boolean, songTitle: String?, enabled: Boole
                 indication = RemoteFocus,
                 onClick = onToggle,
             )
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = Space.l, vertical = Space.m)
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.speed_only_this_song),
                 color = Color.White,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
             )
             if (!songTitle.isNullOrBlank()) {
                 Text(
                     text = stringResource(R.string.speed_only_this_song_detail, songTitle),
                     color = Color(0xFFB3B3B3),
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -245,20 +247,20 @@ private fun ValueSlider(label: String, value: Float, onValueChange: (Float) -> U
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
             .background(CardSurface)
-            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .padding(horizontal = Space.l, vertical = 14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = label,
                 color = Color.White,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f),
             )
             Text(
                 text = String.format("%.2f×", value),
                 color = Color(0xFFB3B3B3),
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
             )
         }

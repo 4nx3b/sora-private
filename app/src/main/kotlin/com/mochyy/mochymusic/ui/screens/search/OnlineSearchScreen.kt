@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -164,7 +165,7 @@ fun OnlineSearchScreen(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp).animateItem()
+                    modifier = Modifier.padding(start = Space.l, top = Space.l, bottom = Space.s).animateItem()
                 )
             }
         }
@@ -204,7 +205,7 @@ fun OnlineSearchScreen(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp).animateItem()
+                    modifier = Modifier.padding(start = Space.l, top = Space.s, bottom = Space.s).animateItem()
                 )
             }
         }
@@ -239,7 +240,7 @@ fun OnlineSearchScreen(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 16.dp, top = 8.dp).animateItem()
+                    modifier = Modifier.padding(start = Space.l, top = Space.s).animateItem()
                 )
             }
             item(key = "search_divider_spacer") {
@@ -399,7 +400,7 @@ fun SuggestionItem(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
-            .padding(horizontal = 16.dp, vertical = 1.dp)
+            .padding(horizontal = Space.l, vertical = 1.dp)
             .fillMaxWidth()
             .height(SuggestionItemHeight)
             .clip(shape)
@@ -414,7 +415,7 @@ fun SuggestionItem(
             Icon(
                 painterResource(R.drawable.history),
                 contentDescription = null,
-                modifier = Modifier.padding(horizontal = 16.dp).alpha(0.5f)
+                modifier = Modifier.padding(horizontal = Space.l).alpha(0.5f)
             )
         }
 

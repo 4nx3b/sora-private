@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -179,11 +181,11 @@ internal fun TransitionHeading(text: String, modifier: Modifier = Modifier) {
         text = text,
         fontFamily = InterFontFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 17.sp,
+        style = MaterialTheme.typography.titleMedium,
         lineHeight = 22.sp,
         letterSpacing = (-0.2).sp,
         color = HeadingColor,
-        modifier = modifier.padding(start = 4.dp, end = 16.dp, bottom = 10.dp),
+        modifier = modifier.padding(start = Space.xs, end = Space.l, bottom = 10.dp),
     )
 }
 
@@ -194,10 +196,10 @@ private fun CardNote(text: String, hidden: Boolean) {
     Text(
         text = text,
         fontFamily = InterFontFamily,
-        fontSize = 12.sp,
+        style = MaterialTheme.typography.bodySmall,
         lineHeight = 15.sp,
         color = LabColors.Secondary,
-        modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 10.dp),
+        modifier = Modifier.padding(start = Space.xs, end = Space.xs, top = 10.dp),
     )
 }
 
@@ -216,9 +218,9 @@ private fun ManualLength(seconds: Float, onSecondsChange: (Float) -> Unit) {
         Row(Modifier.fillMaxWidth()) {
             Text(
                 stringResource(R.string.transition_seconds, ManualMinSeconds.toInt()),
-                fontFamily = InterFontFamily, fontSize = 11.sp, color = LabColors.Secondary, modifier = Modifier.weight(1f),
+                fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, color = LabColors.Secondary, modifier = Modifier.weight(1f),
             )
-            Text(stringResource(R.string.transition_seconds, ManualMaxSeconds.toInt()), fontFamily = InterFontFamily, fontSize = 11.sp, color = LabColors.Secondary)
+            Text(stringResource(R.string.transition_seconds, ManualMaxSeconds.toInt()), fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, color = LabColors.Secondary)
         }
     }
 }
@@ -293,7 +295,7 @@ private fun CrossmixControls() {
 @Composable
 private fun ControlHeading(title: String, detail: String) {
     Column(Modifier.padding(horizontal = 6.dp)) {
-        Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = LabColors.Primary)
-        Text(detail, fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 15.sp, color = LabColors.Secondary)
+        Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = LabColors.Primary)
+        Text(detail, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 15.sp, color = LabColors.Secondary)
     }
 }

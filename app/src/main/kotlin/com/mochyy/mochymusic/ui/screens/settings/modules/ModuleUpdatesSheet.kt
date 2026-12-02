@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -142,15 +144,15 @@ private fun ModuleUpdatesContent(browser: ModuleBrowserViewModel, modules: Modul
     }
 
     val left = shown.count { !done(it) }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = Space.xs, vertical = 6.dp)) {
         Text(
             if (left > 0) pluralStringResource(R.plurals.module_updates_available, left, left) else stringResource(R.string.module_updates_done),
-            color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp, letterSpacing = (-0.6).sp,
+            color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, letterSpacing = (-0.6).sp,
         )
         Spacer(Modifier.height(4.dp))
-        Text(stringResource(R.string.module_updates_body), color = BrowserSoft, fontFamily = InterFontFamily, fontSize = 13.sp, lineHeight = 18.sp)
+        Text(stringResource(R.string.module_updates_body), color = BrowserSoft, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 18.sp)
         Spacer(Modifier.height(16.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
             shown.forEach { update ->
                 val post = update.post
                 UpdateSheetRow(
@@ -178,13 +180,13 @@ private fun ModuleUpdatesContent(browser: ModuleBrowserViewModel, modules: Modul
 @Composable
 private fun UpdateSheetRow(update: PendingUpdate, done: Boolean, busy: Boolean, onUpdate: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(PopupSheetRowSurface).padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(PopupSheetRowSurface).padding(start = Space.m, end = Space.m, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         UpdateLogo(update, 42, Modifier)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(update.name, color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(update.name, color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val from = update.from?.takeIf { it.isNotBlank() }
             val to = update.to?.takeIf { it.isNotBlank() }
             val detail = if (from != null && to != null && from != to) {
@@ -192,7 +194,7 @@ private fun UpdateSheetRow(update: PendingUpdate, done: Boolean, busy: Boolean, 
             } else {
                 stringResource(R.string.module_updates_newer)
             }
-            Text(detail, color = BrowserSoft, fontFamily = InterFontFamily, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(detail, color = BrowserSoft, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(10.dp))
         Box(
@@ -210,7 +212,7 @@ private fun UpdateSheetRow(update: PendingUpdate, done: Boolean, busy: Boolean, 
             } else {
                 Text(
                     stringResource(if (done) R.string.module_updates_row_done else R.string.module_update),
-                    color = if (done) BrowserSoft else Color.Black, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1,
+                    color = if (done) BrowserSoft else Color.Black, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium, maxLines = 1,
                 )
             }
         }

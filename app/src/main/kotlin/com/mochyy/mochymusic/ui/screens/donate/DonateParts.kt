@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.donate
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -90,7 +91,7 @@ internal fun DonatePillButton(
     ) {
         Text(
             text = text,
-            fontSize = 16.sp,
+            style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             letterSpacing = (-0.4).sp,
             color = if (quiet) Color.White.copy(alpha = 0.38f) else Color.White,

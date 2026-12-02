@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player.share.song
 
+import com.mochyy.mochymusic.ui.theme.Space
 import android.content.Context
 import android.util.Log
 import androidx.compose.foundation.Image
@@ -199,10 +200,10 @@ private fun SendContent(send: SendState, live: Boolean) {
             stringResource(R.string.song_share_send_title),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 22.sp,
+            style = MaterialTheme.typography.titleLarge,
             letterSpacing = (-0.8).sp,
             color = Color.White,
-            modifier = Modifier.padding(top = 4.dp, bottom = 14.dp),
+            modifier = Modifier.padding(top = Space.xs, bottom = 14.dp),
         )
         Box(Modifier.fillMaxWidth().height(previewHeight)) {
             SongSharePreview(
@@ -278,7 +279,7 @@ private fun PreviewPill(playing: Boolean, enabled: Boolean, modifier: Modifier, 
         stringResource(if (playing) R.string.song_share_pause else R.string.song_share_preview),
         fontFamily = InterFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 12.sp,
+        style = MaterialTheme.typography.labelMedium,
         color = Color.White,
         modifier = modifier
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f }
@@ -319,7 +320,7 @@ private fun AppTile(app: ShareApp, enabled: Boolean, onClick: () -> Unit) {
             stringResource(if (installed) app.label else R.string.song_share_app_missing),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 11.sp,
+            style = MaterialTheme.typography.labelSmall,
             color = Color.White,
             textAlign = TextAlign.Center,
             maxLines = 1,
@@ -335,7 +336,7 @@ private fun QualityPicker(send: SendState, canUltraHd: Boolean, video: Boolean) 
     } else {
         listOf(ShareQuality.UltraHd to R.string.song_share_quality_best, ShareQuality.FullHd to R.string.song_share_quality_standard)
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalAlignment = Alignment.CenterVertically) {
         Caption(stringResource(R.string.song_share_quality))
         labels.forEach { (quality, label) ->
             val on = send.quality == quality
@@ -344,7 +345,7 @@ private fun QualityPicker(send: SendState, canUltraHd: Boolean, video: Boolean) 
                 stringResource(label),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.labelMedium,
                 color = Color.White,
                 modifier = Modifier
                     .graphicsLayer { alpha = if (enabled) 1f else 0.35f }
@@ -372,7 +373,7 @@ private fun ExportProgress(progress: Float, video: Boolean) {
         Spacer(
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = Space.xl)
                 .height(6.dp)
                 .drawBehind {
                     val radius = CornerRadius(size.height / 2f)
@@ -389,10 +390,10 @@ private fun Caption(text: String) {
         text,
         fontFamily = InterFontFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 13.sp,
+        style = MaterialTheme.typography.bodyMedium,
         color = ShareMuted,
         textAlign = TextAlign.Center,
-        modifier = Modifier.padding(horizontal = 12.dp),
+        modifier = Modifier.padding(horizontal = Space.m),
     )
 }
 

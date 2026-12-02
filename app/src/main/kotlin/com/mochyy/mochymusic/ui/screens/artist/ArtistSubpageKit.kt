@@ -6,6 +6,7 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -98,7 +99,7 @@ internal fun ArtistSubpageHeader(
             .fillMaxWidth()
             .heightIn(min = playlistCoverHeight() * 0.975f),
     ) {
-        Column(modifier = Modifier.padding(start = PlaylistInset + 1.dp, end = PlaylistInset - 4.dp, bottom = 16.dp)) {
+        Column(modifier = Modifier.padding(start = PlaylistInset + 1.dp, end = PlaylistInset - Space.xs, bottom = Space.l)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = title,

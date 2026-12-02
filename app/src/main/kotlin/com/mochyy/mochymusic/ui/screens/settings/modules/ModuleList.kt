@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -227,7 +229,7 @@ private fun ModuleCard(entry: ModuleEntry, lifted: Boolean, updating: Boolean, o
             .clickable(onClick = onClick)
             // after the click, so a hold that lets go without moving eats the release instead of opening the module
             .then(hold)
-            .padding(start = 18.dp, end = 16.dp, top = 14.dp, bottom = 12.dp),
+            .padding(start = 18.dp, end = Space.l, top = 14.dp, bottom = Space.m),
     ) {
         ModuleLogo(entry.id, info.name, size = 56, art = entry.icon, corner = 0.24f)
         Spacer(Modifier.width(16.dp))
@@ -235,14 +237,14 @@ private fun ModuleCard(entry: ModuleEntry, lifted: Boolean, updating: Boolean, o
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        info.name, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 21.sp,
+                        info.name, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge,
                         letterSpacing = (-0.6).sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         StatusDot(statusColor(entry), size = 7.dp)
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            moduleStatus(entry), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp,
+                            moduleStatus(entry), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium,
                             color = Color.White.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                     }
@@ -251,13 +253,13 @@ private fun ModuleCard(entry: ModuleEntry, lifted: Boolean, updating: Boolean, o
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    featureSummary(entry.module.adds), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp,
+                    featureSummary(entry.module.adds), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium,
                     color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
                 )
                 Box(Modifier.padding(horizontal = 6.dp).size(width = 1.dp, height = 7.dp).background(LabColors.Secondary))
                 Text(
                     stringResource(R.string.module_version, info.version), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp, color = Color.White, maxLines = 1,
+                    style = MaterialTheme.typography.labelMedium, color = Color.White, maxLines = 1,
                 )
             }
         }
@@ -270,7 +272,7 @@ private fun UpdatePill(updating: Boolean, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .padding(start = 8.dp)
+            .padding(start = Space.s)
             .clip(RoundedCornerShape(50))
             .background(Color.White)
             .clickable(enabled = !updating, onClick = onClick)
@@ -286,7 +288,7 @@ private fun UpdatePill(updating: Boolean, onClick: () -> Unit) {
         Spacer(Modifier.width(5.dp))
         Text(
             stringResource(if (updating) R.string.module_updating else R.string.module_update),
-            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color.Black, maxLines = 1,
+            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium, color = Color.Black, maxLines = 1,
         )
     }
 }

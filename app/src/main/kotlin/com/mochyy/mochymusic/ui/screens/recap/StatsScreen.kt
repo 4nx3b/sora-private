@@ -8,6 +8,8 @@
 
 package com.mochyy.mochymusic.ui.screens.recap
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -232,7 +234,7 @@ fun StatsScreen(navController: NavController) {
                             modifier =
                                 Modifier
                                     .padding(bottom = 6.dp)
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(RoundedCornerShape(Radius.s))
                                     .clickable(onClick = ::openPicker),
                         )
                     }
@@ -255,7 +257,7 @@ fun StatsScreen(navController: NavController) {
                         verticalAlignment = Alignment.CenterVertically,
                         modifier =
                             Modifier
-                                .padding(start = PagePadding, top = 4.dp, bottom = 14.dp)
+                                .padding(start = PagePadding, top = Space.xs, bottom = 14.dp)
                                 .clip(CircleShape)
                                 .background(ChipBg)
                                 .clickable {
@@ -288,7 +290,7 @@ fun StatsScreen(navController: NavController) {
                             Text(
                                 stringResource(R.string.rc_stats_empty_hint),
                                 style = statsText(13f, FontWeight.Medium, StatsInkMuted, 0f),
-                                modifier = Modifier.padding(top = 4.dp),
+                                modifier = Modifier.padding(top = Space.xs),
                             )
                         }
                     }
@@ -304,7 +306,7 @@ fun StatsScreen(navController: NavController) {
                         Text(
                             stringResource(R.string.rc_stats_often),
                             style = statsText(16f),
-                            modifier = Modifier.padding(start = PagePadding, end = PagePadding, top = 18.dp, bottom = 12.dp),
+                            modifier = Modifier.padding(start = PagePadding, end = PagePadding, top = 18.dp, bottom = Space.m),
                         )
                     }
                     item(key = "weekday") { WeekdayCard(s, expanded) }
@@ -314,7 +316,7 @@ fun StatsScreen(navController: NavController) {
                         Text(
                             stringResource(R.string.rc_stats_privacy),
                             style = statsText(11f, FontWeight.SemiBold, StatsInkMuted, 0f),
-                            modifier = Modifier.padding(horizontal = PagePadding + 4.dp, vertical = 10.dp),
+                            modifier = Modifier.padding(horizontal = PagePadding + Space.xs, vertical = 10.dp),
                         )
                     }
                 }
@@ -369,7 +371,7 @@ fun StatsScreen(navController: NavController) {
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(start = PagePadding, end = PagePadding, top = topInset + 32.dp),
+                    .padding(start = PagePadding, end = PagePadding, top = topInset + Space.xxl),
         ) {
             Box(contentAlignment = Alignment.CenterStart) {
                 Icon(
@@ -402,7 +404,7 @@ fun StatsScreen(navController: NavController) {
                     Text(
                         stringResource(R.string.rc_stats_year_recap, year),
                         style = statsText(15f, color = StatsInkMuted, tracking = -0.3f),
-                        modifier = Modifier.padding(bottom = 4.dp),
+                        modifier = Modifier.padding(bottom = Space.xs),
                     )
                 }
             }
@@ -454,7 +456,7 @@ private fun StatsCardBox(
                 .clip(RoundedCornerShape(22.dp))
                 .background(StatsCard)
                 .then(if (expandKey != null && expanded != null) Modifier.clickable { expanded[expandKey] = !open } else Modifier)
-                .padding(start = 20.dp, end = 16.dp, top = 18.dp, bottom = 14.dp),
+                .padding(start = 20.dp, end = Space.l, top = 18.dp, bottom = 14.dp),
     ) {
         // full width, or the chevron sat right after short content like "Wednesday" instead of at the edge
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -477,7 +479,7 @@ private fun StatsCardBox(
                 enter = expandVertically(tween(420, easing = Emphasized)) + fadeIn(tween(300, 120)),
                 exit = shrinkVertically(tween(320, easing = Emphasized)) + fadeOut(tween(160)),
             ) {
-                Column(modifier = Modifier.padding(top = 18.dp, end = 4.dp)) { detail() }
+                Column(modifier = Modifier.padding(top = 18.dp, end = Space.xs)) { detail() }
             }
         }
     }
@@ -527,7 +529,7 @@ private fun TotalCard(
                     stringResource(R.string.rc_stats_every_month, s.range.year)
                 },
                 style = statsText(13f, FontWeight.SemiBold, StatsInkMuted, 0f),
-                modifier = Modifier.padding(bottom = 8.dp),
+                modifier = Modifier.padding(bottom = Space.s),
             )
             if (s.range.kind == StatsRange.Kind.Month) {
                 val days = s.bucketMs.size
@@ -560,17 +562,17 @@ private fun TotalCard(
         )
         Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 2.dp)) {
             OdometerText("${minutes / 60}", big, progress = roll)
-            Text(stringResource(R.string.profile_unit_hour_short), style = unit, modifier = Modifier.padding(bottom = 8.dp))
+            Text(stringResource(R.string.profile_unit_hour_short), style = unit, modifier = Modifier.padding(bottom = Space.s))
             Text(":", style = big)
             OdometerText((minutes % 60).toString().padStart(2, '0'), big, progress = roll)
-            Text(stringResource(R.string.profile_unit_minute_short), style = unit, modifier = Modifier.padding(bottom = 8.dp))
+            Text(stringResource(R.string.profile_unit_minute_short), style = unit, modifier = Modifier.padding(bottom = Space.s))
         }
         ComparisonLine(s)
         Spacer(Modifier.height(10.dp))
         Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF3A3A3A)))
         Spacer(Modifier.height(12.dp))
         // wraps onto a second line; in one row the last fact got squeezed to a sliver under the chevron
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.m), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Fact(pluralStringResource(R.plurals.rc_stats_fact_songs, s.songCount, s.songCount))
             Fact(pluralStringResource(R.plurals.rc_stats_fact_artists, s.artistCount, s.artistCount))
             Fact(pluralStringResource(R.plurals.rc_stats_fact_albums, s.albumCount, s.albumCount))
@@ -658,9 +660,9 @@ private fun GenreCard(
                 }
                 // identity never by colour alone: the top five are named under the ring
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Space.m),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.padding(top = 12.dp),
+                    modifier = Modifier.padding(top = Space.m),
                 ) {
                     donutSlices(state.shares).take(5).forEachIndexed { i, (_, color) ->
                         val name = state.shares.getOrNull(i)?.name ?: return@forEachIndexed
@@ -707,7 +709,7 @@ private fun ArtistCard(
         },
     ) {
         Text(stringResource(R.string.rc_stats_artist_love), style = statsText(15f))
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = Space.m)) {
             AsyncImage(
                 model = top.thumbnailUrl?.resize(240, 240),
                 contentDescription = null,
@@ -758,12 +760,12 @@ private fun SongCard(
         },
     ) {
         Text(stringResource(R.string.rc_stats_song_number_one), style = statsText(15f))
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = Space.m)) {
             AsyncImage(
                 model = top.thumbnailUrl?.resize(240, 240),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(78.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF2A2A2A)),
+                modifier = Modifier.size(78.dp).clip(RoundedCornerShape(Radius.m)).background(Color(0xFF2A2A2A)),
             )
             Spacer(Modifier.width(16.dp))
             Column {
@@ -878,7 +880,7 @@ private fun ComparisonLine(s: ListeningStats) {
 private fun RepeatCard(repeat: RepeatDay) {
     StatsCardBox {
         Text(stringResource(R.string.rc_stats_repeat_title), style = statsText(15f))
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = Space.m)) {
             AsyncImage(
                 model = repeat.song.thumbnailUrl?.resize(240, 240),
                 contentDescription = null,
@@ -892,7 +894,7 @@ private fun RepeatCard(repeat: RepeatDay) {
                 Text(
                     pluralStringResource(R.plurals.rc_stats_repeat_times, repeat.plays, repeat.plays, shortDate(repeat.date)),
                     style = statsText(13f, FontWeight.SemiBold, StatsAccent, 0f),
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = Space.xs),
                 )
             }
         }
@@ -936,7 +938,7 @@ private fun NewFindsCard(
                     model = best.thumbnailUrl?.resize(160, 160),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(44.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF2A2A2A)),
+                    modifier = Modifier.size(44.dp).clip(RoundedCornerShape(Radius.s)).background(Color(0xFF2A2A2A)),
                 )
                 Spacer(Modifier.width(12.dp))
                 Column {
@@ -1000,7 +1002,7 @@ private fun RowScope.HabitTile(
                 .weight(1f)
                 .clip(RoundedCornerShape(14.dp))
                 .background(Color(0xFF1A1A1A))
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = Space.m, vertical = 10.dp),
     ) {
         Text(label, style = statsText(12f, FontWeight.SemiBold, StatsInkMuted, 0f))
         Text(value, style = statsText(22f, tracking = -0.8f), modifier = Modifier.padding(vertical = 2.dp))
@@ -1089,7 +1091,7 @@ private fun ColumnScope.StatsPicker(
                                 Modifier
                             },
                         ).clickable { k = value }
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(horizontal = Space.l, vertical = Space.m),
             ) {
                 Box(Modifier.size(28.dp).clip(CircleShape).background(Color(0xFFD9D9D9)), contentAlignment = Alignment.Center) {
                     if (on) Box(Modifier.size(12.dp).clip(CircleShape).background(Color(0xFF2A2A2A)))
@@ -1151,7 +1153,7 @@ private fun <T> Wheel(
     }
     LaunchedEffect(centre, items) { items.getOrNull(centre)?.let { if (it != selected) onSelected(it) } }
 
-    Box(modifier = Modifier.fillMaxWidth().height(rowH * 5).padding(vertical = 4.dp)) {
+    Box(modifier = Modifier.fillMaxWidth().height(rowH * 5).padding(vertical = Space.xs)) {
         Box(
             modifier =
                 Modifier

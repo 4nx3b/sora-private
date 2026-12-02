@@ -5,6 +5,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -147,7 +148,7 @@ private fun LibraryTabChip(tab: LibraryTab, isSelected: Boolean, onSelect: (Libr
         Text(
             text = stringResource(tab.labelRes),
             color = if (isSelected) SearchColors.Primary else SearchColors.Primary.copy(alpha = 0.72f),
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
         )
     }
@@ -159,7 +160,7 @@ fun LibraryCapsLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text.uppercase(),
         color = SearchColors.Primary,
-        fontSize = 13.sp,
+        style = MaterialTheme.typography.bodyMedium,
         fontWeight = FontWeight.Bold,
         letterSpacing = 0.4.sp,
         modifier = modifier.padding(horizontal = SearchHorizontalPadding),
@@ -182,7 +183,7 @@ fun LibraryManagePill(text: String, onClick: () -> Unit, modifier: Modifier = Mo
             Text(
                 text = text,
                 color = SearchColors.Primary,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
             )
         }

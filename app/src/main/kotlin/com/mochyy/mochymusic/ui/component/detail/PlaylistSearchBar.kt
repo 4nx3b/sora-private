@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -71,7 +72,7 @@ fun PlaylistSearchBar(
         modifier = modifier
             .fillMaxWidth()
             .stableStatusBarsPadding()
-            .padding(start = 28.dp, end = 22.dp, top = 6.dp, bottom = 12.dp),
+            .padding(start = 28.dp, end = 22.dp, top = 6.dp, bottom = Space.m),
     ) {
         Box(
             contentAlignment = Alignment.CenterStart,

@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -82,7 +84,7 @@ internal fun PickRow(
                 indication = RemoteFocus,
                 onClick = { picks.toggle(id, toMetadata) },
             )
-            .padding(vertical = 4.dp),
+            .padding(vertical = Space.xs),
     ) {
         PickBox(checked = inPlaylist || picked)
         Spacer(Modifier.width(14.dp))
@@ -100,7 +102,7 @@ internal fun PickRow(
             Text(
                 text = title,
                 color = Color.White,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -108,7 +110,7 @@ internal fun PickRow(
             Text(
                 text = if (inPlaylist) "In this playlist · $artists" else artists,
                 color = Color.White.copy(alpha = 0.55f),
-                fontSize = 12.5.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -166,7 +168,7 @@ internal fun AddMusicChip(text: String, selected: Boolean, onClick: () -> Unit) 
         Text(
             text = text,
             color = if (selected) Color.Black else Color.White,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
         )
@@ -180,7 +182,7 @@ internal fun PickRowBones(rows: Int = 6) {
         repeat(rows) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(vertical = 4.dp),
+                modifier = Modifier.padding(vertical = Space.xs),
             ) {
                 Bone(width = 18.dp, height = 18.dp, shape = RoundedCornerShape(5.dp))
                 Spacer(Modifier.width(14.dp))
@@ -200,10 +202,10 @@ internal fun SheetNote(text: String) {
     Text(
         text = text,
         color = Color.White.copy(alpha = 0.55f),
-        fontSize = 14.sp,
+        style = MaterialTheme.typography.bodyMedium,
         textAlign = TextAlign.Center,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 28.dp),
+            .padding(horizontal = Space.m, vertical = 28.dp),
     )
 }

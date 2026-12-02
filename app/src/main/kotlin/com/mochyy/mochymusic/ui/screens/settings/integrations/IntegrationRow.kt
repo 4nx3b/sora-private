@@ -1,5 +1,8 @@
 package com.mochyy.mochymusic.ui.screens.settings.integrations
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -27,7 +30,7 @@ import androidx.compose.ui.unit.sp
 
 private val CardColor = Color(0xFF232323)
 private val CardShape = RoundedCornerShape(16.dp)
-private val IconShape = RoundedCornerShape(8.dp)
+private val IconShape = RoundedCornerShape(Radius.s)
 
 /** grey line under a settings page's big title, as in the integrations and discord mocks */
 @Composable
@@ -35,7 +38,7 @@ internal fun IntegrationPageSubtitle(text: String) {
     Text(
         text = text,
         color = Color.White.copy(alpha = 0.5f),
-        fontSize = 15.sp,
+        style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier.padding(start = 2.dp, bottom = 18.dp),
     )
@@ -61,7 +64,7 @@ internal fun IntegrationRow(
             .clip(CardShape)
             .background(CardColor)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.l, vertical = Space.m),
     ) {
         Image(
             painter = painterResource(icon),
@@ -73,11 +76,11 @@ internal fun IntegrationRow(
                 .background(iconBackground)
                 .padding(iconPadding),
         )
-        Column(Modifier.padding(start = 12.dp)) {
+        Column(Modifier.padding(start = Space.m)) {
             Text(
                 text = name,
                 color = Color.White,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleSmall,
                 lineHeight = 18.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -86,7 +89,7 @@ internal fun IntegrationRow(
             Text(
                 text = description,
                 color = Color.White.copy(alpha = 0.55f),
-                fontSize = 11.sp,
+                style = MaterialTheme.typography.labelSmall,
                 lineHeight = 14.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -112,7 +115,7 @@ internal fun IntegrationSwitchRow(
             .clip(CardShape)
             .background(CardColor)
             .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.l, vertical = Space.m),
     ) {
         Image(
             painter = painterResource(icon),
@@ -124,13 +127,13 @@ internal fun IntegrationSwitchRow(
         )
         Column(
             Modifier
-                .padding(start = 12.dp)
+                .padding(start = Space.m)
                 .weight(1f),
         ) {
             Text(
                 text = name,
                 color = Color.White,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleSmall,
                 lineHeight = 18.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -139,7 +142,7 @@ internal fun IntegrationSwitchRow(
             Text(
                 text = description,
                 color = Color.White.copy(alpha = 0.55f),
-                fontSize = 11.sp,
+                style = MaterialTheme.typography.labelSmall,
                 lineHeight = 14.sp,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

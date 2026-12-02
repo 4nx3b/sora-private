@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.bedside
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -152,7 +153,7 @@ private fun TilesLayout(
             buttonSize = MenuButton,
             showButton = false,
         )
-        LockScreenPrompt(Modifier.align(Alignment.Center).padding(24.dp))
+        LockScreenPrompt(Modifier.align(Alignment.Center).padding(Space.xl))
         LockedBackHandler(night.locked, close)
     }
 }

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations.backup
 
+import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.screens.settings.previews.BackupPreview
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -148,7 +149,7 @@ fun BackupScreen(
             Text(
                 stringResource(R.string.backup_last_failed, viewModel.messageOf(problem)),
                 style = storageText(13f, FontWeight.Medium, StorageDanger, -0.2f),
-                modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp),
+                modifier = Modifier.padding(start = Space.xs, end = Space.xs, top = Space.s),
             )
         }
         Spacer(Modifier.height(16.dp))
@@ -218,7 +219,7 @@ private fun CloudGroup(
         Text(
             stringResource(R.string.backup_dropbox_notice),
             style = storageText(13f, FontWeight.Medium, StorageMuted, -0.2f),
-            modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp),
+            modifier = Modifier.padding(start = Space.xs, end = Space.xs, top = Space.s),
         )
     }
 }

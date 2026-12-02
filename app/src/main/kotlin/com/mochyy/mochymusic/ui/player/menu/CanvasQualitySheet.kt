@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,15 +39,15 @@ internal fun CanvasQualitySheet(onDismiss: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 18.dp)
-                .padding(top = 4.dp, bottom = 18.dp),
+                .padding(top = Space.xs, bottom = 18.dp),
         ) {
             Text(
                 text = stringResource(R.string.canvas_quality),
                 color = Color.White,
                 fontFamily = InterFontFamily,
-                fontSize = 17.sp,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(start = 4.dp, bottom = 12.dp),
+                modifier = Modifier.padding(start = Space.xs, bottom = Space.m),
             )
             QualityRow(
                 title = stringResource(R.string.canvas_quality_best),

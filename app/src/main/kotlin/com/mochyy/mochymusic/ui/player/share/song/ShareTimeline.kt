@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player.share.song
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.AnimationState
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateDecay
@@ -245,7 +246,7 @@ internal fun ShareTimeline(
 
 @Composable
 private fun TimeLabel(text: String) {
-    Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = ShareMuted)
+    Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelSmall, color = ShareMuted)
 }
 
 internal fun formatShareTime(ms: Long): String {

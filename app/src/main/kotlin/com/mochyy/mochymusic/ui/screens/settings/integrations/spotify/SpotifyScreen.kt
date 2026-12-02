@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations.spotify
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -110,10 +112,10 @@ fun SpotifyScreen(navController: NavController) {
             Text(
                 text = stringResource(R.string.spotify_canvas_what),
                 color = DiscordColors.Secondary,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 lineHeight = 19.sp,
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.padding(top = Space.xs),
             )
         }
         Spacer(Modifier.height(12.dp))
@@ -144,11 +146,11 @@ fun SpotifyScreen(navController: NavController) {
         Text(
             text = stringResource(R.string.spotify_canvas_note),
             color = DiscordColors.Secondary,
-            fontSize = 12.sp,
+            style = MaterialTheme.typography.bodySmall,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 10.dp, start = 8.dp, end = 8.dp),
+                .padding(top = 10.dp, start = Space.s, end = Space.s),
         )
         // room under the last card for the mini player
         Spacer(Modifier.height(140.dp))
@@ -169,7 +171,7 @@ private fun AccountButton(signedIn: Boolean, onSignIn: () -> Unit, onSignOut: ()
         Text(
             text = stringResource(if (signedIn) R.string.spotify_canvas_sign_out else R.string.spotify_canvas_sign_in),
             color = if (signedIn) Color.White else Color.Black,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
         )
     }

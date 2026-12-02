@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.devices
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
@@ -87,7 +88,7 @@ private fun ColumnScope.DeviceSheetContent(link: DevicesLink, deviceId: String, 
             device.name,
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 20.sp,
+            style = MaterialTheme.typography.titleLarge,
             letterSpacing = (-0.02).em,
             color = Color.White,
             textAlign = TextAlign.Center,
@@ -97,7 +98,7 @@ private fun ColumnScope.DeviceSheetContent(link: DevicesLink, deviceId: String, 
         Text(
             "${device.kind.label()} · ${statusOf(device, around, target?.id == device.id, System.currentTimeMillis())}",
             fontFamily = InterFontFamily,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             color = Muted,
             textAlign = TextAlign.Center,
         )
@@ -178,7 +179,7 @@ private fun UnlinkDialog(device: PairedDevice, onDismiss: () -> Unit, onUnlink: 
         Text(
             stringResource(R.string.devices_unlink_question, device.name),
             style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.padding(bottom = 4.dp),
+            modifier = Modifier.padding(bottom = Space.xs),
         )
     }
 }

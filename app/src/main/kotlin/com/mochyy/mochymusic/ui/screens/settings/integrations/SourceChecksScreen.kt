@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.screens.settings.integrations
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import android.content.Context
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -162,12 +164,12 @@ fun SourceChecksScreen(navController: NavController, viewModel: SourceChecksView
         title = "Source checks",
         onBack = { navController.navigateUp() },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(horizontal = 16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.l), modifier = Modifier.padding(horizontal = Space.l)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     "${summary.pass} passed · ${summary.warn} warnings · ${summary.fail} failed · ${summary.skip} skipped",
                     color = MuzoColors.Muted,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f),
                 )
                 Pill("Run all", onClick = viewModel::runAll)
@@ -177,13 +179,13 @@ fun SourceChecksScreen(navController: NavController, viewModel: SourceChecksView
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(RoundedCornerShape(Radius.l))
                         .background(MuzoColors.Field)
                         .animateContentSize()
-                        .padding(vertical = 8.dp),
+                        .padding(vertical = Space.s),
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
-                        Text(group.title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = Space.l, vertical = 6.dp)) {
+                        Text(group.title, color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                         Pill(if (group.running) "Checking…" else "Run", onClick = { viewModel.run(group.id) })
                     }
                     group.rows.forEach { row -> CheckRow(row) }
@@ -197,15 +199,15 @@ fun SourceChecksScreen(navController: NavController, viewModel: SourceChecksView
 private fun CheckRow(row: CheckResult) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.m),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = Space.l, vertical = 6.dp),
     ) {
         StatusChip(row.status)
         Column(Modifier.weight(1f)) {
-            Text(row.label, color = Color.White, fontSize = 15.sp)
-            if (row.detail.isNotBlank()) Text(row.detail, color = MuzoColors.Muted, fontSize = 13.sp)
+            Text(row.label, color = Color.White, style = MaterialTheme.typography.titleSmall)
+            if (row.detail.isNotBlank()) Text(row.detail, color = MuzoColors.Muted, style = MaterialTheme.typography.bodyMedium)
         }
-        if (row.ms > 0) Text("${row.ms} ms", color = MuzoColors.Muted, fontSize = 12.sp)
+        if (row.ms > 0) Text("${row.ms} ms", color = MuzoColors.Muted, style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -220,12 +222,12 @@ private fun StatusChip(status: CheckStatus) {
     Text(
         status.name,
         color = tint,
-        fontSize = 11.sp,
+        style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.Bold,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
             .background(tint.copy(alpha = 0.16f))
-            .padding(horizontal = 8.dp, vertical = 3.dp),
+            .padding(horizontal = Space.s, vertical = 3.dp),
     )
 }
 
@@ -234,13 +236,13 @@ private fun Pill(text: String, onClick: () -> Unit) {
     Text(
         text,
         color = Color.White,
-        fontSize = 14.sp,
+        style = MaterialTheme.typography.bodyMedium,
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
             .background(MuzoColors.Raised)
             .clickable(onClick = onClick)
             .heightIn(min = 44.dp)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.l, vertical = Space.m),
     )
 }

@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.update
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -230,7 +232,7 @@ fun ChangelogMarkdown(
                         else -> fontSize * 1.16f
                     },
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = Space.xs),
                 )
 
                 is MdBlock.Paragraph -> Text(
@@ -293,14 +295,14 @@ fun ChangelogMarkdown(
                     contentScale = ContentScale.FillWidth,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 4.dp)
-                        .clip(RoundedCornerShape(12.dp)),
+                        .padding(vertical = Space.xs)
+                        .clip(RoundedCornerShape(Radius.m)),
                 )
 
                 MdBlock.Rule -> Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 4.dp)
+                        .padding(vertical = Space.xs)
                         .heightIn(min = 1.dp, max = 1.dp)
                         .background(color.copy(alpha = 0.25f))
                 )

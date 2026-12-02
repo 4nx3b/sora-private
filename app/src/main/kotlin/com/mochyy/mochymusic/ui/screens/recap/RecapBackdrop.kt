@@ -7,6 +7,7 @@
 
 package com.mochyy.mochymusic.ui.screens.recap
 
+import com.mochyy.mochymusic.ui.theme.Space
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.Animatable
@@ -538,7 +539,7 @@ internal fun RecapWatermark(modifier: Modifier, bottom: Dp) {
         contentDescription = null,
         tint = Color.White.copy(alpha = 0.42f),
         modifier = modifier
-            .padding(start = 24.dp, bottom = bottom)
+            .padding(start = Space.xl, bottom = bottom)
             .size(width = 19.dp, height = 21.dp),
     )
 }

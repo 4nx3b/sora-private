@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.devices
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -169,7 +172,7 @@ private fun RemoteHeader(target: RemoteTarget, now: RemoteNow?, reachable: Boole
                 target.name,
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 20.sp,
+                style = MaterialTheme.typography.titleLarge,
                 letterSpacing = (-0.02).em,
                 color = Color.White,
                 maxLines = 1,
@@ -185,7 +188,7 @@ private fun RemoteHeader(target: RemoteTarget, now: RemoteNow?, reachable: Boole
                     },
                 ),
                 fontFamily = InterFontFamily,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 color = if (reachable) Muted else Color(0xFFFF8A80),
             )
         }
@@ -200,14 +203,14 @@ private fun NowPlayingCard(now: RemoteNow?, onLike: () -> Unit, onSave: () -> Un
             .fillMaxWidth()
             .clip(CardShape)
             .background(MenuRowSurface)
-            .padding(12.dp),
+            .padding(Space.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AsyncImage(
             model = song?.thumbnailUrl,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)).background(Faint),
+            modifier = Modifier.size(64.dp).clip(RoundedCornerShape(Radius.m)).background(Faint),
         )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -215,7 +218,7 @@ private fun NowPlayingCard(now: RemoteNow?, onLike: () -> Unit, onSave: () -> Un
                 song?.title ?: stringResource(R.string.tv_menu_nothing_on),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 16.sp,
+                style = MaterialTheme.typography.titleMedium,
                 color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -223,7 +226,7 @@ private fun NowPlayingCard(now: RemoteNow?, onLike: () -> Unit, onSave: () -> Un
             Text(
                 song?.artists?.joinToString { it.name }.orEmpty(),
                 fontFamily = InterFontFamily,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 color = Muted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -297,9 +300,9 @@ private fun SeekBar(now: RemoteNow?, onSeek: (Long) -> Unit) {
             },
     )
     Row(Modifier.fillMaxWidth()) {
-        Text(makeTimeString(elapsedSeconds * 1000), fontFamily = InterFontFamily, fontSize = 11.sp, color = Muted)
+        Text(makeTimeString(elapsedSeconds * 1000), fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, color = Muted)
         Spacer(Modifier.weight(1f))
-        Text(makeTimeString(now?.duration?.takeIf { it > 0 }), fontFamily = InterFontFamily, fontSize = 11.sp, color = Muted)
+        Text(makeTimeString(now?.duration?.takeIf { it > 0 }), fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, color = Muted)
     }
 }
 
@@ -408,12 +411,12 @@ private fun HandOverRow(target: RemoteTarget, onHandOver: () -> Unit) {
             model = song.thumbnailUrl,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.size(36.dp).clip(RoundedCornerShape(8.dp)).background(Faint),
+            modifier = Modifier.size(36.dp).clip(RoundedCornerShape(Radius.s)).background(Faint),
         )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.remote_hand_over, target.name), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(song.title, fontFamily = InterFontFamily, fontSize = 12.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.remote_hand_over, target.name), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(song.title, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -424,19 +427,19 @@ private fun UpNextRow(item: RemoteQueueItem, onPlay: () -> Unit, onRemove: () ->
         Modifier
             .fillMaxWidth()
             .clickable(onClick = onPlay)
-            .padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+            .padding(start = 14.dp, end = Space.xs, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AsyncImage(
             model = item.song.thumbnailUrl,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)).background(Faint),
+            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(Radius.s)).background(Faint),
         )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(item.song.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(item.song.artists.joinToString { it.name }, fontFamily = InterFontFamily, fontSize = 12.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(item.song.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(item.song.artists.joinToString { it.name }, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         IconButton(onClick = onRemove) {
             Icon(painterResource(R.drawable.close), contentDescription = stringResource(R.string.remote_remove_from_queue), tint = Muted, modifier = Modifier.size(18.dp))

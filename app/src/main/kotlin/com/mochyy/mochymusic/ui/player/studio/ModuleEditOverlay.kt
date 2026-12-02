@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player.studio
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -137,7 +138,7 @@ private fun androidx.compose.foundation.layout.BoxScope.PartPanel(
             Modifier
                 .fillMaxWidth()
                 .then(if (atTop) Modifier else Modifier.navigationBarsPadding())
-                .padding(horizontal = 12.dp, vertical = 12.dp)
+                .padding(horizontal = Space.m, vertical = Space.m)
                 .clip(RoundedCornerShape(28.dp))
                 .background(PanelColor)
                 .heightIn(max = maxHeight)
@@ -149,7 +150,7 @@ private fun androidx.compose.foundation.layout.BoxScope.PartPanel(
                 val picked = editor.overrides[choice.id] ?: module.values[choice.id] ?: choice.default
                 Text(choice.label, color = Color.White, style = studioText(StudioType.Subtitle, FontWeight.Bold))
                 Spacer(Modifier.height(10.dp))
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                     choice.options.forEach { option ->
                         val lit = option.id == picked
                         Box(
@@ -161,7 +162,7 @@ private fun androidx.compose.foundation.layout.BoxScope.PartPanel(
                                     editor.overrides[choice.id] = option.id
                                     setField(module.id, choice.id, option.id)
                                 }
-                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                                .padding(horizontal = Space.l, vertical = 10.dp),
                         ) {
                             Text(option.label, color = if (lit) Color.Black else Color.White, style = studioText(StudioType.Button), maxLines = 1)
                         }
@@ -190,10 +191,10 @@ private fun LooseParts(parts: List<SkinEditPart>, visible: Boolean, alpha: () ->
     AnimatedVisibility(visible = visible, enter = fadeIn(tween(200)), exit = fadeOut(tween(160)), modifier = modifier) {
         Row(
             Modifier
-                .padding(bottom = navBottom + 18.dp, start = 16.dp, end = 16.dp)
+                .padding(bottom = navBottom + 18.dp, start = Space.l, end = Space.l)
                 .graphicsLayer { this.alpha = alpha().coerceIn(0f, 1f) }
                 .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
         ) {
             parts.forEach { part ->
                 Box(

@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.media.AudioManager
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -171,7 +173,7 @@ fun DeviceOutputSheet(onDismiss: () -> Unit) {
             Spacer(modifier = Modifier.height(22.dp))
             SectionLabel(stringResource(R.string.ps_device_play_on))
 
-            Column(modifier = Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(modifier = Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 DeviceRow(
                     label = stringResource(R.string.ps_device_automatic),
                     detail = stringResource(R.string.ps_device_automatic_desc),
@@ -201,7 +203,7 @@ fun DeviceOutputSheet(onDismiss: () -> Unit) {
             if (castTargets.isNotEmpty() || isCasting) {
                 Spacer(modifier = Modifier.height(22.dp))
                 SectionLabel(stringResource(R.string.ps_device_other_devices))
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                     if (isCasting) {
                         DeviceRow(
                             label = castingTo ?: stringResource(R.string.ps_device_cast_device),
@@ -307,7 +309,7 @@ private fun SectionLabel(text: String) {
     Text(
         text = text,
         color = Color(0xFF8A8A8A),
-        fontSize = 13.sp,
+        style = MaterialTheme.typography.bodyMedium,
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier.padding(bottom = 10.dp),
     )
@@ -334,7 +336,7 @@ private fun VolumeCard(
             Text(
                 text = title,
                 color = Color.White,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -387,7 +389,7 @@ private fun DeviceRow(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = RemoteFocus,
                     onClick = onClick,
-                ).padding(horizontal = 14.dp, vertical = 12.dp),
+                ).padding(horizontal = 14.dp, vertical = Space.m),
     ) {
         Icon(imageVector = icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
         Spacer(modifier = Modifier.width(12.dp))
@@ -395,7 +397,7 @@ private fun DeviceRow(
             Text(
                 text = label,
                 color = Color.White,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 lineHeight = 18.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 2,
@@ -406,7 +408,7 @@ private fun DeviceRow(
                 Text(
                     text = detail,
                     color = Color.White.copy(alpha = 0.5f),
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     lineHeight = 16.sp,
                 )
             }

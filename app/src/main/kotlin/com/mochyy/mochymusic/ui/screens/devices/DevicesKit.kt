@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.devices
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -110,11 +112,11 @@ internal fun SheetTitle(text: String, modifier: Modifier = Modifier) {
         text,
         fontFamily = InterFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 30.sp,
+        style = MaterialTheme.typography.headlineLarge,
         lineHeight = 32.sp,
         letterSpacing = (-0.03).em,
         color = Color.White,
-        modifier = modifier.padding(start = 2.dp, top = 4.dp),
+        modifier = modifier.padding(start = 2.dp, top = Space.xs),
     )
 }
 
@@ -125,9 +127,9 @@ internal fun GroupLabel(text: String, modifier: Modifier = Modifier) {
         text,
         fontFamily = InterFontFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 12.sp,
+        style = MaterialTheme.typography.labelMedium,
         color = Muted,
-        modifier = modifier.padding(start = 2.dp, bottom = 8.dp),
+        modifier = modifier.padding(start = 2.dp, bottom = Space.s),
     )
 }
 
@@ -139,7 +141,7 @@ internal fun PillButton(text: String, modifier: Modifier = Modifier, bright: Boo
         text,
         fontFamily = InterFontFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 13.sp,
+        style = MaterialTheme.typography.bodyMedium,
         color = when {
             bright -> Color.Black
             enabled -> Color.White
@@ -168,7 +170,7 @@ internal fun SheetButton(text: String, modifier: Modifier = Modifier, bright: Bo
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp, color = if (bright) Color.Black else Color.White)
+        Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp, color = if (bright) Color.Black else Color.White)
     }
 }
 
@@ -186,7 +188,7 @@ internal fun ToggleRow(
         Modifier
             .fillMaxWidth()
             .clickable(enabled = enabled) { onChange(!checked) }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.l, vertical = Space.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
@@ -200,11 +202,11 @@ internal fun ToggleRow(
                 title,
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = if (enabled) 1f else 0.4f),
             )
             if (detail != null) {
-                Text(detail, fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 16.sp, color = Muted.copy(alpha = if (enabled) 0.6f else 0.3f))
+                Text(detail, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp, color = Muted.copy(alpha = if (enabled) 0.6f else 0.3f))
             }
         }
         Spacer(Modifier.width(10.dp))
@@ -220,7 +222,7 @@ internal fun Card(modifier: Modifier = Modifier, content: @Composable () -> Unit
             .fillMaxWidth()
             .clip(CardShape)
             .background(MenuRowSurface)
-            .padding(vertical = 4.dp),
+            .padding(vertical = Space.xs),
         verticalArrangement = Arrangement.spacedBy(0.dp),
     ) { content() }
 }
@@ -232,7 +234,7 @@ internal fun ActionRow(text: String, danger: Boolean = false, enabled: Boolean =
         text,
         fontFamily = InterFontFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp,
+        style = MaterialTheme.typography.bodyMedium,
         color = when {
             !enabled -> Color.White.copy(alpha = 0.35f)
             danger -> Color(0xFFFF8A80)
@@ -243,6 +245,6 @@ internal fun ActionRow(text: String, danger: Boolean = false, enabled: Boolean =
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = Space.l, vertical = 14.dp),
     )
 }

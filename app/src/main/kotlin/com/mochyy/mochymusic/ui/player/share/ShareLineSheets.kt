@@ -6,6 +6,8 @@
 
 package com.mochyy.mochymusic.ui.player.share
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -104,7 +106,7 @@ private fun LinePickerContent(session: LyricsShareSession) {
         PickedSummary(session)
         LazyColumn(
             state = session.choreography.listState,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(Space.s),
             contentPadding = PaddingValues(top = 4.dp, bottom = 12.dp),
             modifier = Modifier.fillMaxWidth().weight(1f),
         ) {
@@ -152,7 +154,7 @@ private fun PickedSummary(session: LyricsShareSession) {
                         },
                         fontFamily = InterFontFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp,
+                        style = MaterialTheme.typography.titleMedium,
                         letterSpacing = (-0.5).sp,
                         color = Color.White,
                     )
@@ -161,7 +163,7 @@ private fun PickedSummary(session: LyricsShareSession) {
                     limitText(session),
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.labelMedium,
                     color = ShareMuted,
                 )
             }
@@ -266,7 +268,7 @@ private fun LineRow(session: LyricsShareSession, index: Int, text: String, modif
                     scope.shake(shake)
                 }
             }
-            .padding(horizontal = ShareRowPadH, vertical = 12.dp),
+            .padding(horizontal = ShareRowPadH, vertical = Space.m),
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(

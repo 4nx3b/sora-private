@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -374,7 +375,7 @@ fun OnlineSearchResult(
                             1f to Color.Transparent,
                         )
                     )
-                    .padding(top = statusTop + SearchTopClearance - 4.dp, bottom = 14.dp),
+                    .padding(top = statusTop + SearchTopClearance - Space.xs, bottom = 14.dp),
             ) {
                 SearchCategoryRow(
                     categories = SearchCategories.map { stringResource(it.first) },
@@ -545,7 +546,7 @@ private fun TopResultCard(
             )
         }
 
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(Space.l)) {
         SearchArtwork(
             url = item.thumbnail,
             size = 108.dp,
@@ -613,8 +614,8 @@ private fun ResultRowChunk(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = SearchHorizontalPadding - 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(horizontal = SearchHorizontalPadding - Space.s),
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
         ) {
             items.forEach { item ->
                 ResultRow(
@@ -682,7 +683,7 @@ private fun ResultRow(
                     onClick = onClick,
                     onLongClick = onLongClick,
                 )
-                .padding(horizontal = horizontalPadding, vertical = 8.dp),
+                .padding(horizontal = horizontalPadding, vertical = Space.s),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SearchArtwork(

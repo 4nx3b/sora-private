@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -246,7 +248,7 @@ private fun StoreChips(categories: List<String>, selected: String?, onSelect: (S
     val scroll = rememberScrollState()
     Row(
         modifier.fillMaxWidth().height(StoreChipsHeight).scrollEdgeFade(scroll, 28.dp).horizontalScroll(scroll).padding(horizontal = StorePadding),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
     ) {
         StoreChip(stringResource(R.string.module_browser_all), selected == null) { onSelect(null) }
         categories.forEach { name -> StoreChip(name, selected == name) { onSelect(name) } }
@@ -264,7 +266,7 @@ private fun StoreChip(label: String, on: Boolean, onClick: () -> Unit) {
             .padding(horizontal = 15.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = if (on) Color.White else BrowserSoft, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
+        Text(label, color = if (on) Color.White else BrowserSoft, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
     }
 }
 
@@ -288,7 +290,7 @@ private fun StoreSearch(open: Boolean, query: String, onQuery: (String) -> Unit,
         if (open) {
             Box(Modifier.weight(1f).padding(start = 10.dp).graphicsLayer { alpha = shown.value }, contentAlignment = Alignment.CenterStart) {
                 if (query.isEmpty()) {
-                    Text(stringResource(R.string.module_browser_search), color = BrowserSoft, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, maxLines = 1)
+                    Text(stringResource(R.string.module_browser_search), color = BrowserSoft, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                 }
                 BasicTextField(
                     value = query,

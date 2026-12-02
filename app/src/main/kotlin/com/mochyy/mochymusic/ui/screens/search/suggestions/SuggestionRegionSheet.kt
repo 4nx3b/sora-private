@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search.suggestions
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -82,7 +83,7 @@ fun SuggestionRegionSheet(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
+                        .padding(Space.l),
             ) {}
 
             LazyColumn(
@@ -90,14 +91,14 @@ fun SuggestionRegionSheet(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
+                        .padding(horizontal = Space.l)
                         .clip(RoundedCornerShape(24.dp)),
             ) {
                 item {
                     Text(
                         text = stringResource(R.string.suggestion_system),
                         style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                        modifier = Modifier.padding(start = Space.l, end = Space.l, bottom = Space.l),
                     )
                 }
                 item {
@@ -129,9 +130,9 @@ fun SuggestionRegionSheet(
                         modifier =
                             Modifier.padding(
                                 top = 14.dp,
-                                bottom = 16.dp,
-                                start = 16.dp,
-                                end = 16.dp,
+                                bottom = Space.l,
+                                start = Space.l,
+                                end = Space.l,
                             ),
                     )
                 }

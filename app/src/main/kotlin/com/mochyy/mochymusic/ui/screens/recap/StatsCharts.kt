@@ -7,6 +7,8 @@
 
 package com.mochyy.mochymusic.ui.screens.recap
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -258,7 +260,7 @@ internal fun RankList(
     modifier: Modifier = Modifier,
 ) {
     val best = rows.maxOfOrNull { it.value }?.coerceAtLeast(1L) ?: 1L
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.m)) {
         rows.forEachIndexed { i, row ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -275,7 +277,7 @@ internal fun RankList(
                         error = ColorPainter(Color(0xFF2A2A2A)),
                         modifier = Modifier
                             .size(40.dp)
-                            .clip(if (circle) CircleShape else RoundedCornerShape(8.dp)),
+                            .clip(if (circle) CircleShape else RoundedCornerShape(Radius.s)),
                     )
                     Spacer(Modifier.width(12.dp))
                 } else if (row.swatch != null) {

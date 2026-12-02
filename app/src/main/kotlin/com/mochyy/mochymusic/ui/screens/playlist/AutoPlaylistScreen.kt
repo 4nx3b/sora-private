@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -605,7 +606,7 @@ private fun LikedSourceSeparator(source: ImportSource?, modifier: Modifier = Mod
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = PlaylistInset, end = PlaylistInset, top = 14.dp, bottom = 4.dp),
+            .padding(start = PlaylistInset, end = PlaylistInset, top = 14.dp, bottom = Space.xs),
     ) {
         if (source != null) {
             ImportSourceIcon(source, size = 14.dp)

@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.Spring
@@ -144,7 +146,7 @@ internal fun BrowserSheetBar(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.padding(start = 22.dp, end = 14.dp, top = 12.dp),
+        modifier = modifier.padding(start = 22.dp, end = 14.dp, top = Space.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         icon()
@@ -153,7 +155,7 @@ internal fun BrowserSheetBar(
             Text(
                 title,
                 color = Color.White,
-                fontSize = 16.sp,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -161,7 +163,7 @@ internal fun BrowserSheetBar(
             Text(
                 url.removePrefix("https://").removePrefix("www.").substringBefore('?').ifEmpty { "https://" },
                 color = Color.White.copy(alpha = 0.6f),
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

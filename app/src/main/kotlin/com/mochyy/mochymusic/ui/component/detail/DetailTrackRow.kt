@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,7 +48,7 @@ fun DetailTrackRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-                .padding(horizontal = 24.dp, vertical = 8.dp),
+                .padding(horizontal = Space.xl, vertical = Space.s),
         ) {
             ItemThumbnail(
                 thumbnailUrl = thumbnailUrl,
@@ -59,7 +60,7 @@ fun DetailTrackRow(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 12.dp),
+                    .padding(horizontal = Space.m),
             ) {
                 Text(
                     text = title,
@@ -93,7 +94,7 @@ fun DetailTrackRow(
 
             HorizontalDivider(
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-                modifier = Modifier.padding(horizontal = 24.dp),
+                modifier = Modifier.padding(horizontal = Space.xl),
             )
         }
     }

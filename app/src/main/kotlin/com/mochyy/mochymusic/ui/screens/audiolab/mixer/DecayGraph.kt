@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab.mixer
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -96,7 +98,7 @@ fun DecayGraph(
             Canvas(
                 Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 10.dp, vertical = 12.dp)
+                    .padding(horizontal = 10.dp, vertical = Space.m)
                     .pointerInput(kind.key, decayKnob, preKnob) {
                         if (decayKnob < 0 && preKnob < 0) return@pointerInput
                         var grabbed = -1
@@ -175,9 +177,9 @@ private fun DecayLabel(name: String, seconds: Float?, color: Color) {
         else -> String.format(Locale.ROOT, "%.1f s", seconds)
     }
     Row {
-        Text(name, fontFamily = InterFontFamily, fontSize = 12.sp, color = color)
+        Text(name, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = color)
         Spacer(Modifier.padding(start = 5.dp))
-        Text(value, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = LabColors.Primary)
+        Text(value, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium, color = LabColors.Primary)
     }
 }
 

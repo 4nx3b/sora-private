@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -146,10 +148,10 @@ private fun AddItemsContent(id: String, name: String, viewModel: ModulesViewMode
         if (uri != null) pickZip(uri)
     }
 
-    Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-        Text(stringResource(R.string.module_items_add_to, name), color = SearchColors.Primary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+    Column(Modifier.fillMaxWidth().padding(bottom = Space.m)) {
+        Text(stringResource(R.string.module_items_add_to, name), color = SearchColors.Primary, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.module_items_add_body, name), color = SearchColors.Secondary, fontSize = 14.sp, lineHeight = 20.sp)
+        Text(stringResource(R.string.module_items_add_body, name), color = SearchColors.Secondary, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp)
         Spacer(Modifier.height(22.dp))
         SheetPillButton(
             text = stringResource(if (adding && problemFromFile) R.string.module_items_adding else R.string.modules_choose_zip),

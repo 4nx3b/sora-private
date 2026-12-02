@@ -7,6 +7,8 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -218,7 +220,7 @@ private fun ColumnScope.SongPickerContent(
         Text(
             text = title,
             color = SearchColors.Primary,
-            fontSize = 26.sp,
+            style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             letterSpacing = (-0.5).sp,
             modifier = Modifier.weight(1f),
@@ -229,7 +231,7 @@ private fun ColumnScope.SongPickerContent(
             Text(
                 text = stringResource(if (allTicked) R.string.lib_picker_select_none else R.string.lib_picker_select_all),
                 color = SearchColors.Secondary,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
                     .clip(RoundedCornerShape(percent = 50))
@@ -241,7 +243,7 @@ private fun ColumnScope.SongPickerContent(
         }
     }
     if (hint != null) {
-        Text(text = hint, color = SearchColors.Secondary, fontSize = 13.sp)
+        Text(text = hint, color = SearchColors.Secondary, style = MaterialTheme.typography.bodyMedium)
     }
     Spacer(Modifier.height(14.dp))
     SheetSearchField(value = query, onValueChange = { query = it }, placeholder = stringResource(R.string.search))
@@ -257,9 +259,9 @@ private fun ColumnScope.SongPickerContent(
         Text(
             text = message,
             color = SearchColors.Secondary,
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(vertical = 24.dp),
+            modifier = Modifier.padding(vertical = Space.xl),
         )
         return
     }
@@ -296,7 +298,7 @@ private fun PickerRow(song: PickerSong, checked: Boolean, onToggle: () -> Unit) 
             Text(
                 text = song.title,
                 color = SearchColors.Primary,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -305,7 +307,7 @@ private fun PickerRow(song: PickerSong, checked: Boolean, onToggle: () -> Unit) 
                 Text(
                     text = song.subtitle,
                     color = SearchColors.Secondary,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

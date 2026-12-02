@@ -6,6 +6,8 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -56,7 +58,7 @@ internal fun LazyListScope.libraryLocalTab(
             Text(
                 text = stringResource(R.string.lib_local_or),
                 color = SearchColors.Primary,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(horizontal = SearchHorizontalPadding + 2.dp, vertical = 10.dp),
             )
@@ -99,7 +101,7 @@ private fun LocalImportCard(count: Int, onClick: () -> Unit, modifier: Modifier 
             Text(
                 text = stringResource(R.string.lib_local_imported_from_local),
                 color = SearchColors.Secondary,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(bottom = 7.dp),
             )
@@ -112,7 +114,7 @@ private fun LocalCard(onClick: () -> Unit, modifier: Modifier = Modifier, conten
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(Radius.l))
             .background(SearchColors.Tile)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 18.dp),
@@ -126,7 +128,7 @@ private fun LocalCardTitle(text: String) {
     Text(
         text = text,
         color = SearchColors.Primary,
-        fontSize = 20.sp,
+        style = MaterialTheme.typography.titleLarge,
         lineHeight = 24.sp,
         letterSpacing = (-0.3).sp,
         fontWeight = FontWeight.Bold,

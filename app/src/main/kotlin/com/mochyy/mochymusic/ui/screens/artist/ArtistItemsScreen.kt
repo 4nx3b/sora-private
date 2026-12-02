@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 
@@ -431,7 +432,7 @@ private fun ItemsRetry(onRetry: () -> Unit) {
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 24.dp)
+            .padding(top = Space.xl)
     ) {
         Text(
             text = stringResource(R.string.supplemental_items_retry),
@@ -440,7 +441,7 @@ private fun ItemsRetry(onRetry: () -> Unit) {
             modifier = Modifier
                 .clip(RoundedCornerShape(50))
                 .clickable(onClick = onRetry)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = Space.l, vertical = 10.dp),
         )
     }
 }

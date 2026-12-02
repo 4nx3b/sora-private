@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.bedside
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -146,7 +147,7 @@ private fun BedsideLayout(
             position = { sections.currentPage + sections.currentPageOffsetFraction },
             vertical = true,
             rest = rest,
-            modifier = Modifier.align(Alignment.CenterEnd).padding(end = insets.end + 12.dp),
+            modifier = Modifier.align(Alignment.CenterEnd).padding(end = insets.end + Space.m),
         )
         TopButtons(night.locked, tones, rest, insets, onClose = close, onMenu = { menuOpen = !menuOpen })
         StyleMenu(
@@ -160,7 +161,7 @@ private fun BedsideLayout(
             buttonSize = ButtonSize,
             showButton = false,
         )
-        LockScreenPrompt(Modifier.align(Alignment.BottomCenter).padding(bottom = insets.bottom + 24.dp, start = 24.dp, end = 24.dp))
+        LockScreenPrompt(Modifier.align(Alignment.BottomCenter).padding(bottom = insets.bottom + Space.xl, start = Space.xl, end = Space.xl))
         LockedBackHandler(night.locked, close)
     }
 }

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.donate
 
+import androidx.compose.material3.MaterialTheme
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -110,7 +111,7 @@ private fun DonateSheetContent() {
             )
             Text(
                 text = stringResource(R.string.donate_thank_you_title),
-                fontSize = 36.sp,
+                style = MaterialTheme.typography.headlineLarge,
                 lineHeight = 40.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-1.2).sp,
@@ -119,7 +120,7 @@ private fun DonateSheetContent() {
             Spacer(Modifier.height(4.dp))
             Text(
                 text = stringResource(R.string.donate_subtitle),
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.3).sp,
                 color = DonateSoftText,
@@ -152,7 +153,7 @@ private fun DonateSheetContent() {
             Spacer(Modifier.height(22.dp))
             Text(
                 text = stringResource(R.string.donate_note),
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 lineHeight = 19.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.3).sp,
@@ -205,7 +206,7 @@ private fun DonateLinkRow(
         Column(Modifier.weight(1f)) {
             Text(
                 text = title,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.3).sp,
                 color = Color.White.copy(alpha = 0.88f),
@@ -213,7 +214,7 @@ private fun DonateLinkRow(
             if (subtitle != null) {
                 Text(
                     text = subtitle,
-                    fontSize = 11.5.sp,
+                    style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Medium,
                     color = Color.White.copy(alpha = 0.45f),
                 )

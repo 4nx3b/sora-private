@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.profiles
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.app.Activity
 import android.content.Context
 import androidx.activity.compose.BackHandler
@@ -399,12 +401,12 @@ private fun PickPage(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = viewportHeight)
-                        .padding(vertical = 24.dp),
+                        .padding(vertical = Space.xl),
                 ) {
                     FlowRow(
                         maxItemsInEachRow = maxPerRow,
                         horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
-                        verticalArrangement = Arrangement.spacedBy(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(Space.xl),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         profiles.forEachIndexed { index, profile ->
@@ -471,7 +473,7 @@ private fun PickCircle(
             }
             .clip(RoundedCornerShape(24.dp))
             .clickable(interactionSource = interaction, indication = RemoteFocus, enabled = enabled, onClick = onClick)
-            .padding(vertical = 4.dp),
+            .padding(vertical = Space.xs),
     ) {
         Box(contentAlignment = Alignment.Center) {
             ProfileCircle(profile, size)
@@ -484,7 +486,7 @@ private fun PickCircle(
                         .size(30.dp)
                         .clip(CircleShape)
                         .background(Onb.Page)
-                        .padding(4.dp)
+                        .padding(Space.xs)
                         .clip(CircleShape)
                         .background(ProfileLook.Pill),
                 ) {
@@ -501,7 +503,7 @@ private fun PickCircle(
         Text(
             profile.name.ifBlank { stringResource(R.string.profiles_unnamed) },
             color = Onb.Subtitle,
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             maxLines = 1,

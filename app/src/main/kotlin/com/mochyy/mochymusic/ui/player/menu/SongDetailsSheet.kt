@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -100,7 +103,7 @@ fun SongDetailsSheet(
                 AboutPreviewCard(about, onOpen = { showAbout = true })
                 Spacer(modifier = Modifier.height(8.dp))
 
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                     // Every artist credited, each its own row: a duet or a feature lists two or
                     // three. One with no id (a local file) has no page to open, so it isn't offered.
                     song.artists.filter { !it.id.isNullOrBlank() }.forEach { artist ->
@@ -174,7 +177,7 @@ private fun ColumnScope.SheetColumn(content: @Composable ColumnScope.() -> Unit)
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(horizontal = 20.dp)
-            .padding(top = 12.dp, bottom = 22.dp),
+            .padding(top = Space.m, bottom = 22.dp),
         content = content,
     )
 }
@@ -189,7 +192,7 @@ internal fun SongHeader(song: MediaMetadata) {
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(52.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(Radius.m))
                 .background(Color.White.copy(alpha = 0.08f)),
         )
         Spacer(modifier = Modifier.width(14.dp))
@@ -197,7 +200,7 @@ internal fun SongHeader(song: MediaMetadata) {
             Text(
                 text = song.title,
                 color = Color.White,
-                fontSize = 16.sp,
+                style = MaterialTheme.typography.titleMedium,
                 lineHeight = 20.sp,
                 fontWeight = FontWeight.Bold,
                 // two lines before it gives up: long titles and features were cut halfway through a word
@@ -209,7 +212,7 @@ internal fun SongHeader(song: MediaMetadata) {
                 Text(
                     text = artists,
                     color = Color(0xFFB3B3B3),
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     lineHeight = 16.sp,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -242,14 +245,14 @@ private fun DetailRow(
                 indication = RemoteFocus,
                 onClick = onClick,
             )
-            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .padding(horizontal = 14.dp, vertical = Space.m)
     ) {
         leading()
         Spacer(modifier = Modifier.width(12.dp))
         Text(
             text = title,
             color = Color.White,
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -320,7 +323,7 @@ private fun DoneButton(onClick: () -> Unit) {
                 onClick = onClick,
             ),
     ) {
-        Text(text = stringResource(R.string.ps_offset_done), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Text(text = stringResource(R.string.ps_offset_done), color = Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
     }
 }
 

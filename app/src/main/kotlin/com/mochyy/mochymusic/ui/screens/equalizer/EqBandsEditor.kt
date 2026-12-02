@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.equalizer
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -61,7 +62,7 @@ fun EqBandsSection(
         Spacer(Modifier.height(10.dp))
         Text(
             stringResource(R.string.eqx_bands_hint),
-            fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Faint,
+            fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Faint,
             modifier = Modifier.padding(horizontal = 6.dp),
         )
     }

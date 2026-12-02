@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.EnterExitState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -69,14 +70,14 @@ internal fun EightDAudioCard(viewModel: AudioLabViewModel) {
                     stringResource(R.string.eight_d_title),
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 17.sp,
+                    style = MaterialTheme.typography.titleMedium,
                     color = LabColors.Primary,
                 )
                 Spacer(Modifier.height(3.dp))
                 Text(
                     stringResource(R.string.eight_d_description),
                     fontFamily = InterFontFamily,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     lineHeight = 16.sp,
                     color = LabColors.Secondary,
                 )

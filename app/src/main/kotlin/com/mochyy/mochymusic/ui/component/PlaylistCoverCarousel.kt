@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -191,7 +192,7 @@ internal fun PlaylistCoverCarousel(
                 )
                 Box(
                     modifier = Modifier
-                        .padding(horizontal = 4.dp)
+                        .padding(horizontal = Space.xs)
                         .size(7.dp)
                         .clip(CircleShape)
                         .background(Color.White.copy(alpha = alpha)),

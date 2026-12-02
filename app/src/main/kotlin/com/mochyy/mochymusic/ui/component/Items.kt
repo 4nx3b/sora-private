@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animate
@@ -195,7 +196,7 @@ inline fun ListItem(
             )
     ) {
         Box(
-            modifier = Modifier.padding(start = 12.dp, top = 6.dp, end = 6.dp, bottom = 6.dp),
+            modifier = Modifier.padding(start = Space.m, top = 6.dp, end = 6.dp, bottom = 6.dp),
             contentAlignment = Alignment.Center
         ) {
             thumbnailContent()
@@ -1297,7 +1298,7 @@ fun LocalThumbnail(
                 exit = fadeOut(),
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .padding(8.dp)
+                    .padding(Space.s)
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -1320,7 +1321,7 @@ fun LocalThumbnail(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(8.dp)
+                    .padding(Space.s)
                     .size(36.dp)
                     .clip(CircleShape)
                     .background(Color.Black.copy(alpha = ActiveBoxAlpha))
@@ -1428,7 +1429,7 @@ fun BoxScope.OverlayEditButton(
         exit = fadeOut(),
         modifier = Modifier
             .align(alignment)
-            .then(if (alignment == Alignment.BottomEnd) Modifier.padding(8.dp) else Modifier)
+            .then(if (alignment == Alignment.BottomEnd) Modifier.padding(Space.s) else Modifier)
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -1460,7 +1461,7 @@ fun BoxScope.AlbumPlayButton(
         exit = fadeOut(),
         modifier = Modifier
             .align(Alignment.BottomEnd)
-            .padding(8.dp)
+            .padding(Space.s)
     ) {
         Box(
             contentAlignment = Alignment.Center,

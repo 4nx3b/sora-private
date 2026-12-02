@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
@@ -398,7 +400,7 @@ private fun AddToPlaylistContent(
                     Text(
                         text = stringResource(if (sections.searching) R.string.pc_no_playlists_found else R.string.pc_no_playlists_yet),
                         color = Color.White.copy(alpha = 0.55f),
-                        fontSize = 14.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
                         modifier =
                             Modifier
@@ -452,14 +454,14 @@ private fun PlaylistPickRow(
                     modifier = Modifier.size(24.dp),
                 )
             },
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(Radius.m),
         )
         Spacer(Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = playlist.playlist.name,
                 color = Color.White,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -467,7 +469,7 @@ private fun PlaylistPickRow(
             Text(
                 text = pluralStringResource(R.plurals.n_song, count, count),
                 color = Color.White.copy(alpha = 0.55f),
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

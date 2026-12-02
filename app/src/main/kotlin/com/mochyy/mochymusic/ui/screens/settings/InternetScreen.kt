@@ -5,6 +5,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.screens.settings.previews.InternetPreview
 import android.content.Context
 import android.content.Intent
@@ -275,7 +276,7 @@ fun InternetSettingsScreen(navController: NavController) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { setDohProvider(provider); dialog = null }
-                        .padding(vertical = 4.dp),
+                        .padding(vertical = Space.xs),
                 ) {
                     RadioButton(selected = provider == dohProvider, onClick = { setDohProvider(provider); dialog = null })
                     Text(provider, style = MaterialTheme.typography.bodyLarge)
@@ -331,7 +332,7 @@ private fun QualityDialog(title: String, selected: String, onSelect: (String) ->
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { onSelect(quality.name) }
-                    .padding(vertical = 4.dp),
+                    .padding(vertical = Space.xs),
             ) {
                 RadioButton(selected = quality.name == selected, onClick = { onSelect(quality.name) })
                 Text(qualityLabel(quality.name), style = MaterialTheme.typography.bodyLarge)
@@ -358,7 +359,7 @@ private fun RegionDialog(selected: String, onSelect: (String) -> Unit, onDismiss
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onSelect(code) }
-                        .padding(vertical = 4.dp),
+                        .padding(vertical = Space.xs),
                 ) {
                     RadioButton(selected = code == selected, onClick = { onSelect(code) })
                     Text(
@@ -411,10 +412,10 @@ private fun InternetWarningCard() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 4.dp)
+            .padding(horizontal = Space.xs)
             .clip(RoundedCornerShape(16.dp))
             .background(Color(0xFFB3261E).copy(alpha = 0.42f))
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = Space.l, vertical = 14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -435,7 +436,7 @@ private fun InternetWarningCard() {
             text = stringResource(R.string.internet_warning_doh),
             style = MaterialTheme.typography.bodyMedium,
             color = Color(0xFFF9DEDC),
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(top = Space.s),
         )
         Text(
             text = stringResource(R.string.internet_warning_proxy),

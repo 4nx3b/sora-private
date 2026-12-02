@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -51,13 +52,13 @@ private fun VideoQualityPicker(selected: VideoQuality, onPick: (VideoQuality) ->
     // the list reaches the screen's bottom edge, so its last row clears the gesture bar
     val navBottom = WindowInsets.stableSystemBars.asPaddingValues().calculateBottomPadding()
     Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.s),
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
             .padding(top = sheetHandleRoom(), bottom = 12.dp + navBottom),
     ) {
-        SheetLabel(stringResource(R.string.video_quality), Modifier.padding(start = 4.dp, bottom = 4.dp))
+        SheetLabel(stringResource(R.string.video_quality), Modifier.padding(start = Space.xs, bottom = Space.xs))
         for (quality in VideoQuality.entries) {
             SheetOptionRow(
                 title = videoQualityName(quality),

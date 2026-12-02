@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -64,9 +65,9 @@ internal fun LabCardFace(
     label: String? = null,
     bars: @Composable (Modifier) -> Unit,
 ) {
-    Column(modifier.fillMaxSize().padding(12.dp)) {
+    Column(modifier.fillMaxSize().padding(Space.m)) {
         if (topStart != null || topEnd != null) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = Space.xs), verticalAlignment = Alignment.CenterVertically) {
                 topStart?.let { Text(it, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = LabCardInk, maxLines = 1) }
                 Spacer(Modifier.weight(1f))
                 topEnd?.let { Text(it, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = LabCardInk, maxLines = 1) }
@@ -83,7 +84,7 @@ internal fun LabCardFace(
                 color = Color(0xFFA2A2A8),
                 maxLines = 1,
                 softWrap = false,
-                modifier = Modifier.padding(horizontal = 4.dp),
+                modifier = Modifier.padding(horizontal = Space.xs),
             )
             Spacer(Modifier.height(8.dp))
         }

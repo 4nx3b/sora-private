@@ -7,6 +7,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.component.BlurEffectCache
 import com.mochyy.mochymusic.ui.component.rememberDeviceTilt
 import androidx.activity.compose.BackHandler
@@ -1187,7 +1188,7 @@ private fun VersionCapsule(update: Boolean, onAbout: () -> Unit) {
             .clip(CircleShape)
             .background(Color(0xFF4D4D4D))
             .clickable(onClick = onAbout)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = Space.l, vertical = Space.s),
     ) {
         AnimatedContent(
             targetState = shown,
@@ -1240,7 +1241,7 @@ private fun DeveloperCard(onClick: () -> Unit) {
             .clip(RoundedCornerShape(22.dp))
             .background(PageCard)
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.l, vertical = Space.m),
     ) {
         // room for every face at rest, 40% of a face apart; pressed they spill to the right
         Box(Modifier.size(width = face + face * 0.4f * (DevPeople.size - 1), height = face)) {
@@ -1275,7 +1276,7 @@ private fun DiscordCard(onClick: () -> Unit) {
             .clip(RoundedCornerShape(22.dp))
             .background(PageCard)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.l, vertical = Space.m),
     ) {
         Image(
             painter = rememberResourcePainter(R.drawable.mochy_discord),
@@ -1308,7 +1309,7 @@ private fun OpenSettingsRow(onClick: () -> Unit) {
             .clip(RoundedCornerShape(22.dp))
             .background(PageCard)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = Space.l),
     ) {
         Box(
             modifier = Modifier

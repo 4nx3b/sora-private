@@ -7,6 +7,7 @@
 
 package com.mochyy.mochymusic.ui.screens.profile
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -270,7 +271,7 @@ private fun EditProfilePill(onClick: () -> Unit, modifier: Modifier = Modifier) 
             .clip(CircleShape)
             .background(PillGrey)
             .clickable(onClick = onClick)
-            .padding(horizontal = 15.dp, vertical = 8.dp),
+            .padding(horizontal = 15.dp, vertical = Space.s),
     )
 }
 
@@ -309,7 +310,7 @@ private fun ListensCard(total: ListenTotal, width: Dp, onClick: () -> Unit, modi
             .clip(RoundedCornerShape(18.dp))
             .background(ListensCardGrey)
             .clickable(onClick = onClick)
-            .padding(start = 22.dp, end = 16.dp, top = 18.dp, bottom = 14.dp),
+            .padding(start = 22.dp, end = Space.l, top = 18.dp, bottom = 14.dp),
     ) {
         Row {
             Text(

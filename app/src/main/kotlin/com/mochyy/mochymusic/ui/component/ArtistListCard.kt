@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,7 +55,7 @@ fun ArtistListCard(
         modifier = modifier
             .width(276.dp)
             .height(344.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(Radius.l))
             .clickable(onClick = onClick)
     ) {
         Box(
@@ -66,7 +68,7 @@ fun ArtistListCard(
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = 24.dp, top = 24.dp, end = 24.dp)
+                modifier = Modifier.padding(start = Space.xl, top = Space.xl, end = Space.xl)
             ) {
                 Box(
                     modifier = Modifier
@@ -107,9 +109,9 @@ fun ArtistListCard(
             Spacer(modifier = Modifier.height(24.dp))
 
             Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.l),
                 modifier = Modifier
-                    .padding(start = 24.dp)
+                    .padding(start = Space.xl)
                     .wrapContentWidth(unbounded = true, align = Alignment.Start)
             ) {
                 group.items.take(3).forEach { item ->
@@ -136,7 +138,7 @@ fun ArtistListCard(
             Row(
                 horizontalArrangement = Arrangement.spacedBy(20.dp),
                 modifier = Modifier
-                    .padding(start = 24.dp)
+                    .padding(start = Space.xl)
                     .offset(y = 20.dp)
                     .wrapContentWidth(unbounded = true, align = Alignment.Start)
             ) {

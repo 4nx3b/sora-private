@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,27 +53,27 @@ fun PopupSheetState.showPassBlockersOffer(blockers: Set<PassBlocker>, onTurnOff:
 
 @Composable
 private fun PassBlockersOfferContent(blockers: Set<PassBlocker>) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = Space.xs)) {
         Spacer(Modifier.height(6.dp))
         Text(
             stringResource(R.string.audiopass_offer_title),
-            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 28.sp,
+            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineMedium, lineHeight = 28.sp,
             letterSpacing = (-0.6).sp, color = Color.White,
         )
         Spacer(Modifier.height(8.dp))
         Text(
             stringResource(R.string.audiopass_offer_body),
-            fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 15.sp, lineHeight = 19.sp,
+            fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.titleSmall, lineHeight = 19.sp,
             color = LabColors.Secondary,
         )
         Spacer(Modifier.height(14.dp))
         PassBlocker.entries.filter { it in blockers }.forEach { blocker ->
-            Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.padding(vertical = Space.xs), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(6.dp).clip(CircleShape).background(Color.White))
                 Spacer(Modifier.width(10.dp))
                 Text(
                     stringResource(blocker.label),
-                    fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White,
+                    fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = Color.White,
                 )
             }
         }

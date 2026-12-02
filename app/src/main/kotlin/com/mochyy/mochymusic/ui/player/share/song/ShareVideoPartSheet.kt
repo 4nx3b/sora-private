@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player.share.song
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
@@ -80,7 +82,7 @@ private fun VideoPartContent(session: SongShareSession) {
             stringResource(R.string.song_share_bg_which_part_title),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.titleSmall,
             color = Color.White,
         )
         Spacer(Modifier.height(16.dp))
@@ -110,9 +112,9 @@ private fun VideoPartContent(session: SongShareSession) {
             stringResource(R.string.song_share_bg_max_seconds),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 12.sp,
+            style = MaterialTheme.typography.labelMedium,
             color = ShareMuted,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Space.xs),
         )
         Spacer(Modifier.height(8.dp))
     }

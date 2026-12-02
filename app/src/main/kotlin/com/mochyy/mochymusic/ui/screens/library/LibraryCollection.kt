@@ -6,6 +6,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -318,8 +319,8 @@ fun <T> LibraryCollectionPage(
                     )
                 }
                 is CollectionRow.Tiles -> Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.fillMaxWidth().padding(start = 30.dp, end = 30.dp, bottom = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Space.m),
+                    modifier = Modifier.fillMaxWidth().padding(start = 30.dp, end = 30.dp, bottom = Space.l),
                 ) {
                     row.tiles.forEach { (item, entry) ->
                         CollectionTile(
@@ -356,7 +357,7 @@ internal fun listeningTime(totalSeconds: Int): String {
 @Composable
 private fun ViewSwitch(grid: Boolean, onChange: (Boolean) -> Unit) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.xs),
         modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f)).padding(3.dp),
     ) {
         ViewSwitchButton(R.drawable.grid_view, stringResource(R.string.lib_view_grid), selected = grid) { onChange(true) }

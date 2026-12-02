@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
@@ -45,7 +46,7 @@ fun DetailActionRow(
 ) {
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.m),
     ) {
         Button(
             onClick = onPlayClick,
@@ -123,7 +124,7 @@ fun DetailCircleButton(
         color = MaterialTheme.colorScheme.surfaceVariant,
         modifier = Modifier.size(48.dp),
     ) {
-        androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(12.dp)) {
+        androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(Space.m)) {
             Icon(
                 painter = painterResource(icon),
                 contentDescription = contentDescription,

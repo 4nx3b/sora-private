@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,7 +39,7 @@ fun <T> EnumDialog(
                     .clickable {
                         onSelect(value)
                     }
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = Space.l, vertical = Space.m),
             ) {
                 RadioButton(
                     selected = value == current,
@@ -46,7 +47,7 @@ fun <T> EnumDialog(
                 )
 
                 Column(
-                    modifier = Modifier.padding(start = 16.dp),
+                    modifier = Modifier.padding(start = Space.l),
                 ) {
                     Text(
                         text = valueText(value),

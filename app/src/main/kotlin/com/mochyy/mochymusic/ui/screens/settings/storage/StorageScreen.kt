@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.storage
 
+import com.mochyy.mochymusic.ui.theme.Space
 import kotlinx.coroutines.launch
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -94,7 +95,7 @@ fun StorageScreen(
         if (drives == null) {
             OverallCard(null)
         } else {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { drives.forEach { OverallCard(it) } }
+            Column(verticalArrangement = Arrangement.spacedBy(Space.m)) { drives.forEach { OverallCard(it) } }
         }
 
         Spacer(Modifier.height(22.dp))
@@ -204,7 +205,7 @@ private fun DownloadOrderCard(modules: ModulesViewModel, navController: NavContr
         Text(
             text = stringResource(R.string.quality_download_order_footnote),
             style = storageText(12f, FontWeight.Medium, StorageMuted, -0.1f),
-            modifier = Modifier.padding(top = 8.dp, start = 2.dp, end = 2.dp),
+            modifier = Modifier.padding(top = Space.s, start = 2.dp, end = 2.dp),
         )
     }
 }
@@ -324,7 +325,7 @@ private fun CacheLimitCard(limit: Int, onLimitChange: (Int) -> Unit, appliesLate
         }
         Spacer(Modifier.height(12.dp))
         StepSlider(steps = CacheLimitSteps, value = limit, onValueChange = onLimitChange)
-        Row(Modifier.padding(top = 4.dp, start = 4.dp, end = 4.dp)) {
+        Row(Modifier.padding(top = Space.xs, start = Space.xs, end = Space.xs)) {
             Text(stringResource(R.string.storage_cache_none), style = storageText(10f, FontWeight.Medium, StorageMuted, 0f), modifier = Modifier.weight(1f))
             Text(stringResource(R.string.storage_cache_unlimited), style = storageText(10f, FontWeight.Medium, StorageMuted, 0f))
         }
@@ -336,7 +337,7 @@ private fun CacheLimitCard(limit: Int, onLimitChange: (Int) -> Unit, appliesLate
             Text(
                 stringResource(R.string.storage_cache_applies_later),
                 style = storageText(12f, FontWeight.Medium, StorageMuted, -0.1f),
-                modifier = Modifier.padding(top = 8.dp),
+                modifier = Modifier.padding(top = Space.s),
             )
         }
     }
@@ -510,11 +511,11 @@ private fun DownloadSpeedCard() {
         }
         Spacer(Modifier.height(12.dp))
         StepSlider(steps = DownloadSpeedSteps, value = limitKb, onValueChange = onLimitKb)
-        Row(Modifier.padding(top = 4.dp, start = 4.dp, end = 4.dp)) {
+        Row(Modifier.padding(top = Space.xs, start = Space.xs, end = Space.xs)) {
             Text(stringResource(R.string.storage_download_speed_unlimited), style = storageText(10f, FontWeight.Medium, StorageMuted, 0f), modifier = Modifier.weight(1f))
             Text(stringResource(R.string.storage_download_speed_top), style = storageText(10f, FontWeight.Medium, StorageMuted, 0f))
         }
-        Text(stringResource(R.string.storage_download_speed_desc), style = storageText(12f, FontWeight.Medium, StorageMuted, -0.1f), modifier = Modifier.padding(top = 8.dp))
+        Text(stringResource(R.string.storage_download_speed_desc), style = storageText(12f, FontWeight.Medium, StorageMuted, -0.1f), modifier = Modifier.padding(top = Space.s))
 
         Spacer(Modifier.height(16.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -523,7 +524,7 @@ private fun DownloadSpeedCard() {
         }
         Spacer(Modifier.height(12.dp))
         StepSlider(steps = ParallelDownloadSteps, value = parallel, onValueChange = onParallel)
-        Text(stringResource(R.string.storage_parallel_downloads_desc), style = storageText(12f, FontWeight.Medium, StorageMuted, -0.1f), modifier = Modifier.padding(top = 8.dp))
+        Text(stringResource(R.string.storage_parallel_downloads_desc), style = storageText(12f, FontWeight.Medium, StorageMuted, -0.1f), modifier = Modifier.padding(top = Space.s))
     }
 }
 

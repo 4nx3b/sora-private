@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -133,7 +134,7 @@ fun ExploreScreen(
                     TextPlaceholder(
                         height = 36.dp,
                         modifier = Modifier
-                            .padding(12.dp)
+                            .padding(Space.m)
                             .fillMaxWidth(0.5f),
                     )
                     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
@@ -151,7 +152,7 @@ fun ExploreScreen(
                                 Row(
                                     modifier = Modifier
                                         .width(horizontalLazyGridItemWidth)
-                                        .padding(8.dp),
+                                        .padding(Space.s),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Box(
@@ -187,7 +188,7 @@ fun ExploreScreen(
                     TextPlaceholder(
                         height = 36.dp,
                         modifier = Modifier
-                            .padding(vertical = 12.dp, horizontal = 12.dp)
+                            .padding(vertical = Space.m, horizontal = Space.m)
                             .width(250.dp),
                     )
                     Row {
@@ -199,7 +200,7 @@ fun ExploreScreen(
                     TextPlaceholder(
                         height = 36.dp,
                         modifier = Modifier
-                            .padding(vertical = 12.dp, horizontal = 12.dp)
+                            .padding(vertical = Space.m, horizontal = Space.m)
                             .width(250.dp),
                     )
                     Row {
@@ -211,7 +212,7 @@ fun ExploreScreen(
                     TextPlaceholder(
                         height = 36.dp,
                         modifier = Modifier
-                            .padding(vertical = 12.dp, horizontal = 12.dp)
+                            .padding(vertical = Space.m, horizontal = Space.m)
                             .width(250.dp),
                     )
                 }

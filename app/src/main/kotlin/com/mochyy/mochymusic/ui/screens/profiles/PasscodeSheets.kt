@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.profiles
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -155,7 +156,7 @@ private fun NewCode(title: String, note: String?, onCode: (String) -> Unit) {
             if (typed.length == ProfileLock.PasscodeLength) onCode(typed)
         })
         Spacer(Modifier.height(14.dp))
-        Text(note.orEmpty(), color = OnbError, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.heightIn(min = 18.dp))
+        Text(note.orEmpty(), color = OnbError, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.heightIn(min = 18.dp))
     }
 }
 
@@ -183,7 +184,7 @@ private fun BackupQuestionContent(profileId: String, onDone: () -> Unit) {
         }
         ProfileTitle(stringResource(R.string.profiles_backup_title))
         Spacer(Modifier.height(10.dp))
-        Text(stringResource(R.string.profiles_backup_body), color = Onb.Subtitle, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.profiles_backup_body), color = Onb.Subtitle, style = MaterialTheme.typography.titleSmall, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(20.dp))
         OnbTextField(value = question, onValueChange = { question = it.take(120) }, placeholder = stringResource(R.string.profiles_backup_question_hint))
         Spacer(Modifier.height(10.dp))

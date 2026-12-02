@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.recap
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -200,7 +201,7 @@ internal fun RecapReceiptScene(
                 RecapReceiptPaper(
                     bundle = bundle,
                     modifier = Modifier
-                        .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = bottomSafe + 56.dp)
+                        .padding(start = Space.xl, end = Space.xl, top = Space.l, bottom = bottomSafe + 56.dp)
                         .graphicsLayer {
                             if (!interactive) {
                                 val autoPan = morphSeg(progress(), 0.34f, 0.94f)
@@ -227,7 +228,7 @@ internal fun RecapReceiptPaper(
         modifier = modifier
             .fillMaxWidth()
             .background(ReceiptPaper, ReceiptZigzagShape)
-            .padding(horizontal = 22.dp, vertical = 32.dp),
+            .padding(horizontal = 22.dp, vertical = Space.xxl),
     ) {
         ReceiptCenterLine(dashes)
         Text(
@@ -380,7 +381,7 @@ private fun ReceiptSectionTitle(text: String) {
     Text(
         text = text,
         style = editorialText(16.5f, FontWeight.ExtraBold, ReceiptInk, trackingEm = -0.02f),
-        modifier = Modifier.padding(bottom = 8.dp),
+        modifier = Modifier.padding(bottom = Space.s),
     )
 }
 
@@ -393,7 +394,7 @@ private fun ReceiptEntryRow(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.5.dp),
     ) {
         RecapArtwork(

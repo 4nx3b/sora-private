@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import android.net.Uri
 import android.os.Build
 import androidx.compose.animation.animateContentSize
@@ -226,7 +228,7 @@ internal fun PageArtistBannerBlock(block: PageBlock.ArtistBanner, page: PageCont
             Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = block.scrim)))
         }
         Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(Space.s),
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
@@ -247,7 +249,7 @@ internal fun PageArtistBannerBlock(block: PageBlock.ArtistBanner, page: PageCont
                 if (stats.isNotBlank()) {
                     Text(
                         stats,
-                        fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 13.sp,
+                        fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyMedium,
                         color = Color.White.copy(alpha = 0.78f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -287,30 +289,30 @@ internal fun PageBioBlock(block: PageBlock.Bio, page: PageContext) {
     val bio = page.subject.artist?.bio?.trim()?.takeIf { it.isNotEmpty() } ?: return
     var expanded by rememberSaveable(bio) { mutableStateOf(false) }
     Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.s),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(Radius.l))
             .background(LabColors.Card)
             .animateContentSize()
             .then(if (block.expandable) Modifier.clickable { expanded = !expanded } else Modifier)
-            .padding(16.dp),
+            .padding(Space.l),
     ) {
         Text(
             block.title?.takeIf { it.isNotBlank() }?.let { page.subject.fill(it, page.entry.values) }
                 ?: stringResource(R.string.module_page_about),
-            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White,
+            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = Color.White,
         )
         Text(
             bio,
-            fontFamily = InterFontFamily, fontSize = 13.sp, lineHeight = 19.sp, color = Color.White.copy(alpha = 0.78f),
+            fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 19.sp, color = Color.White.copy(alpha = 0.78f),
             maxLines = if (expanded) Int.MAX_VALUE else block.maxLines,
             overflow = TextOverflow.Ellipsis,
         )
         if (block.expandable && bio.length > 140) {
             Text(
                 stringResource(if (expanded) R.string.module_page_bio_less else R.string.module_page_bio_more),
-                fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp,
+                fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
         }
@@ -365,7 +367,7 @@ internal fun PageSongsBlock(block: PageBlock.Songs, page: PageContext, glass: Gl
 
     var shown by rememberSaveable(block.source) { mutableIntStateOf(FirstSongRows) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
         if (block.searchable) {
             SettingsBlockSurface(
                 corner = 18.dp,
@@ -381,7 +383,7 @@ internal fun PageSongsBlock(block: PageBlock.Songs, page: PageContext, glass: Gl
                     Spacer(Modifier.width(8.dp))
                     Box(Modifier.weight(1f)) {
                         if (filter.isEmpty()) {
-                            Text(stringResource(R.string.module_page_search_songs), fontFamily = InterFontFamily, fontSize = 14.sp, color = Color.White.copy(alpha = 0.5f))
+                            Text(stringResource(R.string.module_page_search_songs), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.5f))
                         }
                         BasicTextField(
                             value = filter,
@@ -405,8 +407,8 @@ internal fun PageSongsBlock(block: PageBlock.Songs, page: PageContext, glass: Gl
         if (filtered.isEmpty()) {
             Text(
                 block.empty?.takeIf { it.isNotBlank() } ?: stringResource(R.string.module_page_empty_songs),
-                fontFamily = InterFontFamily, fontSize = 13.sp, color = LabColors.Secondary,
-                modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
+                fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, color = LabColors.Secondary,
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = Space.s),
             )
             return
         }
@@ -515,7 +517,7 @@ private fun SongListRow(
         ) {
             if (block.numbers) {
                 Text(
-                    (index + 1).toString(), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
+                    (index + 1).toString(), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium,
                     color = if (active) accent else LabColors.Secondary, modifier = Modifier.width(26.dp),
                 )
             }
@@ -532,13 +534,13 @@ private fun SongListRow(
                     color = if (active) accent else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    song.artists.joinToString(", ") { it.name }, fontFamily = InterFontFamily, fontSize = 12.sp,
+                    song.artists.joinToString(", ") { it.name }, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall,
                     color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
             if (song.duration > 0) {
                 Spacer(Modifier.width(6.dp))
-                Text(makeTimeString(song.duration * 1000L), fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary)
+                Text(makeTimeString(song.duration * 1000L), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary)
             }
             if (onMenu != null) {
                 Spacer(Modifier.width(4.dp))
@@ -577,11 +579,11 @@ private fun SongTile(
             modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(corner)).background(LabColors.Row),
         )
         Text(
-            song.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
+            song.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium,
             color = if (active) accent else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         Text(
-            song.artists.joinToString(", ") { it.name }, fontFamily = InterFontFamily, fontSize = 11.sp,
+            song.artists.joinToString(", ") { it.name }, fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall,
             color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -681,8 +683,8 @@ internal fun PagePlaylistsBlock(block: PageBlock.Playlists, page: PageContext) {
     if (entries.isEmpty()) {
         Text(
             block.empty?.takeIf { it.isNotBlank() } ?: stringResource(R.string.module_page_empty_playlists),
-            fontFamily = InterFontFamily, fontSize = 13.sp, color = LabColors.Secondary,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
+            fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, color = LabColors.Secondary,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = Space.s),
         )
         return
     }
@@ -758,9 +760,9 @@ internal fun PagePlaylistsBlock(block: PageBlock.Playlists, page: PageContext) {
                             Spacer(Modifier.width(12.dp))
                         }
                         Column(Modifier.weight(1f)) {
-                            Text(item.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(item.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             item.subtitle?.let {
-                                Text(it, fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(it, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                         if (block.showMenu && item.entity != null) {
@@ -814,8 +816,8 @@ internal fun PageAlbumsBlock(block: PageBlock.Albums, page: PageContext) {
     if (items.isEmpty()) {
         Text(
             block.empty?.takeIf { it.isNotBlank() } ?: stringResource(R.string.module_page_empty_albums),
-            fontFamily = InterFontFamily, fontSize = 13.sp, color = LabColors.Secondary,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
+            fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, color = LabColors.Secondary,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = Space.s),
         )
         return
     }
@@ -863,7 +865,7 @@ internal fun PageAlbumsBlock(block: PageBlock.Albums, page: PageContext) {
             }
         }
         MediaListLayout.List, MediaListLayout.Compact -> {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 items.forEach { item ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -875,13 +877,13 @@ internal fun PageAlbumsBlock(block: PageBlock.Albums, page: PageContext) {
                                 onClick = { page.navController.navigate("album/${Uri.encode(item.id)}") },
                                 onLongClick = if (block.showMenu && item.entity != null) { { openMenu(item.entity) } } else null,
                             )
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                            .padding(horizontal = Space.m, vertical = 10.dp),
                     ) {
                         MediaThumb(item.cover, R.drawable.album, 48.dp, block.corner, circle = false)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(item.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            item.subtitle?.let { Text(it, fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                            Text(item.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            item.subtitle?.let { Text(it, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         }
                         if (block.showMenu && item.entity != null) {
                             Box(
@@ -928,8 +930,8 @@ internal fun PageArtistsBlock(block: PageBlock.Artists, page: PageContext) {
     if (items.isEmpty()) {
         Text(
             block.empty?.takeIf { it.isNotBlank() } ?: stringResource(R.string.module_page_empty_artists),
-            fontFamily = InterFontFamily, fontSize = 13.sp, color = LabColors.Secondary,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
+            fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, color = LabColors.Secondary,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = Space.s),
         )
         return
     }
@@ -977,7 +979,7 @@ internal fun PageArtistsBlock(block: PageBlock.Artists, page: PageContext) {
             }
         }
         MediaListLayout.List, MediaListLayout.Compact -> {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 items.forEach { item ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -989,11 +991,11 @@ internal fun PageArtistsBlock(block: PageBlock.Artists, page: PageContext) {
                                 onClick = { page.navController.navigate("artist/${Uri.encode(item.id)}") },
                                 onLongClick = item.entity?.let { e -> { openMenu(e) } },
                             )
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                            .padding(horizontal = Space.m, vertical = 10.dp),
                     ) {
                         MediaThumb(item.avatar, R.drawable.artist, 46.dp, 23.dp, circle = true)
                         Spacer(Modifier.width(12.dp))
-                        Text(item.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Text(item.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                         Icon(painterResource(R.drawable.navigate_next), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
                     }
                 }
@@ -1045,18 +1047,18 @@ internal fun PageNowPlayingBlock(block: PageBlock.NowPlaying, glass: GlassState?
                 Column(Modifier.weight(1f)) {
                     Text(
                         song?.title ?: stringResource(R.string.module_page_nothing_playing),
-                        fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                        fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall,
                         color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         song?.artists?.joinToString(", ") { it.name }.orEmpty(),
-                        fontFamily = InterFontFamily, fontSize = 12.sp,
+                        fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall,
                         color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
                 if (block.showControls && song != null && connection != null) {
                     val liked = currentSong?.song?.liked == true
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Space.xs), verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier.size(34.dp).clip(CircleShape).clickable { connection.toggleLike() },
@@ -1088,7 +1090,7 @@ internal fun PageNowPlayingBlock(block: PageBlock.NowPlaying, glass: GlassState?
             if (!activeLine.isNullOrBlank()) {
                 Text(
                     activeLine,
-                    fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 13.sp,
+                    fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -1113,7 +1115,7 @@ internal fun PageLyricsBlock(block: PageBlock.Lyrics, page: PageContext) {
             contentAlignment = Alignment.Center,
             modifier = Modifier.fillMaxWidth().height(block.height.coerceAtMost(96.dp)).clip(RoundedCornerShape(18.dp)).background(LabColors.Card),
         ) {
-            Text(stringResource(R.string.skin_bar_no_lyrics), fontFamily = InterFontFamily, fontSize = 13.sp, color = LabColors.Secondary)
+            Text(stringResource(R.string.skin_bar_no_lyrics), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, color = LabColors.Secondary)
         }
         return
     }
@@ -1158,7 +1160,7 @@ internal fun PageSearchBarBlock(block: PageBlock.SearchBar, page: PageContext, g
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Space.l, vertical = 14.dp),
         ) {
             Icon(painterResource(R.drawable.search_filled), null, tint = Color.White.copy(alpha = 0.72f), modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(10.dp))
@@ -1166,7 +1168,7 @@ internal fun PageSearchBarBlock(block: PageBlock.SearchBar, page: PageContext, g
                 if (query.isEmpty()) {
                     Text(
                         block.placeholder?.takeIf { it.isNotBlank() } ?: stringResource(R.string.module_page_search_hint),
-                        fontFamily = InterFontFamily, fontSize = 15.sp, color = Color.White.copy(alpha = 0.5f), maxLines = 1,
+                        fontFamily = InterFontFamily, style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.5f), maxLines = 1,
                     )
                 }
                 BasicTextField(
@@ -1200,8 +1202,8 @@ internal fun PageSpeedDialBlock(block: PageBlock.SpeedDial, page: PageContext) {
     if (visible.isEmpty()) {
         Text(
             block.empty?.takeIf { it.isNotBlank() } ?: stringResource(R.string.module_page_empty_speed_dial),
-            fontFamily = InterFontFamily, fontSize = 13.sp, color = LabColors.Secondary,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
+            fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, color = LabColors.Secondary,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = Space.s),
         )
         return
     }
@@ -1229,7 +1231,7 @@ internal fun PageSpeedDialBlock(block: PageBlock.SpeedDial, page: PageContext) {
             }
         }
         MediaListLayout.List, MediaListLayout.Compact -> {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 visible.forEach { item ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -1238,8 +1240,8 @@ internal fun PageSpeedDialBlock(block: PageBlock.SpeedDial, page: PageContext) {
                         MediaThumb(item.thumbnailUrl, R.drawable.music_note, 42.dp, block.corner, circle = item.type == "ARTIST")
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(item.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            item.subtitle?.let { Text(it, fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                            Text(item.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            item.subtitle?.let { Text(it, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         }
                     }
                 }
@@ -1288,7 +1290,7 @@ internal fun PageStatsBlock(block: PageBlock.Stats, glass: GlassState?) {
             add(stringResource(R.string.module_page_stats_playlists) to playlistCount.toString())
         }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.s), modifier = Modifier.fillMaxWidth()) {
         tiles.forEach { (label, value) ->
             SettingsBlockSurface(
                 corner = block.corner,
@@ -1298,11 +1300,11 @@ internal fun PageStatsBlock(block: PageBlock.Stats, glass: GlassState?) {
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = Space.s),
                 ) {
-                    Text(value, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Color.White, maxLines = 1)
+                    Text(value, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, color = Color.White, maxLines = 1)
                     Spacer(Modifier.height(2.dp))
-                    Text(label, fontFamily = InterFontFamily, fontSize = 11.sp, color = LabColors.Secondary, maxLines = 1)
+                    Text(label, fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, color = LabColors.Secondary, maxLines = 1)
                 }
             }
         }
@@ -1332,11 +1334,11 @@ internal fun PageTabsBlock(block: PageBlock.Tabs, page: PageContext, glass: Glas
                         .clip(RoundedCornerShape(block.corner))
                         .background(if (lit) accent else Color.Transparent)
                         .clickable { page.onField(page.entry.id, block.settingKey, value) }
-                        .padding(horizontal = 16.dp, vertical = 9.dp),
+                        .padding(horizontal = Space.l, vertical = 9.dp),
                 ) {
                     Text(
                         label,
-                        fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
+                        fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium,
                         color = if (lit) Color.Black else Color.White.copy(alpha = 0.8f), maxLines = 1,
                     )
                 }
@@ -1424,9 +1426,9 @@ private fun MediaCardTile(
                 Icon(painterResource(fallbackIcon), null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(28.dp))
             }
         }
-        Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (!subtitle.isNullOrBlank()) {
-            Text(subtitle, fontFamily = InterFontFamily, fontSize = 11.sp, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

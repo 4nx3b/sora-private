@@ -74,7 +74,10 @@ fun PortedPlayerHost(style: PlayerStyle, actions: StyleActions, modifier: Modifi
         val connection = LocalPlayerConnection.current
         val sheet = LocalPlayerBottomSheetState.current
         val metadata = connection?.mediaMetadata?.collectAsState()?.value
-        if (connection == null || sheet == null || metadata == null) {
+        val context0 = LocalContext.current
+        val stillPreview = preview && (!com.mochyy.mochymusic.ui.utils.AppMotion.enabled ||
+            remember(context0) { context0.getSystemService(android.os.PowerManager::class.java)?.isPowerSaveMode == true })
+        if (connection == null || sheet == null || metadata == null || stillPreview) {
             PortedStillFrame(style, metadata?.thumbnailUrl, metadata?.title, metadata?.artists?.joinToString { it.name }, modifier)
             return@MaterialTheme
         }

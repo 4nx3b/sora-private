@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -84,7 +86,7 @@ internal const val MaxCoverRadius = 45f
 internal const val DefaultCoverRadius = 25f
 
 internal val CardShape = RoundedCornerShape(22.dp)
-internal val SliderCardShape = RoundedCornerShape(20.dp)
+internal val SliderCardShape = RoundedCornerShape(Radius.l)
 private val RoundingCardHeight = 186.dp
 internal val StyleCardHeight = 187.dp
 internal val CardTextInset = 22.dp
@@ -150,7 +152,7 @@ fun CoverRoundingSection(
                 style = CardValueStyle,
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(start = CardTextInset, bottom = 24.dp),
+                    .padding(start = CardTextInset, bottom = Space.xl),
             )
         }
 
@@ -195,7 +197,7 @@ internal fun CardTitle(title: String, canReset: Boolean, onReset: (() -> Unit)?)
                         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                         onReset()
                     }
-                    .padding(8.dp),
+                    .padding(Space.s),
             )
         }
     }
@@ -219,7 +221,7 @@ internal fun CustomiseSliderCard(
             .clip(SliderCardShape)
             .background(LabColors.Card)
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
-            .padding(start = CardTextInset, end = CardTextInset, top = 16.dp, bottom = 12.dp),
+            .padding(start = CardTextInset, end = CardTextInset, top = Space.l, bottom = Space.m),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text(text = title, style = SliderTitleStyle, color = Color.White, modifier = Modifier.weight(1f))
@@ -455,7 +457,7 @@ internal fun PreviewCard(
             autoSize = TextAutoSize.StepBased(minFontSize = 17.sp, maxFontSize = 32.sp),
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = CardTextInset, bottom = 24.dp, end = PreviewWidth + 28.dp),
+                .padding(start = CardTextInset, bottom = Space.xl, end = PreviewWidth + 28.dp),
         )
         // drawn last so the outline runs over the preview's edge too
         Box(modifier = Modifier.matchParentSize().border(2.dp, ring, CardShape))

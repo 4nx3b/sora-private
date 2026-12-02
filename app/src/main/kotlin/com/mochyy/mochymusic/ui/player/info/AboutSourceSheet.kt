@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player.info
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -95,7 +97,7 @@ private fun SourceRow(source: AboutSource, preview: String, isSelected: Boolean,
             .clip(RoundedCornerShape(18.dp))
             .background(MenuRowSurface)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = RemoteFocus, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = Space.m),
     ) {
         when (source) {
             AboutSource.YouTube -> ProviderSquircle(service = AccountService.YOUTUBE_MUSIC, size = 40.dp)
@@ -106,11 +108,11 @@ private fun SourceRow(source: AboutSource, preview: String, isSelected: Boolean,
         }
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = source.label, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(text = source.label, color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             Text(
                 text = preview,
                 color = InfoMuted,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -139,6 +141,6 @@ private fun SourceMark(letter: String, background: Color, foreground: Color) {
             .clip(RoundedCornerShape(11.dp))
             .background(background),
     ) {
-        Text(text = letter, color = foreground, fontSize = 18.sp, fontWeight = FontWeight.Black)
+        Text(text = letter, color = foreground, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
     }
 }

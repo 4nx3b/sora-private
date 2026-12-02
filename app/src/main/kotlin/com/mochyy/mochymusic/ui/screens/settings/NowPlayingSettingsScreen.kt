@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.screens.settings.previews.NowPlayingPreview
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -304,7 +305,7 @@ private fun canvasItems(navController: NavController, onCanvasCheck: () -> Unit)
                     selectedIndex = canvasOrder.ordinal,
                     onSelect = { onCanvasOrderChange(CanvasOrder.entries[it]) },
                     contentDescription = stringResource(R.string.canvas_order),
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier.padding(top = Space.s),
                 )
             },
             icon = painterResource(R.drawable.sparks),

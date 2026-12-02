@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import android.annotation.SuppressLint
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -925,7 +927,7 @@ fun LocalPlaylistScreen(
                                 startInLibrary = songs.isEmpty(),
                             )
                         })
-                        .padding(start = 36.dp, end = 24.dp, top = 9.dp, bottom = 9.dp)
+                        .padding(start = 36.dp, end = Space.xl, top = 9.dp, bottom = 9.dp)
                         .animateItem(),
                 ) {
                     Box(
@@ -1002,7 +1004,7 @@ fun LocalPlaylistScreen(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .aspectRatio(1f)
-                                            .clip(RoundedCornerShape(20.dp))
+                                            .clip(RoundedCornerShape(Radius.l))
                                             .background(BoneColor)
                                     ) {
                                         val thumbUrl = related.playlist.thumbnailUrl ?: related.thumbnails.firstOrNull()
@@ -1067,7 +1069,7 @@ fun LocalPlaylistScreen(
                                     if (sortType != type) selectSortType(type)
                                     showSortDialog = false
                                 }
-                                .padding(vertical = 12.dp),
+                                .padding(vertical = Space.m),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             RadioButton(

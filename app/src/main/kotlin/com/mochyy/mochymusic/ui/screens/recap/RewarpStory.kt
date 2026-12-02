@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.recap
 
+import com.mochyy.mochymusic.ui.theme.Space
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.util.Log
@@ -496,7 +497,7 @@ private fun RewarpStory(
                         modifier = Modifier
                             .align(Alignment.TopCenter)
                             .fillMaxWidth()
-                            .padding(top = topInsetDp + 10.dp, start = 16.dp, end = 16.dp)
+                            .padding(top = topInsetDp + 10.dp, start = Space.l, end = Space.l)
                             .graphicsLayer { alpha = chrome.value },
                     )
 
@@ -504,7 +505,7 @@ private fun RewarpStory(
                         alpha = { pausedAlpha.value * (1f - shareZoom()) },
                         modifier = Modifier
                             .align(Alignment.TopEnd)
-                            .padding(top = topInsetDp + 24.dp, end = 18.dp),
+                            .padding(top = topInsetDp + Space.xl, end = 18.dp),
                     )
 
                     if (hintShowing) {

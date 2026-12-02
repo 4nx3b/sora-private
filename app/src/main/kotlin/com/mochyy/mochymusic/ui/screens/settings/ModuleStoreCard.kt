@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -40,7 +42,7 @@ internal fun ModuleStoreCard(onClick: () -> Unit, modifier: Modifier = Modifier)
             .clip(CardShape)
             .background(LabColors.Card)
             .clickable(onClick = onClick)
-            .padding(start = 24.dp, end = 18.dp),
+            .padding(start = Space.xl, end = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // the drawing ends at her jacket, so sitting on the card's bottom edge cuts her off there like the design
@@ -52,7 +54,7 @@ internal fun ModuleStoreCard(onClick: () -> Unit, modifier: Modifier = Modifier)
         Spacer(Modifier.width(22.dp))
         Text(
             stringResource(R.string.settings_module_store),
-            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 21.sp, lineHeight = 24.sp,
+            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, lineHeight = 24.sp,
             letterSpacing = (-0.7).sp, color = Color.White, modifier = Modifier.weight(1f),
         )
     }

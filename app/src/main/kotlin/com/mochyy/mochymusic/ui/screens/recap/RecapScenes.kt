@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.recap
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -640,7 +641,7 @@ private fun TopArtistScene(bundle: RecapBundle, progress: () -> Float, fluidSeco
             modifier = Modifier
                 .fillMaxWidth()
                 .placeOrigin()
-                .padding(horizontal = 48.dp)
+                .padding(horizontal = Space.xxxl)
                 .graphicsLayer {
                     val t = progress()
                     val enter = smoothSeg(t, 0.36f, 0.50f)
@@ -666,7 +667,7 @@ private fun TopArtistScene(bundle: RecapBundle, progress: () -> Float, fluidSeco
             modifier = Modifier
                 .fillMaxWidth()
                 .placeOrigin()
-                .padding(horizontal = 48.dp)
+                .padding(horizontal = Space.xxxl)
                 .graphicsLayer {
                     val t = progress()
                     val enter = smoothSeg(t, 0.56f, 0.66f)
@@ -686,7 +687,7 @@ private fun TopArtistScene(bundle: RecapBundle, progress: () -> Float, fluidSeco
                 modifier = Modifier
                     .fillMaxWidth()
                     .placeOrigin()
-                    .padding(horizontal = 48.dp)
+                    .padding(horizontal = Space.xxxl)
                     .graphicsLayer {
                         val enter = smoothSeg(progress(), 0.76f, 0.90f)
                         translationX = (1f - enter) * m.w * 0.2f

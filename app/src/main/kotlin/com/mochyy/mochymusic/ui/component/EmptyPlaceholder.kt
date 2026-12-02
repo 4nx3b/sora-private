@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
@@ -30,7 +31,7 @@ fun EmptyPlaceholder(
         modifier =
         modifier
             .fillMaxSize()
-            .padding(12.dp),
+            .padding(Space.m),
     ) {
         Image(
             painter = painterResource(icon),

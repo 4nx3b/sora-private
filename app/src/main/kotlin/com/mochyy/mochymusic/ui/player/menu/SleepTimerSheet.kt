@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -85,14 +87,14 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
             modifier = Modifier
                 .verticalScroll(rememberScrollState())
                 .padding(top = sheetHandleRoom())
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = Space.xl)
                 .padding(top = 10.dp, bottom = 28.dp)
                 .animateContentSize(animationSpec = tween(420, easing = SheetEasing))
         ) {
             Text(
                 text = stringResource(R.string.sleep_timer),
                 color = Color.White,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(modifier = Modifier.height(14.dp))
@@ -126,14 +128,14 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(18.dp))
                     .background(CardSurface)
-                    .padding(horizontal = 16.dp, vertical = 14.dp)
+                    .padding(horizontal = Space.l, vertical = 14.dp)
             ) {
                 SheetIcon(R.drawable.music_note)
                 Spacer(modifier = Modifier.width(14.dp))
                 Text(
                     text = stringResource(R.string.sleep_timer_end_after_song),
                     color = Color.White,
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
                 )
@@ -185,7 +187,7 @@ private fun CountdownCard(sleepTimer: SleepTimer, idleMillis: Long) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
             .background(CardSurface)
-            .padding(horizontal = 16.dp, vertical = 24.dp),
+            .padding(horizontal = Space.l, vertical = Space.xl),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (showHours) {
@@ -218,7 +220,7 @@ private fun CountdownCard(sleepTimer: SleepTimer, idleMillis: Long) {
                 }
             ),
             color = Muted,
-            fontSize = 12.sp,
+            style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.Medium,
         )
     }
@@ -273,9 +275,9 @@ private fun ColonText(modifier: Modifier) {
     Text(
         text = ":",
         color = Color.White,
-        fontSize = 54.sp,
+        style = MaterialTheme.typography.headlineLarge,
         fontWeight = FontWeight.Light,
-        modifier = modifier.padding(horizontal = 4.dp),
+        modifier = modifier.padding(horizontal = Space.xs),
     )
 }
 
@@ -309,7 +311,7 @@ private fun TimerControls(sleepTimer: SleepTimer, onNudgeIdle: (Int) -> Unit, on
                         }
                     },
                 )
-                .padding(horizontal = 32.dp)
+                .padding(horizontal = Space.xxl)
         ) {
             Text(
                 text = stringResource(
@@ -320,7 +322,7 @@ private fun TimerControls(sleepTimer: SleepTimer, onNudgeIdle: (Int) -> Unit, on
                     }
                 ),
                 color = Color.Black,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -343,9 +345,9 @@ private fun OutlinePill(label: String, onClick: () -> Unit) {
                 indication = RemoteFocus,
                 onClick = onClick,
             )
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = Space.l)
     ) {
-        Text(label, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+        Text(label, color = Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -357,16 +359,16 @@ private fun QuickSet(sleepTimer: SleepTimer, idleMinutes: Int, onPick: (Int) -> 
     Text(
         text = stringResource(R.string.sleep_timer_quick_set),
         color = Muted,
-        fontSize = 12.sp,
+        style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.SemiBold,
     )
     Spacer(modifier = Modifier.height(10.dp))
     PresetMinutes.chunked(4).forEach { row ->
         Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 8.dp)
+                .padding(bottom = Space.s)
         ) {
             row.forEach { minutes ->
                 val picked = !sleepTimer.pauseWhenSongEnd && setMinutes == minutes.toLong()
@@ -395,7 +397,7 @@ private fun QuickSet(sleepTimer: SleepTimer, idleMinutes: Int, onPick: (Int) -> 
                             stringResource(R.string.sleep_timer_preset_hour)
                         },
                         color = if (picked) Color.Black else Color.White,
-                        fontSize = 12.sp,
+                        style = MaterialTheme.typography.bodySmall,
                         fontWeight = if (picked) FontWeight.Bold else FontWeight.Normal,
                     )
                 }
@@ -428,10 +430,10 @@ private fun CustomTimeCard(onSet: (Long) -> Unit) {
                 Text(
                     text = stringResource(R.string.sleep_timer_custom),
                     color = Color.White,
-                    fontSize = 15.sp,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
-                Text(text = stringResource(R.string.sleep_timer_custom_desc), color = Muted, fontSize = 11.sp)
+                Text(text = stringResource(R.string.sleep_timer_custom_desc), color = Muted, style = MaterialTheme.typography.labelSmall)
             }
             Icon(
                 painter = painterResource(R.drawable.edit),
@@ -444,7 +446,7 @@ private fun CustomTimeCard(onSet: (Long) -> Unit) {
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
             modifier = Modifier.fillMaxWidth(),
         ) {
             TimeField(hours, { hours = it }, stringResource(R.string.sleep_timer_hours), max = 99, modifier = Modifier.weight(1f))
@@ -480,7 +482,7 @@ private fun CustomTimeCard(onSet: (Long) -> Unit) {
             Text(
                 text = label,
                 color = if (canSet) Color.Black else Color(0xFF777777),
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -492,9 +494,9 @@ private fun FieldColon() {
     Text(
         text = ":",
         color = Color(0xFF666666),
-        fontSize = 24.sp,
+        style = MaterialTheme.typography.headlineMedium,
         fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(bottom = 16.dp),
+        modifier = Modifier.padding(bottom = Space.l),
     )
 }
 
@@ -525,11 +527,11 @@ private fun TimeField(value: String, onValueChange: (String) -> Unit, label: Str
                 modifier = Modifier.fillMaxWidth(),
             )
             if (value.isEmpty()) {
-                Text(text = "00", color = Color(0xFF555555), fontSize = 24.sp, textAlign = TextAlign.Center)
+                Text(text = "00", color = Color(0xFF555555), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
             }
         }
         Spacer(modifier = Modifier.height(4.dp))
-        Text(text = label, color = Muted, fontSize = 11.sp)
+        Text(text = label, color = Muted, style = MaterialTheme.typography.labelSmall)
     }
 }
 
@@ -552,7 +554,7 @@ private fun SheetButton(label: String, enabled: Boolean, onClick: () -> Unit) {
         Text(
             text = label,
             color = Color.White.copy(alpha = if (enabled) 1f else 0.35f),
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
         )

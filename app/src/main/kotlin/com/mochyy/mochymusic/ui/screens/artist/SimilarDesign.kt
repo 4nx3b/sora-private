@@ -6,6 +6,8 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -137,7 +139,7 @@ private val BigLineStyleCache = com.mochyy.mochymusic.ui.theme.headingTextStyle(
 )
 private val BigLineStyle: TextStyle get() = BigLineStyleCache.current()
 
-private val TallCardShape = RoundedCornerShape(20.dp)
+private val TallCardShape = RoundedCornerShape(Radius.l)
 
 /**
  * the page both screens are. [groups] is null while the first answer is on its way, and
@@ -306,7 +308,7 @@ internal fun SimilarPage(
                             PlaylistSectionTitle(
                                 title = songsTitle,
                                 showChevron = false,
-                                modifier = Modifier.padding(top = 30.dp, bottom = 8.dp),
+                                modifier = Modifier.padding(top = 30.dp, bottom = Space.s),
                             )
                         }
                         item(key = "songs") {
@@ -331,7 +333,7 @@ internal fun SimilarPage(
                             PlaylistSectionTitle(
                                 title = albumsTitle,
                                 showChevron = false,
-                                modifier = Modifier.padding(top = 30.dp, bottom = 8.dp),
+                                modifier = Modifier.padding(top = 30.dp, bottom = Space.s),
                             )
                         }
                         item(key = "albums") {
@@ -556,7 +558,7 @@ private fun TallPlaylistCard(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 12.dp, bottom = 14.dp)
+                .padding(start = Space.l, end = Space.m, bottom = 14.dp)
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(

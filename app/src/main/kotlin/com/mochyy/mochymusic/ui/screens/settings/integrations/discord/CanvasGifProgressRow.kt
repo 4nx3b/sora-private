@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations.discord
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -24,12 +26,12 @@ import kotlin.math.roundToInt
 fun CanvasGifProgressRow() {
     val now by CanvasGifProgress.state.collectAsState()
     val s = now
-    Column(Modifier.fillMaxWidth().padding(start = 4.dp, top = 12.dp)) {
+    Column(Modifier.fillMaxWidth().padding(start = Space.xs, top = Space.m)) {
         if (s == null) {
             Text(
                 text = stringResource(R.string.discord_canvas_idle),
                 color = DiscordColors.Secondary,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 lineHeight = 16.sp,
             )
         } else {
@@ -39,11 +41,11 @@ fun CanvasGifProgressRow() {
                 s.finished -> stringResource(R.string.discord_canvas_ready, s.title)
                 else -> stringResource(R.string.discord_canvas_making, s.title)
             }
-            Text(text = head, color = DiscordColors.Primary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Text(text = head, color = DiscordColors.Primary, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
             if (!s.failed) {
                 LinearProgressIndicator(
                     progress = { s.fraction },
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = Space.s),
                 )
             }
             // rough time left, only there once the guess is worth anything
@@ -59,7 +61,7 @@ fun CanvasGifProgressRow() {
             Text(
                 text = detail,
                 color = DiscordColors.Secondary,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 lineHeight = 16.sp,
                 modifier = Modifier.padding(top = 6.dp),
             )

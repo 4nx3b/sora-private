@@ -7,6 +7,7 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.theme.Space
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.layout.padding
@@ -181,7 +182,7 @@ fun ResyncLinkDialog(sourceLabel: String, onDismiss: () -> Unit, onDone: (String
                 stringResource(R.string.pc_resync_link_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 12.dp),
+                modifier = Modifier.padding(top = Space.m),
             )
         },
     )
