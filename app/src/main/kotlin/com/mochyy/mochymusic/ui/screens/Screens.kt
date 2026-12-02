@@ -44,7 +44,7 @@ sealed class Screens(
 
     companion object {
         // the top-level routes back-to-main returns to; the visible tab bar comes from navBarTabs()
-        val MainScreens = listOf(Home, Search, Library, Settings)
+        val MainScreens by lazy { listOf(Home, Search, Library, Settings) }
     }
 
     object ListenTogether : Screens(
