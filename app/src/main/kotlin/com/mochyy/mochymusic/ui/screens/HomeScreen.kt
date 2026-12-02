@@ -618,6 +618,10 @@ fun HomeScreen(
 
     val forgottenFavorites by viewModel.forgottenFavorites.collectAsState()
     val keepListening by viewModel.keepListening.collectAsState()
+    val drawnActivity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+    androidx.compose.runtime.LaunchedEffect(keepListening != null || forgottenFavorites != null) {
+        if (keepListening != null || forgottenFavorites != null) runCatching { drawnActivity?.reportFullyDrawn() }
+    }
     val accountPlaylists by viewModel.accountPlaylists.collectAsState()
     val localPlaylists by viewModel.localPlaylists.collectAsState()
     val libraryArtists by viewModel.libraryArtists.collectAsState()

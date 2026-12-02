@@ -37,6 +37,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -397,6 +398,18 @@ object TelegramClient {
         chatCache.clear()
     }
 
+    suspend fun editPhoneNumber(context: Context) {
+        logOut()
+        withTimeoutOrNull(LOGOUT_RPC_TIMEOUT_MS) {
+            authState.first { it is TelegramAuthState.Idle || it is TelegramAuthState.WaitPhoneNumber }
+        }
+        if (authState.value !is TelegramAuthState.WaitPhoneNumber) {
+            TdEngine.reset()
+            _authState.value = TelegramAuthState.Idle
+            ensureStartedAwait(context)
+        }
+    }
+
     /**
      * Leaving the Telegram page while nobody is signed in: the engine was only started to show the
      * login, so it is closed again instead of running on in the background for the rest of the session.
@@ -553,15 +566,8 @@ object TelegramClient {
             runCatching {
                 val inviteInfo =
                     TdEngine.send<TdApi.ChatInviteLinkInfo>(TdApi.CheckChatInviteLink(inviteLink))
-                val joinedChatId =
-                    runCatching {
-                        val joinResult =
-                            TdEngine.send<TdApi.ChatJoinResult>(TdApi.JoinChatByInviteLink(inviteLink))
-                        (joinResult as? TdApi.ChatJoinResultSuccess)?.chatId
-                    }.getOrNull()
-                val chatId = joinedChatId ?: inviteInfo.chatId
-                if (chatId != 0L) {
-                    chatIds += chatId
+                if (inviteInfo.chatId != 0L) {
+                    chatIds += inviteInfo.chatId
                 }
             }.onFailure { e ->
                 Timber.tag(TAG).w(e, "Failed to resolve Telegram invite link")
@@ -584,6 +590,29 @@ object TelegramClient {
             runCatching { toChannel(getChat(chatId)) }.getOrNull()
         }
     }
+
+    suspend fun previewInvite(link: String): TelegramInvitePreview? =
+        runCatching {
+            val info = TdEngine.send<TdApi.ChatInviteLinkInfo>(TdApi.CheckChatInviteLink(link))
+            TelegramInvitePreview(
+                link = link,
+                chatId = info.chatId,
+                title = info.title,
+                memberCount = info.memberCount,
+                alreadyJoined = info.chatId != 0L,
+            )
+        }.onFailure { Timber.tag(TAG).w(it, "Failed to preview Telegram invite link") }.getOrNull()
+
+    suspend fun joinInvite(link: String): Long? =
+        runCatching {
+            val result = TdEngine.send<TdApi.ChatJoinResult>(TdApi.JoinChatByInviteLink(link))
+            (result as? TdApi.ChatJoinResultSuccess)?.chatId
+        }.onFailure { Timber.tag(TAG).w(it, "Failed to join by Telegram invite link") }.getOrNull()
+
+    suspend fun joinChat(chatId: Long): Boolean =
+        runCatching { TdEngine.send<TdApi.Ok>(TdApi.JoinChat(chatId)) }
+            .onFailure { Timber.tag(TAG).w(it, "Failed to join Telegram chat") }
+            .isSuccess
 
     suspend fun getChat(chatId: Long): TdApi.Chat = chatCache[chatId] ?: TdEngine.send<TdApi.Chat>(TdApi.GetChat(chatId))
 

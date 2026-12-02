@@ -13,6 +13,10 @@ class SettingsHaptics internal constructor(private val view: View) {
         view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
     }
 
+    fun tap() {
+        view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+    }
+
     fun toggle(on: Boolean) {
         view.performHapticFeedback(
             if (android.os.Build.VERSION.SDK_INT >= 34) {

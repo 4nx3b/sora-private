@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import kotlinx.coroutines.flow.sample
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,11 +79,15 @@ fun DebugLogsScreen(navController: NavController) {
     val haptics = rememberSettingsHaptics()
     val (enabled, setEnabled) = rememberPreference(DebugLogsEnabledKey, defaultValue = false)
     val (capacity, setCapacity) = rememberPreference(DebugLogsCapacityKey, defaultValue = 5000)
-    val version by InAppLog.version.collectAsState()
+    @OptIn(kotlinx.coroutines.FlowPreview::class)
+    val sampledVersion = remember { InAppLog.version.sample(com.mochyy.mochymusic.utils.logs.LogSampleMs) }
+    val version by sampledVersion.collectAsState(InAppLog.version.value)
     var levels by remember { mutableStateOf(emptySet<Int>()) }
     var query by remember { mutableStateOf("") }
     var confirmClear by remember { mutableStateOf(false) }
-    val shown = remember(version, levels, query) { filterLogs(InAppLog.snapshot(), levels, query) }
+    val shown by androidx.compose.runtime.produceState(emptyList<com.mochyy.mochymusic.utils.logs.LogLine>(), version, levels, query) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { filterLogs(InAppLog.snapshot(), levels, query) }
+    }
 
     fun exportText(): String {
         val header = buildString {

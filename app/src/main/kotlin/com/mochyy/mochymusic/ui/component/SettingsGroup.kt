@@ -239,6 +239,7 @@ private fun SettingsItemRow(
         }
     }
 
+    val rowHaptics = rememberSettingsHaptics()
     val isFlashing = key != null && SettingsHighlight.active == key
     val highlightAlpha by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (isFlashing) 1f else 0f,
@@ -259,13 +260,13 @@ private fun SettingsItemRow(
             }
             .combinedClickable(
                 enabled = item.enabled && (item.onClick != null || item.descriptionText != null),
-                onClick = { item.onClick?.invoke() },
+                onClick = { if (item.onClick != null) rowHaptics.tap(); item.onClick?.invoke() },
                 // holding a row shows its whole description, since the line under it is cut to one
                 onLongClick = (item.detail ?: item.descriptionText)?.let { full ->
                     { TopToaster.show(full, iconRes = R.drawable.info) }
                 },
             )
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(horizontal = 20.dp, vertical = com.mochyy.mochymusic.ui.screens.settings.sora.RowVerticalPaddingDp.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
 

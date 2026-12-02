@@ -562,8 +562,8 @@ private fun ChatScreenContent(
         ) {
             AnimatedVisibility(
                 visible = replyingTo != null || editingMessage != null,
-                enter = if (motion) expandVertically() + fadeIn() else EnterTransition.None,
-                exit = if (motion) shrinkVertically() + fadeOut() else ExitTransition.None,
+                enter = com.mochyy.mochymusic.ui.motion.soraExpandEnter(),
+                exit = com.mochyy.mochymusic.ui.motion.soraExpandExit(),
             ) {
                 val editMsg = editingMessage
                 val replyMsg = replyingTo
@@ -587,8 +587,8 @@ private fun ChatScreenContent(
             // Typing indicator with layered avatars; leaving composition ends its loop
             AnimatedVisibility(
                 visible = typingUsers.isNotEmpty(),
-                enter = if (motion) expandVertically() + fadeIn() else EnterTransition.None,
-                exit = if (motion) shrinkVertically() + fadeOut() else ExitTransition.None,
+                enter = com.mochyy.mochymusic.ui.motion.soraExpandEnter(),
+                exit = com.mochyy.mochymusic.ui.motion.soraExpandExit(),
             ) {
                 TypingIndicatorRow(typingUsers = typingUsers)
             }
