@@ -19,15 +19,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.SettingsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import androidx.compose.material3.MaterialTheme
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.ui.res.stringResource
 
 // a section's title (if it has one) and its grouped rows, left out whole when the search hides every row
@@ -37,11 +36,9 @@ internal fun SettingsSection(title: String?, items: List<SettingsItem>) {
     if (title != null) {
         Text(
             text = title,
-            fontFamily = InterFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 15.sp,
-            color = Color.White,
-            modifier = Modifier.padding(bottom = 10.dp, start = 4.dp),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.padding(bottom = Space.s, start = Space.xs),
         )
     }
     val runs = mutableListOf<List<SettingsItem>>()
@@ -90,10 +87,8 @@ internal fun ValueTitle(title: String, value: String) {
         Text(title)
         Text(
             text = value,
-            fontFamily = InterFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 13.sp,
-            color = Color.White.copy(alpha = 0.70f),
+            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

@@ -58,7 +58,7 @@ import coil3.compose.AsyncImage
 val HomeContentInset = 36.dp
 val HomeCardSpacing = 15.dp
 
-private val HomeTracking = (-0.06).em
+private val HomeTracking = (-0.02).em
 
 private val HomeLabelStyleCache = subheadingTextStyle(
     TextStyle(fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 19.sp, letterSpacing = HomeTracking),
@@ -71,12 +71,12 @@ private val HomeTitleStyleCache = headingTextStyle(
 val HomeTitleStyle: TextStyle get() = HomeTitleStyleCache.current()
 
 private val HomeCardTitleStyleCache = globalTextStyle(
-    TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 17.sp, letterSpacing = (-0.03).em),
+    TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 17.sp, letterSpacing = 0.em),
 )
 private val HomeCardTitleStyle: TextStyle get() = HomeCardTitleStyleCache.current()
 
 private val HomeCardSubtitleStyleCache = globalTextStyle(
-    TextStyle(fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 15.sp, letterSpacing = (-0.02).em),
+    TextStyle(fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 15.sp, letterSpacing = 0.em),
 )
 private val HomeCardSubtitleStyle: TextStyle get() = HomeCardSubtitleStyleCache.current()
 

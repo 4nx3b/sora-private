@@ -596,6 +596,7 @@ class MainActivity : ComponentActivity() {
         // paints a black background under light-mode colours and the app looks dark on a
         // phone set to light.
         val pureBlack = pureBlackEnabled && useDarkTheme
+        val softDarkEnabled by rememberPreference(com.mochyy.mochymusic.constants.SoftDarkModeKey, defaultValue = false)
 
         val (selectedThemeColorInt) = rememberPreference(SelectedThemeColorKey, defaultValue = DefaultThemeColor.toArgb())
         val selectedThemeColor = Color(selectedThemeColorInt)
@@ -656,6 +657,7 @@ class MainActivity : ComponentActivity() {
         MochyTheme(
             darkTheme = useDarkTheme,
             pureBlack = pureBlack,
+            softDark = softDarkEnabled && useDarkTheme,
         ) {
             BoxWithConstraints(
                 modifier = Modifier

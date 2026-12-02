@@ -83,29 +83,24 @@ class TelegramThumbnailFetcher(
         val title = parsed.getQueryParameter("t")
         val artist = parsed.getQueryParameter("a")
 
-        if (!title.isNullOrBlank()) {
-            val coverUrl = withContext(Dispatchers.IO) { TelegramCoverProvider.coverUrl(title, artist) }
-            if (coverUrl != null) {
-                val remote = fetchRemote(coverUrl)
-                if (remote != null) return remote
+        if (wantThumb && chatId != 0L && messageId != 0L) {
+            val bytes = TelegramClient.downloadFullFile(chatId, messageId, thumb = true)
+            if (bytes != null) {
+                return SourceFetchResult(
+                    source =
+                        ImageSource(
+                            source = Buffer().write(bytes),
+                            fileSystem = options.fileSystem,
+                        ),
+                    mimeType = null,
+                    dataSource = DataSource.NETWORK,
+                )
             }
         }
 
-        if (wantThumb && chatId != 0L && messageId != 0L) {
-            val bytes = TelegramClient.downloadFullFile(chatId, messageId, thumb = true) ?: return null
-            return withContext(Dispatchers.IO) {
-                runCatching {
-                    SourceFetchResult(
-                        source =
-                            ImageSource(
-                                source = Buffer().write(bytes),
-                                fileSystem = options.fileSystem,
-                            ),
-                        mimeType = null,
-                        dataSource = DataSource.NETWORK,
-                    )
-                }.getOrNull()
-            }
+        if (!title.isNullOrBlank()) {
+            val coverUrl = withContext(Dispatchers.IO) { TelegramCoverProvider.coverUrl(title, artist) }
+            if (coverUrl != null) return fetchRemote(coverUrl)
         }
         return null
     }

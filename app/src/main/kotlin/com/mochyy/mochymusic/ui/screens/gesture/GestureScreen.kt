@@ -128,6 +128,7 @@ fun GestureScreen(navController: NavController) = CustomisationScreen(navControl
 // the customize page's parts in order, with what a search or a settings result can find each one by
 private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List<String>, val words: String) {
     ICONS(R.string.customise_icons, listOf("Icons", "App icon"), "icon icons app launcher home screen mochy outline anime material you white black dark transparent"),
+    SOFT_DARK(R.string.customise_soft_dark, listOf("Enable soft dark mode"), "soft dark mode theme charcoal grey gray dim night colours colors"),
     FONT(R.string.customise_font, listOf(FontHighlightKey), "font typeface ttf otf import system heading subheading global bold italic light customizer 폰트 글꼴"),
     ROUNDING(R.string.customise_cover_rounding, listOf("Cover rounding"), "cover rounding corner radius square rounded art"),
     PLAYLIST(R.string.customise_playlist_styles, listOf("Playlist styles"), "playlist styles flow classic minimal header"),
@@ -178,7 +179,7 @@ fun CustomisationScreen(navController: NavController) {
             contentAlignment = Alignment.TopCenter,
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black)
+                .background(androidx.compose.material3.MaterialTheme.colorScheme.background)
                 .verticalScroll(scroll),
         ) {
             val landscape = maxWidth > maxHeight && maxWidth >= 600.dp
@@ -317,6 +318,15 @@ private fun CustomiseSectionContent(
                 onSelect = onPlaylistStyleChange,
                 modifier = pagerBleed,
             ) { PlaylistStylePreview(style = it, coverRadius = coverRadiusPx.dp) }
+        }
+        CustomiseSection.SOFT_DARK -> {
+            val (softDark, setSoftDark) = rememberPreference(com.mochyy.mochymusic.constants.SoftDarkModeKey, defaultValue = false)
+            LabToggleRow(
+                title = stringResource(R.string.customise_soft_dark_enable),
+                subtitle = stringResource(R.string.customise_soft_dark_desc),
+                checked = softDark,
+                onCheckedChange = setSoftDark,
+            )
         }
         CustomiseSection.PLAYER -> PlayerSection()
         CustomiseSection.HOME -> {

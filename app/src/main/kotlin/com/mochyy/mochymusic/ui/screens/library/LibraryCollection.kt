@@ -51,12 +51,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
@@ -182,6 +179,7 @@ fun <T> LibraryCollectionPage(
     roundCovers: Boolean = false,
     secondsOf: ((T) -> Int)? = null,
     rowWrapper: @Composable (item: T, row: @Composable () -> Unit) -> Unit = { _, row -> row() },
+    headerExtra: @Composable () -> Unit = {},
 ) {
     val playerConnection = LocalPlayerConnection.current
     val idle = remember { MutableStateFlow<MediaMetadata?>(null) }
@@ -276,6 +274,7 @@ fun <T> LibraryCollectionPage(
                     null
                 },
             )
+            headerExtra()
         }
 
         if (shown == null) {
@@ -423,7 +422,7 @@ internal fun CollectionTile(
         Spacer(Modifier.height(6.dp))
         Text(
             text = entry.title,
-            style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
+            style = androidx.compose.material3.MaterialTheme.typography.titleSmall,
             color = Color.White.copy(alpha = 0.94f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -431,8 +430,8 @@ internal fun CollectionTile(
         entry.subtitle?.let {
             Text(
                 text = it,
-                style = TextStyle(fontSize = 11.sp),
-                color = Color.White.copy(alpha = 0.55f),
+                style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                color = Color.White.copy(alpha = 0.62f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

@@ -210,6 +210,8 @@ attribution to the authors.
 
 - Inter: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
 - BBH Bartle: Copyright 2025 The BBH Project Authors (https://github.com/Studio-DRAMA/BBH)
+- Bricolage Grotesque: Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
+- Figtree: Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
 Full SIL OFL 1.1 text in assets/licenses/ofl-1.1.txt.
 
 

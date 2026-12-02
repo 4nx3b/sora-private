@@ -39,6 +39,7 @@ const val ForceDarkTheme = true
 fun MochyTheme(
     darkTheme: Boolean = ForceDarkTheme,
     pureBlack: Boolean = false,
+    softDark: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -86,11 +87,11 @@ fun MochyTheme(
         }
     }
 
-    val colorScheme = remember(baseColorScheme, pureBlack, darkTheme) {
-        if (darkTheme && pureBlack) {
-            baseColorScheme.pureBlack(true)
-        } else {
-            baseColorScheme
+    val colorScheme = remember(baseColorScheme, pureBlack, softDark, darkTheme) {
+        when {
+            darkTheme && pureBlack -> baseColorScheme.pureBlack(true)
+            darkTheme && softDark -> baseColorScheme.softDark()
+            else -> baseColorScheme
         }
     }
 
@@ -131,6 +132,33 @@ fun Bitmap.extractGradientColors(): List<Color> {
         listOf(Color(orderedColors[0]), Color(orderedColors[1]))
     else
         listOf(Color(0xFF595959), Color(0xFF0D0D0D))
+}
+
+fun ColorScheme.softDark(): ColorScheme {
+    val surface = Color(0xFF131417)
+    val raised = Color(0xFF1C1E22)
+    val higher = Color(0xFF262930)
+    val text = Color(0xFFE9E7E4)
+    val muted = Color(0xFFA4A7AE)
+    return copy(
+        background = surface,
+        onBackground = text,
+        surface = surface,
+        onSurface = text,
+        surfaceTint = surface,
+        surfaceVariant = raised,
+        onSurfaceVariant = muted,
+        surfaceContainerLowest = surface,
+        surfaceContainerLow = raised,
+        surfaceContainer = raised,
+        surfaceContainerHigh = higher,
+        surfaceContainerHighest = higher,
+        surfaceBright = higher,
+        surfaceDim = surface,
+        outline = Color(0xFF3A3E46),
+        outlineVariant = Color(0xFF3A3E46),
+        error = Color(0xFFF2B8B5),
+    )
 }
 
 fun ColorScheme.pureBlack(apply: Boolean) =

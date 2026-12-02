@@ -884,4 +884,18 @@
     <string name="telegram_no_songs">No songs in this chat yet</string>
     <string name="telegram_songs_failed">Couldn’t load this chat’s songs</string>
     <string name="telegram_open_chat">Open</string>
+    <string name="customise_soft_dark">Soft dark mode</string>
+    <string name="customise_soft_dark_enable">Enable soft dark mode</string>
+    <string name="customise_soft_dark_desc">Softer charcoal dark theme with off-white text</string>
+    <string name="telegram_shortcut_subtitle">Telegram channel</string>
+    <string name="telegram_shortcut_remove">Remove shortcut</string>
+    <string name="telegram_shortcut_save">Save to Playlists</string>
+    <string name="telegram_shortcut_saved">Saved</string>
+    <string name="telegram_search_songs">Search songs</string>
+    <string name="telegram_search_clear">Clear search</string>
+    <string name="telegram_sort_newest">Newest</string>
+    <string name="telegram_sort_oldest">Oldest</string>
+    <string name="telegram_sort_title">Title</string>
+    <string name="telegram_sort_artist">Artist</string>
+    <string name="telegram_sort_duration">Duration</string>
 </resources>

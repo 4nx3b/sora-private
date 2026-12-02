@@ -174,7 +174,7 @@ private val PlaylistCreatorStyleCache = com.mochyy.mochymusic.ui.theme.subheadin
 internal val PlaylistCreatorStyle: TextStyle get() = PlaylistCreatorStyleCache.current()
 
 private val PlaylistStatsStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
-    TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 14.sp, letterSpacing = (-0.02).em),
+    TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 14.sp, letterSpacing = 0.01.em),
 )
 internal val PlaylistStatsStyle: TextStyle get() = PlaylistStatsStyleCache.current()
 
@@ -184,12 +184,12 @@ private val PillLabelStyleCache = com.mochyy.mochymusic.ui.theme.subheadingTextS
 internal val PillLabelStyle: TextStyle get() = PillLabelStyleCache.current()
 
 private val TrackTitleStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
-    TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 17.sp, letterSpacing = (-0.03).em),
+    TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 17.sp, letterSpacing = 0.em),
 )
 internal val TrackTitleStyle: TextStyle get() = TrackTitleStyleCache.current()
 
 private val TrackSubtitleStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
-    TextStyle(fontWeight = FontWeight.Medium, fontSize = 11.5.sp, lineHeight = 14.sp, letterSpacing = (-0.02).em),
+    TextStyle(fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 14.sp, letterSpacing = 0.em),
 )
 internal val TrackSubtitleStyle: TextStyle get() = TrackSubtitleStyleCache.current()
 

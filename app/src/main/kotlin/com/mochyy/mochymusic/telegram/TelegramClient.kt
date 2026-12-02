@@ -28,6 +28,8 @@
 
 package com.mochyy.mochymusic.telegram
 
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.sync.Semaphore
 import android.content.Context
 import android.os.Build
 import kotlinx.coroutines.CoroutineScope
@@ -682,6 +684,19 @@ object TelegramClient {
         )
     }
 
+    suspend fun searchChatTracks(chatId: Long, query: String, limit: Int = 100): List<TelegramTrack> {
+        val found = mutableListOf<TelegramTrack>()
+        for (filter in TelegramMessageFilter.entries) {
+            val page = runCatching {
+                TdEngine.send<TdApi.FoundChatMessages>(
+                    TdApi.SearchChatMessages(chatId, null, query, null, 0L, 0, limit, tdFilterOf(filter)),
+                )
+            }.getOrNull() ?: continue
+            found += page.messages.mapNotNull(::messageToTrack)
+        }
+        return found.distinctBy { it.messageId }
+    }
+
     suspend fun resolveTrack(
         chatId: Long,
         messageId: Long,
@@ -823,18 +838,21 @@ object TelegramClient {
                     val file = resolveTrackFile(chatId, messageId) ?: return@runCatching null
                     file.id
                 }
-            val path = downloadFileBlocking(fileId) ?: return@runCatching null
+            val path = (if (thumb) thumbGate.withPermit { downloadFileBlocking(fileId, THUMB_DOWNLOAD_PRIORITY) } else downloadFileBlocking(fileId)) ?: return@runCatching null
             File(path).takeIf { it.isFile }?.readBytes()?.takeIf { it.isNotEmpty() }
         }.getOrNull()
 
-    suspend fun downloadFileBlocking(fileId: Int): String? {
+    private val thumbGate = Semaphore(6)
+    private val THUMB_DOWNLOAD_PRIORITY = 32
+
+    suspend fun downloadFileBlocking(fileId: Int, priority: Int = STREAM_DOWNLOAD_PRIORITY): String? {
         if (fileId <= 0) return null
         val existing = runCatching { getFile(fileId) }.getOrNull()
         existing?.local?.takeIf { it.isDownloadingCompleted && it.path.isNotEmpty() }?.let { return it.path }
         val downloaded =
             runCatching {
                 TdEngine.send<TdApi.File>(
-                    TdApi.DownloadFile(fileId, STREAM_DOWNLOAD_PRIORITY, 0L, 0L, true),
+                    TdApi.DownloadFile(fileId, priority, 0L, 0L, true),
                 )
             }.getOrNull() ?: return null
         return downloaded.local.path.takeIf { it.isNotEmpty() }

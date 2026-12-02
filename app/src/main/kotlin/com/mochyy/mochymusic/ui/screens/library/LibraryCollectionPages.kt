@@ -11,7 +11,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.LocalDatabase
@@ -165,5 +171,53 @@ internal fun LibraryPlaylistsPage(navController: NavController) {
             scope.playGathered(player, title, shuffle) { ordered.flatMap { list -> database.playlistSongs(list.id).first().map { it.song } } }
         },
         navController = navController,
+        headerExtra = { TelegramShortcutRows(navController) },
     )
+}
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@androidx.compose.runtime.Composable
+private fun TelegramShortcutRows(navController: NavController) {
+    var raw by com.mochyy.mochymusic.utils.rememberPreference(com.mochyy.mochymusic.constants.TelegramShortcutsKey, defaultValue = "")
+    val shortcuts = androidx.compose.runtime.remember(raw) { com.mochyy.mochymusic.telegram.TelegramShortcuts.decode(raw) }
+    if (shortcuts.isEmpty()) return
+    androidx.compose.foundation.layout.Column(
+        modifier = androidx.compose.ui.Modifier.padding(horizontal = com.mochyy.mochymusic.ui.theme.Space.l, vertical = com.mochyy.mochymusic.ui.theme.Space.s),
+    ) {
+        shortcuts.forEach { shortcut ->
+            androidx.compose.foundation.layout.Row(
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                modifier = androidx.compose.ui.Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .combinedClickable(
+                        onClick = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.telegram.telegramChatRoute(shortcut.chatId)) },
+                        onLongClick = { raw = com.mochyy.mochymusic.telegram.TelegramShortcuts.toggle(raw, shortcut.chatId, shortcut.title) },
+                        onLongClickLabel = stringResource(R.string.telegram_shortcut_remove),
+                    )
+                    .padding(vertical = com.mochyy.mochymusic.ui.theme.Space.s),
+            ) {
+                com.mochyy.mochymusic.ui.component.TelegramChatAvatar(
+                    channel = com.mochyy.mochymusic.telegram.TelegramChannel(chatId = shortcut.chatId, title = shortcut.title, username = null, memberCount = 0, isBroadcastChannel = true, photoMinithumbnail = null),
+                    size = 48.dp,
+                )
+                androidx.compose.foundation.layout.Column(
+                    modifier = androidx.compose.ui.Modifier.weight(1f).padding(start = com.mochyy.mochymusic.ui.theme.Space.m),
+                ) {
+                    androidx.compose.material3.Text(
+                        shortcut.title,
+                        style = androidx.compose.material3.MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                    androidx.compose.material3.Text(
+                        stringResource(R.string.telegram_shortcut_subtitle),
+                        style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
 }
