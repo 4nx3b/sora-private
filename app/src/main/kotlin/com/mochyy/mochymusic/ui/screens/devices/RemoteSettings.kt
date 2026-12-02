@@ -94,7 +94,7 @@ internal fun RemoteSettingsSection(link: DevicesLink, target: RemoteTarget) {
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 modifier = Modifier.padding(start = 2.dp, top = Space.xs, bottom = Space.s),
             )
             Card {
@@ -128,7 +128,7 @@ private fun SettingRow(setting: RemoteSetting, onChange: (Any) -> Unit) {
 @Composable
 private fun ChoiceRow(setting: RemoteSetting, onPick: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = Space.l, vertical = Space.m)) {
-        Text(setting.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = Color.White)
+        Text(setting.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
         Spacer(Modifier.height(8.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             setting.options.forEach { (value, label) ->
@@ -146,7 +146,7 @@ private fun SecondsRow(setting: RemoteSetting, onPick: (Float) -> Unit) {
     val steps = ((setting.max - setting.min) / setting.step).roundToInt() - 1
     Column(Modifier.fillMaxWidth().padding(start = Space.l, end = Space.l, top = Space.m, bottom = Space.xs)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(setting.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = Color.White, modifier = Modifier.weight(1f))
+            Text(setting.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, modifier = Modifier.weight(1f))
             Text(stringResource(R.string.remote_seconds, dragged.roundToInt()), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, color = Muted)
         }
         Slider(

@@ -213,7 +213,7 @@ fun WhosListening(onDone: () -> Unit) {
                         else -> 1f
                     }
                 }
-                .background(Color.Black)
+                .background(com.mochyy.mochymusic.ui.theme.ActivePalette.current.page)
                 // nothing under it takes a touch while someone's being picked
                 .pointerInput(Unit) { detectTapGestures { } },
         )
@@ -477,7 +477,7 @@ private fun PickCircle(
     ) {
         Box(contentAlignment = Alignment.Center) {
             ProfileCircle(profile, size)
-            if (busy) CircularProgressIndicator(color = Color.White, strokeWidth = 3.dp, modifier = Modifier.size(size * 0.36f))
+            if (busy) CircularProgressIndicator(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, strokeWidth = 3.dp, modifier = Modifier.size(size * 0.36f))
             if (profile.hasPasscode) {
                 Box(
                     contentAlignment = Alignment.Center,

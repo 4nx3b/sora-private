@@ -147,7 +147,7 @@ private fun ModuleUpdatesContent(browser: ModuleBrowserViewModel, modules: Modul
     Column(Modifier.fillMaxWidth().padding(horizontal = Space.xs, vertical = 6.dp)) {
         Text(
             if (left > 0) pluralStringResource(R.plurals.module_updates_available, left, left) else stringResource(R.string.module_updates_done),
-            color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, letterSpacing = (-0.6).sp,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, letterSpacing = (-0.6).sp,
         )
         Spacer(Modifier.height(4.dp))
         Text(stringResource(R.string.module_updates_body), color = BrowserSoft, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 18.sp)
@@ -186,7 +186,7 @@ private fun UpdateSheetRow(update: PendingUpdate, done: Boolean, busy: Boolean, 
         UpdateLogo(update, 42, Modifier)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(update.name, color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(update.name, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val from = update.from?.takeIf { it.isNotBlank() }
             val to = update.to?.takeIf { it.isNotBlank() }
             val detail = if (from != null && to != null && from != to) {

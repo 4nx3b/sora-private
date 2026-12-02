@@ -107,7 +107,7 @@ private fun TakeoverPage(
     val subject = rememberPageSubject(name, entry)
     if (name == "mochy_settings") {
         // settings takeover always pins a native escape bar above the module page so Modules and native Settings can never be hidden
-        Column(Modifier.fillMaxSize().background(Color.Black)) {
+        Column(Modifier.fillMaxSize().background(com.mochyy.mochymusic.ui.theme.ActivePalette.current.page)) {
             ModuleSafetyBanner(
                 moduleName = module.module.info.name,
                 onOpenModules = { navController.navigate("modules") },
@@ -134,7 +134,7 @@ private fun ModuleSafetyBanner(
         horizontalArrangement = Arrangement.spacedBy(Space.s),
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color(0xFF141417))
+            .background(com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF141417), Color(0xFF1C1E22)))
             .stableStatusBarsPadding()
             .padding(horizontal = Space.l, vertical = 10.dp),
     ) {
@@ -160,7 +160,7 @@ private fun SafetyChip(label: String, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 5.dp),
     ) {
-        Text(label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelSmall, color = Color.White, maxLines = 1)
+        Text(label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1)
     }
 }
 

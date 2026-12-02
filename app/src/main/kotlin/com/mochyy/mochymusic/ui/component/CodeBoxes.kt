@@ -154,7 +154,7 @@ private fun CodeBox(digit: Char?, active: Boolean, masked: Boolean, color: Color
                 if (masked) {
                     Box(Modifier.size(12.dp).clip(CircleShape).background(Color.White))
                 } else {
-                    Text(digit.toString(), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineMedium, color = Color.White)
+                    Text(digit.toString(), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
                 }
             }
         }

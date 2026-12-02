@@ -175,7 +175,7 @@ fun LibraryDownloadIcon(icon: @Composable () -> Unit) {
                         style = Stroke(stroke),
                     )
                     drawArc(
-                        color = Color.White,
+                        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                         startAngle = -90f,
                         sweepAngle = 360f * progress.coerceIn(0f, 1f),
                         useCenter = false,

@@ -117,7 +117,7 @@ private val PreviewHeadingBase = TextStyle(
     fontSize = 32.sp,
     lineHeight = 36.sp,
     letterSpacing = (-0.04).em,
-    color = Color.White,
+    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
 )
 
 private val PreviewSubheadingBase = TextStyle(
@@ -133,7 +133,7 @@ private val PreviewTrackTitleBase = TextStyle(
     fontSize = 13.sp,
     lineHeight = 16.sp,
     letterSpacing = (-0.02).em,
-    color = Color.White,
+    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
 )
 
 private val PreviewTrackArtistBase = TextStyle(
@@ -400,7 +400,7 @@ private fun RoleCustomizerCard(
             fontWeight = FontWeight.Bold,
             fontSize = titleSize,
             letterSpacing = (-0.03).em,
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         )
     }
     val caps = resolved.capabilities
@@ -476,7 +476,7 @@ private fun RoleCustomizerCard(
                     fontFamily = resolved.family,
                     fontWeight = FontWeight.Medium,
                     fontSize = 13.sp,
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -748,7 +748,7 @@ private fun FontOptionPickerRow(
         ) {
             Text(
                 text = "Aa",
-                style = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White),
+                style = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
                 maxLines = 1,
             )
         }
@@ -756,7 +756,7 @@ private fun FontOptionPickerRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = name,
-                style = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White),
+                style = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

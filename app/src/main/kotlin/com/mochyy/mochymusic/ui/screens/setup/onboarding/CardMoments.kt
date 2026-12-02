@@ -206,8 +206,8 @@ internal fun HelloCardStep(
                     translationY = (1f - p) * 40.dp.toPx()
                 },
         ) {
-            Text(stringResource(R.string.onb_hello), color = Color.White, style = MaterialTheme.typography.headlineLarge, lineHeight = 66.sp, fontWeight = FontWeight.Bold, letterSpacing = (-2).sp)
-            Text(stringResource(R.string.onb_welcome_to_mochy), color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.onb_hello), color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.headlineLarge, lineHeight = 66.sp, fontWeight = FontWeight.Bold, letterSpacing = (-2).sp)
+            Text(stringResource(R.string.onb_welcome_to_mochy), color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
         }
     }
 }

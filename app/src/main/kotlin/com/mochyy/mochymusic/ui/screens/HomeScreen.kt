@@ -438,7 +438,7 @@ fun CommunityPlaylistCard(
                     style = MaterialTheme.typography.titleLarge,
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
@@ -489,7 +489,7 @@ fun AllTimeHitsCard(
         Text(
             text = artistName,
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             maxLines = 1,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = Modifier
@@ -1847,7 +1847,7 @@ fun HomeScreen(
                                 fontSize = 32.sp,
                                 letterSpacing = (-0.06).em,
                             ),
-                            color = Color.White,
+                            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                             maxLines = 1,
                             modifier = Modifier.graphicsLayer {
                                 alpha = topBarProgress

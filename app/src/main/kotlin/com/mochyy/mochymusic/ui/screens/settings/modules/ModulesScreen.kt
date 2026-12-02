@@ -194,7 +194,7 @@ private fun ThirdPartyCard(onDocs: () -> Unit) {
             buildAnnotatedString {
                 append(stringResource(R.string.modules_third_party))
                 append(' ')
-                withStyle(SpanStyle(color = Color.White, fontWeight = FontWeight.Bold)) { append(docs) }
+                withStyle(SpanStyle(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, fontWeight = FontWeight.Bold)) { append(docs) }
             },
             fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 16.sp, letterSpacing = (-0.2).sp,
             color = LabColors.Secondary,

@@ -58,7 +58,7 @@ private fun PassBlockersOfferContent(blockers: Set<PassBlocker>) {
         Text(
             stringResource(R.string.audiopass_offer_title),
             fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineMedium, lineHeight = 28.sp,
-            letterSpacing = (-0.6).sp, color = Color.White,
+            letterSpacing = (-0.6).sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         )
         Spacer(Modifier.height(8.dp))
         Text(
@@ -73,7 +73,7 @@ private fun PassBlockersOfferContent(blockers: Set<PassBlocker>) {
                 Spacer(Modifier.width(10.dp))
                 Text(
                     stringResource(blocker.label),
-                    fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = Color.White,
+                    fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 )
             }
         }

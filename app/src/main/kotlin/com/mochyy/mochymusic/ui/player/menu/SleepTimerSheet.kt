@@ -510,7 +510,7 @@ private fun TimeField(value: String, onValueChange: (String) -> Unit, label: Str
                 .fillMaxWidth()
                 .height(60.dp)
                 .clip(RoundedCornerShape(14.dp))
-                .background(Color(0xFF0F0F12))
+                .background(com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF0F0F12), Color(0xFF1C1E22)))
                 .border(1.dp, Color(0xFF2C2C30), RoundedCornerShape(14.dp))
         ) {
             BasicTextField(

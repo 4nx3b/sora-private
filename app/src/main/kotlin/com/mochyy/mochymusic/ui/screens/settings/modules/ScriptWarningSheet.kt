@@ -117,7 +117,7 @@ private fun ScriptWarningContent(
             Column(Modifier.weight(1f)) {
                 Text(
                     stringResource(if (isCodeModule) R.string.module_script_warn_code_title else R.string.module_script_warn_title),
-                    color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge,
                 )
                 Text(
                     targetName, color = SearchColors.Secondary, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, maxLines = 1,

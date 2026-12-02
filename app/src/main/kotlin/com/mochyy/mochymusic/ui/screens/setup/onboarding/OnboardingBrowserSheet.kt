@@ -90,7 +90,7 @@ internal fun OnboardingBrowserSheet(
                 translationY = (1f - presence.value) * size.height + dragPx
             }
             .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-            .background(Color(0xFF1C1C1C)),
+            .background(com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1C1C1C), Color(0xFF1C1E22))),
     ) {
         // the page starts right under the bar's solid part; the bar's fade then lies over the page
         content({ url = it }, { }, Modifier.fillMaxSize().padding(top = BarSolidHeight).navigationBarsPadding())
@@ -154,7 +154,7 @@ internal fun BrowserSheetBar(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 title,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,

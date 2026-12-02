@@ -226,7 +226,7 @@ private fun OrbitIndicator(settings: EightDSettings) {
 
         val headsetRadius = radius * 0.22f
         drawArc(
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             startAngle = 200f,
             sweepAngle = 140f,
             useCenter = false,
@@ -235,12 +235,12 @@ private fun OrbitIndicator(settings: EightDSettings) {
             style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round),
         )
         drawRoundRect(
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             topLeft = Offset(center.x - headsetRadius, center.y - 2.dp.toPx()),
             size = Size(5.dp.toPx(), 13.dp.toPx()),
         )
         drawRoundRect(
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             topLeft = Offset(center.x + headsetRadius - 5.dp.toPx(), center.y - 2.dp.toPx()),
             size = Size(5.dp.toPx(), 13.dp.toPx()),
         )

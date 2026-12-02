@@ -112,7 +112,7 @@ internal fun ProfileCircle(
 internal fun ProfileTitle(text: String, modifier: Modifier = Modifier, center: Boolean = false) {
     Text(
         text,
-        color = Color.White,
+        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         style = MaterialTheme.typography.headlineLarge,
         lineHeight = 34.sp,
         fontWeight = FontWeight.Bold,

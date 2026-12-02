@@ -216,7 +216,7 @@ internal fun ModulePageSheetContent(
             Text(
                 page.title.ifBlank { entry.module.info.name },
                 fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge,
-                color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
             )
             Box(
                 contentAlignment = Alignment.Center,
@@ -775,7 +775,7 @@ private fun PageBlockView(block: PageBlock, page: PageContext) {
     val navController = page.navController
     when (block) {
         is PageBlock.Heading -> Text(
-            page.subject.fill(block.text, page.entry.values, playing), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, color = Color.White,
+            page.subject.fill(block.text, page.entry.values, playing), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             modifier = Modifier.padding(top = 8.dp, start = 4.dp),
         )
         is PageBlock.Paragraph -> Text(
@@ -843,7 +843,7 @@ private fun PageRow(@DrawableRes icon: Int, title: String, subtitle: String?, on
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             subtitle?.let {
                 Text(it, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

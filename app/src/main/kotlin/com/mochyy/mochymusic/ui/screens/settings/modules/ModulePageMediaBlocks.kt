@@ -301,7 +301,7 @@ internal fun PageBioBlock(block: PageBlock.Bio, page: PageContext) {
         Text(
             block.title?.takeIf { it.isNotBlank() }?.let { page.subject.fill(it, page.entry.values) }
                 ?: stringResource(R.string.module_page_about),
-            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = Color.White,
+            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         )
         Text(
             bio,
@@ -389,7 +389,7 @@ internal fun PageSongsBlock(block: PageBlock.Songs, page: PageContext, glass: Gl
                             value = filter,
                             onValueChange = { filter = it },
                             singleLine = true,
-                            textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 14.sp, color = Color.White),
+                            textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 14.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
                             cursorBrush = SolidColor(Color.White),
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -760,7 +760,7 @@ internal fun PagePlaylistsBlock(block: PageBlock.Playlists, page: PageContext) {
                             Spacer(Modifier.width(12.dp))
                         }
                         Column(Modifier.weight(1f)) {
-                            Text(item.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(item.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             item.subtitle?.let {
                                 Text(it, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
@@ -882,7 +882,7 @@ internal fun PageAlbumsBlock(block: PageBlock.Albums, page: PageContext) {
                         MediaThumb(item.cover, R.drawable.album, 48.dp, block.corner, circle = false)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(item.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(item.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             item.subtitle?.let { Text(it, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         }
                         if (block.showMenu && item.entity != null) {
@@ -995,7 +995,7 @@ internal fun PageArtistsBlock(block: PageBlock.Artists, page: PageContext) {
                     ) {
                         MediaThumb(item.avatar, R.drawable.artist, 46.dp, 23.dp, circle = true)
                         Spacer(Modifier.width(12.dp))
-                        Text(item.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Text(item.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                         Icon(painterResource(R.drawable.navigate_next), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
                     }
                 }
@@ -1048,7 +1048,7 @@ internal fun PageNowPlayingBlock(block: PageBlock.NowPlaying, glass: GlassState?
                     Text(
                         song?.title ?: stringResource(R.string.module_page_nothing_playing),
                         fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall,
-                        color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         song?.artists?.joinToString(", ") { it.name }.orEmpty(),
@@ -1175,7 +1175,7 @@ internal fun PageSearchBarBlock(block: PageBlock.SearchBar, page: PageContext, g
                     value = query,
                     onValueChange = { query = it },
                     singleLine = true,
-                    textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 15.sp, color = Color.White),
+                    textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 15.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
                     cursorBrush = SolidColor(Color.White),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { submit() }),
@@ -1240,7 +1240,7 @@ internal fun PageSpeedDialBlock(block: PageBlock.SpeedDial, page: PageContext) {
                         MediaThumb(item.thumbnailUrl, R.drawable.music_note, 42.dp, block.corner, circle = item.type == "ARTIST")
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(item.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(item.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             item.subtitle?.let { Text(it, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         }
                     }
@@ -1302,7 +1302,7 @@ internal fun PageStatsBlock(block: PageBlock.Stats, glass: GlassState?) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = Space.s),
                 ) {
-                    Text(value, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, color = Color.White, maxLines = 1)
+                    Text(value, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1)
                     Spacer(Modifier.height(2.dp))
                     Text(label, fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, color = LabColors.Secondary, maxLines = 1)
                 }
@@ -1426,7 +1426,7 @@ private fun MediaCardTile(
                 Icon(painterResource(fallbackIcon), null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(28.dp))
             }
         }
-        Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (!subtitle.isNullOrBlank()) {
             Text(subtitle, fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

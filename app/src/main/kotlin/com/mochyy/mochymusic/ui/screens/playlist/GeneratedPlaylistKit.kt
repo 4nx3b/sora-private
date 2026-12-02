@@ -181,7 +181,7 @@ fun GeneratedSearchCapsule(
                 value = query,
                 onValueChange = onQueryChange,
                 singleLine = true,
-                textStyle = TextStyle(color = Color.White, fontSize = 15.sp),
+                textStyle = TextStyle(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, fontSize = 15.sp),
                 cursorBrush = SolidColor(Color.White),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
@@ -220,7 +220,7 @@ fun GeneratedGroupHeader(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = SectionTitleStyle,
-        color = Color.White,
+        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         maxLines = 1,
         modifier = modifier.padding(start = PlaylistInset, end = PlaylistInset, top = 22.dp, bottom = 6.dp),
     )

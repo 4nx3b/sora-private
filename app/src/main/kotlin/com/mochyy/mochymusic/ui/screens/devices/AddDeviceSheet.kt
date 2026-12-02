@@ -175,7 +175,7 @@ private fun PairingCodeBlock(code: PairingCode?) {
         fontFamily = FontFamily.Monospace,
         style = MaterialTheme.typography.headlineLarge,
         letterSpacing = 10.sp,
-        color = Color.White,
+        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         maxLines = 1,
     )
     Spacer(Modifier.height(8.dp))
@@ -226,7 +226,7 @@ private fun LookingRow() {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.devices_looking), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = Color.White)
+            Text(stringResource(R.string.devices_looking), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
             Text(stringResource(R.string.devices_looking_detail), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp, color = Muted)
         }
         Spacer(Modifier.width(10.dp))
@@ -260,7 +260,7 @@ private fun DetectedRow(peer: LinkPeer, onConnect: () -> Unit) {
         Icon(peer.kind.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(peer.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(peer.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(peer.kind.label(), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = Muted)
         }
         PillButton(stringResource(R.string.devices_connect), onClick = onConnect)
@@ -279,7 +279,7 @@ private fun EnterCodeField(enabled: Boolean, onCode: (String) -> Unit) {
         },
         enabled = enabled,
         singleLine = true,
-        textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Color.White, letterSpacing = 4.sp),
+        textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, letterSpacing = 4.sp),
         cursorBrush = SolidColor(Color.White),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
         modifier = Modifier

@@ -146,7 +146,7 @@ internal fun ProgressBar(fraction: State<Float>, modifier: Modifier = Modifier, 
             .background(Color.White.copy(alpha = 0.16f))
             .drawBehind {
                 drawRoundRect(
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                     size = Size(size.width * fraction.value.coerceIn(0.02f, 1f), size.height),
                     cornerRadius = CornerRadius(size.height / 2f),
                 )

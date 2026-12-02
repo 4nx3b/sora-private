@@ -237,7 +237,7 @@ private fun StatusCard(shown: Shown, mixerRate: Int?, onPermission: () -> Unit) 
         Text(
             stringResource(status),
             fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineLarge, lineHeight = 38.sp,
-            letterSpacing = (-0.03).em, color = Color.White,
+            letterSpacing = (-0.03).em, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         )
         Spacer(Modifier.height(14.dp))
         Box(Modifier.fillMaxWidth().height(1.dp).background(LabColors.StageLine))
@@ -307,7 +307,7 @@ private fun ColumnScope.BluetoothDetails(state: BluetoothCodecWatcher.State, onP
                 Note(
                     if (better != null) stringResource(R.string.audiopass_bt_better, better, state.codec.name)
                     else stringResource(R.string.audiopass_bt_ldac_low, ldacLabel(ldac!!)),
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 )
                 Spacer(Modifier.height(10.dp))
                 val developerOn = remember { developerOptionsOn(context) }
@@ -418,7 +418,7 @@ private fun OptionTile(title: String, checked: Boolean, onChange: (Boolean) -> U
             .clickable { onChange(!checked) }
             .padding(horizontal = 18.dp, vertical = Space.l),
     ) {
-        Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, lineHeight = 19.sp, color = Color.White)
+        Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, lineHeight = 19.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
         Spacer(Modifier.weight(1f).heightIn(min = 12.dp))
         AppSwitch(checked = checked, onCheckedChange = onChange)
     }
@@ -495,7 +495,7 @@ private fun DirectUsbCard(
         Column(Modifier.padding(horizontal = 6.dp, vertical = 6.dp)) {
             Text(
                 stringResource(R.string.audiopass_usb_title),
-                fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = Color.White,
+                fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             )
             Spacer(Modifier.height(4.dp))
             when (permitted) {
@@ -541,7 +541,7 @@ private fun UsbDriverPicker() {
     Column(Modifier.padding(horizontal = 6.dp, vertical = 6.dp)) {
         Text(
             stringResource(R.string.audiopass_usb_driver),
-            fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = Color.White,
+            fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         )
         Spacer(Modifier.height(8.dp))
         LabSelect(
@@ -588,7 +588,7 @@ private fun BlockersCard(active: Set<PassBlocker>, lossyToo: Boolean, canRestore
             Text(
                 stringResource(if (active.isEmpty()) R.string.audiopass_blockers_clear_title else R.string.audiopass_blockers_title),
                 fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, lineHeight = 21.sp,
-                color = Color.White, modifier = Modifier.weight(1f),
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(10.dp))
             PillButton(stringResource(R.string.audiopass_blockers_button), enabled = active.isNotEmpty(), onClick = onClear)

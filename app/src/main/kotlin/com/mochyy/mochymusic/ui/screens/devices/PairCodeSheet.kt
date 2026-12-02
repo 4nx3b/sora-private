@@ -107,7 +107,7 @@ private fun ColumnScope.PairCodeContent(link: DevicesLink, tv: LinkPeer?, onClos
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.titleMedium,
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 )
                 Spacer(Modifier.height(20.dp))
                 SheetPrimaryButton(stringResource(R.string.tv_done), onClick = onClose)
@@ -131,7 +131,7 @@ private fun ColumnScope.PairCodeContent(link: DevicesLink, tv: LinkPeer?, onClos
                         value = address,
                         onValueChange = { address = it.filter { char -> char.isDigit() || char == '.' || char == ':' }.take(21) },
                         singleLine = true,
-                        textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color.White),
+                        textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
                         cursorBrush = SolidColor(Color.White),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                         modifier = Modifier

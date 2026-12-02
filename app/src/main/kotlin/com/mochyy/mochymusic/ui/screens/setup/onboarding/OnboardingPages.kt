@@ -106,7 +106,7 @@ internal fun RestoringPage(step: TransferStep, manifest: TransferManifest?) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             LinearProgressIndicator(
                 progress = { progress },
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 trackColor = Onb.Card,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -157,7 +157,7 @@ internal fun ProviderListPage(
                         ProviderSquircle(service, size = 40.dp)
                         Spacer(Modifier.width(14.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(service.label, color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(service.label, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text(description, color = Onb.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 2)
                         }
                     }
@@ -173,7 +173,7 @@ internal fun ProviderListPage(
                         PageBadge(painterResource(R.drawable.link))
                         Spacer(Modifier.width(14.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.onb_import_from_link), color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.onb_import_from_link), color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text(stringResource(R.string.onb_import_from_link_desc), color = Onb.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 2)
                         }
                     }
@@ -193,7 +193,7 @@ internal fun ProviderListPage(
                             modifier = Modifier.size(40.dp).clip(RoundedCornerShape(11.dp)),
                         )
                         Spacer(Modifier.width(14.dp))
-                        Text(stringResource(R.string.onb_import_csv_title), color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.onb_import_csv_title), color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     }
                 }
             }
@@ -254,7 +254,7 @@ internal fun ProviderSetupPage(
     ) {
         when (state) {
             is AccountImportState.Loading -> Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = Color.White)
+                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
                 Spacer(Modifier.width(12.dp))
                 Text(state.label, color = Onb.Subtitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             }
@@ -312,7 +312,7 @@ internal fun WhatToSyncPage(
             LinearProgressIndicator(
                 progress = { reading.done.toFloat() / reading.total.coerceAtLeast(1) },
                 modifier = Modifier.fillMaxWidth(),
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 trackColor = Onb.Card,
             )
             return@OnboardingPage
@@ -412,7 +412,7 @@ private fun CoverTile(playlist: RemotePlaylist, selected: Boolean, onClick: () -
             }
         }
         Spacer(Modifier.height(8.dp))
-        Text(playlist.name, color = Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(playlist.name, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         val songCount = playlist.trackCount?.let { pluralStringResource(R.plurals.onb_songs, it, it) }
         val detail = listOfNotNull(songCount, playlist.subtitle).joinToString(" · ")
         if (detail.isNotEmpty()) Text(detail, color = Onb.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)

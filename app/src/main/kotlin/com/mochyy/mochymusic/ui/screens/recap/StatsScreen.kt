@@ -211,7 +211,7 @@ fun StatsScreen(navController: NavController) {
             }
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+    Box(modifier = Modifier.fillMaxSize().background(com.mochyy.mochymusic.ui.theme.ActivePalette.current.page)) {
         Box(modifier = Modifier.fillMaxSize().glassRoot(glassState, isActive = { collapse > 0f })) {
             LazyColumn(
                 state = listState,
@@ -1001,7 +1001,7 @@ private fun RowScope.HabitTile(
             Modifier
                 .weight(1f)
                 .clip(RoundedCornerShape(14.dp))
-                .background(Color(0xFF1A1A1A))
+                .background(com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1A1A1A), Color(0xFF1C1E22)))
                 .padding(horizontal = Space.m, vertical = 10.dp),
     ) {
         Text(label, style = statsText(12f, FontWeight.SemiBold, StatsInkMuted, 0f))

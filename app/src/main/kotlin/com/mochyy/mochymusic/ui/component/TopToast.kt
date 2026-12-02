@@ -124,7 +124,7 @@ private val ToastError = Color(0xFFEE5A52)
 private val ToastEase = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
 private val ToastTitleCache = com.mochyy.mochymusic.ui.theme.subheadingTextStyle(
-    TextStyle(fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = (-0.6).sp, color = Color.White),
+    TextStyle(fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = (-0.6).sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
 )
 private val ToastTitle: TextStyle get() = ToastTitleCache.current()
 

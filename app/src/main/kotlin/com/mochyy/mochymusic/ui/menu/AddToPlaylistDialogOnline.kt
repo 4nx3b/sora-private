@@ -163,7 +163,7 @@ fun AddToPlaylistDialogOnline(
                                 IconButton(onClick = { searchQuery = "" }) {
                                     Icon(
                                         painter = painterResource(R.drawable.close),
-                                        contentDescription = null,
+                                        contentDescription = androidx.compose.ui.res.stringResource(R.string.clear_search),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }

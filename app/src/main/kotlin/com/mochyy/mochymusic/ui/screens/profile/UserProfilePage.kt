@@ -97,7 +97,7 @@ internal val ProfilePhotoGrey = Color(0xFF4F4F4F)
 // both match the ID card's name and number (weight, tracking), so the copies flying between them
 // are the same text at both ends, only bigger or smaller
 private val ProfileNameStyleCache = com.mochyy.mochymusic.ui.theme.headingTextStyle(
-    TextStyle(fontWeight = FontWeight.Bold, fontSize = 60.sp, lineHeight = 1.1.em, letterSpacing = (-0.05).em, color = Color.White),
+    TextStyle(fontWeight = FontWeight.Bold, fontSize = 60.sp, lineHeight = 1.1.em, letterSpacing = (-0.05).em, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
 )
 internal val ProfileNameStyle: TextStyle get() = ProfileNameStyleCache.current()
 
@@ -265,7 +265,7 @@ private fun EditProfilePill(onClick: () -> Unit, modifier: Modifier = Modifier) 
             fontWeight = FontWeight.SemiBold,
             fontSize = 12.5.sp,
             letterSpacing = (-0.03).em,
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         ),
         modifier = modifier
             .clip(CircleShape)
@@ -315,7 +315,7 @@ private fun ListensCard(total: ListenTotal, width: Dp, onClick: () -> Unit, modi
         Row {
             Text(
                 text = stringResource(R.string.profile_total_listens),
-                style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = (-0.04).em, color = Color.White),
+                style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = (-0.04).em, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
                 modifier = Modifier.alignByBaseline(),
             )
             Spacer(Modifier.width(6.dp))

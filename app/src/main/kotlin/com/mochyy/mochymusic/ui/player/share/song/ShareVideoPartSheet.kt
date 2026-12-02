@@ -73,7 +73,7 @@ private fun VideoPartContent(session: SongShareSession) {
                 .height(height)
                 .aspectRatio(9f / 16f)
                 .clip(RoundedCornerShape(28.dp))
-                .background(Color(0xFF2C2C2E)),
+                .background(com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2C2C2E), Color(0xFF262930))),
         ) {
             ShareVideoLayer(session, playing = session.onScreen, source = own)
         }

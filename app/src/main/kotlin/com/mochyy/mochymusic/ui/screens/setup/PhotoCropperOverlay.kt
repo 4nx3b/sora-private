@@ -174,7 +174,7 @@ fun PhotoCropperContainer(
                     .fillMaxSize()
                     .padding(top = Space.xxxl)
                     .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
-                    .background(Color(0xFF121212))
+                    .background(com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF121212), Color(0xFF1C1E22)))
             ) {
 
                 // the cropper can't be pulled away, so its bar stays a line
@@ -286,7 +286,7 @@ fun PhotoCropperContainer(
 
         Button(
             onClick = onSelectNewImage,
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF222222)),
+            colors = ButtonDefaults.buttonColors(containerColor = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF222222), Color(0xFF262930))),
             shape = RoundedCornerShape(24.dp),
             modifier = Modifier
                 .fillMaxWidth()

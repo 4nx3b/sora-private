@@ -346,7 +346,7 @@ fun HomeVideoCard(
             Text(
                 text = title,
                 style = HomeVideoTitleStyle,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -425,7 +425,7 @@ fun HomeTrackRow(
             Text(
                 text = rank.toString(),
                 style = HomeRankStyle,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 1,
                 modifier = Modifier.width(37.dp),
             )

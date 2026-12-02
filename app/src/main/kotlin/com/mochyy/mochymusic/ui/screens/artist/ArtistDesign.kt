@@ -374,7 +374,7 @@ internal fun ArtistName(
             Text(
                 text = name,
                 style = ArtistNameStyle,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -549,7 +549,7 @@ private fun ReleaseCard(
                 Text(
                     text = release.label,
                     style = CardLabelStyle,
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                     maxLines = 1,
                     modifier = Modifier.weight(1f),
                 )
@@ -591,7 +591,7 @@ private fun ReleaseCard(
                     Text(
                         text = release.title,
                         style = TrackTitleStyle.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold),
-                        color = Color.White,
+                        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -628,7 +628,7 @@ private fun BioCard(name: String, bio: String, onClick: () -> Unit) {
             Text(
                 text = stringResource(R.string.artist_about, name),
                 style = CardLabelStyle,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -668,7 +668,7 @@ internal fun ArtistShelfTitle(
                 .clickable(enabled = onClick != null) { onClick?.invoke() }
                 .padding(horizontal = Space.xs, vertical = Space.xs)
         ) {
-            Text(text = title, style = SectionTitleStyle, color = Color.White, maxLines = 1)
+            Text(text = title, style = SectionTitleStyle, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1)
             if (menu == null && onClick != null) {
                 Spacer(Modifier.width(6.dp))
                 Icon(
@@ -699,7 +699,7 @@ internal fun ArtistShelfTitle(
                     expanded = menuOpen,
                     onDismissRequest = { menuOpen = false },
                     shape = RoundedCornerShape(18.dp),
-                    containerColor = Color(0xFF1E1F23),
+                    containerColor = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1E1F23), Color(0xFF262930)),
                 ) {
                     menu { menuOpen = false }
                 }
@@ -727,7 +727,7 @@ internal fun ArtistShelfTitle(
 @Composable
 internal fun ArtistMenuItem(text: String, icon: Int, onClick: () -> Unit) {
     DropdownMenuItem(
-        text = { Text(text = text, style = TrackTitleStyle, color = Color.White) },
+        text = { Text(text = text, style = TrackTitleStyle, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text) },
         leadingIcon = {
             Icon(
                 painter = painterResource(icon),
@@ -807,7 +807,7 @@ internal fun ArtistTopBar(
             Text(
                 text = title,
                 style = ArtistBarTitleStyle,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier

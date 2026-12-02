@@ -265,7 +265,7 @@ private fun BigHubCard(
             Text(
                 title,
                 fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineLarge,
-                letterSpacing = (-0.03).em, color = Color.White,
+                letterSpacing = (-0.03).em, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             )
         }
     }
@@ -294,7 +294,7 @@ private fun SmallHubCard(
     ) {
         Box(Modifier.matchParentSize()) { sketch() }
         Column(Modifier.padding(horizontal = 20.dp, vertical = Space.m).fillMaxWidth(0.62f)) {
-            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = Color.White)
+            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
             Text(
                 status.uppercase(),
                 fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = Color(0xFF8A8A8E),

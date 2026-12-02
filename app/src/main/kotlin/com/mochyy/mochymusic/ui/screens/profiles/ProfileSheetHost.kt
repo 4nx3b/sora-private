@@ -395,7 +395,7 @@ private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder)
         ) {
             Text(
                 text = rowDisplayName,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,

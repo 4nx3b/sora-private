@@ -203,7 +203,7 @@ fun DetailCollapsingTopBar(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

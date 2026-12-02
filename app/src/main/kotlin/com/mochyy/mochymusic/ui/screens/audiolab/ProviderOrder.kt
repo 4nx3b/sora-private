@@ -86,7 +86,7 @@ fun ProviderOrder(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(30.dp))
-            .background(Color(0xFF1A1A1C))
+            .background(com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1A1A1C), Color(0xFF1C1E22)))
             .padding(Space.m),
     ) {
         Box(Modifier.fillMaxWidth().height(rowHeight * items.size + ArrowGap * (items.size - 1).coerceAtLeast(0))) {
@@ -149,7 +149,7 @@ fun ProviderOrder(
                         Spacer(Modifier.width(14.dp))
                         val dim by animateFloatAsState(if (on) 1f else 0.5f, tween(260, easing = RowEasing), label = "rowDim")
                         Column(Modifier.weight(1f).graphicsLayer { alpha = dim }) {
-                            Text(name(id), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = Color.White, maxLines = 1)
+                            Text(name(id), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1)
                             status(id)?.let { line ->
                                 androidx.compose.animation.AnimatedContent(
                                     targetState = line,

@@ -93,7 +93,7 @@ internal fun EnableCard(entry: ModuleEntry, onChange: (Boolean) -> Unit) {
             Spacer(Modifier.width(12.dp))
             Text(
                 stringResource(R.string.module_enable), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold,
-                style = MaterialTheme.typography.titleSmall, color = Color.White, modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, modifier = Modifier.weight(1f),
             )
             AppSwitch(checked = on, onCheckedChange = onChange, enabled = signedIn)
         }
@@ -161,7 +161,7 @@ private fun GlassNote(entry: ModuleEntry) {
 @Composable
 private fun InfoLine(label: String, value: String) {
     Row(Modifier.padding(vertical = 2.dp)) {
-        Text("$label ", fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, color = Color.White)
+        Text("$label ", fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
         Text(value, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.8f))
     }
 }
@@ -212,7 +212,7 @@ internal fun DataSaverCard(entry: ModuleEntry) {
                 Icon(painterResource(R.drawable.speed), null, tint = Color.Black, modifier = Modifier.size(14.dp))
             }
             Spacer(Modifier.width(12.dp))
-            Text(stringResource(R.string.module_data_saver_on), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = Color.White)
+            Text(stringResource(R.string.module_data_saver_on), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
         }
         Spacer(Modifier.height(8.dp))
         Text(
@@ -264,7 +264,7 @@ internal fun PillButton(
 @Composable
 internal fun PageSectionTitle(text: String, subtitle: String? = null) {
     Spacer(Modifier.height(26.dp))
-    Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, letterSpacing = (-0.4).sp, color = Color.White)
+    Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, letterSpacing = (-0.4).sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
     subtitle?.let {
         Spacer(Modifier.height(2.dp))
         Text(it, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 17.sp, color = PageSoftText)
@@ -288,7 +288,7 @@ internal fun UpdateCard(entry: ModuleEntry, updating: Boolean, checking: Boolean
     PageCard(padding = 16) {
         Text(stringResource(R.string.module_update_title), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelSmall, color = PageSoftText)
         Spacer(Modifier.height(6.dp))
-        Text(headline, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, lineHeight = 20.sp, color = Color.White)
+        Text(headline, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, lineHeight = 20.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
         Spacer(Modifier.height(2.dp))
         Text(stringResource(R.string.module_update_from, source.label), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = PageSoftText)
         Spacer(Modifier.height(12.dp))

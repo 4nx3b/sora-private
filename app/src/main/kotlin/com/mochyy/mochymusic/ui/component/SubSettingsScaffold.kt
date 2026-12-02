@@ -215,7 +215,7 @@ fun SubSettingsScaffold(
                     .padding(top = HeaderTopPadding)
                     .size(BackButtonSize)
                     .clip(CircleShape)
-                    .background(Color(0xFF2C2C2E))
+                    .background(com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2C2C2E), Color(0xFF262930)))
                     .clickable(onClick = onBack),
                 contentAlignment = Alignment.Center
             ) {
@@ -233,7 +233,7 @@ fun SubSettingsScaffold(
                     text = backLabel,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                     maxLines = 1,
                     modifier = Modifier
                         .padding(top = HeaderTopPadding, start = BackButtonSize + 10.dp)
@@ -318,7 +318,7 @@ fun SubSettingsScaffold(
                         shape = RoundedCornerShape(lerpDp(26.dp, BackButtonSize / 2, collapse.value))
                         clip = true
                     }
-                    .background(Color(0xFF2C2C2E))
+                    .background(com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2C2C2E), Color(0xFF262930)))
             ) {
                 if (!iconTappable && !searchOverlayVisible) {
                     Box(
@@ -390,7 +390,7 @@ fun SubSettingsSearchBar(
             .fillMaxWidth()
             .height(52.dp)
             .clip(androidx.compose.foundation.shape.RoundedCornerShape(26.dp))
-            .background(Color(0xFF1C1C1E))
+            .background(com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1C1C1E), Color(0xFF1C1E22)))
             .padding(horizontal = 20.dp),
         contentAlignment = Alignment.CenterStart
     ) {
@@ -405,7 +405,7 @@ fun SubSettingsSearchBar(
                 textStyle = androidx.compose.ui.text.TextStyle(
                     fontFamily = com.mochyy.mochymusic.ui.theme.InterFontFamily,
                     fontSize = 16.sp,
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                     fontWeight = FontWeight.Normal
                 ),
                 cursorBrush = androidx.compose.ui.graphics.SolidColor(Color.White),

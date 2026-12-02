@@ -210,7 +210,7 @@ fun CachePlaylistScreen(
     ) {
         if (sortedSongs.isEmpty()) {
             item(key = "empty_placeholder") {
-                EmptyPlaceholder(icon = R.drawable.music_note, text = stringResource(R.string.playlist_is_empty))
+                EmptyPlaceholder(actionLabel = androidx.compose.ui.res.stringResource(R.string.empty_search_music), onAction = { navController.navigate("search_input") }, icon = R.drawable.music_note, text = stringResource(R.string.playlist_is_empty))
             }
         } else if (filteredSongs.isEmpty()) {
             item(key = "no_results") { GeneratedNoResults(query.text) }

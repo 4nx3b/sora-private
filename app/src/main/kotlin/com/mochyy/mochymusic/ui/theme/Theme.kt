@@ -135,28 +135,29 @@ fun Bitmap.extractGradientColors(): List<Color> {
 }
 
 fun ColorScheme.softDark(): ColorScheme {
-    val surface = Color(0xFF131417)
-    val raised = Color(0xFF1C1E22)
-    val higher = Color(0xFF262930)
-    val text = Color(0xFFE9E7E4)
-    val muted = Color(0xFFA4A7AE)
+    val p = AppPalettes.SoftDark
+    val surface = p.surface
+    val tile = p.field
+    val higher = p.raised
+    val text = p.text
+    val muted = p.muted
     return copy(
         background = surface,
         onBackground = text,
         surface = surface,
         onSurface = text,
         surfaceTint = surface,
-        surfaceVariant = raised,
+        surfaceVariant = tile,
         onSurfaceVariant = muted,
         surfaceContainerLowest = surface,
-        surfaceContainerLow = raised,
-        surfaceContainer = raised,
+        surfaceContainerLow = tile,
+        surfaceContainer = tile,
         surfaceContainerHigh = higher,
         surfaceContainerHighest = higher,
         surfaceBright = higher,
         surfaceDim = surface,
-        outline = Color(0xFF3A3E46),
-        outlineVariant = Color(0xFF3A3E46),
+        outline = p.divider,
+        outlineVariant = p.divider,
         error = Color(0xFFF2B8B5),
     )
 }

@@ -898,4 +898,6 @@
     <string name="telegram_sort_title">Title</string>
     <string name="telegram_sort_artist">Artist</string>
     <string name="telegram_sort_duration">Duration</string>
+    <string name="clear_search">Clear search</string>
+    <string name="empty_search_music">Search for music</string>
 </resources>

@@ -124,7 +124,7 @@ fun SettingsPanePlaceholder() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black),
+            .background(com.mochyy.mochymusic.ui.theme.ActivePalette.current.page),
         contentAlignment = Alignment.Center,
     ) {
         Column(

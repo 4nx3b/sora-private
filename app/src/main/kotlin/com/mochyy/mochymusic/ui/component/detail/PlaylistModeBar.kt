@@ -192,7 +192,7 @@ private fun SelectTitle(count: Int, modifier: Modifier = Modifier) {
         Text(
             text = if (shown == 0) stringResource(R.string.pc_mode_select) else stringResource(R.string.pc_mode_n_selected, shown),
             style = PlaylistTitleStyle,
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             maxLines = 1,
         )
     }
@@ -223,7 +223,7 @@ private fun SelectAllPill(allSelected: Boolean, onClick: () -> Unit) {
             Text(
                 text = stringResource(if (all) R.string.pc_mode_deselect_all else R.string.pc_mode_select_all),
                 style = PillLabelStyle.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold),
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 1,
             )
         }
@@ -328,7 +328,7 @@ private fun EditOrderPill(
             Text(
                 text = label,
                 style = PillLabelStyle,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 1,
                 modifier = Modifier.padding(start = if (accentDot != null) 6.dp else 9.dp),
             )
@@ -364,7 +364,7 @@ fun PlaylistSelectTick(checked: Boolean, modifier: Modifier = Modifier) {
                         style = Stroke(ring),
                     )
                     // the spring overshoots, so the disc swells a hair past its size and settles
-                    drawCircle(color = Color.White, radius = size.minDimension / 2f * progress.coerceAtLeast(0f))
+                    drawCircle(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, radius = size.minDimension / 2f * progress.coerceAtLeast(0f))
                 },
         ) {
             Icon(

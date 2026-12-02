@@ -328,7 +328,7 @@ private fun LazyListScope.libraryAllTab(
 
     // A completely empty library gets one honest message instead of four zero-count cards.
     if (songs.isEmpty() && albums == 0 && artists == 0 && playlists == 0 && pinnedItems.isEmpty()) {
-        item(key = "empty") { LibraryEmptyState(text = stringResource(R.string.library_empty_import)) }
+        item(key = "empty") { LibraryEmptyState(actionLabel = androidx.compose.ui.res.stringResource(R.string.empty_search_music), onAction = { navController.navigate("search_input") }, text = stringResource(R.string.library_empty_import)) }
         return
     }
 

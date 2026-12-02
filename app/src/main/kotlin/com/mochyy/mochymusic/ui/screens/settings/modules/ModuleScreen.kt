@@ -93,7 +93,7 @@ fun ModuleScreen(navController: NavController, id: String, viewModel: ModulesVie
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(com.mochyy.mochymusic.ui.theme.ActivePalette.current.page)
             .coverTintBackground(art, seed = id),
     ) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -218,7 +218,7 @@ private fun ModuleHeader(entry: ModuleEntry) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 info.name, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineLarge,
-                letterSpacing = (-1).sp, lineHeight = 36.sp, color = Color.White, modifier = Modifier.weight(1f, fill = false),
+                letterSpacing = (-1).sp, lineHeight = 36.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, modifier = Modifier.weight(1f, fill = false),
             )
             Spacer(Modifier.width(12.dp))
             StatusDot(statusColor(entry), size = 18.dp)

@@ -134,7 +134,7 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
                         .background(LabColors.Row)
                         .padding(horizontal = Space.m, vertical = 9.dp),
                 ) {
-                    Text(stringResource(R.string.appearance_blur_quality), style = PillTextStyle, color = Color.White)
+                    Text(stringResource(R.string.appearance_blur_quality), style = PillTextStyle, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
                     Spacer(Modifier.height(7.dp))
                     MiniSegmented(
                         options = listOf(stringResource(R.string.appearance_low), stringResource(R.string.appearance_high)),
@@ -510,7 +510,7 @@ private fun PillSwitchRow(title: String, checked: Boolean, onCheckedChange: (Boo
             .clickable(enabled = enabled) { onCheckedChange(!checked) }
             .padding(start = Space.m, end = 6.dp, top = 6.dp, bottom = 6.dp),
     ) {
-        Text(title, style = PillTextStyle, color = Color.White, modifier = Modifier.weight(1f))
+        Text(title, style = PillTextStyle, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, modifier = Modifier.weight(1f))
         Box(Modifier.size(width = 38.dp, height = 24.dp), contentAlignment = Alignment.Center) {
             AppSwitch(
                 checked = checked,

@@ -107,7 +107,7 @@ private fun PathChangeContent(toNightly: Boolean) {
                     lineHeight = 38.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = (-1.4).sp,
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
@@ -125,7 +125,7 @@ private fun PathChangeContent(toNightly: Boolean) {
                 lineHeight = 38.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-1.4).sp,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             )
             Spacer(Modifier.height(14.dp))
             Text(

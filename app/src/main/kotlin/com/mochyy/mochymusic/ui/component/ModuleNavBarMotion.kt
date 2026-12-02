@@ -44,7 +44,7 @@ import kotlinx.coroutines.launch
 internal fun BarShader(active: ActiveBar, pill: NavPillState, tabCount: Int, accent: Color, pureBlack: Boolean, obscured: () -> Boolean) {
     val program = active.program ?: return
     val source = active.bar.shader ?: return
-    val chrome = if (pureBlack) Color.Black else Color(0xFF131313)
+    val chrome = if (pureBlack) Color.Black else com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF131313), Color(0xFF1C1E22))
     if (program.isNative && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         NativeBarShader(program, source, pill, tabCount, accent, chrome, obscured)
         return

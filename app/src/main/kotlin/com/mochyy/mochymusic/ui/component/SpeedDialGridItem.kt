@@ -101,7 +101,7 @@ fun SpeedDialGridItem(
             Text(
                 text = item.title,
                 style = TileTitleStyle,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)

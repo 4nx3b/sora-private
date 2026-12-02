@@ -83,7 +83,7 @@ internal fun SongEditContent(state: SongEditState, audioLab: AudioLabStore) {
     ) {
         Text(
             text = stringResource(R.string.edit_song),
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             fontFamily = InterFontFamily,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
@@ -341,7 +341,7 @@ private fun VideoRow(songId: String, onClick: () -> Unit) {
         Spacer(Modifier.width(14.dp))
         Text(
             text = stringResource(R.string.video_pick_title),
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f),

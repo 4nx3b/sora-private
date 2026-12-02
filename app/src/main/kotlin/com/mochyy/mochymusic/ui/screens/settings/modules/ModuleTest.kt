@@ -130,7 +130,7 @@ internal fun ModuleTest(entry: ModuleEntry, viewModel: ModulesViewModel) {
                 if (!testing && steps.all { it.ok == true }) {
                     Text(
                         stringResource(R.string.module_test_passed, entry.module.info.name),
-                        fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 18.sp, color = Color.White,
+                        fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 18.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                         modifier = Modifier.padding(top = Space.m),
                     )
                 }
@@ -161,14 +161,14 @@ private fun SearchPill(query: String, searching: Boolean, onChange: (String) -> 
                 value = query,
                 onValueChange = onChange,
                 singleLine = true,
-                textStyle = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color.White),
+                textStyle = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
                 cursorBrush = SolidColor(Color.White),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        if (searching) CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
+        if (searching) CircularProgressIndicator(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
     }
 }
 
@@ -189,11 +189,11 @@ private fun ResultRow(song: TestSong, running: Boolean, enabled: Boolean, onTest
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(song.track.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(song.track.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(song.subtitle, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = PageSoftText, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (running) {
-            CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+            CircularProgressIndicator(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(10.dp))
         }
         Box {
@@ -231,14 +231,14 @@ private fun StepRow(step: DiagnosticStep) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
         Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
             when (step.ok) {
-                null -> CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(15.dp))
+                null -> CircularProgressIndicator(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, strokeWidth = 2.dp, modifier = Modifier.size(15.dp))
                 true -> Icon(painterResource(R.drawable.check), null, tint = StatusOn, modifier = Modifier.size(18.dp))
                 false -> Icon(painterResource(R.drawable.close), null, tint = Color(0xFFFF8A80), modifier = Modifier.size(18.dp))
             }
         }
         Spacer(Modifier.width(10.dp))
         Column {
-            Text(step.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = Color.White)
+            Text(step.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
             Text(step.detail, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp, color = PageSoftText)
         }
     }

@@ -1010,7 +1010,7 @@ fun PlaylistHeader(
             Text(
                 text = title,
                 style = if (useMinimal) PlaylistCompactTitleStyle else PlaylistTitleStyle,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1314,7 +1314,7 @@ private fun CreatorAvatar(creator: CreatorUi, size: Dp, modifier: Modifier = Mod
             Text(
                 text = creator.name.take(1).uppercase(),
                 style = PlaylistStatsStyle.copy(fontSize = 8.sp, fontWeight = FontWeight.Bold),
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             )
         }
     }
@@ -1358,7 +1358,7 @@ fun <T : Enum<T>> PlaylistSortControl(
             expanded = expanded,
             onDismissRequest = { expanded = false },
             shape = RoundedCornerShape(18.dp),
-            containerColor = Color(0xFF1E1F23),
+            containerColor = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1E1F23), Color(0xFF262930)),
         ) {
             options.forEach { option ->
                 DropdownMenuItem(
@@ -1607,7 +1607,7 @@ fun PlaylistSectionTitle(
             .clickable(enabled = onClick != null) { onClick?.invoke() }
             .padding(horizontal = Space.xs, vertical = Space.xs)
     ) {
-        Text(text = title, style = SectionTitleStyle, color = Color.White, maxLines = 1)
+        Text(text = title, style = SectionTitleStyle, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1)
         if (showChevron) {
             Spacer(Modifier.width(6.dp))
             Icon(

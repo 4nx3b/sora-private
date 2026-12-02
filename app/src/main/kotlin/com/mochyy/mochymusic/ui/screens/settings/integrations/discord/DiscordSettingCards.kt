@@ -86,18 +86,18 @@ import kotlin.math.roundToInt
 
 /** the mock's colours, read straight off it */
 internal object DiscordColors {
-    val Card = Color(0xFF1F1F1F)
-    val ToggleCard = Color(0xFF232323)
-    val Field = Color(0xFF171717)
-    val FieldSelected = Color(0xFF2B2B2B)
-    val Profile = Color(0xFF0D0D0D)
-    val Activity = Color(0xFF1E1E1E)
-    val Cover = Color(0xFF0C0C0C)
+    val Card: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1F1F1F), Color(0xFF1C1E22))
+    val ToggleCard: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF232323), Color(0xFF262930))
+    val Field: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF171717), Color(0xFF1C1E22))
+    val FieldSelected: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2B2B2B), Color(0xFF262930))
+    val Profile: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF0D0D0D), Color(0xFF131417))
+    val Activity: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1E1E1E), Color(0xFF1C1E22))
+    val Cover: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF0C0C0C), Color(0xFF131417))
     val Banner = Color(0xFF3C3C3C)
     val Primary = Color.White
     val Secondary = Color.White.copy(alpha = 0.55f)
     val Hint = Color.White.copy(alpha = 0.32f)
-    val Menu = Color(0xFF1E1F23)
+    val Menu: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1E1F23), Color(0xFF262930))
     val Blurple = Color(0xFF5865F2)
 }
 
@@ -482,7 +482,7 @@ private fun CustomPictureRow(
         ) {
             Text(
                 text = stringResource(if (picture.isBlank()) R.string.discord_custom_pick else R.string.discord_custom_change),
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -639,7 +639,7 @@ internal fun DiscordStepSlider(
                         cornerRadius = radius,
                     )
                     drawRoundRect(
-                        color = Color.White,
+                        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                         topLeft = Offset(0f, y - thickness / 2),
                         size = Size(size.width * fraction.coerceAtLeast(0.02f), thickness),
                         cornerRadius = radius,

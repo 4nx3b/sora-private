@@ -207,7 +207,7 @@ fun CustomisationScreen(navController: NavController) {
                         Text(
                             text = stringResource(R.string.customise_title),
                             style = PageTitleStyle.copy(fontSize = 26.sp, lineHeight = 30.sp),
-                            color = Color.White,
+                            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -220,7 +220,7 @@ fun CustomisationScreen(navController: NavController) {
                 } else {
                     LabBackButton(onBack = { navController.navigateUp() })
                     Spacer(Modifier.height(14.dp))
-                    Text(text = stringResource(R.string.customise_title), style = PageTitleStyle, color = Color.White)
+                    Text(text = stringResource(R.string.customise_title), style = PageTitleStyle, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
                     Spacer(Modifier.height(16.dp))
                     SubSettingsSearchBar(query = query, onQueryChange = { query = it })
                     Spacer(Modifier.height(18.dp))
@@ -427,7 +427,7 @@ private fun GestureSection() {
                 fontSize = 24.sp,
                 letterSpacing = (-0.05).em,
             ),
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         )
         Spacer(Modifier.height(14.dp))
         SwipeCard(

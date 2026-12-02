@@ -232,14 +232,14 @@ private fun SelectedHeadphone(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(correction.model, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium,
-                    color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     listOfNotNull(stringResource(R.string.eqx_by_source, correction.source), correction.rig, pluralStringResource(R.plurals.eqx_filters_count, correction.filters.size, correction.filters.size)).joinToString(" · "),
                     fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
             if (fitting) {
-                CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+                CircularProgressIndicator(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(10.dp))
             }
         }
@@ -298,13 +298,13 @@ private fun SelectedHeadphone(
 @Composable
 private fun FormGlyph(form: HeadphoneForm) {
     Box(
-        modifier = Modifier.size(40.dp).clip(CircleShape).background(Color(0xFF2C2C2E)),
+        modifier = Modifier.size(40.dp).clip(CircleShape).background(com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2C2C2E), Color(0xFF262930))),
         contentAlignment = Alignment.Center,
     ) {
         Icon(painterResource(R.drawable.headset_applemusic), null, tint = Color.White, modifier = Modifier.size(20.dp))
         if (form != HeadphoneForm.OverEar) {
             Text(if (form == HeadphoneForm.InEar) "IEM" else "BUD", fontFamily = InterFontFamily, fontWeight = FontWeight.Bold,
-                fontSize = 7.sp, color = Color.White, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp))
+                fontSize = 7.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp))
         }
     }
 }
@@ -321,7 +321,7 @@ private fun Database(viewModel: AudioLabViewModel, selectedPath: String?, loadin
     LabCard(padding = 14.dp) {
         Row(Modifier.padding(horizontal = Space.xs), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.eqx_database), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = Color.White)
+                Text(stringResource(R.string.eqx_database), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
                 Text(stringResource(R.string.eqx_database_desc), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary)
             }
             val ready = index as? AutoEqIndex.Ready
@@ -417,7 +417,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
                 value = query,
                 onValueChange = onQueryChange,
                 singleLine = true,
-                textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 15.sp, color = Color.White),
+                textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 15.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
                 cursorBrush = SolidColor(Color.White),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -453,7 +453,7 @@ private fun ModelRow(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(model.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall,
-                    color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     if (model.entries.size == 1) model.entries.first().sourceLabel else stringResource(R.string.eqx_profiles_count, model.entries.size),
                     fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -461,7 +461,7 @@ private fun ModelRow(
             }
             when {
                 model.entries.size == 1 && loadingPath == model.entries.first().path ->
-                    CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+                    CircularProgressIndicator(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
                 picked && model.entries.size == 1 ->
                     Icon(painterResource(R.drawable.check), null, tint = Color.White, modifier = Modifier.size(18.dp))
                 model.entries.size > 1 -> {
@@ -483,11 +483,11 @@ private fun ModelRow(
                         .padding(horizontal = Space.m, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(entry.sourceLabel, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, color = Color.White,
+                    Text(entry.sourceLabel, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                         modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     when {
                         loadingPath == entry.path ->
-                            CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
+                            CircularProgressIndicator(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
                         entry.path == selectedPath ->
                             Icon(painterResource(R.drawable.check), null, tint = Color.White, modifier = Modifier.size(16.dp))
                     }

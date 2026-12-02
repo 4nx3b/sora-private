@@ -212,7 +212,7 @@ internal fun ProfilesSheetContent(
     ) {
         Text(
             stringResource(R.string.profiles_sheet_title),
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(start = 2.dp, bottom = 14.dp),
@@ -327,13 +327,13 @@ internal fun ProfileRowFace(profile: MochyProfile, modifier: Modifier = Modifier
         Spacer(Modifier.width(16.dp))
         Box(contentAlignment = Alignment.Center) {
             ProfileCircle(profile, size = 50.dp, photo = photo)
-            if (busy) CircularProgressIndicator(color = Color.White, strokeWidth = 2.5.dp, modifier = Modifier.size(22.dp))
+            if (busy) CircularProgressIndicator(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, strokeWidth = 2.5.dp, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.width(20.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 profile.name.ifBlank { stringResource(R.string.profiles_unnamed) },
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -446,7 +446,7 @@ private fun ExportPill(profile: MochyProfile, enabled: Boolean) {
     val working = step is TransferStep.Working
     if (working) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(width = 42.dp, height = 30.dp).clip(CircleShape).background(ProfileLook.Pill)) {
-            CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
+            CircularProgressIndicator(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
         }
     } else {
         IconPill(R.drawable.ios_share, stringResource(R.string.profiles_export_cd), enabled = enabled) {

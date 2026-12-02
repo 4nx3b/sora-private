@@ -239,7 +239,7 @@ private fun ProviderCaption(logo: Int?, name: String, status: String, on: Boolea
         Box(Modifier.graphicsLayer { alpha = if (on) 1f else 0.45f }) { ProviderLogo(logo, size = 24, name = name) }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(name, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, color = Color.White)
+            Text(name, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
             Text(status, fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, lineHeight = 14.sp, color = LabColors.Secondary)
         }
     }
@@ -281,7 +281,7 @@ internal fun QualityRow(title: String, description: String, selected: Boolean, e
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, color = Color.White)
+            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
             Text(description, fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, lineHeight = 14.sp, color = LabColors.Secondary)
         }
         Spacer(Modifier.width(10.dp))

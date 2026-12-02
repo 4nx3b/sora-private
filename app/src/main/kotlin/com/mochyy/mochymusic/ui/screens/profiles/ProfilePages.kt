@@ -210,7 +210,7 @@ internal fun CreateProfilePage(
                 contentAlignment = Alignment.Center,
             ) {
                 if (busy) {
-                    CircularProgressIndicator(color = Color.White, strokeWidth = 2.5.dp, modifier = Modifier.padding(Space.s))
+                    CircularProgressIndicator(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, strokeWidth = 2.5.dp, modifier = Modifier.padding(Space.s))
                 } else {
                     OrPill(
                         text = stringResource(R.string.profiles_create_button),
@@ -304,7 +304,7 @@ internal fun DeletePage(profile: MochyProfile, isLast: Boolean, onCancel: () -> 
         )
         Spacer(Modifier.height(22.dp))
         if (confirmed) {
-            CircularProgressIndicator(color = Color.White, strokeWidth = 2.5.dp, modifier = Modifier.align(Alignment.CenterHorizontally))
+            CircularProgressIndicator(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, strokeWidth = 2.5.dp, modifier = Modifier.align(Alignment.CenterHorizontally))
             return@Column
         }
         if (profile.hasPasscode) {

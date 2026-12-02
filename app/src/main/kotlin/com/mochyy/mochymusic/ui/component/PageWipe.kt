@@ -117,7 +117,7 @@ internal fun PageWipe(
                 }
                 // an opaque base inside the recording: a cover still decoding, or turned away by the
                 // drift, shows the home's black instead of whatever lies under the pager
-                .background(Color.Black),
+                .background(com.mochyy.mochymusic.ui.theme.ActivePalette.current.page),
             content = content,
         )
         // a sibling of the recorded page, never inside it, so the recording can't contain itself

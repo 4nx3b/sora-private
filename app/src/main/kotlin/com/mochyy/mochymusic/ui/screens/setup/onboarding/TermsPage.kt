@@ -213,7 +213,7 @@ private fun TermsText(scroll: ScrollState, bottomRoom: Dp) {
             .padding(horizontal = Space.xl)
             .padding(top = 26.dp, bottom = bottomRoom),
     ) {
-        Text(stringResource(R.string.onb_terms_updated, updated), color = Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.onb_terms_updated, updated), color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
         Text(
             text = stringResource(R.string.terms_of_use_body),
@@ -264,7 +264,7 @@ private fun AgreeTick(checked: Boolean, onToggle: () -> Unit) {
             }
         }
         Spacer(Modifier.width(12.dp))
-        Text(stringResource(R.string.onb_terms_agree), color = Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.onb_terms_agree), color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
     }
 }
 

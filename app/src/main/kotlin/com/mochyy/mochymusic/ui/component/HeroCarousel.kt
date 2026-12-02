@@ -886,8 +886,9 @@ private fun HeroPager(
                 .height(HeroSeamHeight)
                 .drawBehind {
                     val solid = 4.dp.toPx()
-                    drawRect(Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black, endY = size.height - solid))
-                    drawRect(Color.Black, topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - solid), size = androidx.compose.ui.geometry.Size(size.width, solid))
+                    val page = com.mochyy.mochymusic.ui.theme.ActivePalette.current.page
+                    drawRect(Brush.verticalGradient(0f to Color.Transparent, 1f to page, endY = size.height - solid))
+                    drawRect(page, topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - solid), size = androidx.compose.ui.geometry.Size(size.width, solid))
                 },
         )
     }
@@ -1189,7 +1190,7 @@ private fun BoxScope.TvHeroScrims() {
 }
 
 /** black at [gradient], over the 36% dim */
-private fun heroScrimBlack(gradient: Float): Color = Color.Black.copy(alpha = 1f - (1f - HeroDim) * (1f - gradient))
+private fun heroScrimBlack(gradient: Float): Color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.page.copy(alpha = 1f - (1f - HeroDim) * (1f - gradient))
 
 /** label, title and pill, sitting on the hero's bottom left like the Figma */
 @Composable

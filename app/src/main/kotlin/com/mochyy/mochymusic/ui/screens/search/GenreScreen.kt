@@ -591,7 +591,7 @@ private fun GenreCommunityCard(
                 .width(268.dp)
                 .height(320.dp)
                 .clip(RoundedCornerShape(Radius.l))
-                .background(Color(0xFF151519))
+                .background(com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF151519), Color(0xFF1C1E22)))
                 .searchCardBorder(20.dp)
                 .clickable(onClick = onClick),
     ) {
@@ -663,7 +663,7 @@ private fun GenreCommunityCard(
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Bold,
                     ),
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )

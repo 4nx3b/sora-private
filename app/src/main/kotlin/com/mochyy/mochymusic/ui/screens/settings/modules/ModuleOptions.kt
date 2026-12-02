@@ -111,7 +111,7 @@ internal fun ModuleOptions(
 @Composable
 private fun FieldLabel(text: String) {
     Text(
-        text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, color = Color.White,
+        text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         modifier = Modifier.padding(start = 2.dp, bottom = Space.s),
     )
 }
@@ -150,7 +150,7 @@ private fun ToggleField(field: ModuleField, on: Boolean, onChange: (Boolean) -> 
     PageCard(padding = 14) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { onChange(!on) }) {
             Column(Modifier.weight(1f)) {
-                Text(field.label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = Color.White)
+                Text(field.label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
                 if (field.description.isNotBlank()) {
                     Text(field.description, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 17.sp, color = PageSoftText)
                 }
@@ -218,7 +218,7 @@ private fun TextField(field: ModuleField, saved: String, onSave: (String) -> Uni
             value = text,
             onValueChange = { text = it },
             singleLine = true,
-            textStyle = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color.White),
+            textStyle = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
             cursorBrush = SolidColor(Color.White),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = {

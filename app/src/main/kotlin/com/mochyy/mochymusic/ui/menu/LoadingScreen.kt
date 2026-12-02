@@ -30,7 +30,7 @@ fun LoadingScreen(
 
                 Text(
                     text = stringResource(R.string.progress_percent, value.toString()),
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                     style = MaterialTheme.typography.headlineMedium,
                 )
 

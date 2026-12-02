@@ -205,7 +205,7 @@ internal fun FontSection(state: FontSectionState) {
             Text(
                 text = stringResource(R.string.customise_font_open_customizer),
                 style = CardLabelStyle.copy(fontSize = 16.sp, lineHeight = 20.sp),
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -286,7 +286,7 @@ private fun AnimatedFontSpecimen(customFamily: FontFamily?) {
                     fontSize = 52.sp,
                     lineHeight = 56.sp,
                     letterSpacing = (-0.04).em,
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 ),
                 maxLines = 1,
                 softWrap = false,

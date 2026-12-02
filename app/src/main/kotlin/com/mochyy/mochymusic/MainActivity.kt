@@ -504,6 +504,11 @@ class MainActivity : ComponentActivity() {
             com.mochyy.mochymusic.ui.utils.AppMotion.durationScale,
             lifecycle,
         )
+        com.mochyy.mochymusic.ui.theme.ActivePalette.current = when {
+            dataStore[PureBlackKey] == true -> com.mochyy.mochymusic.ui.theme.AppPalettes.PureBlack
+            dataStore[com.mochyy.mochymusic.constants.SoftDarkModeKey] == true -> com.mochyy.mochymusic.ui.theme.AppPalettes.SoftDark
+            else -> com.mochyy.mochymusic.ui.theme.AppPalettes.Dark
+        }
         setContent(parent = motionRecomposer) {
             mochyApp(
                 playerConnection = playerConnection,
@@ -597,6 +602,13 @@ class MainActivity : ComponentActivity() {
         // phone set to light.
         val pureBlack = pureBlackEnabled && useDarkTheme
         val softDarkEnabled by rememberPreference(com.mochyy.mochymusic.constants.SoftDarkModeKey, defaultValue = false)
+        androidx.compose.runtime.SideEffect {
+            com.mochyy.mochymusic.ui.theme.ActivePalette.current = when {
+                pureBlack -> com.mochyy.mochymusic.ui.theme.AppPalettes.PureBlack
+                softDarkEnabled && useDarkTheme -> com.mochyy.mochymusic.ui.theme.AppPalettes.SoftDark
+                else -> com.mochyy.mochymusic.ui.theme.AppPalettes.Dark
+            }
+        }
 
         val (selectedThemeColorInt) = rememberPreference(SelectedThemeColorKey, defaultValue = DefaultThemeColor.toArgb())
         val selectedThemeColor = Color(selectedThemeColorInt)

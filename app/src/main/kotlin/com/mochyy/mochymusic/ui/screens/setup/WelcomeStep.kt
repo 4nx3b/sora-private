@@ -135,7 +135,7 @@ fun WelcomeStep(isHiding: Boolean, onNext: () -> Unit) {
             )
             Text(
                 text = stringResource(R.string.app_name),
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 fontSize = (58f * u).sp,
                 lineHeight = (60f * u).sp,
                 fontWeight = FontWeight.Bold,

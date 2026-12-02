@@ -421,7 +421,7 @@ fun PopupSheetHost(
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer { alpha = sheetDim * active.presence }
-                        .background(Color.Black)
+                        .background(com.mochyy.mochymusic.ui.theme.ActivePalette.current.page)
                 )
             }
 

@@ -25,6 +25,8 @@ fun EmptyPlaceholder(
     @DrawableRes icon: Int,
     text: String,
     modifier: Modifier = Modifier,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -46,5 +48,13 @@ fun EmptyPlaceholder(
             text = text,
             style = MaterialTheme.typography.bodyLarge,
         )
+        if (actionLabel != null && onAction != null) {
+            androidx.compose.material3.TextButton(
+                onClick = onAction,
+                modifier = Modifier.padding(top = Space.s),
+            ) {
+                Text(actionLabel, style = MaterialTheme.typography.labelLarge)
+            }
+        }
     }
 }

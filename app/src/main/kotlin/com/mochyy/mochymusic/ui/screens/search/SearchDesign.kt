@@ -103,16 +103,16 @@ val SearchTitleBlockHeight = 62.dp
 val SearchTopClearance = 18.dp
 
 object SearchColors {
-    val Field = Color(0xFF141416)
-    val FieldFocused = Color(0xFF1E1E21)
-    val Tile = Color(0xFF121214)
-    val TileHigh = Color(0xFF1C1C1F)
-    val Divider = Color(0xFF232326)
+    val Field: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF141416), Color(0xFF1C1E22))
+    val FieldFocused: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1E1E21), Color(0xFF262930))
+    val Tile: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF121214), Color(0xFF1C1E22))
+    val TileHigh: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1C1C1F), Color(0xFF262930))
+    val Divider: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF232326), Color(0xFF3A3E46))
     val Primary = Color.White
     val Secondary = Color(0xFF9A9AA0)
     val Placeholder = Color(0xFF77777D)
 
-    fun page(pureBlack: Boolean): Color = Color.Black
+    fun page(pureBlack: Boolean): Color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.page
 }
 
 val SearchCollapseEasing = CubicBezierEasing(0.57f, 0.53f, 0f, 1f)

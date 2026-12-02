@@ -79,7 +79,7 @@ internal fun IntegrationRow(
         Column(Modifier.padding(start = Space.m)) {
             Text(
                 text = name,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 style = MaterialTheme.typography.titleSmall,
                 lineHeight = 18.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -132,7 +132,7 @@ internal fun IntegrationSwitchRow(
         ) {
             Text(
                 text = name,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 style = MaterialTheme.typography.titleSmall,
                 lineHeight = 18.sp,
                 fontWeight = FontWeight.SemiBold,

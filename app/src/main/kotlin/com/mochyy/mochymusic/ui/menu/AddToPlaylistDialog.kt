@@ -460,7 +460,7 @@ private fun PlaylistPickRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = playlist.playlist.name,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,

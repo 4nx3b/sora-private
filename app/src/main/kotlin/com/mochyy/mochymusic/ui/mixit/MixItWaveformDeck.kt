@@ -634,7 +634,7 @@ internal fun MixItWaveformDeck(
                             strokeWidth = 7.dp.toPx(),
                         )
                         drawLine(
-                            color = Color.White,
+                            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                             start = Offset(headX, 0f),
                             end = Offset(headX, size.height),
                             strokeWidth = 2.dp.toPx(),

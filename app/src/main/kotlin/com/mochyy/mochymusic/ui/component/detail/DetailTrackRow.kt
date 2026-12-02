@@ -85,7 +85,7 @@ fun DetailTrackRow(
                 IconButton(onClick = onMenuClick) {
                     Icon(
                         painter = painterResource(R.drawable.more_horiz),
-                        contentDescription = null,
+                        contentDescription = androidx.compose.ui.res.stringResource(R.string.more_options),
                     )
                 }
             }

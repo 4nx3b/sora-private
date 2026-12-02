@@ -104,7 +104,7 @@ internal fun ArtistSubpageHeader(
                 Text(
                     text = title,
                     style = PlaylistTitleStyle,
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),

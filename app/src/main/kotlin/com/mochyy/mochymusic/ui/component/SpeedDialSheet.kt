@@ -225,7 +225,7 @@ private fun SpeedDialHeader(
                 text = ownerName?.let { stringResource(R.string.speed_dial_owner, it) }
                     ?: stringResource(R.string.speed_dial_owner_you),
                 style = OwnerStyle,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

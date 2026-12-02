@@ -693,7 +693,7 @@ private fun TutorialActionMenuSheet(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = song.title,
-                            color = Color.White,
+                            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -804,7 +804,7 @@ private fun TutorialLyrics(
                 .graphicsLayer { alpha = open() },
         ) {
             Column {
-                Text(song.title, color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(song.title, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(song.artist, color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -819,7 +819,7 @@ private fun TutorialLyrics(
                     translationY = (1f - p) * 48.dp.toPx()
                 },
         ) {
-            Text(song.lyric, color = Color.White, style = MaterialTheme.typography.headlineLarge, lineHeight = 38.sp, fontWeight = FontWeight.Bold)
+            Text(song.lyric, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.headlineLarge, lineHeight = 38.sp, fontWeight = FontWeight.Bold)
             // the lines still to come, as soft bars rather than words
             for (width in listOf(0.82f, 0.64f, 0.74f)) {
                 Spacer(Modifier.height(22.dp))
@@ -994,7 +994,7 @@ private fun BoxScope.BackCardPeek() {
 private fun BoxScope.LyricLine(lyric: String) {
     Text(
         text = lyric,
-        color = Color.White,
+        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.SemiBold,
         maxLines = 1,
@@ -1033,7 +1033,7 @@ private fun BoxScope.NextUp(next: TutorialSong) {
                 text = "${next.title} - ${next.artist}",
                 style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 15.sp),
                 fontWeight = FontWeight.SemiBold,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

@@ -175,7 +175,7 @@ private fun PickedIcon(icon: AppIcon, art: Map<Int, Painter>, expanded: Boolean,
                 Text(
                     text = stringResource(icon.label),
                     style = CardLabelStyle,
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

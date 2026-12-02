@@ -298,7 +298,7 @@ private fun StoreSearch(open: Boolean, query: String, onQuery: (String) -> Unit,
                     singleLine = true,
                     cursorBrush = SolidColor(Color.White),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    textStyle = TextStyle(color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp),
+                    textStyle = TextStyle(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp),
                     modifier = Modifier.fillMaxWidth().focusRequester(focus),
                 )
             }

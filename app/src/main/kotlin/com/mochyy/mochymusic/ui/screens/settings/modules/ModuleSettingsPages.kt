@@ -75,7 +75,7 @@ fun ModuleSettingsPages(open: (String) -> Unit, selected: String? = null, viewMo
             }
             Spacer(Modifier.width(12.dp))
             Column {
-                Text(row.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(row.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(row.subtitle, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.55f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

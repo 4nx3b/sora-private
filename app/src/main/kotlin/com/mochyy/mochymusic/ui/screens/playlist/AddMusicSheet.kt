@@ -191,7 +191,7 @@ private fun AddMusicContent(playlistId: String, startInLibrary: Boolean, picks: 
     ) {
         Text(
             text = stringResource(R.string.add_music),
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             letterSpacing = (-0.03).em,

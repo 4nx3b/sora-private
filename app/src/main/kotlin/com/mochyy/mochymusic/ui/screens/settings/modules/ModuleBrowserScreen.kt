@@ -182,7 +182,7 @@ fun ModuleBrowserScreen(
         else -> null
     }
 
-    Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.TopCenter) {
+    Box(Modifier.fillMaxSize().background(com.mochyy.mochymusic.ui.theme.ActivePalette.current.page), contentAlignment = Alignment.TopCenter) {
         if (store != null) TopPicksGlow(glow, list)
         Box(Modifier.fillMaxSize().widthIn(max = StoreMaxWidth)) {
             LazyColumn(

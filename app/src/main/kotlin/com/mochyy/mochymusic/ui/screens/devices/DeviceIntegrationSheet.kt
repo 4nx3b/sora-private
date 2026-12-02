@@ -178,7 +178,7 @@ private fun HeroCard() {
             fontWeight = FontWeight.SemiBold,
             style = MaterialTheme.typography.bodyMedium,
             lineHeight = 18.sp,
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         )
     }
 }
@@ -210,7 +210,7 @@ private fun DeviceRow(
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.titleSmall,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

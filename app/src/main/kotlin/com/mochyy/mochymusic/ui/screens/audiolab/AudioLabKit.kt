@@ -99,12 +99,12 @@ import kotlinx.coroutines.flow.first
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 
 object LabColors {
-    val Card = Color(0xFF1C1C1E)
-    val Stage = Color(0xFF0E0E10)
-    val StageLine = Color(0xFF2E2E32)
-    val Row = Color(0xFF26262A)
-    val RowSelected = Color(0xFF34343A)
-    val Chip = Color(0xFF232327)
+    val Card: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1C1C1E), Color(0xFF1C1E22))
+    val Stage: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF0E0E10), Color(0xFF131417))
+    val StageLine: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2E2E32), Color(0xFF3A3E46))
+    val Row: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF26262A), Color(0xFF262930))
+    val RowSelected: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF34343A), Color(0xFF30343C))
+    val Chip: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF232327), Color(0xFF262930))
     val Primary = Color.White
     val Secondary = Color(0xFF9A9AA0)
     val Faint = Color(0xFF5C5C63)

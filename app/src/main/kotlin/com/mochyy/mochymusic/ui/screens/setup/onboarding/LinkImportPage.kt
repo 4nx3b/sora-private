@@ -82,7 +82,7 @@ internal fun LinkImportPage(
         Spacer(Modifier.height(16.dp))
         when (pending) {
             is PendingImport.Loading -> Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = Color.White)
+                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
                 Spacer(Modifier.width(12.dp))
                 Text(stringResource(R.string.onb_link_reading_body), color = Onb.Subtitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             }
@@ -109,7 +109,7 @@ private fun LinkField(link: String, onLinkChange: (String) -> Unit, onDone: () -
             val showPaste = link.isEmpty()
             Text(
                 text = stringResource(if (showPaste) R.string.onb_link_paste else R.string.onb_link_clear),
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
@@ -152,7 +152,7 @@ private fun LinkPreviewCard(parsed: ParsedImport) {
                 }
                 Spacer(Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(name, color = Color.White, style = MaterialTheme.typography.titleMedium, lineHeight = 21.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(name, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.titleMedium, lineHeight = 21.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         parsed.provider?.let { source ->
                             ImportSourceIcon(source, size = 18.dp)
@@ -192,7 +192,7 @@ private fun AuthorRow(author: PlaylistAuthor) {
                 .clip(CircleShape)
                 .background(Onb.ButtonPrimary),
         ) {
-            Text(author.name.take(1).uppercase(), color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+            Text(author.name.take(1).uppercase(), color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
             if (author.avatarUrl != null) {
                 AsyncImage(model = author.avatarUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             }

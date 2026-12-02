@@ -1275,7 +1275,7 @@ fun LocalThumbnail(
             ) {
                 if (isPlaying) {
                     PlayingIndicator(
-                        color = Color.White,
+                        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                         barWidth = 2.dp,
                         spacing = 1.5.dp,
                         modifier = Modifier.height(14.dp)

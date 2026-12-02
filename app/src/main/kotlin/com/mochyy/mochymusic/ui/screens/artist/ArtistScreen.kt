@@ -942,7 +942,7 @@ private fun ArtistAbout(name: String, bio: String, modifier: Modifier = Modifier
         Text(
             text = stringResource(R.string.artist_about, name),
             style = AboutTitleStyle,
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )

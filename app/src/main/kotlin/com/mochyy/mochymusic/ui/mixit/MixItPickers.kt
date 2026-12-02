@@ -113,7 +113,7 @@ internal fun PopupSheetState.showMixItEffectsPicker(
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.headlineMedium,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             )
             Spacer(Modifier.height(2.dp))
             Text(
@@ -243,7 +243,7 @@ internal fun PopupSheetState.showMixItStemMixer(
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.headlineMedium,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             )
             Spacer(Modifier.height(12.dp))
 
@@ -392,7 +392,7 @@ internal fun PopupSheetState.showMixItStemMixer(
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.titleSmall,
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                     modifier = Modifier.weight(1f),
                 )
                 AppSwitch(
@@ -424,7 +424,7 @@ private fun StemSliderRow(
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 modifier = Modifier.weight(1f),
             )
             Text(
@@ -474,7 +474,7 @@ internal fun PopupSheetState.showMixItPresetsPicker(
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.headlineMedium,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             )
             Spacer(Modifier.height(14.dp))
 
@@ -605,7 +605,7 @@ internal fun PopupSheetState.showMixItBeatMatchCustomizer(
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.headlineMedium,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             )
 
             Spacer(Modifier.height(14.dp))
@@ -722,7 +722,7 @@ internal fun PopupSheetState.showMixItBeatMatchCustomizer(
                         fontFamily = InterFontFamily,
                         fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White,
+                        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                         modifier = Modifier.weight(1f),
                     )
                     AppSwitch(
@@ -743,7 +743,7 @@ internal fun PopupSheetState.showMixItBeatMatchCustomizer(
                         fontFamily = InterFontFamily,
                         fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White,
+                        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                         modifier = Modifier.weight(1f),
                     )
                     AppSwitch(
@@ -772,7 +772,7 @@ internal fun PopupSheetState.showMixItBeatMatchCustomizer(
                         fontFamily = InterFontFamily,
                         fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White,
+                        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                         modifier = Modifier.weight(1f),
                     )
                     Text(
@@ -837,7 +837,7 @@ internal fun PopupSheetState.showMixItBeatMatchCustomizer(
                         fontFamily = InterFontFamily,
                         fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White,
+                        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                         modifier = Modifier.weight(1f),
                     )
                     Text(
@@ -1095,7 +1095,7 @@ private fun VisualTrackSyncTile(
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
             style = MaterialTheme.typography.labelSmall,
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
@@ -1147,7 +1147,7 @@ internal fun PopupSheetState.showMixItPlaylistOptions(
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.titleLarge,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             )
             Spacer(Modifier.height(14.dp))
 
@@ -1164,7 +1164,7 @@ internal fun PopupSheetState.showMixItPlaylistOptions(
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.titleSmall,
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                     modifier = Modifier.weight(1f),
                 )
                 AppSwitch(

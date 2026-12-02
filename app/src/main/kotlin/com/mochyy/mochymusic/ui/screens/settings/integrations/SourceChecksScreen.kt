@@ -185,7 +185,7 @@ fun SourceChecksScreen(navController: NavController, viewModel: SourceChecksView
                         .padding(vertical = Space.s),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = Space.l, vertical = 6.dp)) {
-                        Text(group.title, color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Text(group.title, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                         Pill(if (group.running) "Checking…" else "Run", onClick = { viewModel.run(group.id) })
                     }
                     group.rows.forEach { row -> CheckRow(row) }
@@ -204,7 +204,7 @@ private fun CheckRow(row: CheckResult) {
     ) {
         StatusChip(row.status)
         Column(Modifier.weight(1f)) {
-            Text(row.label, color = Color.White, style = MaterialTheme.typography.titleSmall)
+            Text(row.label, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.titleSmall)
             if (row.detail.isNotBlank()) Text(row.detail, color = MuzoColors.Muted, style = MaterialTheme.typography.bodyMedium)
         }
         if (row.ms > 0) Text("${row.ms} ms", color = MuzoColors.Muted, style = MaterialTheme.typography.bodySmall)
@@ -235,7 +235,7 @@ private fun StatusChip(status: CheckStatus) {
 private fun Pill(text: String, onClick: () -> Unit) {
     Text(
         text,
-        color = Color.White,
+        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         style = MaterialTheme.typography.bodyMedium,
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier

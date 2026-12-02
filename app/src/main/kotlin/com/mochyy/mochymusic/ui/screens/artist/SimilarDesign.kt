@@ -463,11 +463,11 @@ private fun SimilarTitleBand(
                 .align(Alignment.BottomStart)
                 .padding(start = PlaylistInset - 3.dp, end = PlaylistInset, bottom = 14.dp)
         ) {
-            Text(text = smallLine, style = SmallLineStyle, color = Color.White, maxLines = 1)
+            Text(text = smallLine, style = SmallLineStyle, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1)
             Text(
                 text = bigLine,
                 style = BigLineStyle,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -564,7 +564,7 @@ private fun TallPlaylistCard(
                 Text(
                     text = playlist.title,
                     style = TrackTitleStyle.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold),
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )

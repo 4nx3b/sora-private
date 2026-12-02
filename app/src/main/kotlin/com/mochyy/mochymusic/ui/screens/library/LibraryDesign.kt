@@ -292,17 +292,32 @@ private fun LibraryCount(count: Int) {
 
 /** Centred placeholder for a screen or section with nothing in it. */
 @Composable
-fun LibraryEmptyState(modifier: Modifier = Modifier, text: String = stringResource(R.string.lib_nothing_to_show)) {
+fun LibraryEmptyState(
+    modifier: Modifier = Modifier,
+    text: String = stringResource(R.string.lib_nothing_to_show),
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
     Box(
         modifier = modifier.fillMaxWidth().padding(vertical = 56.dp, horizontal = SearchHorizontalPadding),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = text,
-            color = SearchColors.Secondary,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-        )
+        androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = text,
+                color = SearchColors.Secondary,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+            )
+            if (actionLabel != null && onAction != null) {
+                androidx.compose.material3.TextButton(
+                    onClick = onAction,
+                    modifier = Modifier.padding(top = com.mochyy.mochymusic.ui.theme.Space.s),
+                ) {
+                    Text(actionLabel, style = MaterialTheme.typography.labelLarge, color = SearchColors.Primary)
+                }
+            }
+        }
     }
 }
 

@@ -117,7 +117,7 @@ fun AudioLabPage(
         modifier = modifier
             .fillMaxSize()
             // what shows round the backdrop's edges as it shrinks back
-            .background(Color.Black),
+            .background(com.mochyy.mochymusic.ui.theme.ActivePalette.current.page),
     ) {
         val wide = maxWidth > ContentMaxWidth + SideMargin * 2
         // on a tablet the title lines up with the sheet's content, not the screen's edge
@@ -249,7 +249,7 @@ fun LabGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(30.dp))
-            .background(Color(0xFF1A1A1C))
+            .background(com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1A1A1C), Color(0xFF1C1E22)))
             .padding(Space.m),
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Space.s),
         content = content,
@@ -327,7 +327,7 @@ private fun LabBadge(text: String) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .background(Color(0xFF2C2C2E))
+            .background(com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2C2C2E), Color(0xFF262930)))
             .border(1.5.dp, Color(0xFFFFF59D), RoundedCornerShape(50))
             .padding(horizontal = Space.m, vertical = 3.dp),
     ) {

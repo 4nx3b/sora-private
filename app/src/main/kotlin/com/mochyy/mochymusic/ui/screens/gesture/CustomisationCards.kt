@@ -109,7 +109,7 @@ private val CardLabelStyleCache = com.mochyy.mochymusic.ui.theme.subheadingTextS
 internal val CardLabelStyle: TextStyle get() = CardLabelStyleCache.current()
 
 private val CardValueStyleCache = com.mochyy.mochymusic.ui.theme.headingTextStyle(
-    TextStyle(fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 34.sp, letterSpacing = (-0.045).em, color = Color.White),
+    TextStyle(fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 34.sp, letterSpacing = (-0.045).em, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
 )
 internal val CardValueStyle: TextStyle get() = CardValueStyleCache.current()
 
@@ -224,7 +224,7 @@ internal fun CustomiseSliderCard(
             .padding(start = CardTextInset, end = CardTextInset, top = Space.l, bottom = Space.m),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Text(text = title, style = SliderTitleStyle, color = Color.White, modifier = Modifier.weight(1f))
+            Text(text = title, style = SliderTitleStyle, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, modifier = Modifier.weight(1f))
             if (valueText != null) Text(text = valueText, style = SliderTitleStyle, color = Color.White.copy(alpha = 0.7f))
         }
         Spacer(Modifier.height(4.dp))
@@ -275,7 +275,7 @@ private fun RoundingSwatch(radiusPx: Float, modifier: Modifier) {
             )
             lineTo(x + arcR + tail, y)
         }
-        drawPath(path = path, color = Color.White, style = Stroke(width = 4.5.dp.toPx(), cap = StrokeCap.Round))
+        drawPath(path = path, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = Stroke(width = 4.5.dp.toPx(), cap = StrokeCap.Round))
     }
 }
 

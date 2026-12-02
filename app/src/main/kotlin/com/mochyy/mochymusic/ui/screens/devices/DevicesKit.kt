@@ -115,7 +115,7 @@ internal fun SheetTitle(text: String, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.headlineLarge,
         lineHeight = 32.sp,
         letterSpacing = (-0.03).em,
-        color = Color.White,
+        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         modifier = modifier.padding(start = 2.dp, top = Space.xs),
     )
 }

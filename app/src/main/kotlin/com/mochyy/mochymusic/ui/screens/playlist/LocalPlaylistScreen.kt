@@ -675,7 +675,7 @@ fun LocalPlaylistScreen(
 
         if (songs.isEmpty() && currentPlaylist.playlist.remoteSongCount == 0) {
             item(key = "empty_placeholder") {
-                EmptyPlaceholder(
+                EmptyPlaceholder(actionLabel = androidx.compose.ui.res.stringResource(R.string.empty_search_music), onAction = { navController.navigate("search_input") },
                     icon = R.drawable.music_note,
                     text = stringResource(R.string.playlist_is_empty),
                     modifier = Modifier.animateItem()

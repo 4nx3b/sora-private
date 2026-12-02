@@ -95,7 +95,7 @@ private fun LarpSheetContent(picked: MutableState<LarpLevel>) {
         Spacer(Modifier.height(24.dp))
         Text(
             text = stringResource(R.string.larp_sheet_title),
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.headlineMedium,
@@ -106,7 +106,7 @@ private fun LarpSheetContent(picked: MutableState<LarpLevel>) {
         Spacer(Modifier.height(10.dp))
         Text(
             text = stringResource(R.string.larp_sheet_body),
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
             style = MaterialTheme.typography.bodyMedium,

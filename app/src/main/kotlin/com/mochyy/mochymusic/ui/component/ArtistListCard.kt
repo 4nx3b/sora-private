@@ -99,7 +99,7 @@ fun ArtistListCard(
                         text = group.artistName,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         fontSize = 24.sp,
-                        color = Color.White,
+                        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

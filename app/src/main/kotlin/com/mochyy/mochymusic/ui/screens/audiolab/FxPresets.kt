@@ -60,7 +60,7 @@ internal fun FxPresetsSection(viewModel: AudioLabViewModel) {
             fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.titleLarge,
             letterSpacing = (-0.02).em,
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             modifier = Modifier.weight(1f),
         )
         pickedId?.let { id -> LabTextAction(stringResource(R.string.edit), R.drawable.edit) { edit(id) } }

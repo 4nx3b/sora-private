@@ -80,7 +80,7 @@ private fun PathCard(icon: Painter, title: String, description: String, onClick:
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 22.dp)) {
             PageBadge(icon = icon, size = 44.dp)
             Spacer(Modifier.height(34.dp))
-            Text(title, color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, letterSpacing = OnbTitleTracking)
+            Text(title, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, letterSpacing = OnbTitleTracking)
             Spacer(Modifier.height(4.dp))
             Text(description, color = Onb.Subtitle, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp)
         }
@@ -175,12 +175,12 @@ private fun BackRow(
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 if (label != null) Text(label, color = Onb.Muted, style = MaterialTheme.typography.labelSmall, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold)
-                Text(title, color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(title, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 if (description != null) Text(description, color = Onb.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 2)
             }
             if (busy) {
                 Spacer(Modifier.width(10.dp))
-                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White)
+                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
             }
         }
     }

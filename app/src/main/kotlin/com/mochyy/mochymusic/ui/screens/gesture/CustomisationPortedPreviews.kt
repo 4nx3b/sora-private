@@ -237,14 +237,14 @@ private fun FontSample(family: FontFamily, fontName: String, weight: Animatable<
         modifier = Modifier.fillMaxSize().padding(start = 10.dp, end = 10.dp, bottom = Space.l),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            val sample = TextStyle(fontFamily = family, fontSize = 40.sp, color = Color.White)
+            val sample = TextStyle(fontFamily = family, fontSize = 40.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
             BasicText("Aa", style = sample.copy(fontWeight = FontWeight.Normal), modifier = Modifier.graphicsLayer { alpha = 1f - weight.value })
             BasicText("Aa", style = sample.copy(fontWeight = FontWeight.Bold), modifier = Modifier.graphicsLayer { alpha = weight.value })
         }
         Spacer(Modifier.height(6.dp))
         BasicText(
             fontName,
-            style = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = Color.White),
+            style = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

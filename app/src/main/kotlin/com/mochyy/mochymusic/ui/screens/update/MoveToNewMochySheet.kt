@@ -163,7 +163,7 @@ private fun MoveToNewMochyContent(
         Spacer(Modifier.height(14.dp))
         Text(
             stringResource(R.string.move_title, version),
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             style = MaterialTheme.typography.headlineMedium,
             lineHeight = 30.sp,
             fontWeight = FontWeight.Bold,

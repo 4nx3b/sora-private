@@ -202,7 +202,7 @@ private fun TimingSlider(
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyLarge,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 modifier = Modifier.weight(1f),
             )
             Text(
