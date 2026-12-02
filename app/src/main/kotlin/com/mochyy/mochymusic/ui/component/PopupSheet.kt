@@ -816,8 +816,8 @@ private fun sheetSurfaceShape(isTablet: Boolean, floating: Boolean, customCorner
     if (floating) {
         RoundedCornerShape(customCorner ?: FloatingCorner)
     } else {
-        val top = customCorner ?: if (isTablet) 28.dp else 24.dp
-        val bottom = if (isTablet) (customCorner ?: 28.dp) else 0.dp
+        val top = customCorner ?: com.mochyy.mochymusic.ui.theme.Radius.l
+        val bottom = if (isTablet) (customCorner ?: com.mochyy.mochymusic.ui.theme.Radius.l) else 0.dp
         RoundedCornerShape(
             topStart = top,
             topEnd = top,
@@ -860,7 +860,7 @@ private val StatusBarGap = 6.dp
 // a floating sheet's gap to the edges, its widest and its corners, the same card the video mode's sheets are
 private val FloatingMargin = 18.dp
 private val FloatingMaxWidth = 380.dp
-private val FloatingCorner = 28.dp
+private val FloatingCorner = com.mochyy.mochymusic.ui.theme.Radius.l
 
 // how tall the handle row is, so a full-bleed sheet can paint its art up behind it and a scroller can slide under it
 val PopupSheetHandleHeight = 32.dp

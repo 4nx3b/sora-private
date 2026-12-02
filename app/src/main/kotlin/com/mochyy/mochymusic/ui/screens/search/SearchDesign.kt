@@ -331,12 +331,10 @@ fun SearchGlassTopBar(
                         Column(verticalArrangement = Arrangement.Center) {
                             Text(
                                 text = title,
-                                style = MaterialTheme.typography.displaySmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 34.sp,
-                                ),
-                                color = SearchColors.Primary,
+                                style = MaterialTheme.typography.displaySmall,
+                                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                                 maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             )
                             if (subtitle != null) {
                                 Text(
@@ -583,11 +581,8 @@ fun SearchSectionHeader(
         }
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge.copy(
-                fontSize = if (large) 22.sp else 18.sp,
-                fontWeight = FontWeight.Bold,
-            ),
-            color = SearchColors.Primary,
+            style = if (large) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -616,21 +611,13 @@ fun MoodTile(
 
     var titleWraps by remember(title) { mutableStateOf(false) }
 
-    val tileBrush = remember(tint) {
-        Brush.linearGradient(
-            colors = listOf(
-                blendOver(tint.copy(alpha = 0.55f), SearchColors.Tile),
-                blendOver(tint.copy(alpha = 0.16f), SearchColors.Tile),
-            )
-        )
-    }
+    val tileFill = blendOver(tint.copy(alpha = 0.30f), com.mochyy.mochymusic.ui.theme.ActivePalette.current.field)
 
     Box(
         modifier = modifier
-            .height(76.dp)
-            .clip(RoundedCornerShape(14.dp))
-
-            .background(brush = tileBrush)
+            .height(96.dp)
+            .clip(RoundedCornerShape(com.mochyy.mochymusic.ui.theme.Radius.m))
+            .background(tileFill)
             .clickable(onClick = onClick),
     ) {
 
@@ -638,7 +625,7 @@ fun MoodTile(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
                 .padding(end = 2.dp)
-                .size(width = 84.dp, height = 76.dp)
+                .size(width = 84.dp, height = 96.dp)
 
                 // read in the layer, not in composition: the title's wrap is only known after layout, and every wrapping tile composed twice
                 .graphicsLayer {
@@ -678,13 +665,8 @@ fun MoodTile(
 
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium.copy(
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-
-                lineHeight = 17.sp,
-            ),
-            color = SearchColors.Primary,
+            style = MaterialTheme.typography.titleLarge,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             onTextLayout = { result ->
@@ -693,7 +675,7 @@ fun MoodTile(
             },
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .padding(start = 14.dp, end = 70.dp),
+                .padding(start = com.mochyy.mochymusic.ui.theme.Space.l, end = 70.dp),
         )
     }
 }

@@ -1414,9 +1414,8 @@ private fun MiniSongLines(title: String, artist: String, album: String, modifier
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.titleSmall,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             maxLines = 1,
             softWrap = false,
         )
@@ -1427,7 +1426,7 @@ private fun MiniSongLines(title: String, artist: String, album: String, modifier
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.muted,
                 maxLines = 1,
                 softWrap = false,
             )

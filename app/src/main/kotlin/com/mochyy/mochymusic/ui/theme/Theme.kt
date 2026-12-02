@@ -65,7 +65,7 @@ fun MochyTheme(
                 surfaceVariant = Color(0xFF1A1A1A),
                 onSurfaceVariant = Color.White,
                 surfaceTint = Color.Black
-            )
+            ).withPalette(AppPalettes.Dark)
         } else {
             lightColorScheme(
                 primary = Color.Black,
@@ -134,8 +134,9 @@ fun Bitmap.extractGradientColors(): List<Color> {
         listOf(Color(0xFF595959), Color(0xFF0D0D0D))
 }
 
-fun ColorScheme.softDark(): ColorScheme {
-    val p = AppPalettes.SoftDark
+fun ColorScheme.softDark(): ColorScheme = withPalette(AppPalettes.SoftDark)
+
+fun ColorScheme.withPalette(p: AppPalette): ColorScheme {
     val surface = p.surface
     val tile = p.field
     val higher = p.raised

@@ -1813,6 +1813,21 @@ class MusicService :
                 val mediaId = player.currentMediaItem?.mediaId
                 val format = StreamFacts.selectedAudio(tracks)
                 if (mediaId != null && format != null) recordDecodedFormat(mediaId, format)
+                if (mediaId != null && format != null && mediaId.startsWith("telegram://")) {
+                    val rate = format.sampleRate.takeIf { it > 0 }
+                    val codec = StreamFacts.codecOf(format.sampleMimeType, format.codecs)
+                    scope.launch(Dispatchers.IO) {
+                        runCatching {
+                            val row = database.format(mediaId).first() ?: return@runCatching
+                            val updated = row.copy(
+                                sampleRate = rate ?: row.sampleRate,
+                                codecs = codec?.lowercase() ?: row.codecs,
+                                mimeType = format.sampleMimeType ?: row.mimeType,
+                            )
+                            if (updated != row) database.upsert(updated)
+                        }
+                    }
+                }
                 // audio that no decoder on this phone takes isn't an error to the player: the song
                 // "plays" on in silence. Only the main player's song: a Crossmix's next one waits
                 if (mediaId != null && player === this@MusicService.player &&
@@ -2877,7 +2892,7 @@ class MusicService :
         val seedItem = (player.mediaItemCount - 1 downTo 0)
             .asSequence()
             .map { player.getMediaItemAt(it) }
-            .firstOrNull { !it.mediaId.startsWith("LOCAL_") && it.mediaId !in usedInfiniteSeeds && it.mediaId !in hidden }
+            .firstOrNull { !it.mediaId.startsWith("LOCAL_") && !it.mediaId.startsWith("telegram://") && it.mediaId !in usedInfiniteSeeds && it.mediaId !in hidden }
             ?: return emptyList()
         val seed = seedItem.mediaId
         usedInfiniteSeeds += seed

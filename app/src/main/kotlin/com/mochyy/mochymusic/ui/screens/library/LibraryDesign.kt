@@ -101,9 +101,8 @@ fun LibraryRule(modifier: Modifier = Modifier) {
 fun LibrarySectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        color = SearchColors.Primary,
+        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.Bold,
         modifier = modifier.padding(horizontal = SearchHorizontalPadding),
     )
 }

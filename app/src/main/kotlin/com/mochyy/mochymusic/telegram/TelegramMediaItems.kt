@@ -59,9 +59,16 @@ fun TelegramTrack.toFormatEntity(): FormatEntity {
         }
     return FormatEntity(
         id = mediaId,
-        itag = -1,
+        itag = 0,
         mimeType = mime,
-        codecs = extension,
+        codecs = when {
+            mime.contains("mpeg") -> "mp3"
+            mime.contains("mp4") || extension == "aac" -> "aac"
+            mime.contains("flac") -> "flac"
+            mime.contains("opus") || extension == "opus" -> "opus"
+            mime.contains("ogg") -> "vorbis"
+            else -> extension.ifBlank { "audio" }
+        },
         bitrate = averageBitrate,
         sampleRate = null,
         contentLength = sizeBytes,

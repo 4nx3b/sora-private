@@ -189,7 +189,7 @@ internal fun BoxScope.AppBehaviourCategoryPreview() {
 
 @Composable
 internal fun BoxScope.CustomisationCategoryPreview() {
-    val (radius) = rememberPreference(ThumbnailCornerRadiusKey, 25f)
+    val (radius) = rememberPreference(ThumbnailCornerRadiusKey, 10f)
     PreviewCanvas { t ->
         val side = size.width * 0.5f
         val left = (size.width - side) / 2f

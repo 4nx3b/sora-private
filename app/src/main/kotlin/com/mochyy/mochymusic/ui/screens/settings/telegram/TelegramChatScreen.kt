@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings.telegram
 
+import androidx.compose.foundation.layout.fillMaxSize
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -234,41 +235,16 @@ private fun SongRow(track: TelegramTrack, onClick: () -> Unit) {
             runCatching { BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size)?.asImageBitmap() }.getOrNull()
         }
     }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(Radius.m))
-            .clickable(onClick = onClick)
-            .padding(vertical = Space.xs),
-    ) {
-        Box(Modifier.size(48.dp).clip(RoundedCornerShape(Radius.s)).background(MuzoColors.Raised)) {
-            preview?.let { Image(it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize()) }
-            AsyncImage(
-                model = telegramArtworkModel(track),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.matchParentSize(),
-            )
-        }
-        Column(Modifier.weight(1f).padding(start = Space.m)) {
-            Text(
-                track.lookupMetadata.title,
-                color = MuzoColors.Text,
-                style = MaterialTheme.typography.titleSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (details.isNotEmpty()) {
-                Text(
-                    details,
-                    color = MuzoColors.Muted,
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
+    com.mochyy.mochymusic.ui.design.TrackRow(
+        cover = telegramArtworkModel(track),
+        title = track.lookupMetadata.title,
+        meta = details.ifEmpty { null },
+        onClick = onClick,
+        contentPadding = 0.dp,
+        coverPlaceholder = if (preview != null) {
+            { Image(preview, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+        } else {
+            null
+        },
+    )
 }

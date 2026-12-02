@@ -83,7 +83,7 @@ internal val CustomisePageMargin = 20.dp
 internal const val MaxCoverRadius = 45f
 
 // how round covers are until someone changes it, and where the reset puts them back
-internal const val DefaultCoverRadius = 25f
+internal const val DefaultCoverRadius = 10f
 
 internal val CardShape = RoundedCornerShape(22.dp)
 internal val SliderCardShape = RoundedCornerShape(Radius.l)

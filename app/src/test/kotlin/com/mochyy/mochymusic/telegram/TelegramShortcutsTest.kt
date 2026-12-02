@@ -22,6 +22,23 @@ class TelegramShortcutsTest {
     }
 
     @Test
+    fun playlistIdRoundTrips() {
+        val withId = TelegramShortcuts.withPlaylist(TelegramShortcuts.toggle("", 9L, "Nine"), 9L, "LP_abc")
+        val decoded = TelegramShortcuts.decode(withId).single()
+        assertEquals(9L, decoded.chatId)
+        assertEquals("Nine", decoded.title)
+        assertEquals("LP_abc", decoded.playlistId)
+    }
+
+    @Test
+    fun legacyEntryHasNoPlaylistId() {
+        val decoded = TelegramShortcuts.decode("-100777\tOld channel").single()
+        assertEquals(-100777L, decoded.chatId)
+        assertEquals("Old channel", decoded.title)
+        assertEquals(null, decoded.playlistId)
+    }
+
+    @Test
     fun toggleAddsThenRemoves() {
         val added = TelegramShortcuts.toggle("", 5L, "Five")
         assertEquals(listOf(5L), TelegramShortcuts.decode(added).map { it.chatId })

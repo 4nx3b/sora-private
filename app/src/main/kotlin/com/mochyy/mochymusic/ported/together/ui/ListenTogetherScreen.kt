@@ -22,6 +22,10 @@
 
 package com.mochyy.mochymusic.ported.together.ui
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.WindowInsets
@@ -414,6 +418,35 @@ fun ListenTogetherScreen(
                 title = stringResource(R.string.ported_listen_together),
                 subtitle = stringResource(R.string.listen_together_description),
                 onBack = onBack,
+                actions = {
+                    val headerAvatarIndex by AppSettings.listenTogetherAvatarIndex.collectAsState()
+                    val avatarLabel = stringResource(R.string.username)
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .clickable(onClick = onOpenSettings)
+                            .semantics { contentDescription = avatarLabel },
+                    ) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(CircleShape)
+                                .background(MuzoColors.Raised)
+                                .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape),
+                        ) {
+                            AvatarFace(
+                                avatarIndex = headerAvatarIndex,
+                                userId = null,
+                                fallbackName = model.usernameInput.takeIf { it.isNotBlank() } ?: savedUsername,
+                                contentColor = MuzoColors.Text,
+                                fontSize = 14.sp,
+                            )
+                        }
+                    }
+                },
             )
         }
 
@@ -1230,8 +1263,6 @@ private fun JoinCreateRoomSection(
     onCancelJoin: () -> Unit = {},
     onFieldFocused: () -> Unit = {},
 ) {
-    val avatarIndex by AppSettings.listenTogetherAvatarIndex.collectAsState()
-
     TogetherCard(fill = MuzoColors.Field) {
             val usernameBorderColor by animateColorAsState(
                 targetValue = if (isInRoom) {
@@ -1269,12 +1300,10 @@ private fun JoinCreateRoomSection(
                 label = { Text(stringResource(R.string.username)) },
                 placeholder = { Text(stringResource(R.string.enter_username)) },
                 leadingIcon = {
-                    AvatarFace(
-                        avatarIndex = avatarIndex,
-                        userId = null,
-                        fallbackName = (usernameInput.takeIf { it.isNotBlank() } ?: savedUsername),
-                        contentColor = usernameIconTint,
-                        fontSize = 16.sp,
+                    Icon(
+                        imageVector = Icons.Rounded.Person,
+                        contentDescription = null,
+                        tint = usernameIconTint,
                     )
                 },
                 trailingIcon = {

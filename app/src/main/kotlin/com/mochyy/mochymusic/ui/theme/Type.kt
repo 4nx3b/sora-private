@@ -130,7 +130,7 @@ internal fun appTypography(resolved: ResolvedFonts): Typography {
     return Typography(
         displayLarge = heading(48f, 54f, FontWeight.Light, -0.5f),
         displayMedium = heading(40f, 46f, FontWeight.Light, -0.5f),
-        displaySmall = heading(34f, 40f, FontWeight.Light, -0.4f),
+        displaySmall = heading(34f, 38f, FontWeight.Bold, -0.6f),
         headlineLarge = heading(32f, 38f, tracking = -0.5f),
         headlineMedium = heading(26f, 32f),
         headlineSmall = heading(24f, 30f),

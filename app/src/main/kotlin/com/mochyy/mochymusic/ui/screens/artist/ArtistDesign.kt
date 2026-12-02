@@ -698,8 +698,8 @@ internal fun ArtistShelfTitle(
                 DropdownMenu(
                     expanded = menuOpen,
                     onDismissRequest = { menuOpen = false },
-                    shape = RoundedCornerShape(18.dp),
-                    containerColor = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1E1F23), Color(0xFF262930)),
+                    shape = RoundedCornerShape(com.mochyy.mochymusic.ui.theme.Radius.m),
+                    containerColor = com.mochyy.mochymusic.ui.theme.ActivePalette.current.raised,
                 ) {
                     menu { menuOpen = false }
                 }

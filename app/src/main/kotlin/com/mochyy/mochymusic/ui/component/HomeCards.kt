@@ -86,7 +86,6 @@ private val HomeRankStyleCache = headingTextStyle(
 )
 private val HomeRankStyle: TextStyle get() = HomeRankStyleCache.current()
 
-private val SectionLabelColor = Color.White.copy(alpha = 0.69f)
 private val HomeRowShape = RoundedCornerShape(14.dp)
 val HomeRowHeight = 54.dp
 
@@ -127,6 +126,17 @@ fun HomeSectionTitle(
     thumbnail: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
+    if (label == null && thumbnail == null && onClick == null) {
+        com.mochyy.mochymusic.ui.design.SectionHeader(
+            title = title,
+            modifier = modifier,
+            start = HomeContentInset,
+            end = HomeContentInset,
+            top = Space.xs,
+            bottom = 6.dp + Space.xs,
+        )
+        return
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -160,15 +170,15 @@ fun HomeSectionTitle(
                 Text(
                     text = label,
                     style = HomeCardSubtitleStyle,
-                    color = Color.White.copy(alpha = 0.45f),
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.muted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
             Text(
                 text = title,
-                style = HomeLabelStyle,
-                color = SectionLabelColor,
+                style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

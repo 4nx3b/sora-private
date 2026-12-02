@@ -400,8 +400,8 @@ private fun SearchBrowseContent(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = SearchHorizontalPadding, vertical = 5.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            .padding(horizontal = SearchHorizontalPadding, vertical = com.mochyy.mochymusic.ui.theme.Space.xs + 2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(com.mochyy.mochymusic.ui.theme.Space.m),
                     ) {
                         row.forEach { item ->
 

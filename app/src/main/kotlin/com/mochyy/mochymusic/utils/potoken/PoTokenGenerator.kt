@@ -89,6 +89,7 @@ class PoTokenGenerator {
      * ExoPlayer loading thread for however long BotGuard takes.
      */
     suspend fun poTokenFor(videoId: String, sessionId: String): PoTokenResult? {
+        if (videoId.startsWith("telegram://") || videoId.startsWith("LOCAL_")) return null
         if (!webViewSupported || webViewBadImpl) return null
         if (System.currentTimeMillis() < mintCooldownUntilMs) {
             Timber.tag(TAG).d("Skipping poToken mint - cooling down after a failure")
@@ -112,6 +113,7 @@ class PoTokenGenerator {
     }
 
     fun getWebClientPoToken(videoId: String, sessionId: String): PoTokenResult? {
+        if (videoId.startsWith("telegram://") || videoId.startsWith("LOCAL_")) return null
         Timber.tag(TAG).d("getWebClientPoToken called: videoId=$videoId, sessionId=$sessionId")
         Timber.tag(TAG).d("WebView state: supported=$webViewSupported, badImpl=$webViewBadImpl")
         if (!webViewSupported || webViewBadImpl) {

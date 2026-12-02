@@ -83,6 +83,20 @@ fun FontSettingsScreen(navController: NavController) {
             null,
             listOf(
                 linkItem(
+                    key = "Use the new default fonts",
+                    title = stringResource(R.string.font_use_new_default),
+                    description = stringResource(R.string.font_use_new_default_desc),
+                    icon = icon,
+                    onClick = {
+                        onFont(AppFont.DEFAULT)
+                        scope.launch {
+                            for (role in com.mochyy.mochymusic.ui.theme.FontRole.entries) {
+                                com.mochyy.mochymusic.ui.theme.AppFonts.resetRole(context, role)
+                            }
+                        }
+                    },
+                ),
+                linkItem(
                     key = "SF Pro fonts",
                     title = stringResource(R.string.sf_pro_fonts),
                     description = stringResource(R.string.sf_pro_fonts_subtitle),

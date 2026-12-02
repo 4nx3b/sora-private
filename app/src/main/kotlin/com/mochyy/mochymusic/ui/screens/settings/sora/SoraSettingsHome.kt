@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings.sora
 
+import com.mochyy.mochymusic.ui.theme.Radius
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedVisibility
@@ -62,7 +63,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.SettingsLayoutKey
@@ -116,7 +116,7 @@ private val TileGap = TileGapDp.dp
 private val MinHalfTile = 160.dp
 
 private fun Corners.shape(): Shape = when (this) {
-    Corners.Soft -> RoundedCornerShape(14.dp)
+    Corners.Soft -> RoundedCornerShape(Radius.m)
     Corners.Rounded -> RoundedCornerShape(24.dp)
     Corners.Pill -> RoundedCornerShape(percent = 50)
 }
@@ -371,8 +371,7 @@ private fun SettingsTile(
                         Text(
                             stringResource(spec.title),
                             color = MuzoColors.Text,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.titleMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -380,7 +379,7 @@ private fun SettingsTile(
                             Text(
                                 stringResource(spec.summary),
                                 color = MuzoColors.Muted,
-                                style = MaterialTheme.typography.titleSmall,
+                                style = MaterialTheme.typography.bodyMedium,
                                 maxLines = if (half) 1 else 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -392,15 +391,14 @@ private fun SettingsTile(
         } else {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = Space.l, vertical = 14.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Space.l, vertical = Space.m),
             ) {
                 if (style.iconPosition == IconPosition.Start) TileArtSquare(spec, style, half, accent)
                 Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                     Text(
                         stringResource(spec.title),
                         color = MuzoColors.Text,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -408,7 +406,7 @@ private fun SettingsTile(
                         Text(
                             stringResource(spec.summary),
                             color = MuzoColors.Muted,
-                            style = MaterialTheme.typography.titleSmall,
+                            style = MaterialTheme.typography.bodyMedium,
                             maxLines = if (half) 1 else 2,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -827,9 +825,7 @@ internal fun SoraSettingsTitle(style: PageStyle) {
             Text(
                 style.title.ifBlank { stringResource(R.string.settings) },
                 color = MuzoColors.Text,
-                fontSize = if (large) 40.sp else 28.sp,
-                lineHeight = if (large) 46.sp else 34.sp,
-                fontWeight = FontWeight.Bold,
+                style = if (large) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

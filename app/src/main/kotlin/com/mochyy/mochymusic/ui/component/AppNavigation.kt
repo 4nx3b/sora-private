@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import androidx.compose.foundation.background
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.component.liquid.glassChromeSurface
 import androidx.compose.animation.core.animateFloatAsState
@@ -404,11 +405,28 @@ internal fun RowScope.NavTab(
                 androidx.compose.material3.Text(
                     text = stringResource(screen.titleId),
                     style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                    color = androidx.compose.material3.LocalContentColor.current.copy(alpha = UnlitIconAlpha + (1f - UnlitIconAlpha) * lit.value),
+                    color = androidx.compose.ui.graphics.lerp(
+                        androidx.compose.material3.LocalContentColor.current.copy(alpha = UnlitIconAlpha),
+                        com.mochyy.mochymusic.ui.theme.ActivePalette.current.accent,
+                        lit.value,
+                    ),
                     maxLines = 1,
                 )
             }
         }
+        Box(
+            Modifier
+                .align(Alignment.TopCenter)
+                .size(
+                    width = com.mochyy.mochymusic.ui.theme.Size.navIndicatorWidth,
+                    height = com.mochyy.mochymusic.ui.theme.Size.navIndicatorHeight,
+                )
+                .graphicsLayer { alpha = lit.value }
+                .background(
+                    com.mochyy.mochymusic.ui.theme.ActivePalette.current.accent,
+                    androidx.compose.foundation.shape.RoundedCornerShape(com.mochyy.mochymusic.ui.theme.Size.navIndicatorHeight),
+                )
+        )
     }
 }
 

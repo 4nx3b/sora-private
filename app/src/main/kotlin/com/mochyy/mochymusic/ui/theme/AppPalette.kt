@@ -15,6 +15,7 @@ data class AppPalette(
     val track: Color,
     val selected: Color,
     val page: Color = Color.Black,
+    val accent: Color = Color(0xFF7FD4C1),
 )
 
 fun softOr(default: Color, soft: Color): Color =
@@ -22,14 +23,15 @@ fun softOr(default: Color, soft: Color): Color =
 
 object AppPalettes {
     val Dark = AppPalette(
-        surface = Color(0xFF1C1C1E),
-        raised = Color(0xFF3A3A3C),
-        field = Color(0xFF1F1F21),
-        text = Color.White,
-        muted = Color(0xFFA1A1A6),
-        divider = Color(0xFF38383A),
-        track = Color(0xFF48484A),
-        selected = Color(0xFF636366),
+        surface = Color(0xFF0E0F11),
+        raised = Color(0xFF202328),
+        field = Color(0xFF17191C),
+        text = Color(0xFFF2F1EE),
+        muted = Color(0xFF9EA2AA),
+        divider = Color(0xFF2A2D33),
+        track = Color(0xFF3A3E46),
+        selected = Color(0xFF4A4F58),
+        page = Color(0xFF0E0F11),
     )
     val PureBlack = AppPalette(
         surface = Color(0xFF000000),
