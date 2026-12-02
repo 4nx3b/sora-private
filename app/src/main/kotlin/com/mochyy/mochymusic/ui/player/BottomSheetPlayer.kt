@@ -1180,7 +1180,6 @@ private fun PlayerSheet(
                 com.mochyy.mochymusic.ui.player.styles.ModuleSheetHost(styleActions, playerOpen = styleInteractive)
                 // the ipod, the full video mode and the bedside each have their own close, a bar over them would just be in the way; a module player can take it away too
                 if (!onTv && playerStyle != PlayerStyle.IPOD && playerStyle != PlayerStyle.VIDEO && !playerStyle.isBedside &&
-                    com.mochyy.mochymusic.ui.player.styles.showsHostHandle(playerStyle) &&
                     !com.mochyy.mochymusic.ui.player.styles.moduleHidesHandle(playerStyle)
                 ) PlayerHandle(
                     state = handleState,

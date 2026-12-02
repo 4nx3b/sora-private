@@ -12,7 +12,4 @@
     <cache-path
         name="recap_share"
         path="recap_share/" />
-    <cache-path
-        name="logs"
-        path="logs/" />
 </paths>
