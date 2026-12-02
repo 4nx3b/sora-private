@@ -200,11 +200,12 @@ private fun NavGraphBuilder.composable(
     content: @Composable androidx.compose.animation.AnimatedContentScope.(androidx.navigation.NavBackStackEntry) -> Unit,
 ): Unit {
     val settings = com.mochyy.mochymusic.ui.motion.isSettingsRoute(route)
+    val tabs = com.mochyy.mochymusic.ui.screens.Screens.MainScreens.map { it.route }.toSet() + "library"
     navigationComposable(
         route = route,
         arguments = arguments,
-        enterTransition = { motionEnter { enterTransition?.invoke(this) ?: if (settings) mornyeEnter() else null } },
-        exitTransition = { motionExit { exitTransition?.invoke(this) ?: if (settings && com.mochyy.mochymusic.ui.motion.isSettingsRoute(targetState.destination.route)) mornyeExit() else null } },
+        enterTransition = { motionEnter { enterTransition?.invoke(this) ?: if (com.mochyy.mochymusic.ui.motion.isTabSwitch(initialState.destination.route, targetState.destination.route, tabs)) com.mochyy.mochymusic.ui.motion.tabFadeIn() else if (settings) mornyeEnter() else null } },
+        exitTransition = { motionExit { exitTransition?.invoke(this) ?: if (com.mochyy.mochymusic.ui.motion.isTabSwitch(initialState.destination.route, targetState.destination.route, tabs)) com.mochyy.mochymusic.ui.motion.tabFadeOut() else if (settings && com.mochyy.mochymusic.ui.motion.isSettingsRoute(targetState.destination.route)) mornyeExit() else null } },
         popEnterTransition = { motionEnter { popEnterTransition?.invoke(this) ?: if (settings && com.mochyy.mochymusic.ui.motion.isSettingsRoute(initialState.destination.route)) mornyePopEnter() else null } },
         popExitTransition = { motionExit { popExitTransition?.invoke(this) ?: if (settings) mornyePopExit() else null } },
         content = { entry ->
@@ -428,6 +429,10 @@ fun NavGraphBuilder.navigationBuilder(
         } else {
             com.mochyy.mochymusic.ui.screens.settings.MochySettingsScreen(navController = navController)
         }
+    }
+
+    composable(com.mochyy.mochymusic.ui.screens.settings.DebugLogsRoute) {
+        com.mochyy.mochymusic.ui.screens.settings.DebugLogsScreen(navController = navController)
     }
 
     // app behaviour kept general's route, so old links and search results still land on it
@@ -686,6 +691,15 @@ fun NavGraphBuilder.navigationBuilder(
     }
     composable(com.mochyy.mochymusic.ui.screens.settings.telegram.TelegramSettingsRoute) {
         com.mochyy.mochymusic.ui.screens.settings.telegram.TelegramSettingsScreen(navController = navController)
+    }
+    composable(
+        route = com.mochyy.mochymusic.ui.screens.settings.telegram.TelegramChatRoutePattern,
+        arguments = listOf(navArgument("chatId") { type = NavType.LongType }),
+    ) { entry ->
+        com.mochyy.mochymusic.ui.screens.settings.telegram.TelegramChatScreen(
+            navController = navController,
+            chatId = entry.arguments?.getLong("chatId") ?: 0L,
+        )
     }
     // a module's card grows into its store page like a playlist's cover, and the store recedes behind it
     coverSourceComposable(com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute) {

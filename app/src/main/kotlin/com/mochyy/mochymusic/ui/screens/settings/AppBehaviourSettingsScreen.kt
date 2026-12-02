@@ -79,6 +79,20 @@ fun AppBehaviourSettingsScreen(navController: NavController) {
         SettingsSection(stringResource(R.string.settings_section_network), networkItems(navController).matching(query))
         SettingsSection(stringResource(R.string.settings_section_library_privacy), libraryItems().matching(query))
         SettingsSection(stringResource(R.string.settings_section_lyrics), lyricsItems().matching(query))
+        SettingsSection(
+            title = null,
+            items = listOf(
+                SettingsItem(
+                    title = { Text(stringResource(R.string.debug_logs_title)) },
+                    highlightKey = "Debug logs",
+                    searchText = stringResource(R.string.debug_logs_title),
+                    descriptionText = stringResource(R.string.debug_logs_capture_desc),
+                    icon = painterResource(R.drawable.bug_report),
+                    iconShape = CircleShape,
+                    onClick = { navController.navigate(DebugLogsRoute) },
+                ),
+            ).matching(query),
+        )
         Spacer(Modifier.height(140.dp))
     }
 }

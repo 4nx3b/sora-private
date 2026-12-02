@@ -110,7 +110,7 @@ internal val SettingsTileSpecs: Map<String, SettingsTileSpec> = listOf(
     SettingsTileSpec(SettingsCatalog.Integrations, R.string.integrations, R.string.sora_tile_integrations, IntegrationsRoute) { IntegrationsCategoryPreview() },
 ).associateBy { it.id }
 
-private val TileGap = 12.dp
+private val TileGap = TileGapDp.dp
 private val MinHalfTile = 160.dp
 
 private fun Corners.shape(): Shape = when (this) {
@@ -327,6 +327,7 @@ private fun SettingsTile(
     onHide: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val tileHaptics = com.mochyy.mochymusic.ui.component.rememberSettingsHaptics()
     val shape = style.corners.shape()
     val accent = style.tileIconColor?.let { androidx.compose.ui.graphics.Color(it) } ?: androidx.compose.material3.MaterialTheme.colorScheme.primary
     val fill by animateColorAsState(
@@ -341,14 +342,14 @@ private fun SettingsTile(
     val alpha by animateFloatAsState(if (tile.hidden) 0.4f else 1f, SoraMotion.fade(), label = "tile-hidden")
     Box(
         modifier = modifier
-            .heightIn(min = if (half) 96.dp else 84.dp)
+            .heightIn(min = tileMetrics(half).minHeightDp.dp)
             .graphicsLayer { this.alpha = alpha }
             .pressDepth()
             .clip(shape)
             .background(fill)
             .then(if (style.dividers == Dividers.Thick) Modifier.border(BorderStroke(2.dp, MuzoColors.Divider), shape) else Modifier)
             .then(if (style.icons == TileIcons.Accent) Modifier.border(1.dp, accent.copy(alpha = 0.45f), shape) else Modifier)
-            .then(if (editing) Modifier.clickable(onClick = onClick) else Modifier.combinedClickable(onClick = onClick, onLongClick = onLongPress)),
+            .then(if (editing) Modifier.clickable(onClick = onClick) else Modifier.combinedClickable(onClick = { tileHaptics.tap(); onClick() }, onLongClick = onLongPress)),
     ) {
         if (style.iconPosition == IconPosition.Above) {
             // the artwork sits above the tile's name, module-store style, instead of

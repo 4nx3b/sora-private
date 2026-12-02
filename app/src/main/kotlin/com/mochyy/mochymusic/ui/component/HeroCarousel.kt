@@ -790,6 +790,8 @@ private fun HeroPager(
     var canvasAttached by remember { mutableStateOf(false) }
     LaunchedEffect(navSettledState) {
         snapshotFlow { navSettledState.value }.first { it }
+        withFrameNanos { }
+        kotlinx.coroutines.delay(HeroCanvasIdleMs)
         canvasAttached = true
     }
 
@@ -2198,3 +2200,5 @@ private fun GachaDie(spinning: Boolean) {
         ).forEach { drawCircle(color = GachaPipColor, radius = pip, center = it) }
     }
 }
+
+private const val HeroCanvasIdleMs = 800L

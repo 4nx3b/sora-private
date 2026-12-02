@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 /*
  * Telegram for sora, on the TDLib port from ArchiveTune (github.com/4nx3b/ArchiveTune, GPL-3.0).
  * The native library is fetched for this device's ABI the first time the page opens; nothing ships in the APK.
@@ -44,6 +45,19 @@ import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.rememberSettingsHaptics
 import com.mochyy.mochymusic.ui.screens.muzo.MuzoColors
 import com.mochyy.mochymusic.ui.screens.muzo.MuzoPillButton
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextOverflow
+import com.mochyy.mochymusic.telegram.TelegramFolder
+import com.mochyy.mochymusic.telegram.TelegramInvitePreview
+import com.mochyy.mochymusic.telegram.TelegramTarget
+import com.mochyy.mochymusic.telegram.filterChats
+import com.mochyy.mochymusic.telegram.parseTelegramTarget
+import com.mochyy.mochymusic.ui.component.TelegramChatAvatar
+import com.mochyy.mochymusic.ui.screens.muzo.MuzoSegmented
 import kotlinx.coroutines.launch
 
 const val TelegramSettingsRoute = "telegram_settings"
@@ -101,14 +115,16 @@ fun TelegramSettingsScreen(navController: NavController) {
                         Entry(R.string.telegram_code, KeyboardType.Number, secret = false) { value ->
                             scope.launch { runCatching { TelegramClient.submitCode(value) }.onFailure { problem = it.message } }
                         }
+                        MuzoPillButton(stringResource(R.string.telegram_edit_number), primary = false, onClick = { haptics.tap(); scope.launch { runCatching { TelegramClient.editPhoneNumber(context.applicationContext) }.onFailure { problem = it.message } } })
                     }
                     is TelegramAuthState.WaitPassword -> {
                         state.passwordHint?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.telegram_password_hint, it), color = MuzoColors.Muted) }
                         Entry(R.string.telegram_password, KeyboardType.Password, secret = true) { value ->
                             scope.launch { runCatching { TelegramClient.submitPassword(value) }.onFailure { problem = it.message } }
                         }
+                        MuzoPillButton(stringResource(R.string.telegram_edit_number), primary = false, onClick = { haptics.tap(); scope.launch { runCatching { TelegramClient.editPhoneNumber(context.applicationContext) }.onFailure { problem = it.message } } })
                     }
-                    is TelegramAuthState.Ready -> Signed(onLogOut = { haptics.confirm(); scope.launch { TelegramClient.logOut() } }, onSync = { channel ->
+                    is TelegramAuthState.Ready -> Signed(onOpen = { navController.navigate(telegramChatRoute(it.chatId)) }, onLogOut = { haptics.confirm(); scope.launch { TelegramClient.logOut() } }, onSync = { channel ->
                         haptics.confirm()
                         TelegramChannelSync.syncAsync(database, channel.chatId, channel.title, losslessOnly = false)
                     })
@@ -137,10 +153,16 @@ private fun Entry(label: Int, keyboard: KeyboardType, secret: Boolean, onSubmit:
 }
 
 @Composable
-private fun Signed(onLogOut: () -> Unit, onSync: (TelegramChannel) -> Unit) {
+private fun Signed(onOpen: (TelegramChannel) -> Unit, onLogOut: () -> Unit, onSync: (TelegramChannel) -> Unit) {
     val scope = rememberCoroutineScope()
+    val haptics = rememberSettingsHaptics()
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<TelegramChannel>>(emptyList()) }
+    var invite by remember { mutableStateOf<TelegramInvitePreview?>(null) }
+    var joined by remember { mutableStateOf(emptySet<Long>()) }
+    var folder by remember { mutableStateOf(TelegramFolder.All) }
+    var searching by remember { mutableStateOf(false) }
+    var searched by remember { mutableStateOf(false) }
     OutlinedTextField(
         value = query,
         onValueChange = { query = it },
@@ -149,22 +171,76 @@ private fun Signed(onLogOut: () -> Unit, onSync: (TelegramChannel) -> Unit) {
         modifier = Modifier.fillMaxWidth(),
     )
     MuzoPillButton(stringResource(R.string.telegram_search), primary = false, onClick = {
-        scope.launch { results = runCatching { TelegramClient.searchChannels(query.trim()) }.getOrDefault(emptyList()) }
+        haptics.tap()
+        scope.launch {
+            searching = true
+            val target = parseTelegramTarget(query)
+            invite = (target as? TelegramTarget.InviteLink)?.let { TelegramClient.previewInvite(it.link) }
+            results = if (target == TelegramTarget.Invalid) emptyList() else runCatching { TelegramClient.searchChannels(query.trim()) }.getOrDefault(emptyList())
+            searching = false
+            searched = true
+        }
     })
-    if (results.isNotEmpty()) {
-        SettingsGroup(
-            title = stringResource(R.string.telegram_channels),
-            style = SettingsGroupStyle.Grouped,
-            items = results.map { channel ->
-                SettingsItem(
-                    title = { Text(channel.title) },
-                    descriptionText = stringResource(R.string.telegram_sync_hint),
-                    icon = painterResource(R.drawable.provider_telegram),
-                    iconShape = CircleShape,
-                    onClick = { onSync(channel) },
-                )
-            },
-        )
+    invite?.let { preview ->
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(preview.title, color = MuzoColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.telegram_members, preview.memberCount), color = MuzoColors.Muted)
+            if (!preview.alreadyJoined) {
+                MuzoPillButton(stringResource(R.string.telegram_join), primary = true, onClick = {
+                    haptics.confirm()
+                    scope.launch {
+                        TelegramClient.joinInvite(preview.link)?.let { id ->
+                            joined = joined + id
+                            invite = preview.copy(chatId = id, alreadyJoined = true)
+                        }
+                    }
+                })
+            }
+        }
+    }
+    when {
+        searching -> Text(stringResource(R.string.telegram_searching), color = MuzoColors.Muted)
+        results.isNotEmpty() -> {
+            val folders = listOf(
+                stringResource(R.string.telegram_folder_all),
+                stringResource(R.string.telegram_folder_channels),
+                stringResource(R.string.telegram_folder_groups),
+                stringResource(R.string.telegram_folder_joined),
+            )
+            MuzoSegmented(folders, folder.ordinal, { haptics.tick(); folder = TelegramFolder.entries[it] })
+            val shown = filterChats(results, folder, joined)
+            if (shown.isEmpty()) {
+                Text(stringResource(R.string.telegram_no_results), color = MuzoColors.Muted)
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    shown.forEach { channel ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 56.dp)
+                                .combinedClickable(onClick = { haptics.tap(); onOpen(channel) }, onLongClick = { haptics.confirm(); onSync(channel) })
+                                .padding(vertical = 6.dp),
+                        ) {
+                            TelegramChatAvatar(channel, 40.dp)
+                            Column(Modifier.weight(1f)) {
+                                Text(channel.title, color = MuzoColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(stringResource(R.string.telegram_members, channel.memberCount), color = MuzoColors.Muted, maxLines = 1)
+                            }
+                            if (channel.chatId !in joined) {
+                                MuzoPillButton(stringResource(R.string.telegram_join), primary = true, onClick = {
+                                    haptics.confirm()
+                                    scope.launch { if (TelegramClient.joinChat(channel.chatId)) joined = joined + channel.chatId }
+                                })
+                            }
+                        }
+                    }
+                    Text(stringResource(R.string.telegram_sync_hint), color = MuzoColors.Muted)
+                }
+            }
+        }
+        searched && invite == null -> Text(stringResource(R.string.telegram_no_results), color = MuzoColors.Muted)
     }
     MuzoPillButton(stringResource(R.string.telegram_log_out), primary = false, onClick = onLogOut)
 }

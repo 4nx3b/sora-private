@@ -164,7 +164,7 @@ internal fun rememberTikTokArtworkColors(imageUrl: String?): TikTokMeshPalette {
             .data(imageUrl)
             .size(128)
             .allowHardware(false)
-            .memoryCacheKey(com.mochyy.mochymusic.utils.stableImageKey(imageUrl))
+            .memoryCacheKey(com.mochyy.mochymusic.utils.thumbnailMemoryKey(imageUrl, 128))
             .diskCacheKey(com.mochyy.mochymusic.utils.stableImageKey(imageUrl))
             .diskCachePolicy(CachePolicy.ENABLED)
             .networkCachePolicy(CachePolicy.ENABLED)

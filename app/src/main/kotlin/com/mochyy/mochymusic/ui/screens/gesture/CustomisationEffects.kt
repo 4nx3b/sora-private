@@ -413,8 +413,8 @@ internal fun GlassSection(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val (acrylic) = rememberPreference(com.mochyy.mochymusic.constants.AcrylicBlurKey, defaultValue = false)
     EffectCard(
         title = stringResource(R.string.customise_liquid_glass),
-        checked = enabled,
-        onCheckedChange = { com.mochyy.mochymusic.ui.component.liquid.setGlassMaterial(context, liquid = it) },
+        checked = null,
+        onCheckedChange = null,
         value = if (acrylic) stringResource(R.string.customise_acrylic_on) else null,
         onClick = onOpen,
         preview = { GlassPreview() },

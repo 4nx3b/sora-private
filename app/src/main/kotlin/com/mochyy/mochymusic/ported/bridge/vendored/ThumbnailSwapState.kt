@@ -64,7 +64,7 @@ fun rememberThumbnailSwapState(
                     ImageRequest
                         .Builder(context)
                         .data(url)
-                        .memoryCacheKey(com.mochyy.mochymusic.utils.stableImageKey(url))
+                        .memoryCacheKey(com.mochyy.mochymusic.utils.thumbnailMemoryKey(url, 64))
                         .diskCacheKey(com.mochyy.mochymusic.utils.stableImageKey(url))
                         .diskCachePolicy(CachePolicy.ENABLED)
                         .networkCachePolicy(CachePolicy.ENABLED)

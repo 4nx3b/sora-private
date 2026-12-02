@@ -864,6 +864,7 @@ internal fun CategoryBubble(
 private fun SettingsSearchGlass(state: com.mochyy.mochymusic.ui.component.GlassState, modifier: Modifier, strong: Boolean = false) {
     val pill = RoundedCornerShape(percent = 50)
     val blurs = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+    val acrylicGrain = com.mochyy.mochymusic.ui.component.liquid.LocalGlass.current.acrylic
     val tint = when {
         !blurs -> 0.8f
         strong -> 0.42f
@@ -878,7 +879,7 @@ private fun SettingsSearchGlass(state: com.mochyy.mochymusic.ui.component.GlassS
         modifier = body.clip(pill).then(
             if (strong && blurs) Modifier.drawWithContent {
                 drawContent()
-                drawRect(brush = com.mochyy.mochymusic.ui.component.liquid.acrylicGrainBrush(), alpha = 0.06f)
+                if (acrylicGrain) drawRect(brush = com.mochyy.mochymusic.ui.component.liquid.acrylicGrainBrush(), alpha = 0.06f)
             } else Modifier,
         ),
     )

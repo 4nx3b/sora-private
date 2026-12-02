@@ -92,6 +92,7 @@ fun ScrollHazeBar(haze: ScrollHaze, modifier: Modifier = Modifier, tint: Color =
 @Composable
 fun ChromeGlassPill(state: GlassState, shape: androidx.compose.ui.graphics.Shape, tint: Color, modifier: Modifier = Modifier) {
     val blurs = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+    val acrylicGrain = com.mochyy.mochymusic.ui.component.liquid.LocalGlass.current.acrylic
     GlassPillBackground(
         state = state,
         blurRadius = { GlassChromeBlurRadius },
@@ -104,7 +105,7 @@ fun ChromeGlassPill(state: GlassState, shape: androidx.compose.ui.graphics.Shape
                 if (blurs) {
                     Modifier.drawWithContent {
                         drawContent()
-                        drawRect(brush = com.mochyy.mochymusic.ui.component.liquid.acrylicGrainBrush(), alpha = 0.06f)
+                        if (acrylicGrain) drawRect(brush = com.mochyy.mochymusic.ui.component.liquid.acrylicGrainBrush(), alpha = 0.06f)
                     }
                 } else {
                     Modifier
