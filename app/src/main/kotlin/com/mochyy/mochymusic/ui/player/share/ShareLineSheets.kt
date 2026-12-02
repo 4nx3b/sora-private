@@ -110,7 +110,7 @@ private fun LinePickerContent(session: LyricsShareSession) {
             contentPadding = PaddingValues(top = 4.dp, bottom = 12.dp),
             modifier = Modifier.fillMaxWidth().weight(1f),
         ) {
-            itemsIndexed(session.lines, key = { i, _ -> i }) { index, text ->
+            itemsIndexed(session.lines, key = { i, _ -> i }, contentType = { _, _ -> "text" }) { index, text ->
                 LineRow(
                     session = session,
                     index = index,

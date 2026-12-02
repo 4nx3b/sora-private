@@ -274,7 +274,7 @@ private fun MediaRow(art: String?, title: String, subtitle: String, divider: Boo
 
 private fun LazyListScope.playlistItems(p: MuzoProfile) {
     if (p.playlists.isEmpty()) item { MuzoNote(stringResource(R.string.muzo_no_playlists)) }
-    itemsIndexed(p.playlists, key = { _, it -> "p" + it.id }) { i, it ->
+    itemsIndexed(p.playlists, key = { _, it -> "p" + it.id }, contentType = { _, _ -> "it" }) { i, it ->
         MediaRow(it.cover, it.name, pluralStringResource(R.plurals.muzo_song_count, it.songCount, it.songCount), i < p.playlists.lastIndex)
     }
 }
@@ -295,7 +295,7 @@ private fun LazyListScope.statItems(p: MuzoProfile) {
     }
     if (p.topSongs.isNotEmpty()) {
         item { StatHeading(stringResource(R.string.muzo_top_songs)) }
-        itemsIndexed(p.topSongs, key = { _, it -> "s" + it.videoId }) { i, s ->
+        itemsIndexed(p.topSongs, key = { _, it -> "s" + it.videoId }, contentType = { _, _ -> "s" }) { i, s ->
             val player = LocalPlayerConnection.current
             MediaRow(
                 s.thumbnail,
@@ -307,7 +307,7 @@ private fun LazyListScope.statItems(p: MuzoProfile) {
     }
     if (p.topArtists.isNotEmpty()) {
         item { StatHeading(stringResource(R.string.muzo_top_artists)) }
-        itemsIndexed(p.topArtists, key = { _, it -> "a" + it.name }) { i, a ->
+        itemsIndexed(p.topArtists, key = { _, it -> "a" + it.name }, contentType = { _, _ -> "a" }) { i, a ->
             MediaRow(a.thumbnail, a.name, pluralStringResource(R.plurals.muzo_play_count, a.playCount, a.playCount), i < p.topArtists.lastIndex)
         }
     }

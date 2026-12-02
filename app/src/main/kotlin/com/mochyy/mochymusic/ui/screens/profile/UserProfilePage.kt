@@ -397,7 +397,7 @@ private fun <T> ProfileSection(
             contentPadding = PaddingValues(horizontal = HomeContentInset),
             horizontalArrangement = Arrangement.spacedBy(HomeCardSpacing),
         ) {
-            itemsIndexed(items, key = { _, item -> key(item) }) { index, item -> card(item, index) }
+            itemsIndexed(items, key = { _, item -> key(item) }, contentType = { _, _ -> "item" }) { index, item -> card(item, index) }
         }
     }
 }

@@ -318,7 +318,7 @@ private fun LazyListScope.librarySongRows(
     added: Set<String>,
     picks: AddMusicPicks,
 ) {
-    items(items = songs, key = { "$keyPrefix-${it.id}" }) { song ->
+    items(items = songs, key = { "$keyPrefix-${it.id}" }, contentType = { "song" }) { song ->
         PickRow(
             id = song.id,
             title = song.song.title,
@@ -337,7 +337,7 @@ private fun LazyListScope.onlineSongRows(
     added: Set<String>,
     picks: AddMusicPicks,
 ) {
-    items(items = songs, key = { "$keyPrefix-${it.id}" }) { song ->
+    items(items = songs, key = { "$keyPrefix-${it.id}" }, contentType = { "song" }) { song ->
         PickRow(
             id = song.id,
             title = song.title,

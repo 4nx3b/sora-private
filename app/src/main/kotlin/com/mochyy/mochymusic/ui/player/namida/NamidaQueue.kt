@@ -205,7 +205,7 @@ fun NamidaQueue(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 6.dp, bottom = 12.dp),
                 ) {
-                    items(shown.size, key = { i -> shown[i].uid }) { i ->
+                    items(shown.size, key = { i -> shown[i].uid }, contentType = { "i" }) { i ->
                         val item = shown[i]
                         val realIndex = queueItems.indexOf(item)
                         NamidaQueueTile(

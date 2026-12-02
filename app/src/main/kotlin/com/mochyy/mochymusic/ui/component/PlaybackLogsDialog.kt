@@ -112,7 +112,7 @@ fun PlaybackLogsDialog(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
                 ) {
-                    items(logs) { log ->
+                    items(logs, contentType = { "log" }) { log ->
                         PlaybackLogEntryItem(log)
                     }
                 }

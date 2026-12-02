@@ -201,7 +201,7 @@ fun SongMenu(
                 )
             }
 
-            items(listOf(song)) { song ->
+            items(listOf(song), contentType = { "song" }) { song ->
                 SongListItem(song = song, isSwipeable = false)
             }
         }
@@ -217,7 +217,7 @@ fun SongMenu(
         ) {
             items(
                 items = song.artists.distinctBy { it.id },
-                key = { it.id },
+                key = { it.id }, contentType = { "artist" },
             ) { artist ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

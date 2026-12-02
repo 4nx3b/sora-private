@@ -142,7 +142,7 @@ internal fun TvLibraryScreen(viewModel: LibraryHomeViewModel = hiltViewModel()) 
                 if (cards.isEmpty()) {
                     item(span = { GridItemSpan(2) }) { Text(stringResource(R.string.tv_nothing_here), style = TvText.Body) }
                 }
-                items(cards, key = { it.key }, span = { GridItemSpan(if (it.wide) 2 else 1) }) { card ->
+                items(cards, key = { it.key }, span = { GridItemSpan(if (it.wide) 2 else 1) }, contentType = { "card" }) { card ->
                     TvLibraryCard(card) { actions.navController.navigate(card.route) }
                 }
             }

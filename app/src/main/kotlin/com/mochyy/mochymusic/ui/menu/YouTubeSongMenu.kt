@@ -138,7 +138,7 @@ fun YouTubeSongMenu(
         ListDialog(
             onDismiss = { showSelectArtistDialog = false },
         ) {
-            items(artists) { artist ->
+            items(artists, contentType = { "artist" }) { artist ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier =

@@ -67,7 +67,7 @@ fun DraggableLyricsProviderList(
     ) {
         itemsIndexed(
             items,
-            key = { _, item -> item.id },
+            key = { _, item -> item.id }, contentType = { _, _ -> "item" },
         ) { _, item ->
             ReorderableItem(
                 state = reorderableState,

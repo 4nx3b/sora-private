@@ -148,7 +148,7 @@ fun ExploreScreen(
                                 .fillMaxWidth()
                                 .height(ListItemHeight * 4),
                         ) {
-                            items(4) {
+                            items(4, contentType = { "row" }) {
                                 Row(
                                     modifier = Modifier
                                         .width(horizontalLazyGridItemWidth)
@@ -256,7 +256,7 @@ fun ExploreScreen(
                         ) {
                             itemsIndexed(
                                 items = sectionSongs,
-                                key = { _, it -> it.id },
+                                key = { _, it -> it.id }, contentType = { _, _ -> "song" },
                             ) { index, song ->
                                 val active = song.id == mediaMetadata?.id
                                 YouTubeListItem(
@@ -329,7 +329,7 @@ fun ExploreScreen(
                     ) {
                         items(
                             items = distinctNewReleases,
-                            key = { it.id },
+                            key = { it.id }, contentType = { "album" },
                         ) { album ->
                             val active = mediaMetadata?.album?.id == album.id
                             YouTubeGridItem(
@@ -374,7 +374,7 @@ fun ExploreScreen(
                     ) {
                         items(
                             items = topVideos,
-                            key = { it.id },
+                            key = { it.id }, contentType = { "video" },
                         ) { video ->
                             val active = video.id == mediaMetadata?.id
                             YouTubeGridItem(

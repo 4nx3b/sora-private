@@ -292,7 +292,7 @@ internal fun SimilarPage(
                                 horizontalArrangement = Arrangement.spacedBy(HomeCardSpacing),
                                 modifier = Modifier.revealOnAppear(key = "playlists", seenState = revealSeen),
                             ) {
-                                items(groups.playlists, key = { it.id }) { playlist ->
+                                items(groups.playlists, key = { it.id }, contentType = { "playlist" }) { playlist ->
                                     TallPlaylistCard(
                                         playlist = playlist,
                                         onClick = { open(playlist) },
@@ -342,7 +342,7 @@ internal fun SimilarPage(
                                 horizontalArrangement = Arrangement.spacedBy(HomeCardSpacing),
                                 modifier = Modifier.revealOnAppear(key = "albums", seenState = revealSeen),
                             ) {
-                                items(groups.albums, key = { it.id }) { album ->
+                                items(groups.albums, key = { it.id }, contentType = { "album" }) { album ->
                                     val active = album.id == mediaMetadata?.album?.id
                                     HomeCoverCard(
                                         title = album.title,
@@ -618,7 +618,7 @@ internal fun PagedSongGrid(
             .fillMaxWidth()
             .height(homeRowHeight() * rows + 6.dp * (rows - 1)),
     ) {
-        items(items = songs, key = { it.id }) { song ->
+        items(items = songs, key = { it.id }, contentType = { "song" }) { song ->
             Box(modifier = Modifier.width(columnWidth)) {
                 val active = song.id == activeId
                 HomeTrackRow(

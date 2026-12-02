@@ -1168,7 +1168,7 @@ private fun <T> Wheel(
             contentPadding = PaddingValues(vertical = rowH * 2),
             modifier = Modifier.fillMaxSize(),
         ) {
-            itemsIndexed(items) { i, item ->
+            itemsIndexed(items, contentType = { _, _ -> "item" }) { i, item ->
                 Box(
                     modifier =
                         Modifier

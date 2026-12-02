@@ -531,7 +531,7 @@ private fun ModuleSheet(slots: List<ModuleSlot>, tones: StyleTones, bottom: Dp, 
         Spacer(Modifier.height(8.dp))
         var openOptions by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<PlayerModule?>(null) }
         LazyColumn(Modifier.heightIn(max = 420.dp)) {
-            items(slots, key = { it.module.key }) { slot ->
+            items(slots, key = { it.module.key }, contentType = { "slot" }) { slot ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier

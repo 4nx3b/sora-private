@@ -842,7 +842,7 @@ private fun LogsDialog(
                     state = listState,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    items(logs) { log ->
+                    items(logs, contentType = { "log" }) { log ->
                         LogEntryItem(log)
                     }
                 }
@@ -944,7 +944,7 @@ private fun BlockedUsersDialog(
                 LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(blockedUsernames.toList()) { username ->
+                    items(blockedUsernames.toList(), contentType = { "username" }) { username ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier

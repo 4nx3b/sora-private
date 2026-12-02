@@ -859,7 +859,7 @@ private fun ColumnScope.LicenseTextSheetContent(
                 }
             }
             else -> {
-                itemsIndexed(itemsList, key = { index, _ -> index }) { _, paragraph ->
+                itemsIndexed(itemsList, key = { index, _ -> index }, contentType = { _, _ -> "paragraph" }) { _, paragraph ->
                     Text(
                         text = paragraph,
                         fontFamily = FontFamily.Monospace,

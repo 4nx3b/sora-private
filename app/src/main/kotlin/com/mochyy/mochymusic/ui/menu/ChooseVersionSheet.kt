@@ -121,7 +121,7 @@ private fun ColumnScope.ChooseVersionContent(match: TrackMatch, onDone: () -> Un
         verticalArrangement = Arrangement.spacedBy(6.dp),
         contentPadding = PaddingValues(bottom = 12.dp),
     ) {
-        items(list, key = { it.song.id }) { candidate ->
+        items(list, key = { it.song.id }, contentType = { "candidate" }) { candidate ->
             val song = candidate.song
             val isCurrent = song.id == match.songId
             VersionRow(song = song, sourceSeconds = sourceSeconds, isCurrent = isCurrent) {

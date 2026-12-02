@@ -106,7 +106,7 @@ internal fun TvMochyScreen(profile: TvProfile) {
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                itemsIndexed(tiles, key = { _, tile -> tile.key }, span = { _, tile -> GridItemSpan(if (tile.wide) 2 else 1) }) { index, tile ->
+                itemsIndexed(tiles, key = { _, tile -> tile.key }, span = { _, tile -> GridItemSpan(if (tile.wide) 2 else 1) }, contentType = { _, _ -> "tile" }) { index, tile ->
                     TvMochyTileCard(tile, if (index == 0) Modifier.focusRequester(first) else Modifier)
                 }
             }

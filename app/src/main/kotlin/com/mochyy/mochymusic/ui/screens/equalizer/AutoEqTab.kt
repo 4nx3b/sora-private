@@ -366,7 +366,7 @@ private fun Database(viewModel: AudioLabViewModel, selectedPath: String?, loadin
                             color = LabColors.Secondary, modifier = Modifier.align(Alignment.Center))
                     }
                     LazyColumn(state = listState, modifier = Modifier.fillMaxSize().padding(end = 22.dp)) {
-                        items(results, key = { it.name }) { model ->
+                        items(results, key = { it.name }, contentType = { "model" }) { model ->
                             ModelRow(
                                 model = model,
                                 expanded = expanded == model.name,

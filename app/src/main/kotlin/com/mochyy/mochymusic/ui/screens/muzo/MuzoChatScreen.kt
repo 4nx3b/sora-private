@@ -179,7 +179,7 @@ fun MuzoChatScreen(navController: NavController, userId: String, name: String, u
                         is ChatRow.Day -> "d" + r.date
                         is ChatRow.Bubble -> "m" + r.message.id
                     }
-                }) { r ->
+                }, contentType = { "r" }) { r ->
                     when (r) {
                         is ChatRow.Day -> DaySeparator(r.date)
                         is ChatRow.Bubble -> MessageBubble(r.message) { song ->

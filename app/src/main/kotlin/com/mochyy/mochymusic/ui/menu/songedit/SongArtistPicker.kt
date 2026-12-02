@@ -108,7 +108,7 @@ internal fun SongArtistPicker(state: SongEditState, sidePadding: Dp) {
             contentPadding = PaddingValues(horizontal = sidePadding),
             modifier = Modifier.fillMaxWidth().bleedHorizontally(sidePadding),
         ) {
-            items(state.artists.toList(), key = { "picked:${it.id}" }) { artist ->
+            items(state.artists.toList(), key = { "picked:${it.id}" }, contentType = { "artist" }) { artist ->
                 ArtistCircle(artist = artist, picked = true, label = artist.name) {
                     if (state.artists.size > 1) {
                         state.artists.remove(artist)
@@ -117,7 +117,7 @@ internal fun SongArtistPicker(state: SongEditState, sidePadding: Dp) {
                     }
                 }
             }
-            items(unpicked, key = { "found:${it.id}" }) { artist ->
+            items(unpicked, key = { "found:${it.id}" }, contentType = { "artist" }) { artist ->
                 ArtistCircle(artist = artist, picked = false, label = artist.name) { state.artists.add(artist) }
             }
             if (offerTyped && typedArtist != null) {

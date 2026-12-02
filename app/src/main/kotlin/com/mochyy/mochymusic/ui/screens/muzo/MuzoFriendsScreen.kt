@@ -135,7 +135,7 @@ fun MuzoFriendsScreen(navController: NavController) {
                     val shown = results
                     when {
                         shown != null -> loadItems(shown, R.string.muzo_no_results) { people ->
-                            items(people, key = { "s" + it.id }) { p ->
+                            items(people, key = { "s" + it.id }, contentType = { "p" }) { p ->
                                 PersonRow(p, onClick = { openProfile(p) }) {
                                     when {
                                         p.id in friendIds -> MuzoPillButton(stringResource(R.string.muzo_message), false, { openChat(p) })
@@ -151,14 +151,14 @@ fun MuzoFriendsScreen(navController: NavController) {
                             }
                         }
                         tab == 0 -> loadItems(friends, R.string.muzo_no_friends) { people ->
-                            items(people, key = { "f" + it.id }) { p ->
+                            items(people, key = { "f" + it.id }, contentType = { "p" }) { p ->
                                 PersonRow(p, onClick = { openProfile(p) }) {
                                     MuzoPillButton(stringResource(R.string.muzo_message), false, { openChat(p) })
                                 }
                             }
                         }
                         else -> loadItems(requests, R.string.muzo_no_requests) { list ->
-                            items(list, key = { "r" + it.id }) { r ->
+                            items(list, key = { "r" + it.id }, contentType = { "r" }) { r ->
                                 PersonRow(r.person, onClick = { openProfile(r.person) }) {
                                     Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                                         MuzoPillButton(stringResource(R.string.muzo_accept), true, horizontalPadding = 16.dp, onClick = {

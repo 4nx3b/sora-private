@@ -131,7 +131,7 @@ package com.mochyy.mochymusic.ui.screens
              }
 
              if (items.isEmpty()) {
-                 items(8) {
+                 items(8, contentType = { "row" }) {
                      ShimmerHost {
                          GridItemPlaceHolder(fillMaxWidth = true)
                      }

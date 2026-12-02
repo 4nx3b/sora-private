@@ -414,7 +414,7 @@ fun OnlinePlaylistScreen(
                         horizontalArrangement = Arrangement.spacedBy(HomeCardSpacing),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        items(relatedItems.distinctBy { it.id }, key = { it.id }) { item ->
+                        items(relatedItems.distinctBy { it.id }, key = { it.id }, contentType = { "item" }) { item ->
                             HomeCoverCard(
                                 title = item.title,
                                 subtitle = when (item) {

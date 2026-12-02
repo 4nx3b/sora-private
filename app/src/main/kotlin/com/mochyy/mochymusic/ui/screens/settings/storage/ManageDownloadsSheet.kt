@@ -324,7 +324,7 @@ private fun LazyListScope.downloadRows(
     songs: List<DownloadedSong>,
     picks: DownloadPicks,
 ) {
-    items(songs, key = { "$prefix-${it.song.id}" }) { download ->
+    items(songs, key = { "$prefix-${it.song.id}" }, contentType = { "download" }) { download ->
         DownloadRow(download, picked = download.song.id in picks.ids, picking = picks.ids.isNotEmpty()) {
             picks.toggle(download.song.id)
         }

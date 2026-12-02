@@ -148,7 +148,7 @@ internal fun TvSearchScreen(
             Text(stringResource(R.string.history), style = TvText.Body)
             Spacer(Modifier.height(6.dp))
             LazyColumn(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                items(history, key = { it }) { past ->
+                items(history, key = { it }, contentType = { "past" }) { past ->
                     Text(
                         past,
                         style = TvText.Item.copy(color = Color(0xFFCFCFCF)),
@@ -179,7 +179,7 @@ internal fun TvSearchScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         val all = genres.orEmpty().flatMap { it.items }
-                        items(all, key = { "${it.endpoint.browseId}|${it.endpoint.params}|${it.title}" }) { genre ->
+                        items(all, key = { "${it.endpoint.browseId}|${it.endpoint.params}|${it.title}" }, contentType = { "genre" }) { genre ->
                             TvGenreCard(genre.title, Color(genre.stripeColor)) {
                                 val params = genre.endpoint.params?.let { "?params=${java.net.URLEncoder.encode(it, "UTF-8")}" }.orEmpty()
                                 actions.navController.navigate("${TvRoutes.Browse}/${genre.endpoint.browseId}$params")
@@ -250,7 +250,7 @@ private fun TvSearchResults(results: List<SearchSummary>) {
             val songs = summary.items.filterIsInstance<SongItem>()
             item(key = "title_$index") { Text(summary.title, style = TvText.Section, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp)) }
             if (songs.size == summary.items.size) {
-                items(songs, key = { "song_${index}_${it.id}" }) { song ->
+                items(songs, key = { "song_${index}_${it.id}" }, contentType = { "song" }) { song ->
                     TvSongRow(
                         title = song.title,
                         subtitle = song.artists.joinToString { it.name },

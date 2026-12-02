@@ -186,7 +186,7 @@ fun YouTubeAlbumMenu(
                 )
             }
 
-            items(notAddedList) { song ->
+            items(notAddedList, contentType = { "song" }) { song ->
                 SongListItem(song = song, isSwipeable = false)
             }
         }
@@ -202,7 +202,7 @@ fun YouTubeAlbumMenu(
         ) {
             items(
                 items = album?.artists.orEmpty().distinctBy { it.id },
-                key = { it.id },
+                key = { it.id }, contentType = { "artist" },
             ) { artist ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

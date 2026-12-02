@@ -474,7 +474,7 @@ private fun LazyListScope.albumShelf(
             horizontalArrangement = Arrangement.spacedBy(HomeCardSpacing),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            items(items = distinct, key = { it.id }) { item ->
+            items(items = distinct, key = { it.id }, contentType = { "item" }) { item ->
                 HomeCoverCard(
                     title = item.title,
                     subtitle = listOfNotNull(

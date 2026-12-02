@@ -379,7 +379,7 @@ private fun AddToPlaylistContent(
         ) {
             if (sections.recents.isNotEmpty()) {
                 item(key = "recents-label") { SheetLabel(stringResource(R.string.sheet_label_recents), Modifier.padding(bottom = 6.dp)) }
-                items(sections.recents, key = { "recent-${it.id}" }) { playlist ->
+                items(sections.recents, key = { "recent-${it.id}" }, contentType = { "playlist" }) { playlist ->
                     PlaylistPickRow(playlist = playlist, onClick = { onPick(playlist) })
                 }
                 item(key = "recents-gap") { Spacer(Modifier.height(14.dp)) }
@@ -392,7 +392,7 @@ private fun AddToPlaylistContent(
                         Modifier.padding(bottom = 6.dp),
                     )
                 }
-                items(sections.rest, key = { "all-${it.id}" }) { playlist ->
+                items(sections.rest, key = { "all-${it.id}" }, contentType = { "playlist" }) { playlist ->
                     PlaylistPickRow(playlist = playlist, onClick = { onPick(playlist) })
                 }
             } else if (sections.recents.isEmpty()) {

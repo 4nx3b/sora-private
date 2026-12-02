@@ -3148,7 +3148,7 @@ private fun FlamingoPlayingList(
 
                     items(
                         items = historyWindows,
-                        key = { window -> "history_" + window.uid.hashCode() },
+                        key = { window -> "history_" + window.uid.hashCode() }, contentType = { "window" },
                     ) { window ->
                         Box(Modifier.graphicsLayer { alpha = 0.55f }) {
                             FlamingoQueueMusicListItem(
@@ -3191,7 +3191,7 @@ private fun FlamingoPlayingList(
 
                     itemsIndexed(
                         items = mutableQueueWindows,
-                        key = { _, window -> window.uid.hashCode() },
+                        key = { _, window -> window.uid.hashCode() }, contentType = { _, _ -> "window" },
                     ) { _, window ->
                         ReorderableItem(reorderableState, key = window.uid.hashCode()) { isDragging ->
                             FlamingoQueueMusicListItem(

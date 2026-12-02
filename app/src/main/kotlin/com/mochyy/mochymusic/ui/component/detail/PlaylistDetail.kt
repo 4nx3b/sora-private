@@ -1637,7 +1637,7 @@ fun FeaturedArtistsRow(
             contentPadding = PaddingValues(horizontal = PlaylistInset),
             horizontalArrangement = Arrangement.spacedBy(15.dp),
         ) {
-            items(items = artists, key = { it.id }) { artist ->
+            items(items = artists, key = { it.id }, contentType = { "artist" }) { artist ->
                 val looked = rememberArtistThumbnail(artist.id.takeIf { artist.thumbnailUrl == null }, artist.name)
                 val thumbnail = artist.thumbnailUrl ?: looked.value
                 Column(

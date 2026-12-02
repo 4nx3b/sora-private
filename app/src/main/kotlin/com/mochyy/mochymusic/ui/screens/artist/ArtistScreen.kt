@@ -633,7 +633,7 @@ private fun LazyListScope.artistShelves(
                     .height(homeRowHeight() * rows + 6.dp * (rows - 1).coerceAtLeast(0))
                     .revealOnAppear(key = "top_songs", seenState = revealSeen),
             ) {
-                itemsIndexed(items = songs, key = { _, song -> song.id }) { _, song ->
+                itemsIndexed(items = songs, key = { _, song -> song.id }, contentType = { _, _ -> "song" }) { _, song ->
                     Box(modifier = Modifier.width(columnWidth)) {
                         HomeTrackRow(
                             thumbnailUrl = song.thumbnail,
@@ -780,7 +780,7 @@ private fun LazyListScope.coverShelf(
             horizontalArrangement = Arrangement.spacedBy(HomeCardSpacing),
             modifier = Modifier.revealOnAppear(key = "${key}_row", seenState = revealSeen),
         ) {
-            items(items = distinct, key = { it.id }) { item ->
+            items(items = distinct, key = { it.id }, contentType = { "item" }) { item ->
                 HomeCoverCard(
                     title = item.title,
                     subtitle = when (item) {
@@ -838,7 +838,7 @@ private fun LazyListScope.videoShelf(
             horizontalArrangement = Arrangement.spacedBy(HomeCardSpacing),
             modifier = Modifier.revealOnAppear(key = "${key}_row", seenState = revealSeen),
         ) {
-            items(items = videos.distinctBy { it.id }, key = { it.id }) { video ->
+            items(items = videos.distinctBy { it.id }, key = { it.id }, contentType = { "video" }) { video ->
                 val tidy = remember(video.id, artistName) { ArtistVideos.homeVideo(video, artistName) }
                 HomeVideoCard(
                     title = tidy.title,
@@ -911,7 +911,7 @@ private fun LazyListScope.librarySection(
                 contentPadding = PaddingValues(horizontal = PlaylistInset),
                 horizontalArrangement = Arrangement.spacedBy(HomeCardSpacing),
             ) {
-                items(items = albums, key = { it.id }) { album ->
+                items(items = albums, key = { it.id }, contentType = { "album" }) { album ->
                     HomeCoverCard(
                         title = album.album.title,
                         subtitle = album.album.year?.toString(),

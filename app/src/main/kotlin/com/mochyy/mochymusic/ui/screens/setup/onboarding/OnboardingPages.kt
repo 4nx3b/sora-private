@@ -344,7 +344,7 @@ internal fun WhatToSyncPage(
                         Text(stringResource(R.string.onb_nothing_in_account), color = Onb.Muted, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
-                items(choosing.playlists, key = { it.id }) { playlist ->
+                items(choosing.playlists, key = { it.id }, contentType = { "playlist" }) { playlist ->
                     CoverTile(playlist = playlist, selected = playlist.id in choosing.selected, onClick = { onToggle(playlist.id) })
                 }
             }

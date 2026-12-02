@@ -385,7 +385,7 @@ fun AppleMusicQueueSheet(
         ) {
             itemsIndexed(
                 items = mutableQueueWindows,
-                key = { _, item -> item.uid.hashCode() },
+                key = { _, item -> item.uid.hashCode() }, contentType = { _, _ -> "window" },
             ) { index, window ->
                 ReorderableItem(
                     state = reorderableState,

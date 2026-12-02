@@ -137,7 +137,7 @@ fun SuggestionRegionSheet(
                     )
                 }
 
-                itemsIndexed(filteredRegions, key = { _, pair -> pair.first }) { index, (slug, name) ->
+                itemsIndexed(filteredRegions, key = { _, pair -> pair.first }, contentType = { _, _ -> "row" }) { index, (slug, name) ->
                     val isSelected = slug == currentRegionSlug
                     RegionListItem(
                         headlineContent = { Text(name) },
