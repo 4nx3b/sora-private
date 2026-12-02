@@ -1610,3 +1610,6 @@ val SettingsShowBarsKey = booleanPreferencesKey("settingsShowBars")
 val AppFontModeKey = stringPreferencesKey("appFontMode")
 val CustomFontIdKey = stringPreferencesKey("customFontId")
 val FontCustomizerConfigKey = stringPreferencesKey("fontCustomizerConfig")
+
+val DebugLogsEnabledKey = booleanPreferencesKey("debugLogsEnabled")
+val DebugLogsCapacityKey = intPreferencesKey("debugLogsCapacity")

@@ -201,6 +201,7 @@ private val SettingsRowIndex = listOf(
 
     // App behaviour
     SettingsRow("App behaviour", "App behaviour", "general_settings", "general app language updates network data library privacy"),
+    SettingsRow("Debug logs", "App behaviour", "debug_logs", "debug logs logcat verbose warning error export text share bug report", R.string.debug_logs_title),
     SettingsRow("Larp mode", "App behaviour", "general_settings", "larp 67 flac 768 khz wadax atlantis dac hi-res lossless bit-perfect flex"),
     SettingsRow("App language", "App behaviour", "general_settings", "language bahasa locale device system indonesia english translate", R.string.app_language),
     SettingsRow("Disable App Updates notice", "App behaviour", "general_settings", "update popup notification updater"),

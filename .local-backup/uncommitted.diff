@@ -1,0 +1,121 @@
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/App.kt b/app/src/main/kotlin/com/mochyy/mochymusic/App.kt
+index ac4b566..95392ce 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/App.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/App.kt
+@@ -98,6 +98,7 @@ class App : Application(), SingletonImageLoader.Factory {
+             Timber.plant(Timber.DebugTree())
+         }
+         Timber.plant(com.mochyy.mochymusic.utils.CrashLogTree())
++        Timber.plant(com.mochyy.mochymusic.utils.logs.LogBuffer)
+ 
+         PreferencesCache.start(this, applicationScope)
+         com.mochyy.mochymusic.profiles.ProfileIdentity.start(this, applicationScope)
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/NavigationBuilder.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/NavigationBuilder.kt
+index 65741f3..0ce0d6c 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/NavigationBuilder.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/NavigationBuilder.kt
+@@ -483,6 +483,9 @@ fun NavGraphBuilder.navigationBuilder(
+     composable(com.mochyy.mochymusic.ui.screens.settings.ProxySettingsRoute) {
+         com.mochyy.mochymusic.ui.screens.settings.ProxySettingsScreen(navController = navController)
+     }
++    composable(com.mochyy.mochymusic.ui.screens.settings.DebugLogsRoute) {
++        com.mochyy.mochymusic.ui.screens.settings.DebugLogsScreen(navController = navController)
++    }
+ 
+     // the Listen Together port's pages: the room, its settings and its chat,
+     // in Neiro's shape (the screens carry their own imePadding; the system
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/muzo/MuzoSocialStyle.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/muzo/MuzoSocialStyle.kt
+index 3876359..ad14403 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/muzo/MuzoSocialStyle.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/muzo/MuzoSocialStyle.kt
+@@ -48,7 +48,7 @@ import com.mochyy.mochymusic.R
+ object MuzoColors {
+     val Surface = Color(0xFF1C1C1E)
+     val Raised = Color(0xFF3A3A3C)
+-    val Field = Color(0xFF2C2C2E)
++    val Field = Color(0xFF1F1F21)
+     val Track = Color(0xFF48484A)
+     val Scrim = Color(0x99000000)
+     val Selected = Color(0xFF636366)
+@@ -57,6 +57,8 @@ object MuzoColors {
+     val Divider = Color(0xFF38383A)
+     val OnPrimary = Color.Black
+     val Danger = Color(0xFFFF8A80)
++    val LogWarn = Color(0xFFFFD60A)
++    val LogInfo = Color(0xFF64D2FF)
+ }
+ 
+ val MuzoGutter = 16.dp
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/AppBehaviourSettingsScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/AppBehaviourSettingsScreen.kt
+index 1e995e3..2e15754 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/AppBehaviourSettingsScreen.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/AppBehaviourSettingsScreen.kt
+@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
+ import androidx.compose.foundation.shape.CircleShape
+ import androidx.compose.material.icons.Icons
+ import androidx.compose.material.icons.automirrored.rounded.Sort
++import androidx.compose.material.icons.rounded.BugReport
+ import androidx.compose.material.icons.rounded.DataSaverOn
+ import androidx.compose.material.icons.rounded.SignalCellularAlt
+ import androidx.compose.material3.Text
+@@ -79,6 +80,7 @@ fun AppBehaviourSettingsScreen(navController: NavController) {
+         SettingsSection(stringResource(R.string.settings_section_network), networkItems(navController).matching(query))
+         SettingsSection(stringResource(R.string.settings_section_library_privacy), libraryItems().matching(query))
+         SettingsSection(stringResource(R.string.settings_section_lyrics), lyricsItems().matching(query))
++        SettingsSection(stringResource(R.string.settings_section_debugging), debugItems(navController).matching(query))
+         Spacer(Modifier.height(140.dp))
+     }
+ }
+@@ -246,6 +248,17 @@ private fun networkItems(navController: NavController): List<SettingsItem> {
+     )
+ }
+ 
++@Composable
++private fun debugItems(navController: NavController): List<SettingsItem> = listOf(
++    linkItem(
++        key = "Debug logs",
++        title = stringResource(R.string.debug_logs),
++        description = stringResource(R.string.debug_logs_desc),
++        icon = rememberVectorPainter(Icons.Rounded.BugReport),
++        onClick = { navController.navigate(DebugLogsRoute) },
++    ),
++)
++
+ @Composable
+ private fun libraryItems(): List<SettingsItem> {
+     val (albumsFromLikes, onAlbumsFromLikesChange) = rememberPreference(AlbumsFromLikedSongsKey, defaultValue = false)
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/SettingsPane.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/SettingsPane.kt
+index 889c954..bf62fa2 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/SettingsPane.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/SettingsPane.kt
+@@ -59,6 +59,7 @@ val SettingsPaneRoutes = setOf(
+     BackupRoute,
+     InternetSettingsRoute,
+     ProxySettingsRoute,
++    DebugLogsRoute,
+     "listen_together",
+     "listen_together_settings",
+     "listen_together_chat",
+diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
+index c760c86..ebdcbe8 100644
+--- a/app/src/main/res/values/strings.xml
++++ b/app/src/main/res/values/strings.xml
+@@ -850,4 +850,18 @@
+     <string name="mixit_clear_all">Reset all %1$d custom transitions</string>
+     <string name="mixit_clear_all_confirm">Tap again to reset all %1$d custom transitions</string>
+     <string name="mixit_need_two_songs">Add at least 2 songs to customize transitions</string>
++    <string name="settings_section_debugging">Debugging</string>
++    <string name="debug_logs">Debug logs</string>
++    <string name="debug_logs_desc">See the app\'s recent logs and export them as text</string>
++    <string name="debug_logs_export">Export as text</string>
++    <string name="debug_logs_export_desc">Saves the levels shown below to a .txt file</string>
++    <string name="debug_logs_exported">Logs exported</string>
++    <string name="debug_logs_export_failed">Couldn\'t export the logs</string>
++    <string name="debug_logs_empty">No logs at these levels yet</string>
++    <string name="debug_logs_verbose">Verbose</string>
++    <string name="debug_logs_debug">Debug</string>
++    <string name="debug_logs_info">Info</string>
++    <string name="debug_logs_warning">Warning</string>
++    <string name="debug_logs_error">Error</string>
++    <string name="debug_logs_assert">Assert</string>
+ </resources>
