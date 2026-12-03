@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.utils.jumpTo
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.theme.Radius
 import android.content.ClipData
@@ -451,7 +452,7 @@ fun ArtistScreen(
                                 coroutineScope.launch {
                                     // the bio is the last thing before the bottom spacer
                                     val target = (lazyListState.layoutInfo.totalItemsCount - 2).coerceAtLeast(0)
-                                    lazyListState.animateScrollToItem(target)
+                                    lazyListState.jumpTo(target)
                                 }
                             },
                             modifier = Modifier.padding(top = 20.dp),

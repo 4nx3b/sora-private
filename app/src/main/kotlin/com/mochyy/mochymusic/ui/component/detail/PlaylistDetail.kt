@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.utils.jumpTo
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.animation.AnimatedContent
@@ -498,7 +499,7 @@ fun PlaylistDetailScaffold(
                 onBackClick = onBackClick,
                 onBackLongClick = onBackLongClick,
                 onMoreClick = onMoreClick,
-                onMiniCoverClick = { scope.launch { lazyListState.animateScrollToItem(0) } },
+                onMiniCoverClick = { scope.launch { lazyListState.jumpTo(0) } },
                 roundCapsule = effectiveRoundCapsule,
                 mode = modeBar,
             )

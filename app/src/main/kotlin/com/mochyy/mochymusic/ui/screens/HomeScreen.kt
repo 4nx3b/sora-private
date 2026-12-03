@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.ui.utils.jumpTo
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.theme.Radius
 import com.mochyy.mochymusic.ui.utils.stableSystemBars
@@ -777,7 +778,7 @@ fun HomeScreen(
 
     LaunchedEffect(scrollToTop?.value) {
         if (scrollToTop?.value == true) {
-            lazylistState.animateScrollToItem(0)
+            lazylistState.jumpTo(0)
             backStackEntry?.savedStateHandle?.set("scrollToTop", false)
         }
     }

@@ -6,6 +6,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.utils.jumpTo
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -257,7 +258,7 @@ fun <T> LibraryCollectionPage(
                 onSearchClick = {
                     searching = true
                     scope.launch {
-                        listState.animateScrollToItem(0)
+                        listState.jumpTo(0)
                         runCatching { searchFocus.requestFocus() }
                     }
                 },

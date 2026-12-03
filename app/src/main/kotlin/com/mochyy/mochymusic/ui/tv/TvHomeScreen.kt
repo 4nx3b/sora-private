@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.tv
 
+import com.mochyy.mochymusic.ui.utils.jumpTo
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
@@ -219,7 +220,7 @@ internal fun TvHomeScreen(profile: TvProfile, viewModel: HomeViewModel = hiltVie
                             focus = heroFocus,
                             onFocused = {
                                 pendingArt.value = null
-                                scope.launch { listState.animateScrollToItem(0) }
+                                scope.launch { listState.jumpTo(0) }
                             },
                             onTurn = { step ->
                                 if (heroCards.isNotEmpty()) {

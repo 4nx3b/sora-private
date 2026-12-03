@@ -7,6 +7,7 @@
 
 package com.mochyy.mochymusic.ui.player.namida
 
+import com.mochyy.mochymusic.ui.utils.jumpTo
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.foundation.background
@@ -238,7 +239,7 @@ fun NamidaQueue(
                         .background(palette.scaffold)
                         .clickable(enabled = !preview) {
                             if (windowIndex in queueItems.indices) {
-                                jumpScope.launch { listState.animateScrollToItem(windowIndex) }
+                                jumpScope.launch { listState.jumpTo(windowIndex) }
                             }
                         }
                         .padding(10.dp),

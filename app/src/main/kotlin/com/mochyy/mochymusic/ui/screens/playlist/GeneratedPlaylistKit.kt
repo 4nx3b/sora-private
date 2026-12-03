@@ -8,6 +8,7 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.ui.utils.jumpTo
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -125,7 +126,7 @@ fun GeneratedPlaylistPage(
                 compact = true,
                 onSearchClick = {
                     scope.launch {
-                        lazyListState.animateScrollToItem(0)
+                        lazyListState.jumpTo(0)
                         runCatching { searchFocus.requestFocus() }
                     }
                 },
