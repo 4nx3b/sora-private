@@ -1600,6 +1600,17 @@ fun PlaylistSectionTitle(
     onClick: (() -> Unit)? = null,
     showChevron: Boolean = true,
 ) {
+    if (onClick == null) {
+        com.mochyy.mochymusic.ui.design.SectionHeader(
+            title = title,
+            modifier = modifier,
+            start = PlaylistInset,
+            end = PlaylistInset,
+            top = Space.xs,
+            bottom = Space.xs,
+        )
+        return
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier

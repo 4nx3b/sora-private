@@ -643,13 +643,13 @@ private fun TogetherCard(
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
     androidx.compose.foundation.layout.Column(
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(com.mochyy.mochymusic.ui.theme.Space.m),
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(com.mochyy.mochymusic.ui.theme.Radius.l))
             .background(fill)
             .then(if (onClick != null) Modifier.pressDepth().clickable(onClick = onClick) else Modifier)
-            .padding(20.dp),
+            .padding(com.mochyy.mochymusic.ui.theme.ScreenPadding),
         content = content,
     )
 }

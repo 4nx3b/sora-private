@@ -4559,6 +4559,7 @@ class MusicService :
             // wasn't already in the cache: the song played as Opus with a FLAC badge until the
             // decoder said otherwise.
             if (mediaId.startsWith(ModuleCacheKeyPrefix)) {
+                if (holdsWhole(downloadCache, mediaId, dataSpec) || holdsWhole(playerCache, mediaId, dataSpec)) return@Factory dataSpec
                 // offline mode switched on mid-song: the rest of it isn't fetched either
                 if (com.mochyy.mochymusic.utils.OfflineMode.isOn) throw com.music.innertube.OfflineModeException()
                 return@Factory dataSpec.withRequestHeaders(
@@ -5974,8 +5975,26 @@ class MusicService :
         return null
     }
 
+    private fun wholeByKey(cache: SimpleCache, key: String): Boolean = runCatching {
+        val length = androidx.media3.datasource.cache.ContentMetadata.getContentLength(cache.getContentMetadata(key))
+        length > 0L && cache.isCached(key, 0L, length)
+    }.getOrDefault(false)
+
+    private fun cachedModuleKey(mediaId: String): String? {
+        if (mediaId.startsWith("LOCAL_") || mediaId.startsWith("telegram://")) return null
+        for (id in sourceModules.order.value) {
+            if (id == com.mochyy.mochymusic.modules.SourceModules.YouTubeId) continue
+            val key = "$ModuleCacheKeyPrefix$id|$mediaId"
+            if (wholeByKey(downloadCache, key) || wholeByKey(playerCache, key)) return key
+        }
+        return null
+    }
+
     private suspend fun routeStream(mediaId: String): com.mochyy.mochymusic.playback.custom.CustomStreamResult? {
         // offline: no provider is asked; the song plays if it's cached, and is skipped if not.
+        cachedModuleKey(mediaId)?.let { key ->
+            return com.mochyy.mochymusic.playback.custom.CustomStreamResult(streamUrl = mediaId, source = "cache", cacheKey = key)
+        }
         // An imported file is never looked for online, even one whose file has gone missing.
         if (com.mochyy.mochymusic.utils.OfflineMode.isOn || mediaId.startsWith("LOCAL_")) return null
         // a remote library's file (a WebDAV URL or an SMB share): it plays as the address

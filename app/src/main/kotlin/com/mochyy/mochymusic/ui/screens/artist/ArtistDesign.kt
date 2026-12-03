@@ -656,6 +656,17 @@ internal fun ArtistShelfTitle(
     onClick: (() -> Unit)? = null,
     menu: (@Composable (dismiss: () -> Unit) -> Unit)? = null,
 ) {
+    if (onClick == null && menu == null) {
+        com.mochyy.mochymusic.ui.design.SectionHeader(
+            title = title,
+            modifier = modifier,
+            start = PlaylistInset,
+            end = PlaylistInset,
+            top = Space.xs,
+            bottom = Space.xs,
+        )
+        return
+    }
     var menuOpen by remember { mutableStateOf(false) }
     Row(
         verticalAlignment = Alignment.CenterVertically,

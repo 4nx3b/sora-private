@@ -62,7 +62,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.utils.resize
 import kotlin.math.max
 import kotlin.math.min
@@ -273,32 +272,34 @@ internal fun RankList(
                         model = row.image?.resize(160, 160),
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        placeholder = ColorPainter(Color(0xFF2A2A2A)),
-                        error = ColorPainter(Color(0xFF2A2A2A)),
+                        placeholder = ColorPainter(com.mochyy.mochymusic.ui.theme.ActivePalette.current.field),
+                        error = ColorPainter(com.mochyy.mochymusic.ui.theme.ActivePalette.current.field),
                         modifier = Modifier
-                            .size(40.dp)
-                            .clip(if (circle) CircleShape else RoundedCornerShape(Radius.s)),
+                            .size(com.mochyy.mochymusic.ui.theme.Size.trackCover)
+                            .clip(if (circle) CircleShape else RoundedCornerShape(Radius.cover)),
                     )
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(Space.m))
                 } else if (row.swatch != null) {
-                    Box(Modifier.size(12.dp).clip(CircleShape).background(row.swatch))
-                    Spacer(Modifier.width(12.dp))
+                    Box(Modifier.size(Space.m).clip(CircleShape).background(row.swatch))
+                    Spacer(Modifier.width(Space.m))
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     // two lines each, so long titles and artist lists read in full instead of stopping at one
                     Text(
                         row.title,
-                        style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = StatsInk),
+                        style = androidx.compose.material3.MaterialTheme.typography.titleSmall,
+                        color = StatsInk,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         row.detail,
-                        style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 12.sp, color = StatsInkMuted),
+                        style = androidx.compose.material3.MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                        color = StatsInkMuted,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(Space.s))
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()

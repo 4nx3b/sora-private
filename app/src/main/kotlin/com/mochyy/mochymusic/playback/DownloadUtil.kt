@@ -89,6 +89,7 @@ constructor(
     val database: MusicDatabase,
     val databaseProvider: DatabaseProvider,
     @DownloadCache val downloadCache: SimpleCache,
+    @com.mochyy.mochymusic.di.PlayerCache private val playerCache: SimpleCache,
     private val sourceModules: SourceModules,
     private val lyricsHelper: LyricsHelper,
 ) {
@@ -257,6 +258,19 @@ constructor(
                 .withRequestHeaders(dataSpec.httpRequestHeaders + playbackData.streamHeaders)
         }
 
+    private fun wholeInPlayerCache(key: String): Boolean = runCatching {
+        val length = androidx.media3.datasource.cache.ContentMetadata.getContentLength(playerCache.getContentMetadata(key))
+        length > 0L && playerCache.isCached(key, 0L, length)
+    }.getOrDefault(false)
+
+    private fun bestPlayerCacheKey(songId: String): String {
+        for (id in sourceModules.downloadOrder.value) {
+            val key = if (id == SourceModules.YouTubeId) songId else "module|$id|$songId"
+            if (wholeInPlayerCache(key)) return key
+        }
+        return songId
+    }
+
     val downloadNotificationHelper =
         DownloadNotificationHelper(context, ExoDownloadService.CHANNEL_ID)
 
@@ -266,7 +280,12 @@ constructor(
             context,
             databaseProvider,
             downloadCache,
-            dataSourceFactory,
+            androidx.media3.datasource.cache.CacheDataSource.Factory()
+                .setCache(playerCache)
+                .setCacheKeyFactory { spec -> bestPlayerCacheKey(spec.key ?: spec.uri.toString()) }
+                .setUpstreamDataSourceFactory(dataSourceFactory)
+                .setCacheWriteDataSinkFactory(null)
+                .setFlags(androidx.media3.datasource.cache.CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR),
             Executor(Runnable::run)
         ).apply {
             // the queue starts as fast as the settings ask and follows their changes live (see the collector in init)

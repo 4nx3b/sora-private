@@ -680,7 +680,7 @@ class MainActivity : ComponentActivity() {
                 val glassChrome = com.mochyy.mochymusic.ui.component.liquid.rememberGlassConfig()
                 val recordsBackdrop = androidx.compose.runtime.rememberUpdatedState(glassChrome.anySurface)
                 val appBackdrop = com.kyant.backdrop.backdrops.rememberLayerBackdrop(
-                    onDraw = remember { { if (recordsBackdrop.value) drawContent() } },
+                    onDraw = remember(glassChrome.anySurface) { { if (recordsBackdrop.value) drawContent() } },
                 )
                 val hideAppChrome = remember { mutableStateOf(false) }
                 val detailAccentColor = remember { mutableStateOf<Color?>(null) }
