@@ -535,7 +535,7 @@ private fun ColumnScope.AboutSheetContent(
                     )
                 }
                 Spacer(Modifier.height(14.dp))
-                Text(
+                com.mochyy.mochymusic.ui.design.TitleReveal(
                     text = stringResource(R.string.about_app),
                     style = MaterialTheme.typography.displaySmall,
                     color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,

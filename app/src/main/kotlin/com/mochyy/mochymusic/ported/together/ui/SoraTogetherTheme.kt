@@ -91,7 +91,7 @@ internal fun SoraTogetherHeader(
             actions()
         }
         Spacer(Modifier.height(16.dp))
-        Text(title, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.displaySmall)
+        com.mochyy.mochymusic.ui.design.TitleReveal(text = title, style = MaterialTheme.typography.displaySmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
         if (subtitle != null) {
             Spacer(Modifier.height(6.dp))
             Text(subtitle, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.muted, style = MaterialTheme.typography.bodyLarge)

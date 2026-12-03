@@ -188,41 +188,76 @@ fun GenreScreen(
                             if (index == 0) Spacer(modifier = Modifier.height(10.dp))
                             com.mochyy.mochymusic.ui.design.SectionHeader(title = section.title ?: stringResource(R.string.genre_featured), top = com.mochyy.mochymusic.ui.theme.Space.s)
                         }
-                        item(key = "row_$index") {
-                            LazyRow(
-                                contentPadding = PaddingValues(horizontal = SearchHorizontalPadding),
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                            ) {
-                                items(
-                                    items = section.items,
-                                    key = { it.id },
-                                    contentType = { "genreCard" },
-                                ) { item ->
-                                    GenreItemCard(
-                                        item = item,
-                                        onClick = {
-                                            when (item) {
-                                                is SongItem -> {
-                                                    playerConnection?.playQueue(
-                                                        YouTubeQueue.radio(item.toMediaMetadata()),
-                                                    )
-                                                }
+                        if (index == 0) {
+                            item(key = "row_$index") {
+                                LazyRow(
+                                    contentPadding = PaddingValues(horizontal = SearchHorizontalPadding),
+                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                ) {
+                                    items(
+                                        items = section.items,
+                                        key = { it.id },
+                                        contentType = { "genreCard" },
+                                    ) { item ->
+                                        GenreItemCard(
+                                            item = item,
+                                            onClick = {
+                                                when (item) {
+                                                    is SongItem -> {
+                                                        playerConnection?.playQueue(
+                                                            YouTubeQueue.radio(item.toMediaMetadata()),
+                                                        )
+                                                    }
 
-                                                is AlbumItem -> {
-                                                    navController.navigate("album/${item.id}")
-                                                }
+                                                    is AlbumItem -> {
+                                                        navController.navigate("album/${item.id}")
+                                                    }
 
-                                                is ArtistItem -> {
-                                                    navController.navigate("artist/${item.id}")
-                                                }
+                                                    is ArtistItem -> {
+                                                        navController.navigate("artist/${item.id}")
+                                                    }
 
-                                                is PlaylistItem -> {
-                                                    navController.navigate("online_playlist/${item.id}")
+                                                    is PlaylistItem -> {
+                                                        navController.navigate("online_playlist/${item.id}")
+                                                    }
                                                 }
-                                            }
-                                        },
-                                    )
+                                            },
+                                        )
+                                    }
                                 }
+                            }
+                        } else {
+                            items(
+                                items = section.items.distinctBy { it.id },
+                                key = { "list_${index}_${it.id}" },
+                                contentType = { "genreListRow" },
+                            ) { item ->
+                                com.mochyy.mochymusic.ui.design.TrackRow(
+                                    cover = item.thumbnail,
+                                    title = item.title,
+                                    meta = null,
+                                    onClick = {
+                                        when (item) {
+                                        is SongItem -> {
+                                        playerConnection?.playQueue(
+                                        YouTubeQueue.radio(item.toMediaMetadata()),
+                                        )
+                                        }
+
+                                        is AlbumItem -> {
+                                        navController.navigate("album/${item.id}")
+                                        }
+
+                                        is ArtistItem -> {
+                                        navController.navigate("artist/${item.id}")
+                                        }
+
+                                        is PlaylistItem -> {
+                                        navController.navigate("online_playlist/${item.id}")
+                                        }
+                                        }
+                                    },
+                                )
                             }
                         }
                         item(key = "gap_$index") { Spacer(modifier = Modifier.height(26.dp)) }

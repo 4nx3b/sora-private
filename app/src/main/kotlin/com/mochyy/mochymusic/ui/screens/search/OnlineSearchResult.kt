@@ -257,6 +257,13 @@ fun OnlineSearchResult(
                     bottom = bottomInset + 24.dp,
                 ),
             ) {
+                item(key = "query_title", contentType = "queryTitle") {
+                    com.mochyy.mochymusic.ui.design.CollapsingTitle(
+                        title = query.text,
+                        listState = listState,
+                        modifier = Modifier.padding(horizontal = SearchHorizontalPadding, vertical = com.mochyy.mochymusic.ui.theme.Space.s),
+                    )
+                }
                 if (searchFilter == null) {
 
                     val page = summary

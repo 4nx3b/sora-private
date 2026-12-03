@@ -360,6 +360,17 @@ private fun SearchBrowseContent(
     topPadding: Dp = searchTopBarHeight(withTitle = true),
 ) {
     val sections by viewModel.moodAndGenres.collectAsState()
+    val dayPart = com.mochyy.mochymusic.ui.design.rememberDayPart()
+    val offline = com.mochyy.mochymusic.ui.design.rememberOffline()
+    val greeting = stringResource(
+        when (dayPart) {
+            com.mochyy.mochymusic.ui.design.DayPart.Morning -> R.string.gatefold_greeting_morning
+            com.mochyy.mochymusic.ui.design.DayPart.Afternoon -> R.string.gatefold_greeting_afternoon
+            com.mochyy.mochymusic.ui.design.DayPart.Evening -> R.string.gatefold_greeting_evening
+            com.mochyy.mochymusic.ui.design.DayPart.LateNight -> R.string.gatefold_greeting_late
+        },
+    )
+    val savedLabel = stringResource(R.string.gatefold_saved_on_phone)
     val bottomInset = LocalPlayerAwareWindowInsets.current
         .asPaddingValues()
         .calculateBottomPadding()
@@ -372,6 +383,15 @@ private fun SearchBrowseContent(
             bottom = bottomInset + 24.dp,
         ),
     ) {
+        item(key = "intro", contentType = "intro") {
+            com.mochyy.mochymusic.ui.design.MoodIntro(
+                greeting = greeting,
+                moods = com.mochyy.mochymusic.ui.design.moodQueriesFor(dayPart),
+                onMood = { navController.navigate(searchRoute(it)) },
+                offlineLabel = if (offline) savedLabel else null,
+                onOffline = { navController.navigate("auto_playlist/downloaded") },
+            )
+        }
         val list = sections
         if (list == null) {
             item(key = "loading") {

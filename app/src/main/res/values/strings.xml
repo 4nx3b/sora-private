@@ -904,4 +904,9 @@
     <string name="font_use_new_default_desc">Bricolage Grotesque for titles and Figtree for text</string>
     <string name="song_info_via_youtube_match">Views, likes and subscribers via a YouTube match</string>
     <string name="listen_together_chat_people">%1$d in the room</string>
+    <string name="gatefold_greeting_morning">Good morning</string>
+    <string name="gatefold_greeting_afternoon">Good afternoon</string>
+    <string name="gatefold_greeting_evening">Good evening</string>
+    <string name="gatefold_greeting_late">Late night listening</string>
+    <string name="gatefold_saved_on_phone">Saved on this phone</string>
 </resources>

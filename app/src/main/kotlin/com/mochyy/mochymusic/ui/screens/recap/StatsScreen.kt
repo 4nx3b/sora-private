@@ -213,12 +213,11 @@ fun StatsScreen(navController: NavController) {
 
     Box(modifier = Modifier.fillMaxSize().background(com.mochyy.mochymusic.ui.theme.ActivePalette.current.page)) {
         Box(modifier = Modifier.fillMaxSize().glassRoot(glassState, isActive = { collapse > 0f })) {
-            LazyColumn(
+            com.mochyy.mochymusic.ui.design.GatefoldScaffold(
+                twoPane = com.mochyy.mochymusic.ui.design.rememberTwoPane(),
                 state = listState,
                 contentPadding = PaddingValues(top = topInset + 82.dp, bottom = 200.dp),
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                item(key = "title") {
+                focal = {
                     com.mochyy.mochymusic.ui.design.EditorialHeader(
                         title = stringResource(R.string.rc_stats_title),
                         modifier = Modifier.graphicsLayer { alpha = 1f - collapse },
@@ -234,7 +233,8 @@ fun StatsScreen(navController: NavController) {
                             )
                         },
                     )
-                }
+                },
+            ) {
                 item(key = "ruler") {
                     val available = remember(periods) { periods.toSet() }
                     StatsRuler(
