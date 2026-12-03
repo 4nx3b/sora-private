@@ -272,7 +272,7 @@ fun OnlineSearchResult(
                     } else {
                         if (top != null) {
                             item(key = "top_header") {
-                                SearchSectionHeader(title = stringResource(R.string.search_top_results), ruleAbove = false)
+                                com.mochyy.mochymusic.ui.design.SectionHeader(title = stringResource(R.string.search_top_results), top = com.mochyy.mochymusic.ui.theme.Space.s)
                             }
                             item(key = "top_card") {
                                 val active = mediaMetadata?.id == top.id
@@ -295,10 +295,7 @@ fun OnlineSearchResult(
                                 val ruleAbove = !renderedSection
                                 renderedSection = true
                                 item(key = "summary_header_${index}_${section.title}") {
-                                    SearchSectionHeader(
-                                        title = if (index == 0) stringResource(R.string.search_exact_matches) else section.title,
-                                        ruleAbove = ruleAbove,
-                                    )
+                                    com.mochyy.mochymusic.ui.design.SectionHeader(title = if (index == 0) stringResource(R.string.search_exact_matches) else section.title, top = if (ruleAbove) com.mochyy.mochymusic.ui.theme.Space.xxl else com.mochyy.mochymusic.ui.theme.Space.s)
                                 }
                                 val chunked = rows.chunked(columns)
                                 items(

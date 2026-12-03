@@ -186,12 +186,7 @@ fun GenreScreen(
                     sections.forEachIndexed { index, section ->
                         item(key = "section_${index}_${section.title}") {
                             if (index == 0) Spacer(modifier = Modifier.height(10.dp))
-                            SearchSectionHeader(
-                                title = section.title ?: stringResource(R.string.genre_featured),
-                                ruleAbove = false,
-                                ruleBelow = false,
-                                large = false,
-                            )
+                            com.mochyy.mochymusic.ui.design.SectionHeader(title = section.title ?: stringResource(R.string.genre_featured), top = com.mochyy.mochymusic.ui.theme.Space.s)
                         }
                         item(key = "row_$index") {
                             LazyRow(
@@ -236,12 +231,7 @@ fun GenreScreen(
                             val cards = community
                             if (cards == null || cards.isNotEmpty()) {
                                 item(key = "community_header") {
-                                    SearchSectionHeader(
-                                        title = stringResource(R.string.genre_from_the_community),
-                                        ruleAbove = false,
-                                        ruleBelow = false,
-                                        large = false,
-                                    )
+                                    com.mochyy.mochymusic.ui.design.SectionHeader(title = stringResource(R.string.genre_from_the_community), top = com.mochyy.mochymusic.ui.theme.Space.s)
                                 }
                                 item(key = "community_row") {
                                     if (cards == null) {

@@ -385,10 +385,9 @@ private fun SearchBrowseContent(
         } else {
             list.forEachIndexed { sectionIndex, section ->
                 item(key = "header_${sectionIndex}_${section.title}") {
-                    SearchSectionHeader(
+                    com.mochyy.mochymusic.ui.design.SectionHeader(
                         title = section.title,
-                        ruleAbove = false,
-                        ruleBelow = true,
+                        top = if (sectionIndex == 0) com.mochyy.mochymusic.ui.theme.Space.s else com.mochyy.mochymusic.ui.theme.Space.xxl,
                     )
                 }
                 if (sectionIndex == 0) {
@@ -498,7 +497,7 @@ internal fun SearchActiveContent(
         if (query.isEmpty()) {
             if (state.history.isNotEmpty()) {
                 item(key = "history_header") {
-                    SearchSectionHeader(title = stringResource(R.string.search_history))
+                    com.mochyy.mochymusic.ui.design.SectionHeader(title = stringResource(R.string.search_history), top = Space.s, bottom = Space.s)
                 }
                 items(
                     items = state.history,
@@ -522,7 +521,7 @@ internal fun SearchActiveContent(
         } else {
             if (state.suggestions.isNotEmpty()) {
                 item(key = "suggestion_header") {
-                    SearchSectionHeader(title = stringResource(R.string.suggestions))
+                    com.mochyy.mochymusic.ui.design.SectionHeader(title = stringResource(R.string.suggestions), top = Space.s, bottom = Space.s)
                 }
                 items(
                     items = state.suggestions,
@@ -541,7 +540,7 @@ internal fun SearchActiveContent(
             if (state.items.isNotEmpty()) {
                 item(key = "top_result_header") {
                     Spacer(modifier = Modifier.height(10.dp))
-                    SearchSectionHeader(title = stringResource(R.string.search_top_result))
+                    com.mochyy.mochymusic.ui.design.SectionHeader(title = stringResource(R.string.search_top_result), top = Space.s, bottom = Space.s)
                 }
                 items(
                     items = state.items,

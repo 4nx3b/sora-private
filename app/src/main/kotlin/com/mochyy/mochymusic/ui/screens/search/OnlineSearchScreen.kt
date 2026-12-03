@@ -160,12 +160,13 @@ fun OnlineSearchScreen(
 
         if (viewState.history.isNotEmpty()) {
             item(key = "history_header") {
-                Text(
-                    text = stringResource(R.string.search_history),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = Space.l, top = Space.l, bottom = Space.s).animateItem()
+                com.mochyy.mochymusic.ui.design.SectionHeader(
+                    title = stringResource(R.string.search_history),
+                    modifier = Modifier.animateItem(),
+                    start = Space.l,
+                    end = Space.l,
+                    top = Space.l,
+                    bottom = Space.s,
                 )
             }
         }
@@ -200,12 +201,13 @@ fun OnlineSearchScreen(
 
         if (viewState.suggestions.isNotEmpty()) {
             item(key = "suggestions_header") {
-                Text(
-                    text = stringResource(R.string.suggestions),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = Space.l, top = Space.s, bottom = Space.s).animateItem()
+                com.mochyy.mochymusic.ui.design.SectionHeader(
+                    title = stringResource(R.string.suggestions),
+                    modifier = Modifier.animateItem(),
+                    start = Space.l,
+                    end = Space.l,
+                    top = Space.s,
+                    bottom = Space.s,
                 )
             }
         }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -90,10 +91,11 @@ internal fun SoraTogetherHeader(
             actions()
         }
         Spacer(Modifier.height(16.dp))
-        Text(title, color = MuzoColors.Text, fontSize = 34.sp, fontWeight = FontWeight.Bold, lineHeight = 38.sp)
+        Text(title, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.displaySmall)
         if (subtitle != null) {
             Spacer(Modifier.height(6.dp))
-            Text(subtitle, color = MuzoColors.Muted, fontSize = 15.sp)
+            Text(subtitle, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.muted, style = MaterialTheme.typography.bodyLarge)
         }
+        androidx.compose.material3.HorizontalDivider(modifier = Modifier.padding(top = com.mochyy.mochymusic.ui.theme.Space.l), thickness = com.mochyy.mochymusic.ui.theme.Size.hairline, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.divider)
     }
 }

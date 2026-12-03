@@ -836,7 +836,7 @@ fun ProfileScreen(navController: NavController) {
                         Spacer(Modifier.height(24.dp))
                         ListeningTimeCard(totalListeningMs, onViewStats = { navController.navigate("stats") })
                         Spacer(Modifier.height(16.dp))
-                        Text(stringResource(R.string.profile_settings_title), style = PageTitle.copy(fontSize = 15.sp), modifier = Modifier.padding(start = 2.dp, bottom = 10.dp))
+                        com.mochyy.mochymusic.ui.design.SectionHeader(title = stringResource(R.string.profile_settings_title), start = 0.dp, end = 0.dp, top = com.mochyy.mochymusic.ui.theme.Space.s, bottom = com.mochyy.mochymusic.ui.theme.Space.xs)
                         OpenSettingsRow(onClick = { navController.navigate("mochy_settings") })
                         Spacer(Modifier.height(28.dp))
                         val openDevSpace: (Int) -> Unit = { personIndex ->

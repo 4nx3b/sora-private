@@ -537,18 +537,14 @@ private fun ColumnScope.AboutSheetContent(
                 Spacer(Modifier.height(14.dp))
                 Text(
                     text = stringResource(R.string.about_app),
-                    style = MaterialTheme.typography.headlineLarge,
-                    lineHeight = 38.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = (-1.4).sp,
+                    style = MaterialTheme.typography.displaySmall,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = stringResource(R.string.about_mochy_music_version, installed),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = (-0.4).sp,
-                    color = Color.White.copy(alpha = 0.9f),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.muted,
                 )
             }
 

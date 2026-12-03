@@ -274,7 +274,28 @@ fun QueueScreen(
                     // With the controls hidden, the first tap brings them back; the next closes.
                     .clickable { if (immersive) immersive = false else onClose() },
             )
-            Spacer(modifier = Modifier.weight(1f))
+            androidx.compose.foundation.layout.Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = com.mochyy.mochymusic.ui.theme.Space.m),
+            ) {
+                androidx.compose.material3.Text(
+                    text = trackInfo.title,
+                    style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
+                if (trackInfo.artist.isNotBlank()) {
+                    androidx.compose.material3.Text(
+                        text = trackInfo.artist,
+                        style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.7f),
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                }
+            }
             PressScaleActionButton(
                 icon = if (trackInfo.liked) R.drawable.ic_untitled_heart else R.drawable.ic_untitled_heart_unfill,
                 tint = if (trackInfo.liked) Color.White else Color.White.copy(alpha = 0.85f),
@@ -587,6 +608,17 @@ private fun QueueSectionHeader(
         QueueSection.AUTOPLAY -> similar
     }
 
+    if (subtitle == null && section != QueueSection.HISTORY) {
+        com.mochyy.mochymusic.ui.design.SectionHeader(
+            title = title,
+            modifier = modifier,
+            start = LyricsHeaderArtX,
+            end = PlayerHorizontalPadding,
+            top = Space.l,
+            bottom = Space.s,
+        )
+        return
+    }
     Row(
         verticalAlignment = Alignment.Bottom,
         modifier = modifier

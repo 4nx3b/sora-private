@@ -219,25 +219,21 @@ fun StatsScreen(navController: NavController) {
                 modifier = Modifier.fillMaxSize(),
             ) {
                 item(key = "title") {
-                    Row(
-                        verticalAlignment = Alignment.Bottom,
-                        modifier =
-                            Modifier
-                                .padding(horizontal = PagePadding)
-                                .graphicsLayer { alpha = 1f - collapse },
-                    ) {
-                        Text(stringResource(R.string.rc_stats_title), style = statsText(44f, tracking = -1.6f))
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            stringResource(R.string.rc_stats_year_recap_link, year),
-                            style = statsText(22f, color = StatsInkMuted, tracking = -0.6f),
-                            modifier =
-                                Modifier
-                                    .padding(bottom = 6.dp)
+                    com.mochyy.mochymusic.ui.design.EditorialHeader(
+                        title = stringResource(R.string.rc_stats_title),
+                        modifier = Modifier.graphicsLayer { alpha = 1f - collapse },
+                        actions = {
+                            Text(
+                                stringResource(R.string.rc_stats_year_recap_link, year),
+                                style = androidx.compose.material3.MaterialTheme.typography.titleSmall,
+                                color = StatsInkMuted,
+                                modifier = Modifier
                                     .clip(RoundedCornerShape(Radius.s))
-                                    .clickable(onClick = ::openPicker),
-                        )
-                    }
+                                    .clickable(onClick = ::openPicker)
+                                    .padding(horizontal = com.mochyy.mochymusic.ui.theme.Space.s, vertical = com.mochyy.mochymusic.ui.theme.Space.m),
+                            )
+                        },
+                    )
                 }
                 item(key = "ruler") {
                     val available = remember(periods) { periods.toSet() }
@@ -445,16 +441,23 @@ private fun StatsCardBox(
     expandKey: String? = null,
     expanded: MutableMap<String, Boolean>? = null,
     detail: (@Composable ColumnScope.() -> Unit)? = null,
+    flat: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val open = expandKey != null && expanded?.get(expandKey) == true
+    if (flat) {
+        androidx.compose.material3.HorizontalDivider(
+            modifier = Modifier.padding(horizontal = PagePadding),
+            thickness = com.mochyy.mochymusic.ui.theme.Size.hairline,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.divider,
+        )
+    }
     Column(
         modifier =
             Modifier
                 .padding(horizontal = PagePadding, vertical = 7.dp)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
-                .background(StatsCard)
+                .then(if (flat) Modifier else Modifier.clip(RoundedCornerShape(22.dp)).background(StatsCard))
                 .then(if (expandKey != null && expanded != null) Modifier.clickable { expanded[expandKey] = !open } else Modifier)
                 .padding(start = 20.dp, end = Space.l, top = 18.dp, bottom = 14.dp),
     ) {
@@ -691,6 +694,7 @@ private fun ArtistCard(
     expanded: MutableMap<String, Boolean>,
 ) {
     StatsCardBox(
+        flat = true,
         expandKey = "artist",
         expanded = expanded,
         detail = {
@@ -736,6 +740,7 @@ private fun SongCard(
     expanded: MutableMap<String, Boolean>,
 ) {
     StatsCardBox(
+        flat = true,
         expandKey = "song",
         expanded = expanded,
         detail = {
@@ -908,6 +913,7 @@ private fun NewFindsCard(
 ) {
     val share = if (s.totalMs > 0) (s.newMs * 100 / s.totalMs).toInt() else 0
     StatsCardBox(
+        flat = true,
         expandKey = "new",
         expanded = expanded,
         detail = {

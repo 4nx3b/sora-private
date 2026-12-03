@@ -158,7 +158,7 @@ fun TelegramChatScreen(navController: NavController, chatId: Long) {
                 Column(Modifier.weight(1f)) {
                     Text(
                         text = channel?.title ?: stringResource(R.string.telegram_title),
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.headlineMedium,
                         color = MuzoColors.Text,
                         maxLines = 2,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
