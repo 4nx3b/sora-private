@@ -1329,6 +1329,13 @@ fun HomeScreen(
                             bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
                         )
                     ) {
+                item(key = "home_band", contentType = "band") {
+                    com.mochyy.mochymusic.ui.design.ArtworkBand(
+                        imageUrl = mediaMetadataState.value?.thumbnailUrl,
+                        title = stringResource(R.string.home),
+                        scrollProvider = { lazylistState.firstVisibleItemScrollOffset.toFloat() },
+                    )
+                }
                 when (homeStyle) {
                     HomeStyle.MOCHYY -> {
                         item(key = "hero", contentType = "hero") {
@@ -1443,8 +1450,8 @@ fun HomeScreen(
                                         onClick = { navController.navigate("section_detail/recently_played") }
                                     )
                                 }
-                                homeItem("recently_played_list", revealSeen, "cardRow") {
-                                    HomeCardRow("recently_played", items, revealSeen, key = { it.id }, content = localItemCard)
+                                homeItem("recently_played_list", revealSeen, "twoUp") {
+                                    com.mochyy.mochymusic.ui.design.TwoUpGrid(items = items.take(6), keyOf = { it.id }, horizontalPadding = HomeContentInset) { item -> localItemCard(item) }
                                 }
                             }
                         }
@@ -1456,15 +1463,17 @@ fun HomeScreen(
                                         onClick = { navController.navigate("section_detail/most_played") },
                                     )
                                 }
-                                homeItem("most_played_list", revealSeen, "trackGrid") {
-                                    HomeTrackGrid(
-                                        items = mostPlayed,
-                                        state = quickPicksLazyGridState,
-                                        rowSpacing = 6.dp,
-                                        columnWidth = trackColumnWidth,
-                                        key = { _, song -> song.id },
-                                        content = rankedTrackRow,
-                                    )
+                                homeItem("most_played_list", revealSeen, "trackList") {
+                                    Column(
+                                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = HomeContentInset),
+                                    ) {
+                                        mostPlayed.take(6).forEachIndexed { index, song ->
+                                            androidx.compose.runtime.key(song.id) {
+                                                Box(Modifier.fillMaxWidth()) { rankedTrackRow(index, song) }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -1476,15 +1485,17 @@ fun HomeScreen(
                                         onClick = { navController.navigate("history") }
                                     )
                                 }
-                                homeItem("history_list", revealSeen, "trackGrid") {
-                                    HomeTrackGrid(
-                                        items = history,
-                                        state = rememberTrackGridState(),
-                                        rowSpacing = 6.dp,
-                                        columnWidth = trackColumnWidth,
-                                        key = { index, song -> "history_${index}_${song.id}" },
-                                        content = trackRow,
-                                    )
+                                homeItem("history_list", revealSeen, "trackList") {
+                                    Column(
+                                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = HomeContentInset),
+                                    ) {
+                                        history.take(6).forEachIndexed { index, song ->
+                                            androidx.compose.runtime.key("history_${index}_${song.id}") {
+                                                Box(Modifier.fillMaxWidth()) { trackRow(index, song) }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }

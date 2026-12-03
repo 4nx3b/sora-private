@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -671,7 +673,10 @@ fun LyricsScreen(
                     contentPadding = listPadding,
                     userScrollEnabled = true,
                     modifier = Modifier
-                        .fillMaxSize()
+                        .fillMaxHeight()
+                        .widthIn(max = com.mochyy.mochymusic.ui.theme.Size.contentMaxWidth)
+                        .fillMaxWidth()
+                        .align(Alignment.TopCenter)
                         .then(
                             if (blend != null) {
                                 // no buffer of its own here, it would cut the soft-lit lines off from the background; the rows fade themselves
@@ -867,28 +872,24 @@ fun LyricsScreen(
                         }
                     }
 
-                    // Where the lyrics came from, after the last line. "Unknown" and "no
-                    // connection" aren't sources, so there's nothing to credit for them.
-                    val provider = lyricsEntity?.provider
-                    if (provider != null && provider != "Unknown" &&
-                        provider != com.mochyy.mochymusic.lyrics.LyricsHelper.NoConnectionProvider
-                    ) {
-                        item(key = "source", contentType = "source") {
-                            LyricsSourceFooter(
-                                provider = provider,
-                                onSwitchSource = onSwitchSource,
-                                rawLyrics = lyricsEntity?.lyrics,
-                                modifier = Modifier
-                                    .graphicsLayer {
-                                        translationY = stagger.lagOf(rows.size)
-                                        applyPageRowEnter(enterProgressProvider(), rows.size - cardLineRow.coerceAtLeast(0))
-                                    }
-                                    .lyricsEdgeFade(blend)
-                                    .padding(horizontal = LyricsHeaderArtX)
-                                    .padding(top = 36.dp),
-                            )
-                        }
-                    }
+                }
+                // the source stays pinned at the bottom of the reading area instead of scrolling away after the last line
+                val provider = lyricsEntity?.provider
+                if (provider != null && provider != "Unknown" &&
+                    provider != com.mochyy.mochymusic.lyrics.LyricsHelper.NoConnectionProvider
+                ) {
+                    LyricsSourceFooter(
+                        provider = provider,
+                        onSwitchSource = onSwitchSource,
+                        rawLyrics = lyricsEntity?.lyrics,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .widthIn(max = com.mochyy.mochymusic.ui.theme.Size.contentMaxWidth)
+                            .fillMaxWidth()
+                            .lyricsEdgeFade(blend)
+                            .padding(horizontal = LyricsHeaderArtX)
+                            .padding(bottom = com.mochyy.mochymusic.ui.theme.Space.l),
+                    )
                 }
             }
 

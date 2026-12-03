@@ -183,6 +183,7 @@ private fun TelegramShortcutRows(navController: NavController) {
     androidx.compose.foundation.layout.Column(
         modifier = androidx.compose.ui.Modifier.padding(horizontal = com.mochyy.mochymusic.ui.theme.Space.l, vertical = com.mochyy.mochymusic.ui.theme.Space.s),
     ) {
+        val appContext = LocalContext.current.applicationContext
         shortcuts.forEach { shortcut ->
             com.mochyy.mochymusic.ui.design.TrackRow(
                 cover = null,
@@ -190,10 +191,10 @@ private fun TelegramShortcutRows(navController: NavController) {
                 meta = stringResource(R.string.telegram_shortcut_subtitle),
                 onClick = {
                     scope.launch {
-                        val id = com.mochyy.mochymusic.telegram.TelegramShortcutPlaylists.ensure(database, shortcut)
+                        val id = com.mochyy.mochymusic.telegram.TelegramShortcutPlaylists.ensure(appContext, database, shortcut)
                         if (id != shortcut.playlistId) raw = com.mochyy.mochymusic.telegram.TelegramShortcuts.withPlaylist(raw, shortcut.chatId, id)
                         navController.navigate("local_playlist/$id")
-                        com.mochyy.mochymusic.telegram.TelegramShortcutPlaylists.refresh(database, shortcut.chatId, id)
+                        com.mochyy.mochymusic.telegram.TelegramShortcutPlaylists.refresh(appContext, database, shortcut.chatId, id)
                     }
                 },
                 onLongClick = { raw = com.mochyy.mochymusic.telegram.TelegramShortcuts.toggle(raw, shortcut.chatId, shortcut.title) },

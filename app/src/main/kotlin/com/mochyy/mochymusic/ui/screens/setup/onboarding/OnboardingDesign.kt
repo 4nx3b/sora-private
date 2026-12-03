@@ -117,28 +117,26 @@ internal fun OnboardingPage(
                     .padding(horizontal = side)
                     .padding(top = contentTop, bottom = Space.l),
             ) {
-                badge()
-                Spacer(Modifier.height(22.dp))
+                Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) { badge() }
+                Spacer(Modifier.height(Space.xl))
                 Text(
                     text = title,
                     color = Onb.Title,
-                    style = MaterialTheme.typography.headlineLarge,
-                    lineHeight = 38.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = OnbTitleTracking,
+                    style = MaterialTheme.typography.displaySmall,
                 )
                 if (subtitle != null) {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(Space.s))
                     Text(
                         text = subtitle,
                         color = Onb.Subtitle,
-                        style = MaterialTheme.typography.titleMedium,
-                        lineHeight = 23.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = OnbSubtitleTracking,
+                        style = MaterialTheme.typography.bodyLarge,
                     )
                 }
-                Spacer(Modifier.height(22.dp))
+                androidx.compose.material3.HorizontalDivider(
+                    modifier = Modifier.padding(vertical = Space.xl),
+                    thickness = com.mochyy.mochymusic.ui.theme.Size.hairline,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.divider,
+                )
                 content()
             }
             Column(

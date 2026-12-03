@@ -168,14 +168,18 @@ internal fun SoraSettingsHome(
             PageStyleCard(layout = layout, onChange = onDraftChange)
         }
 
-        TileList(
-            layout = layout,
-            selected = selected,
-            editing = editing,
-            open = open,
-            onLongPress = { if (!editing) { sHaptics.longPress(); onEditingChange(true) } },
-            onChange = onDraftChange,
-        )
+        if (editing) {
+            TileList(
+                layout = layout,
+                selected = selected,
+                editing = editing,
+                open = open,
+                onLongPress = { if (!editing) { sHaptics.longPress(); onEditingChange(true) } },
+                onChange = onDraftChange,
+            )
+        } else {
+            SettingsGroupedList(layout = layout, open = open)
+        }
 
         AnimatedVisibility(visible = !editing, enter = fadeIn(SoraMotion.fade()), exit = fadeOut(SoraMotion.fade())) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -287,6 +291,40 @@ private fun TileList(
                         if (row.items.size == 1 && (row.items[0] as? SettingsItem.Tile)?.span == 1 && halves) {
                             Spacer(Modifier.weight(1f))
                         }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsGroupedList(layout: SettingsLayout, open: (String) -> Unit) {
+    val groups = remember(layout.items) {
+        val out = mutableListOf<MutableList<SettingsTileSpec>>(mutableListOf())
+        layout.items.forEach { item ->
+            when (item) {
+                is SettingsItem.CardBreak -> if (out.last().isNotEmpty()) out += mutableListOf<SettingsTileSpec>()
+                is SettingsItem.Tile -> if (!item.hidden) SettingsTileSpecs[item.id]?.let { out.last() += it }
+            }
+        }
+        out.filter { it.isNotEmpty() }
+    }
+    val icons = remember {
+        com.mochyy.mochymusic.ui.screens.settings.SettingsCategoriesCatalog.associate { it.route to it.iconRes }
+    }
+    Column {
+        groups.forEachIndexed { index, group ->
+            androidx.compose.runtime.key("group_$index") {
+                com.mochyy.mochymusic.ui.design.SettingsGroup(title = null, horizontalPadding = Space.xs) {
+                    group.forEachIndexed { i, spec ->
+                        com.mochyy.mochymusic.ui.design.SettingsRow(
+                            icon = painterResource(icons[spec.route] ?: R.drawable.settings),
+                            title = stringResource(spec.title),
+                            summary = stringResource(spec.summary),
+                            onClick = { open(spec.route) },
+                            showDivider = i < group.lastIndex,
+                        )
                     }
                 }
             }

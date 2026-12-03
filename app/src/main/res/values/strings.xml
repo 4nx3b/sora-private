@@ -903,4 +903,5 @@
     <string name="font_use_new_default">Use the new default fonts</string>
     <string name="font_use_new_default_desc">Bricolage Grotesque for titles and Figtree for text</string>
     <string name="song_info_via_youtube_match">Views, likes and subscribers via a YouTube match</string>
+    <string name="listen_together_chat_people">%1$d in the room</string>
 </resources>

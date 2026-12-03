@@ -391,38 +391,58 @@ private fun SearchBrowseContent(
                         ruleBelow = true,
                     )
                 }
-                val rows = section.items.chunked(columns)
-                itemsIndexed(
-                    items = rows,
-                    key = { rowIndex, _ -> "row_${sectionIndex}_$rowIndex" },
-                    contentType = { _, _ -> "moodRow" },
-                ) { _, row ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = SearchHorizontalPadding, vertical = com.mochyy.mochymusic.ui.theme.Space.xs + 2.dp),
-                        horizontalArrangement = Arrangement.spacedBy(com.mochyy.mochymusic.ui.theme.Space.m),
-                    ) {
-                        row.forEach { item ->
+                if (sectionIndex == 0) {
+                    val rows = section.items.chunked(columns)
+                    itemsIndexed(
+                        items = rows,
+                        key = { rowIndex, _ -> "row_${sectionIndex}_$rowIndex" },
+                        contentType = { _, _ -> "moodRow" },
+                    ) { _, row ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = SearchHorizontalPadding, vertical = com.mochyy.mochymusic.ui.theme.Space.xs + 2.dp),
+                            horizontalArrangement = Arrangement.spacedBy(com.mochyy.mochymusic.ui.theme.Space.m),
+                        ) {
+                            row.forEach { item ->
 
-                            LaunchedEffect(item.endpoint.browseId, item.endpoint.params) {
-                                viewModel.requestCovers(item.endpoint.browseId, item.endpoint.params)
+                                LaunchedEffect(item.endpoint.browseId, item.endpoint.params) {
+                                    viewModel.requestCovers(item.endpoint.browseId, item.endpoint.params)
+                                }
+                                MoodTile(
+                                    title = item.title,
+                                    stripeColor = item.stripeColor,
+                                    covers = viewModel.covers[
+                                        coverKey(item.endpoint.browseId, item.endpoint.params)
+                                    ].orEmpty(),
+                                    onClick = {
+                                        navController.navigate(
+                                            "genre/${item.endpoint.browseId}?params=${item.endpoint.params}"
+                                        )
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                )
                             }
-                            MoodTile(
-                                title = item.title,
-                                stripeColor = item.stripeColor,
-                                covers = viewModel.covers[
-                                    coverKey(item.endpoint.browseId, item.endpoint.params)
-                                ].orEmpty(),
-                                onClick = {
-                                    navController.navigate(
-                                        "genre/${item.endpoint.browseId}?params=${item.endpoint.params}"
-                                    )
-                                },
-                                modifier = Modifier.weight(1f),
-                            )
+                            repeat(columns - row.size) { Spacer(modifier = Modifier.weight(1f)) }
                         }
-                        repeat(columns - row.size) { Spacer(modifier = Modifier.weight(1f)) }
+                    }
+                } else {
+                    itemsIndexed(
+                        items = section.items,
+                        key = { idx, _ -> "list_${sectionIndex}_$idx" },
+                        contentType = { _, _ -> "moodListRow" },
+                    ) { _, item ->
+                        LaunchedEffect(item.endpoint.browseId, item.endpoint.params) {
+                            viewModel.requestCovers(item.endpoint.browseId, item.endpoint.params)
+                        }
+                        com.mochyy.mochymusic.ui.design.TrackRow(
+                            cover = viewModel.covers[coverKey(item.endpoint.browseId, item.endpoint.params)].orEmpty().firstOrNull(),
+                            title = item.title,
+                            meta = null,
+                            onClick = {
+                                navController.navigate("genre/${item.endpoint.browseId}?params=${item.endpoint.params}")
+                            },
+                        )
                     }
                 }
                 item(key = "gap_${sectionIndex}") { Spacer(modifier = Modifier.height(22.dp)) }

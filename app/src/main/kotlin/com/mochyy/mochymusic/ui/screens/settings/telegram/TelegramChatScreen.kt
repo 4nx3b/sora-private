@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings.telegram
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
@@ -149,26 +150,43 @@ fun TelegramChatScreen(navController: NavController, chatId: Long) {
         onBack = { navController.navigateUp() },
     ) {
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxWidth().padding(horizontal = Space.l),
         ) {
-            channel?.let { TelegramChatAvatar(it, 96.dp) }
-            Spacer(Modifier.height(Space.m))
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                channel?.let { TelegramChatAvatar(it, 56.dp) }
+                Spacer(Modifier.width(Space.m))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = channel?.title ?: stringResource(R.string.telegram_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MuzoColors.Text,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                    if (shown.isNotEmpty()) {
+                        Text(
+                            text = shown.size.toString(),
+                            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                            color = MuzoColors.Muted,
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(Space.l))
             Row(horizontalArrangement = Arrangement.spacedBy(Space.s), modifier = Modifier.fillMaxWidth()) {
                 MuzoPillButton(stringResource(R.string.telegram_play_all), primary = true, enabled = shown.isNotEmpty(), onClick = { haptics.tap(); play(false) }, modifier = Modifier.weight(1f))
                 MuzoPillButton(stringResource(R.string.telegram_shuffle), primary = false, enabled = shown.isNotEmpty(), onClick = { haptics.tap(); play(true) }, modifier = Modifier.weight(1f))
+                MuzoPillButton(
+                    stringResource(if (saved) R.string.telegram_shortcut_saved else R.string.telegram_shortcut_save),
+                    primary = false,
+                    enabled = true,
+                    onClick = {
+                        haptics.tap()
+                        shortcutsRaw = TelegramShortcuts.toggle(shortcutsRaw, chatId, channel?.title ?: chatId.toString())
+                    },
+                    modifier = Modifier.weight(1f),
+                )
             }
-            Spacer(Modifier.height(Space.s))
-            MuzoPillButton(
-                stringResource(if (saved) R.string.telegram_shortcut_saved else R.string.telegram_shortcut_save),
-                primary = false,
-                enabled = true,
-                onClick = {
-                    haptics.tap()
-                    shortcutsRaw = TelegramShortcuts.toggle(shortcutsRaw, chatId, channel?.title ?: chatId.toString())
-                },
-                modifier = Modifier.fillMaxWidth(),
-            )
             Spacer(Modifier.height(Space.l))
             OutlinedTextField(
                 value = query,

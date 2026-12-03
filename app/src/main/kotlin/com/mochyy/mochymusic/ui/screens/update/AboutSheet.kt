@@ -516,7 +516,7 @@ private fun ColumnScope.AboutSheetContent(
         ) {
             Spacer(Modifier.height(18.dp))
             Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
+                horizontalAlignment = Alignment.Start,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Box(
@@ -571,43 +571,6 @@ private fun ColumnScope.AboutSheetContent(
             }
 
             Spacer(Modifier.height(18.dp))
-            SectionHeader(stringResource(R.string.about_actions))
-            Spacer(Modifier.height(8.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
-                AboutPillRow(
-                    text = stringResource(R.string.about_support_me),
-                    onClick = { popup.showSupportSheet() },
-                )
-                AboutPillRow(
-                    text = stringResource(R.string.about_github),
-                    onClick = { context.openUrl(GithubRepoUrl) },
-                )
-            }
-
-            Spacer(Modifier.height(18.dp))
-            SectionHeader(stringResource(R.string.about_meet_lead_dev))
-            Spacer(Modifier.height(8.dp))
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(MenuRowSurface)
-                        .padding(vertical = 6.dp),
-            ) {
-                LeadDevs.forEach { dev ->
-                    PersonRow(
-                        name = dev.name,
-                        subtitle = null,
-                        avatarUrl = githubAvatarUrl(dev.githubUser),
-                        fallbackRes = dev.fallbackAvatar,
-                        showArrow = true,
-                        onClick = { onOpenDevSpace(dev.devSpaceIndex) },
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(18.dp))
             SectionHeader(stringResource(R.string.about_we_wont_exist))
             Spacer(Modifier.height(8.dp))
             Column(
@@ -634,6 +597,43 @@ private fun ColumnScope.AboutSheetContent(
                 avatars = remember { MoreCredits.take(3).map { githubAvatarUrl(it.githubUser) } },
                 onClick = { popup.showCreditsSheet() },
             )
+
+            Spacer(Modifier.height(18.dp))
+            SectionHeader(stringResource(R.string.about_meet_lead_dev))
+            Spacer(Modifier.height(8.dp))
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(MenuRowSurface)
+                        .padding(vertical = 6.dp),
+            ) {
+                LeadDevs.forEach { dev ->
+                    PersonRow(
+                        name = dev.name,
+                        subtitle = null,
+                        avatarUrl = githubAvatarUrl(dev.githubUser),
+                        fallbackRes = dev.fallbackAvatar,
+                        showArrow = true,
+                        onClick = { onOpenDevSpace(dev.devSpaceIndex) },
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(18.dp))
+            SectionHeader(stringResource(R.string.about_actions))
+            Spacer(Modifier.height(8.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
+                AboutPillRow(
+                    text = stringResource(R.string.about_support_me),
+                    onClick = { popup.showSupportSheet() },
+                )
+                AboutPillRow(
+                    text = stringResource(R.string.about_github),
+                    onClick = { context.openUrl(GithubRepoUrl) },
+                )
+            }
 
             Spacer(Modifier.height(18.dp))
             SectionHeader(stringResource(R.string.about_license))

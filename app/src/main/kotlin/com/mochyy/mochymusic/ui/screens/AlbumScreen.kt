@@ -450,7 +450,7 @@ private fun albumStats(year: Int?, songCountText: String, totalSeconds: Int, exp
     ).joinToString(" · ")
 }
 
-/** a titled row of Home's square cards: more by the artist, other versions, releases for you */
+/** a titled hairline list: more by the artist, other versions, releases for you */
 private fun LazyListScope.albumShelf(
     key: String,
     title: String,
@@ -468,30 +468,15 @@ private fun LazyListScope.albumShelf(
             modifier = Modifier.padding(top = 28.dp, bottom = Space.s),
         )
     }
-    item(key = "${key}_row") {
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = PlaylistInset),
-            horizontalArrangement = Arrangement.spacedBy(HomeCardSpacing),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            items(items = distinct, key = { it.id }, contentType = { "item" }) { item ->
-                HomeCoverCard(
-                    title = item.title,
-                    subtitle = listOfNotNull(
-                        item.artists?.joinToString { it.name }?.ifBlank { null },
-                        item.year?.toString(),
-                    ).joinToString(" · ").ifBlank { null },
-                    thumbnailUrl = item.thumbnail,
-                    sharedElementKey = "album-${item.id}",
-                    modifier = Modifier.combinedClickable(
-                        interactionSource = null,
-                        indication = HomeCardHighlight,
-                        onClick = { navController.navigate("album/${item.id}") },
-                        onLongClick = { onLongClick(item) },
-                    ),
-                )
-            }
-        }
+    items(items = distinct, key = { "${key}_${it.id}" }, contentType = { "albumRow" }) { item ->
+        com.mochyy.mochymusic.ui.design.TrackRow(
+            cover = item.thumbnail,
+            title = item.title,
+            meta = listOfNotNull(item.artists?.joinToString { it.name }?.ifBlank { null }, item.year?.toString()).joinToString(" · ").ifBlank { null },
+            onClick = { navController.navigate("album/${item.id}") },
+            onLongClick = { onLongClick(item) },
+            contentPadding = PlaylistInset,
+        )
     }
 }
 

@@ -37,4 +37,9 @@ object Size {
     val navIndicatorWidth = 24.dp
     val navIndicatorHeight = 3.dp
     val searchField = 52.dp
+    val bandHeight = 200.dp
+    val settingsRow = 56.dp
+    val iconCircle = 36.dp
+    val settingsIcon = 20.dp
+    val contentMaxWidth = 720.dp
 }

@@ -296,12 +296,12 @@ fun StatsScreen(navController: NavController) {
                     }
                 } else {
                     item(key = "total") { TotalCard(s, expanded) }
-                    item(key = "genre") { GenreCard(genres, expanded) }
                     s.topArtists.firstOrNull()?.let { top -> item(key = "artist") { ArtistCard(s, top, expanded) } }
                     s.topSongs.firstOrNull()?.let { top -> item(key = "song") { SongCard(s, top, expanded) } }
-                    s.repeat?.let { repeat -> item(key = "repeat") { RepeatCard(repeat) } }
                     // when everything is new (the very first month) there's nothing to tell apart
                     if (s.newSongCount in 1 until s.songCount) item(key = "new") { NewFindsCard(s, expanded) }
+                    item(key = "genre") { GenreCard(genres, expanded) }
+                    s.repeat?.let { repeat -> item(key = "repeat") { RepeatCard(repeat) } }
                     item(key = "often") {
                         Text(
                             stringResource(R.string.rc_stats_often),

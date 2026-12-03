@@ -450,28 +450,6 @@ fun ListenTogetherScreen(
             )
         }
 
-        item {
-            ConnectionStatusCard(
-                connectionState = connectionState,
-                onConnect = { manager.connect() },
-                onDisconnect = { manager.disconnect() },
-                onReconnect = { manager.forceReconnect() },
-                errorMessage = model.joinErrorMessage,
-            )
-        }
-
-        if (connectionState == ConnectionState.CONNECTED) {
-            item {
-                Text(
-                    text = stringResource(R.string.ported_listen_together_background_disconnect_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        }
-
         // Join/Create section (always visible, morphs based on state)
         item {
             JoinCreateRoomSection(
@@ -523,6 +501,28 @@ fun ListenTogetherScreen(
                     scope.launch { bringIntoViewRequester.bringIntoView() }
                 },
             )
+        }
+
+        item {
+            ConnectionStatusCard(
+                connectionState = connectionState,
+                onConnect = { manager.connect() },
+                onDisconnect = { manager.disconnect() },
+                onReconnect = { manager.forceReconnect() },
+                errorMessage = model.joinErrorMessage,
+            )
+        }
+
+        if (connectionState == ConnectionState.CONNECTED) {
+            item {
+                Text(
+                    text = stringResource(R.string.ported_listen_together_background_disconnect_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
 
         // Room details (visible when in a room)

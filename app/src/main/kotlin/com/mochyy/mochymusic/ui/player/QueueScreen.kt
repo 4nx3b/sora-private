@@ -512,10 +512,6 @@ private fun buildQueueRows(items: List<QueueItemData>, currentIndex: Int): List<
     }
 
     val current = currentIndex.coerceIn(-1, items.lastIndex)
-    if (current > 0) {
-        rows += QueueRow.Header(QueueSection.HISTORY)
-        for (i in 0 until current) addSong(i, QueueSection.HISTORY)
-    }
     if (current >= 0) {
         rows += QueueRow.Header(QueueSection.NOW_PLAYING)
         addSong(current, QueueSection.NOW_PLAYING)
@@ -546,6 +542,12 @@ private fun buildQueueRows(items: List<QueueItemData>, currentIndex: Int): List<
     if (hasAutoplay) {
         rows += QueueRow.Header(QueueSection.AUTOPLAY)
         for (j in continueEnd until items.size) addSong(j, QueueSection.AUTOPLAY)
+    }
+
+    // played songs sit at the bottom, so the page opens on what is playing and what comes next
+    if (current > 0) {
+        rows += QueueRow.Header(QueueSection.HISTORY)
+        for (i in 0 until current) addSong(i, QueueSection.HISTORY)
     }
     return rows
 }
