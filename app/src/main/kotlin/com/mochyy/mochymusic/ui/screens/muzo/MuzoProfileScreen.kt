@@ -179,17 +179,23 @@ private fun ProfileHeader(profile: MuzoProfile, self: Boolean, navController: Na
     }
 
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(top = Space.xl)) {
-        MuzoAvatar(profile.avatarUrl, 128.dp)
-        Spacer(Modifier.height(16.dp))
-        Text(profile.name, color = MuzoColors.Text, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = MuzoGutter))
-        Text(
-            if (joined != null) stringResource(R.string.muzo_handle_joined, profile.username, joined) else "@${profile.username}",
-            color = MuzoColors.Muted,
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = MuzoGutter),
-        )
-        Spacer(Modifier.height(24.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = MuzoGutter)) {
+            MuzoAvatar(profile.avatarUrl, 72.dp)
+            Spacer(Modifier.width(Space.l))
+            Column(Modifier.weight(1f)) {
+                Text(profile.name, color = MuzoColors.Text, style = MaterialTheme.typography.displaySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    if (joined != null) stringResource(R.string.muzo_handle_joined, profile.username, joined) else "@${profile.username}",
+                    color = MuzoColors.Muted,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        Spacer(Modifier.height(Space.xl))
+        androidx.compose.material3.HorizontalDivider(modifier = Modifier.padding(horizontal = MuzoGutter), thickness = com.mochyy.mochymusic.ui.theme.Size.hairline, color = MuzoColors.Divider)
+        Spacer(Modifier.height(Space.l))
         BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = Space.s)) {
             val labelSize = if (maxWidth < 400.dp) 13.sp else 16.sp
             Row(Modifier.fillMaxWidth()) {
@@ -199,6 +205,8 @@ private fun ProfileHeader(profile: MuzoProfile, self: Boolean, navController: Na
                 Stat(profile.friends, stringResource(R.string.muzo_stat_friends), labelSize)
             }
         }
+        Spacer(Modifier.height(Space.l))
+        androidx.compose.material3.HorizontalDivider(modifier = Modifier.padding(horizontal = MuzoGutter), thickness = com.mochyy.mochymusic.ui.theme.Size.hairline, color = MuzoColors.Divider)
         if (!self) {
             Spacer(Modifier.height(24.dp))
             MuzoPillButton(

@@ -595,6 +595,9 @@ fun ListenTogetherScreen(
         }
 
         // Settings link
+        item(key = "settings_header", contentType = "header") {
+            com.mochyy.mochymusic.ui.design.SectionHeader(title = stringResource(R.string.settings))
+        }
         item {
             val settingsTitle = stringResource(R.string.settings)
             TogetherCard(fill = MuzoColors.Field, onClick = onOpenSettings) {

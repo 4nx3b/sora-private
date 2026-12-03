@@ -127,6 +127,9 @@ class App : Application(), SingletonImageLoader.Factory {
                 val glassSurface = listOf(GlassNavBarKey, GlassMiniPlayerKey, GlassSlidersKey, GlassTogglesKey)
                     .any { prefs[it] == true }
                 if ((prefs[GlassEnabledKey] == true || prefs[com.mochyy.mochymusic.constants.AcrylicBlurKey] == true) && glassSurface) com.kyant.backdrop.prewarmBackdropShaders()
+                if (prefs[GlassEnabledKey] == true && prefs[com.mochyy.mochymusic.constants.AcrylicBlurKey] == true) {
+                    dataStore.edit { it[GlassEnabledKey] = false }
+                }
             }
         }
         // tokens saved before the vault existed are sealed on the first start after the update

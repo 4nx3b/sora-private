@@ -152,26 +152,11 @@ fun TelegramChatScreen(navController: NavController, chatId: Long) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = Space.l),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                channel?.let { TelegramChatAvatar(it, 56.dp) }
-                Spacer(Modifier.width(Space.m))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = channel?.title ?: stringResource(R.string.telegram_title),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MuzoColors.Text,
-                        maxLines = 2,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    )
-                    if (shown.isNotEmpty()) {
-                        Text(
-                            text = shown.size.toString(),
-                            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-                            color = MuzoColors.Muted,
-                        )
-                    }
-                }
-            }
+            com.mochyy.mochymusic.ui.design.EditorialHeader(
+                title = channel?.title ?: stringResource(R.string.telegram_title),
+                subtitle = if (shown.isNotEmpty()) shown.size.toString() else null,
+                actions = { channel?.let { TelegramChatAvatar(it, 56.dp) } },
+            )
             Spacer(Modifier.height(Space.l))
             Row(horizontalArrangement = Arrangement.spacedBy(Space.s), modifier = Modifier.fillMaxWidth()) {
                 MuzoPillButton(stringResource(R.string.telegram_play_all), primary = true, enabled = shown.isNotEmpty(), onClick = { haptics.tap(); play(false) }, modifier = Modifier.weight(1f))
