@@ -169,7 +169,7 @@ fun NamidaLyrics(
                     .weight(1f)
                     .graphicsLayer { alpha = if (fullscreen) 1f else 1f },
             ) {
-                items(lyrics.lines.size, key = { lyrics.lines[it].time * 1000 + it }) { i ->
+                items(lyrics.lines.size, key = { lyrics.lines[it].time * 1000 + it }, contentType = { "i" }) { i ->
                     val line = lyrics.lines[i]
                     val isActive = i == activeIndex
                     NamidaLyricsLine(

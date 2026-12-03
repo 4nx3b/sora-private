@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -125,7 +126,7 @@ internal fun PageSettingsSearchBlock(block: PageBlock.SettingsSearch, page: Page
     var query by remember { mutableStateOf("") }
     val results = remember(query, context) { searchSettings(context, query).take(20) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
         SettingsBlockSurface(
             corner = block.corner,
             glass = glass,
@@ -134,7 +135,7 @@ internal fun PageSettingsSearchBlock(block: PageBlock.SettingsSearch, page: Page
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Space.l, vertical = 14.dp),
             ) {
                 Icon(painterResource(R.drawable.search_filled), null, tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(10.dp))
@@ -142,14 +143,14 @@ internal fun PageSettingsSearchBlock(block: PageBlock.SettingsSearch, page: Page
                     if (query.isEmpty()) {
                         Text(
                             block.placeholder?.takeIf { it.isNotBlank() } ?: stringResource(R.string.settings_search_placeholder),
-                            fontFamily = InterFontFamily, fontSize = 15.sp, color = Color.White.copy(alpha = 0.5f), maxLines = 1,
+                            fontFamily = InterFontFamily, style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.5f), maxLines = 1,
                         )
                     }
                     BasicTextField(
                         value = query,
                         onValueChange = { query = it },
                         singleLine = true,
-                        textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 15.sp, color = Color.White),
+                        textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 15.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
                         cursorBrush = SolidColor(Color.White),
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -169,8 +170,8 @@ internal fun PageSettingsSearchBlock(block: PageBlock.SettingsSearch, page: Page
             if (results.isEmpty()) {
                 Text(
                     stringResource(R.string.settings_nothing_matches, query),
-                    fontFamily = InterFontFamily, fontSize = 13.sp, color = LabColors.Secondary,
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                    fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, color = LabColors.Secondary,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = Space.xs),
                 )
             } else {
                 results.forEach { entry ->
@@ -190,7 +191,7 @@ internal fun PageSettingsSearchBlock(block: PageBlock.SettingsSearch, page: Page
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = Space.m),
                         ) {
                             Box(
                                 Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f)),
@@ -202,11 +203,11 @@ internal fun PageSettingsSearchBlock(block: PageBlock.SettingsSearch, page: Page
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     (entry.titleRes ?: LocalizedSettingsTitles[entry.title])?.let { stringResource(it) } ?: entry.title,
-                                    fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
                                     (entry.pageRes ?: LocalizedSettingsPages[entry.page])?.let { stringResource(it) } ?: entry.page,
-                                    fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         }
@@ -269,8 +270,8 @@ internal fun PageSettingsCategoriesBlock(block: PageBlock.SettingsCategories, pa
                                     }
                                     Text(
                                         stringResource(cat.titleRes),
-                                        fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
-                                        color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                        fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium,
+                                        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     )
                                 }
                             }
@@ -296,13 +297,13 @@ internal fun PageSettingsCategoriesBlock(block: PageBlock.SettingsCategories, pa
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = Space.m),
                         ) {
                             Icon(painterResource(cat.iconRes), null, tint = Color.White, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 stringResource(cat.titleRes),
-                                fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White, maxLines = 1,
+                                fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1,
                             )
                         }
                     }
@@ -336,7 +337,7 @@ internal fun PageSettingsCategoriesBlock(block: PageBlock.SettingsCategories, pa
                             Text(
                                 stringResource(cat.titleRes),
                                 fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = if (compact) 15.sp else 17.sp,
-                                color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                             )
                             Icon(painterResource(R.drawable.navigate_next), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
                         }
@@ -358,7 +359,7 @@ internal fun PageAppSettingBlock(block: PageBlock.AppSetting, glass: GlassState?
         }
     }
     if (specs.isEmpty()) return
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
         specs.forEach { spec ->
             when (spec) {
                 is SafeAppSettings.Toggle -> SafeToggleRow(spec, block.corner, glass, block.glass)
@@ -408,13 +409,13 @@ private fun ToggleRowChrome(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Space.l, vertical = 14.dp),
         ) {
             Column(Modifier.weight(1f)) {
-                Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (description.isNotBlank()) {
                     Spacer(Modifier.height(2.dp))
-                    Text(description, fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 16.sp, color = LabColors.Secondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(description, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp, color = LabColors.Secondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
             Spacer(Modifier.width(12.dp))
@@ -434,14 +435,14 @@ private fun SafeSliderRow(spec: SafeAppSettings.Slider, corner: Dp, glass: Glass
         glassRadius = glassRadius,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = Space.l, vertical = Space.m)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text(spec.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White, modifier = Modifier.weight(1f))
-                Text(formatted, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = accent)
+                Text(spec.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, modifier = Modifier.weight(1f))
+                Text(formatted, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = accent)
             }
             if (spec.description.isNotBlank()) {
                 Spacer(Modifier.height(2.dp))
-                Text(spec.description, fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary, maxLines = 2)
+                Text(spec.description, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, maxLines = 2)
             }
             Spacer(Modifier.height(4.dp))
             Slider(
@@ -467,15 +468,15 @@ private fun SafeChoiceRow(spec: SafeAppSettings.Choice, corner: Dp, glass: Glass
         glassRadius = glassRadius,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Text(spec.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White)
+        Column(Modifier.fillMaxWidth().padding(horizontal = Space.l, vertical = Space.m)) {
+            Text(spec.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
             if (spec.description.isNotBlank()) {
                 Spacer(Modifier.height(2.dp))
-                Text(spec.description, fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary, maxLines = 2)
+                Text(spec.description, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, maxLines = 2)
             }
             Spacer(Modifier.height(10.dp))
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.s),
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             ) {
                 spec.options.forEach { (key, label) ->
@@ -485,13 +486,13 @@ private fun SafeChoiceRow(spec: SafeAppSettings.Choice, corner: Dp, glass: Glass
                             .clip(RoundedCornerShape(50))
                             .background(if (lit) accent else Color.White.copy(alpha = 0.1f))
                             .clickable { value = key }
-                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                            .padding(horizontal = 14.dp, vertical = Space.s),
                     ) {
                         Text(
                             label,
                             fontFamily = InterFontFamily,
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = 13.sp,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = if (lit) Color.Black else Color.White,
                             maxLines = 1,
                         )
@@ -520,7 +521,7 @@ internal fun PageSettingsLinkBlock(block: PageBlock.SettingsLink, page: PageCont
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Space.l, vertical = 14.dp),
         ) {
             Box(
                 Modifier.size(38.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f)),
@@ -537,9 +538,9 @@ internal fun PageSettingsLinkBlock(block: PageBlock.SettingsLink, page: PageCont
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (subtitle != null) {
-                    Text(subtitle, fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(subtitle, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             Icon(painterResource(R.drawable.navigate_next), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))

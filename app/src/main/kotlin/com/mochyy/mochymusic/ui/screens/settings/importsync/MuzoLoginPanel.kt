@@ -4,6 +4,9 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.importsync
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -186,7 +189,7 @@ private fun MuzoSignedOutContent() {
         Text(
             stringResource(R.string.muzo_panel_intro),
             color = SearchColors.Secondary,
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             lineHeight = 20.sp,
         )
         Spacer(Modifier.height(14.dp))
@@ -377,7 +380,7 @@ private fun MuzoSignedOutContent() {
                         Text(
                             stringResource(R.string.muzo_reset_verify_hint),
                             color = SearchColors.Secondary,
-                            fontSize = 13.sp,
+                            style = MaterialTheme.typography.bodyMedium,
                             lineHeight = 18.sp,
                             modifier = Modifier.padding(top = 10.dp),
                         )
@@ -453,7 +456,7 @@ private fun MuzoSignedInContent(token: String, user: MuzoAuthService.MuzoUser?) 
         Text(
             user?.name?.takeIf { it.isNotBlank() } ?: user?.username.orEmpty().ifBlank { stringResource(R.string.muzo_title) },
             color = SearchColors.Primary,
-            fontSize = 22.sp,
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
         )
         val username = user?.username?.takeIf { it.isNotBlank() }
@@ -462,12 +465,12 @@ private fun MuzoSignedInContent(token: String, user: MuzoAuthService.MuzoUser?) 
             user?.email?.takeIf { it.isNotBlank() }?.let { if (isNotEmpty()) append(" · "); append(it) }
         }
         if (handle.isNotBlank()) {
-            Text(handle, color = SearchColors.Secondary, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+            Text(handle, color = SearchColors.Secondary, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 2.dp))
         }
         val lifetime = user?.is_lifetime == true
         val premium = user?.isPremium == true
         if (lifetime || premium) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = Space.s)) {
                 if (lifetime) MuzoBadge(stringResource(R.string.muzo_lifetime)) else MuzoBadge(stringResource(R.string.muzo_premium))
             }
         }
@@ -475,8 +478,8 @@ private fun MuzoSignedInContent(token: String, user: MuzoAuthService.MuzoUser?) 
             Text(
                 stringResource(R.string.muzo_referral_code, it),
                 color = SearchColors.Secondary,
-                fontSize = 13.sp,
-                modifier = Modifier.padding(top = 8.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = Space.s),
             )
         }
 
@@ -592,7 +595,7 @@ private fun MuzoSignedInContent(token: String, user: MuzoAuthService.MuzoUser?) 
                     Text(
                         stringResource(R.string.muzo_delete_step1),
                         color = SearchColors.Secondary,
-                        fontSize = 13.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         lineHeight = 18.sp,
                     )
                     Spacer(Modifier.height(12.dp))
@@ -664,9 +667,9 @@ private fun MuzoSignedInContent(token: String, user: MuzoAuthService.MuzoUser?) 
                                 summary?.followedCount ?: 0,
                             ),
                             color = MuzoProblemColor,
-                            fontSize = 13.sp,
+                            style = MaterialTheme.typography.bodyMedium,
                             lineHeight = 18.sp,
-                            modifier = Modifier.padding(top = 4.dp),
+                            modifier = Modifier.padding(top = Space.xs),
                         )
                         Spacer(Modifier.height(14.dp))
                         MuzoDangerPill(
@@ -717,7 +720,7 @@ private fun MuzoBackendSelector() {
                 Text(
                     stringResource(R.string.muzo_server_desc, MuzoAuthService.DEFAULT_BACKEND),
                     color = SearchColors.Secondary,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     lineHeight = 18.sp,
                 )
                 Spacer(Modifier.height(12.dp))
@@ -780,7 +783,7 @@ private fun MuzoField(
 /** the three ways in, as one row of pills */
 @Composable
 private fun MuzoModeRow(mode: MuzoAuthMode, onMode: (MuzoAuthMode) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
         MuzoModePill(
             text = stringResource(R.string.muzo_mode_login),
             selected = mode == MuzoAuthMode.Login,
@@ -810,12 +813,12 @@ private fun MuzoModePill(text: String, selected: Boolean, onClick: () -> Unit, m
             .clip(RoundedCornerShape(percent = 50))
             .background(if (selected) Color.White.copy(alpha = 0.16f) else Color.Transparent)
             .clickable(onClick = onClick)
-            .padding(vertical = 10.dp, horizontal = 8.dp),
+            .padding(vertical = 10.dp, horizontal = Space.s),
     ) {
         Text(
             text,
             color = if (selected) SearchColors.Primary else SearchColors.Secondary,
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -829,24 +832,24 @@ private fun MuzoModePill(text: String, selected: Boolean, onClick: () -> Unit, m
 private fun MuzoDisclosureRow(label: String, open: Boolean, onClick: () -> Unit, danger: Boolean = false) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
-            .padding(vertical = 12.dp, horizontal = 4.dp),
+            .padding(vertical = Space.m, horizontal = Space.xs),
     ) {
         Text(
             label,
             color = if (danger) MuzoProblemColor else SearchColors.Primary,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f),
         )
         Text(
             stringResource(if (open) R.string.muzo_hide else R.string.muzo_show),
             color = SearchColors.Secondary,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
         )
     }
 }
@@ -856,11 +859,11 @@ private fun MuzoBadge(text: String) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(Radius.s))
             .background(Color.White.copy(alpha = 0.12f))
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .padding(horizontal = 10.dp, vertical = Space.xs),
     ) {
-        Text(text, color = SearchColors.Primary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Text(text, color = SearchColors.Primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -874,9 +877,9 @@ private fun MuzoDangerPill(text: String, enabled: Boolean, onClick: () -> Unit) 
             .clip(RoundedCornerShape(percent = 50))
             .background(if (enabled) MuzoDangerColor.copy(alpha = 0.22f) else Color.Transparent)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(horizontal = 20.dp, vertical = Space.m),
     ) {
-        Text(text, color = MuzoProblemColor, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(text, color = MuzoProblemColor, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 
@@ -887,25 +890,25 @@ private fun MuzoNotes(busy: Boolean, problem: String?, info: String?) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 14.dp)) {
             CircularProgressIndicator(Modifier.width(22.dp).height(22.dp), strokeWidth = 2.5.dp)
             Spacer(Modifier.width(12.dp))
-            Text(stringResource(R.string.muzo_working), color = SearchColors.Secondary, fontSize = 14.sp)
+            Text(stringResource(R.string.muzo_working), color = SearchColors.Secondary, style = MaterialTheme.typography.bodyMedium)
         }
     }
     problem?.let {
         Text(
             it,
             color = MuzoProblemColor,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             lineHeight = 18.sp,
-            modifier = Modifier.padding(top = 12.dp, start = 4.dp),
+            modifier = Modifier.padding(top = Space.m, start = Space.xs),
         )
     }
     info?.let {
         Text(
             it,
             color = SearchColors.Secondary,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             lineHeight = 18.sp,
-            modifier = Modifier.padding(top = 12.dp, start = 4.dp),
+            modifier = Modifier.padding(top = Space.m, start = Space.xs),
         )
     }
 }

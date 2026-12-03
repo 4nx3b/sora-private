@@ -173,7 +173,7 @@ fun LyricsEditorSheet(onDismiss: () -> Unit) {
                         .background(MenuRowSurface)
                         .padding(14.dp)
                 ) {
-                    itemsIndexed(parsed, key = { index, _ -> index }) { index, entry ->
+                    itemsIndexed(parsed, key = { index, _ -> index }, contentType = { _, _ -> "entry" }) { index, entry ->
                         Column(modifier = Modifier.padding(bottom = 14.dp)) {
                             Text(
                                 text = formatTimestamp(entry.time),
@@ -787,7 +787,7 @@ private fun LanguagePickerSheet(
             Spacer(modifier = Modifier.height(10.dp))
 
             LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                itemsIndexed(filtered, key = { _, item -> item.first }) { _, (code, label) ->
+                itemsIndexed(filtered, key = { _, item -> item.first }, contentType = { _, _ -> "row" }) { _, (code, label) ->
                     val isSelected = code == selected
                     Box(
                         contentAlignment = Alignment.CenterStart,

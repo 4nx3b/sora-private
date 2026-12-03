@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.studio
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -90,7 +91,7 @@ fun StudioSheets(
             StudioSheet.CONTROLS -> if (transportLayout != null) OptionSheet(stringResource(R.string.ps_studio_controls)) {
                 FlagshipTransportLayout.entries.forEach { layout ->
                     OptionRow(selected = layout == transportLayout, onClick = { onTransportLayout(layout) }) {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
                             TransportLayoutPreview(layout)
                             TwoLines(
                                 stringResource(
@@ -194,7 +195,7 @@ fun StudioSheets(
             ) {
                 val options = coverStyle.options
                 if (options.isEmpty()) {
-                    Text(stringResource(R.string.ps_studio_cover_nothing), color = Color.White.copy(alpha = 0.6f), style = studioText(StudioType.Body, FontWeight.Normal), modifier = Modifier.padding(vertical = 8.dp))
+                    Text(stringResource(R.string.ps_studio_cover_nothing), color = Color.White.copy(alpha = 0.6f), style = studioText(StudioType.Body, FontWeight.Normal), modifier = Modifier.padding(vertical = Space.s))
                 }
                 options.forEach { option ->
                     when (option) {
@@ -290,7 +291,7 @@ internal fun ColumnScope.OptionSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val close = LocalMenuSheetClose.current
-    Column(modifier = Modifier.padding(horizontal = 24.dp).navigationBarsPadding()) {
+    Column(modifier = Modifier.padding(horizontal = Space.xl).navigationBarsPadding()) {
         Spacer(Modifier.height(10.dp))
         Text(stringResource(R.string.ps_studio_what_to_change), color = Color.White, style = studioText(StudioType.Title, FontWeight.Bold))
         Spacer(Modifier.height(4.dp))
@@ -438,7 +439,7 @@ private fun LabelField(key: androidx.datastore.preferences.core.Preferences.Key<
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(Color.White.copy(alpha = 0.08f))
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = Space.m),
     ) {
         if (field.text.isEmpty()) Text(placeholder, color = Color.White.copy(alpha = 0.4f), style = studioText(StudioType.Body))
         BasicTextField(

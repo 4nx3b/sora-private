@@ -6,6 +6,8 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -95,7 +97,7 @@ private fun ColumnScope.TransferSheetContent(kind: TransferKind, batch: Transfer
     Text(
         text = stringResource(kind.title),
         color = SearchColors.Primary,
-        fontSize = 26.sp,
+        style = MaterialTheme.typography.headlineMedium,
         fontWeight = FontWeight.Bold,
         letterSpacing = (-0.5).sp,
     )
@@ -108,14 +110,14 @@ private fun ColumnScope.TransferSheetContent(kind: TransferKind, batch: Transfer
         Text(
             text = if (batch.isEmpty) "0" else stringResource(R.string.lib_transfer_n_of_m, batch.doneCount, batch.items.size),
             color = SearchColors.Primary,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.weight(1f),
         )
         Text(
             text = "${(batch.fraction * 100).toInt()}%",
             color = SearchColors.Primary,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Bold,
         )
     }
@@ -125,9 +127,9 @@ private fun ColumnScope.TransferSheetContent(kind: TransferKind, batch: Transfer
         Text(
             text = stringResource(kind.idleText),
             color = SearchColors.Secondary,
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(vertical = 24.dp),
+            modifier = Modifier.padding(vertical = Space.xl),
         )
         return
     }
@@ -135,7 +137,7 @@ private fun ColumnScope.TransferSheetContent(kind: TransferKind, batch: Transfer
         verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(bottom = 12.dp),
     ) {
-        items(batch.items, key = { it.key }) { item -> TransferRow(item) }
+        items(batch.items, key = { it.key }, contentType = { "transfer" }) { item -> TransferRow(item) }
     }
 }
 
@@ -148,7 +150,7 @@ private fun TransferRow(item: TransferItem) {
             Text(
                 text = item.title,
                 color = SearchColors.Primary,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -158,7 +160,7 @@ private fun TransferRow(item: TransferItem) {
                 Text(
                     text = subtitle,
                     color = SearchColors.Secondary,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.storage
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -105,14 +107,14 @@ private fun ExportSheetContent(viewModel: StorageViewModel, options: ExportOptio
     LaunchedEffect(Unit) { options.sdCards = viewModel.sdCards() }
     val step by viewModel.exportStep.collectAsState()
     val locked = step is ExportStep.Working
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 8.dp)) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = Space.s)) {
         SheetLabel(stringResource(R.string.storage_export_sheet_title))
         Text(
             stringResource(R.string.storage_export_note),
             style = storageText(13f, FontWeight.Medium, StorageMuted, -0.1f),
-            modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
+            modifier = Modifier.padding(top = Space.xs, bottom = Space.l),
         )
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
             LayoutCard(
                 icon = R.drawable.queue_music,
                 title = stringResource(R.string.storage_export_layout_playlists),
@@ -132,11 +134,11 @@ private fun ExportSheetContent(viewModel: StorageViewModel, options: ExportOptio
         }
         Column(
             modifier = Modifier
-                .padding(top = 12.dp)
+                .padding(top = Space.m)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(Radius.l))
                 .background(MenuRowSurface)
-                .padding(vertical = 4.dp),
+                .padding(vertical = Space.xs),
         ) {
             SwitchRow(R.drawable.image, stringResource(R.string.storage_export_covers), options.covers, !locked) { options.covers = it }
             SwitchRow(R.drawable.lyrics, stringResource(R.string.storage_export_lyrics), options.lyrics, !locked) { options.lyrics = it }
@@ -145,9 +147,9 @@ private fun ExportSheetContent(viewModel: StorageViewModel, options: ExportOptio
             Text(
                 stringResource(R.string.storage_export_destination),
                 style = storageText(13f, FontWeight.SemiBold, StorageMuted, -0.1f),
-                modifier = Modifier.padding(top = 16.dp, bottom = 8.dp, start = 4.dp),
+                modifier = Modifier.padding(top = Space.l, bottom = Space.s, start = Space.xs),
             )
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 options.sdCards.forEach { card ->
                     LayoutCard(
                         icon = R.drawable.sd_card,
@@ -182,7 +184,7 @@ private fun ExportStatus(step: ExportStep) {
         is ExportStep.Failed -> step.message to StorageDanger
         else -> return
     }
-    Text(text, style = storageText(13f, FontWeight.SemiBold, color, -0.1f), modifier = Modifier.padding(top = 14.dp, start = 4.dp, end = 4.dp))
+    Text(text, style = storageText(13f, FontWeight.SemiBold, color, -0.1f), modifier = Modifier.padding(top = 14.dp, start = Space.xs, end = Space.xs))
 }
 
 @Composable
@@ -191,16 +193,16 @@ private fun LayoutCard(icon: Int, title: String, detail: String, selected: Boole
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(Radius.l))
             .background(MenuRowSurface)
-            .border(1.5.dp, if (selected) Color.White.copy(alpha = 0.8f) else Color.Transparent, RoundedCornerShape(20.dp))
+            .border(1.5.dp, if (selected) Color.White.copy(alpha = 0.8f) else Color.Transparent, RoundedCornerShape(Radius.l))
             .clickable(
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,
                 onClick = onClick,
             )
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = Space.l, vertical = 14.dp),
     ) {
         RowIcon(icon)
         Spacer(Modifier.width(14.dp))
@@ -218,7 +220,7 @@ private fun SwitchRow(icon: Int, label: String, checked: Boolean, enabled: Boole
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = enabled, interactionSource = remember { MutableInteractionSource() }, indication = RemoteFocus) { onChange(!checked) }
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = Space.l, vertical = 10.dp),
     ) {
         RowIcon(icon)
         Spacer(Modifier.width(14.dp))

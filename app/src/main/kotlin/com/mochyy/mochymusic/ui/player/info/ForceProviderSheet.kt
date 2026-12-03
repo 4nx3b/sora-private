@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player.info
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedVisibility
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
@@ -150,7 +152,7 @@ fun ForceProviderSheet(currentProviderId: String?, onDismiss: () -> Unit) {
                 Text(
                     text = stringResource(R.string.pc_force_hint),
                     color = InfoMuted,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                 )
                 Spacer(Modifier.height(16.dp))
                 SwitchStatus(state, nameOf = modules::nameOf)
@@ -242,12 +244,12 @@ private fun SwitchStatus(state: ProviderSwitchState, nameOf: (String) -> String)
                 .padding(bottom = 14.dp)
                 .clip(RoundedCornerShape(18.dp))
                 .background(MenuRowSurface)
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(horizontal = Space.l, vertical = 14.dp),
         ) {
             when (state) {
                 is ProviderSwitchState.Working -> {
-                    Text(stringResource(R.string.pc_force_fetching, nameOf(state.providerId)), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                    Text(stringResource(R.string.pc_force_try_of, state.attempt, state.of), color = InfoMuted, fontSize = 12.sp)
+                    Text(stringResource(R.string.pc_force_fetching, nameOf(state.providerId)), color = Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.pc_force_try_of, state.attempt, state.of), color = InfoMuted, style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(10.dp))
                     val progress by animateFloatAsState(state.attempt / state.of.toFloat(), label = "switchTries")
                     Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f))) {
@@ -255,15 +257,15 @@ private fun SwitchStatus(state: ProviderSwitchState, nameOf: (String) -> String)
                     }
                 }
                 is ProviderSwitchState.Failed -> {
-                    Text(stringResource(R.string.pc_force_unavailable), color = Color(0xFFFF7A7A), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.pc_force_unavailable), color = Color(0xFFFF7A7A), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                     Text(
                         stringResource(R.string.pc_force_failed, nameOf(state.providerId), ProviderSwitch.MaxTries),
                         color = InfoMuted,
-                        fontSize = 12.sp,
+                        style = MaterialTheme.typography.bodySmall,
                     )
                 }
                 is ProviderSwitchState.Done -> {
-                    Text(stringResource(R.string.pc_force_now_playing, nameOf(state.providerId)), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.pc_force_now_playing, nameOf(state.providerId)), color = Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                 }
                 ProviderSwitchState.Idle -> Unit
             }
@@ -296,7 +298,7 @@ private fun ProviderChoiceRow(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,
             ) { onPick(null) }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = Space.m),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.graphicsLayer { alpha = if (blocked == null) 1f else 0.45f }) {
@@ -304,11 +306,11 @@ private fun ProviderChoiceRow(
             }
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = name, color = Color.White.copy(alpha = if (blocked == null) 1f else 0.55f), fontSize = 15.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(text = name, color = Color.White.copy(alpha = if (blocked == null) 1f else 0.55f), style = MaterialTheme.typography.titleSmall, lineHeight = 19.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
                     text = blocked ?: stringResource(if (isCurrent) R.string.pc_force_playing_here else R.string.pc_force_tap_here),
                     color = InfoMuted,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
             IconButton(
@@ -363,9 +365,9 @@ private fun QualityChip(label: String, selected: Boolean, enabled: Boolean, onCl
             .clip(shape)
             .then(if (selected) Modifier.background(Color.White) else Modifier.border(1.dp, Color.White.copy(alpha = 0.25f), shape))
             .clickable(enabled = enabled, interactionSource = remember { MutableInteractionSource() }, indication = RemoteFocus, onClick = onClick)
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = Space.m),
     ) {
-        Text(text = label, color = if (selected) Color.Black else Color.White.copy(alpha = 0.8f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Text(text = label, color = if (selected) Color.Black else Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -414,19 +416,19 @@ private fun CatalogResult(result: CatalogCheck) {
             CatalogCheck.Looking -> Row(verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(10.dp))
-                Text(stringResource(R.string.pc_force_looking), color = InfoMuted, fontSize = 12.sp)
+                Text(stringResource(R.string.pc_force_looking), color = InfoMuted, style = MaterialTheme.typography.bodySmall)
             }
-            CatalogCheck.YouTube -> Text(stringResource(R.string.pc_force_youtube_catalog), color = InfoMuted, fontSize = 12.sp)
+            CatalogCheck.YouTube -> Text(stringResource(R.string.pc_force_youtube_catalog), color = InfoMuted, style = MaterialTheme.typography.bodySmall)
             is CatalogCheck.Missing -> {
-                Text(stringResource(R.string.pc_force_not_found), color = Color(0xFFFF7A7A), fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                if (result.reason.isNotBlank()) Text(result.reason, color = InfoMuted, fontSize = 12.sp)
+                Text(stringResource(R.string.pc_force_not_found), color = Color(0xFFFF7A7A), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                if (result.reason.isNotBlank()) Text(result.reason, color = InfoMuted, style = MaterialTheme.typography.bodySmall)
             }
             is CatalogCheck.Found -> {
                 val stream = result.stream
                 Text(
                     text = stringResource(R.string.pc_force_found, stream.matched.title, stream.matched.artist),
                     color = Color.White,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,

@@ -6,6 +6,8 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.utils.jumpTo
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -51,12 +53,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
@@ -182,6 +181,7 @@ fun <T> LibraryCollectionPage(
     roundCovers: Boolean = false,
     secondsOf: ((T) -> Int)? = null,
     rowWrapper: @Composable (item: T, row: @Composable () -> Unit) -> Unit = { _, row -> row() },
+    headerExtra: @Composable () -> Unit = {},
 ) {
     val playerConnection = LocalPlayerConnection.current
     val idle = remember { MutableStateFlow<MediaMetadata?>(null) }
@@ -258,7 +258,7 @@ fun <T> LibraryCollectionPage(
                 onSearchClick = {
                     searching = true
                     scope.launch {
-                        listState.animateScrollToItem(0)
+                        listState.jumpTo(0)
                         runCatching { searchFocus.requestFocus() }
                     }
                 },
@@ -276,6 +276,7 @@ fun <T> LibraryCollectionPage(
                     null
                 },
             )
+            headerExtra()
         }
 
         if (shown == null) {
@@ -284,7 +285,7 @@ fun <T> LibraryCollectionPage(
         }
         if (shown.rows.isEmpty()) {
             item(key = "empty", contentType = "empty") {
-                if (query.text.isNotBlank()) GeneratedNoResults(query.text) else LibraryEmptyState()
+                if (query.text.isNotBlank()) GeneratedNoResults(query.text) else LibraryEmptyState(actionLabel = androidx.compose.ui.res.stringResource(R.string.empty_search_music), onAction = { navController.navigate("search_input") }, )
             }
         }
 
@@ -319,8 +320,8 @@ fun <T> LibraryCollectionPage(
                     )
                 }
                 is CollectionRow.Tiles -> Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.fillMaxWidth().padding(start = 30.dp, end = 30.dp, bottom = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Space.m),
+                    modifier = Modifier.fillMaxWidth().padding(start = 30.dp, end = 30.dp, bottom = Space.l),
                 ) {
                     row.tiles.forEach { (item, entry) ->
                         CollectionTile(
@@ -357,7 +358,7 @@ internal fun listeningTime(totalSeconds: Int): String {
 @Composable
 private fun ViewSwitch(grid: Boolean, onChange: (Boolean) -> Unit) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.xs),
         modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f)).padding(3.dp),
     ) {
         ViewSwitchButton(R.drawable.grid_view, stringResource(R.string.lib_view_grid), selected = grid) { onChange(true) }
@@ -423,7 +424,7 @@ internal fun CollectionTile(
         Spacer(Modifier.height(6.dp))
         Text(
             text = entry.title,
-            style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
+            style = androidx.compose.material3.MaterialTheme.typography.titleSmall,
             color = Color.White.copy(alpha = 0.94f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -431,8 +432,8 @@ internal fun CollectionTile(
         entry.subtitle?.let {
             Text(
                 text = it,
-                style = TextStyle(fontSize = 11.sp),
-                color = Color.White.copy(alpha = 0.55f),
+                style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                color = Color.White.copy(alpha = 0.62f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

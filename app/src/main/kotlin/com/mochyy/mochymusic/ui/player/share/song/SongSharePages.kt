@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player.share.song
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -68,7 +70,7 @@ internal fun PopupSheetState.showKindPage(session: SongShareSession): PopupSheet
     return showWithHandle(buttonBar = { GoBackButton(popup::dismiss) }) {
         val context = LocalContext.current
         ShareTitle(stringResource(R.string.song_share_music_title))
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 20.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.m), modifier = Modifier.padding(bottom = 20.dp)) {
             ChoiceTile(
                 title = stringResource(R.string.song_share_music_only),
                 subtitle = stringResource(R.string.song_share_music_only_hint),
@@ -138,7 +140,7 @@ internal fun PopupSheetState.showStylePage(session: SongShareSession) {
     show(buttonBar = { GoBackButton(popup::dismiss) }) {
         val pick = session.pick ?: return@show
         ShareTitle(stringResource(R.string.song_share_style_title), stringResource(R.string.song_share_style_subtitle))
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 20.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.m), modifier = Modifier.padding(bottom = 20.dp)) {
             ShareStyle.entries.forEach { style ->
                 val fits = pick.fits(style)
                 ChoiceTile(
@@ -167,7 +169,7 @@ private fun ReadingSwitches(session: SongShareSession) {
         session.readingChoiceTouched = true
         session.readingChoice = next
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 20.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.s), modifier = Modifier.padding(bottom = 20.dp)) {
         ShareSwitchRow(
             title = stringResource(R.string.customise_lyrics_romanisation),
             hint = stringResource(if (canRomanize) R.string.song_share_romanisation_hint else R.string.song_share_romanisation_none),
@@ -205,8 +207,8 @@ internal fun ShareSwitchRow(title: String, hint: String, checked: Boolean, enabl
             .padding(horizontal = 14.dp, vertical = 10.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White)
-            Text(hint, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 12.sp, color = ShareMuted)
+            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = Color.White)
+            Text(hint, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodySmall, color = ShareMuted)
         }
         AppSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
     }
@@ -218,7 +220,7 @@ internal fun PopupSheetState.showBackgroundType(session: SongShareSession) {
     lateinit var typePage: PopupSheetHandle
     typePage = showWithHandle(buttonBar = { GoBackButton(popup::dismiss) }) {
         ShareTitle(stringResource(R.string.song_share_type_title), stringResource(R.string.song_share_type_subtitle))
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 20.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.m), modifier = Modifier.padding(bottom = 20.dp)) {
             ChoiceTile(
                 title = stringResource(R.string.song_share_type_video),
                 subtitle = stringResource(R.string.song_share_type_video_hint),
@@ -313,19 +315,19 @@ internal fun ChoiceTile(
             content = preview,
         )
         Spacer(Modifier.width(22.dp))
-        Column(Modifier.weight(1f).align(Alignment.CenterVertically).padding(end = 16.dp)) {
+        Column(Modifier.weight(1f).align(Alignment.CenterVertically).padding(end = Space.l)) {
             Text(
                 title,
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 20.sp,
+                style = MaterialTheme.typography.titleLarge,
                 lineHeight = 23.sp,
                 letterSpacing = (-0.7).sp,
                 color = Color.White,
             )
             if (subtitle != null) {
                 Spacer(Modifier.height(4.dp))
-                Text(subtitle, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = ShareMuted)
+                Text(subtitle, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium, color = ShareMuted)
             }
         }
     }

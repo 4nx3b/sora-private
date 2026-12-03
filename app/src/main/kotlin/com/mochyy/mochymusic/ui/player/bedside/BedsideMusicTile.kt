@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.bedside
 
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -58,7 +59,7 @@ import kotlinx.coroutines.launch
 // the music tile's pages, top to bottom
 internal const val MusicPages = 2
 
-private val ThumbShape = RoundedCornerShape(8.dp)
+private val ThumbShape = RoundedCornerShape(Radius.s)
 private val CardShape = RoundedCornerShape(26.dp)
 private val CardCoverShape = RoundedCornerShape(14.dp)
 private val CardFill = Color(0xFF1C1C1E)

@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.devices
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.os.Build
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -142,9 +144,9 @@ private fun ColumnScope.AddDeviceContent(link: DevicesLink, sheets: PopupSheetSt
             Text(
                 stringResource(note),
                 fontFamily = InterFontFamily,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 color = if (attempt.state.isProblem) Color(0xFFFF8A80) else Muted,
-                modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+                modifier = Modifier.padding(start = Space.xs, top = Space.s),
             )
         }
         // for a wi-fi that hides devices from each other: the tv shows its address under the code
@@ -152,13 +154,13 @@ private fun ColumnScope.AddDeviceContent(link: DevicesLink, sheets: PopupSheetSt
             stringResource(R.string.tv_pair_sheet_by_address),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             color = Muted,
             modifier = Modifier
                 .padding(top = 10.dp)
                 .clip(CircleShape)
                 .clickable { sheets.showPairCode(link, null) }
-                .padding(horizontal = 4.dp, vertical = 6.dp),
+                .padding(horizontal = Space.xs, vertical = 6.dp),
         )
         Spacer(Modifier.height(12.dp))
     }
@@ -171,9 +173,9 @@ private fun PairingCodeBlock(code: PairingCode?) {
     Text(
         digits.take(3) + "  " + digits.drop(3),
         fontFamily = FontFamily.Monospace,
-        fontSize = 40.sp,
+        style = MaterialTheme.typography.headlineLarge,
         letterSpacing = 10.sp,
-        color = Color.White,
+        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         maxLines = 1,
     )
     Spacer(Modifier.height(8.dp))
@@ -220,15 +222,15 @@ private fun LookingRow() {
             .fillMaxWidth()
             .clip(CardShape)
             .background(MenuRowSurface)
-            .padding(16.dp),
+            .padding(Space.l),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.devices_looking), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White)
-            Text(stringResource(R.string.devices_looking_detail), fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 16.sp, color = Muted)
+            Text(stringResource(R.string.devices_looking), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
+            Text(stringResource(R.string.devices_looking_detail), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp, color = Muted)
         }
         Spacer(Modifier.width(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
             repeat(3) { index ->
                 // read in the layer, so the dots move without recomposing the row
                 Box(
@@ -252,14 +254,14 @@ private fun DetectedRow(peer: LinkPeer, onConnect: () -> Unit) {
             .clip(CardShape)
             .background(MenuRowSurface)
             .clickable(onClick = onConnect)
-            .padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 14.dp),
+            .padding(start = Space.l, end = Space.m, top = 14.dp, bottom = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(peer.kind.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(peer.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(peer.kind.label(), fontFamily = InterFontFamily, fontSize = 12.sp, color = Muted)
+            Text(peer.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(peer.kind.label(), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = Muted)
         }
         PillButton(stringResource(R.string.devices_connect), onClick = onConnect)
     }
@@ -277,17 +279,17 @@ private fun EnterCodeField(enabled: Boolean, onCode: (String) -> Unit) {
         },
         enabled = enabled,
         singleLine = true,
-        textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Color.White, letterSpacing = 4.sp),
+        textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, letterSpacing = 4.sp),
         cursorBrush = SolidColor(Color.White),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
         modifier = Modifier
             .fillMaxWidth()
             .clip(CircleShape)
             .background(MenuRowSurface)
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = 20.dp, vertical = Space.l),
         decorationBox = { inner ->
             if (code.isEmpty()) {
-                Text(stringResource(R.string.devices_enter_code), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = Color.White.copy(alpha = 0.8f))
+                Text(stringResource(R.string.devices_enter_code), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium, color = Color.White.copy(alpha = 0.8f))
             }
             inner()
         },

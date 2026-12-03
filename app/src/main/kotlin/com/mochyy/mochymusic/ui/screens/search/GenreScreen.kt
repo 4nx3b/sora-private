@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -184,48 +186,78 @@ fun GenreScreen(
                     sections.forEachIndexed { index, section ->
                         item(key = "section_${index}_${section.title}") {
                             if (index == 0) Spacer(modifier = Modifier.height(10.dp))
-                            SearchSectionHeader(
-                                title = section.title ?: stringResource(R.string.genre_featured),
-                                ruleAbove = false,
-                                ruleBelow = false,
-                                large = false,
-                            )
+                            com.mochyy.mochymusic.ui.design.SectionHeader(title = section.title ?: stringResource(R.string.genre_featured), top = com.mochyy.mochymusic.ui.theme.Space.s)
                         }
-                        item(key = "row_$index") {
-                            LazyRow(
-                                contentPadding = PaddingValues(horizontal = SearchHorizontalPadding),
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                            ) {
-                                items(
-                                    items = section.items,
-                                    key = { it.id },
-                                    contentType = { "genreCard" },
-                                ) { item ->
-                                    GenreItemCard(
-                                        item = item,
-                                        onClick = {
-                                            when (item) {
-                                                is SongItem -> {
-                                                    playerConnection?.playQueue(
-                                                        YouTubeQueue.radio(item.toMediaMetadata()),
-                                                    )
-                                                }
+                        if (index == 0) {
+                            item(key = "row_$index") {
+                                LazyRow(
+                                    contentPadding = PaddingValues(horizontal = SearchHorizontalPadding),
+                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                ) {
+                                    items(
+                                        items = section.items,
+                                        key = { it.id },
+                                        contentType = { "genreCard" },
+                                    ) { item ->
+                                        GenreItemCard(
+                                            item = item,
+                                            onClick = {
+                                                when (item) {
+                                                    is SongItem -> {
+                                                        playerConnection?.playQueue(
+                                                            YouTubeQueue.radio(item.toMediaMetadata()),
+                                                        )
+                                                    }
 
-                                                is AlbumItem -> {
-                                                    navController.navigate("album/${item.id}")
-                                                }
+                                                    is AlbumItem -> {
+                                                        navController.navigate("album/${item.id}")
+                                                    }
 
-                                                is ArtistItem -> {
-                                                    navController.navigate("artist/${item.id}")
-                                                }
+                                                    is ArtistItem -> {
+                                                        navController.navigate("artist/${item.id}")
+                                                    }
 
-                                                is PlaylistItem -> {
-                                                    navController.navigate("online_playlist/${item.id}")
+                                                    is PlaylistItem -> {
+                                                        navController.navigate("online_playlist/${item.id}")
+                                                    }
                                                 }
-                                            }
-                                        },
-                                    )
+                                            },
+                                        )
+                                    }
                                 }
+                            }
+                        } else {
+                            items(
+                                items = section.items.distinctBy { it.id },
+                                key = { "list_${index}_${it.id}" },
+                                contentType = { "genreListRow" },
+                            ) { item ->
+                                com.mochyy.mochymusic.ui.design.TrackRow(
+                                    cover = item.thumbnail,
+                                    title = item.title,
+                                    meta = null,
+                                    onClick = {
+                                        when (item) {
+                                        is SongItem -> {
+                                        playerConnection?.playQueue(
+                                        YouTubeQueue.radio(item.toMediaMetadata()),
+                                        )
+                                        }
+
+                                        is AlbumItem -> {
+                                        navController.navigate("album/${item.id}")
+                                        }
+
+                                        is ArtistItem -> {
+                                        navController.navigate("artist/${item.id}")
+                                        }
+
+                                        is PlaylistItem -> {
+                                        navController.navigate("online_playlist/${item.id}")
+                                        }
+                                        }
+                                    },
+                                )
                             }
                         }
                         item(key = "gap_$index") { Spacer(modifier = Modifier.height(26.dp)) }
@@ -234,12 +266,7 @@ fun GenreScreen(
                             val cards = community
                             if (cards == null || cards.isNotEmpty()) {
                                 item(key = "community_header") {
-                                    SearchSectionHeader(
-                                        title = stringResource(R.string.genre_from_the_community),
-                                        ruleAbove = false,
-                                        ruleBelow = false,
-                                        large = false,
-                                    )
+                                    com.mochyy.mochymusic.ui.design.SectionHeader(title = stringResource(R.string.genre_from_the_community), top = com.mochyy.mochymusic.ui.theme.Space.s)
                                 }
                                 item(key = "community_row") {
                                     if (cards == null) {
@@ -544,7 +571,7 @@ private fun GenreItemCard(
         modifier =
             Modifier
                 .width(146.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(Radius.m))
                 .clickable(onClick = onClick),
     ) {
         SearchArtwork(
@@ -588,8 +615,8 @@ private fun GenreCommunityCard(
             Modifier
                 .width(268.dp)
                 .height(320.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(Color(0xFF151519))
+                .clip(RoundedCornerShape(Radius.l))
+                .background(com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF151519), Color(0xFF1C1E22)))
                 .searchCardBorder(20.dp)
                 .clickable(onClick = onClick),
     ) {
@@ -607,27 +634,27 @@ private fun GenreCommunityCard(
                     },
         ) {
             Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(Space.s),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.fillMaxSize().wrapContentSize(Alignment.Center),
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                     item.songs.take(3).forEach { song ->
                         AsyncImage(
                             model = song.thumbnail.resize(256, 256),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(82.dp).clip(RoundedCornerShape(12.dp)),
+                            modifier = Modifier.size(82.dp).clip(RoundedCornerShape(Radius.m)),
                         )
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                     item.songs.drop(3).take(2).forEach { song ->
                         AsyncImage(
                             model = song.thumbnail.resize(256, 256),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(82.dp).clip(RoundedCornerShape(12.dp)),
+                            modifier = Modifier.size(82.dp).clip(RoundedCornerShape(Radius.m)),
                         )
                     }
                 }
@@ -652,7 +679,7 @@ private fun GenreCommunityCard(
             modifier =
                 Modifier
                     .align(Alignment.BottomStart)
-                    .padding(start = 20.dp, end = 16.dp, bottom = 22.dp),
+                    .padding(start = 20.dp, end = Space.l, bottom = 22.dp),
         ) {
             Text(
                 text = item.playlist.title,
@@ -661,7 +688,7 @@ private fun GenreCommunityCard(
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Bold,
                     ),
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )

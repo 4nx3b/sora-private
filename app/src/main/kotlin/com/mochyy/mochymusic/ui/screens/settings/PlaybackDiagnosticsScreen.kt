@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.Space
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -57,13 +58,13 @@ fun PlaybackDiagnosticsScreen(navController: NavController) {
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = Space.l, vertical = Space.s),
             colors =
                 CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 ),
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
+            Column(modifier = Modifier.padding(Space.l)) {
                 Text(
                     text =
                         if (hasPoToken) {
@@ -117,7 +118,7 @@ fun PlaybackDiagnosticsScreen(navController: NavController) {
                 text = stringResource(R.string.playback_logs_empty),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+                modifier = Modifier.padding(horizontal = Space.xl, vertical = Space.m),
             )
         }
 
@@ -126,7 +127,7 @@ fun PlaybackDiagnosticsScreen(navController: NavController) {
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 4.dp),
+                        .padding(horizontal = 20.dp, vertical = Space.xs),
             ) {
                 Text(
                     text = "${entry.timestamp}  ${entry.message}",
@@ -164,7 +165,7 @@ private fun DiagnosticsRow(
     label: String,
     value: String,
 ) {
-    Column(modifier = Modifier.padding(vertical = 4.dp)) {
+    Column(modifier = Modifier.padding(vertical = Space.xs)) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -198,7 +199,7 @@ private fun EditorHeader(statusTop: Dp, progress: () -> Float) {
             )
         }
         Column(modifier = Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(R.string.ps_studio_styles), color = Color.White, style = studioText(StudioType.Title, FontWeight.Bold))
+            Text(stringResource(R.string.ps_studio_styles), color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = studioText(StudioType.Title, FontWeight.Bold))
             Text(PlayerStyle.FLAGSHIP.selectorName, color = Color.White.copy(alpha = 0.6f), style = studioText(StudioType.Subtitle, FontWeight.Medium))
         }
     }
@@ -237,7 +238,7 @@ private fun EditorFooter(restingBottom: Float, progress: () -> Float) {
         }
         Spacer(Modifier.height(18.dp))
         Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 30.dp),
         ) {
             EditorButton(stringResource(R.string.ps_studio_edit), Modifier.weight(1f))
@@ -255,6 +256,6 @@ private fun EditorButton(label: String, modifier: Modifier) {
             .clip(RoundedCornerShape(50))
             .background(Color.White.copy(alpha = 0.15f)),
     ) {
-        Text(label, color = Color.White, style = studioText(StudioType.Button))
+        Text(label, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = studioText(StudioType.Button))
     }
 }

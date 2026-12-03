@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -117,7 +119,7 @@ internal fun ModuleTest(entry: ModuleEntry, viewModel: ModulesViewModel) {
             )
         }
         if (!signedIn) {
-            Text(stringResource(R.string.module_use_sign_in_first), fontFamily = InterFontFamily, fontSize = 12.sp, color = PageSoftText, modifier = Modifier.padding(start = 6.dp, top = 4.dp))
+            Text(stringResource(R.string.module_use_sign_in_first), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = PageSoftText, modifier = Modifier.padding(start = 6.dp, top = Space.xs))
         }
     }
     if (steps.isNotEmpty()) {
@@ -128,8 +130,8 @@ internal fun ModuleTest(entry: ModuleEntry, viewModel: ModulesViewModel) {
                 if (!testing && steps.all { it.ok == true }) {
                     Text(
                         stringResource(R.string.module_test_passed, entry.module.info.name),
-                        fontFamily = InterFontFamily, fontSize = 13.sp, lineHeight = 18.sp, color = Color.White,
-                        modifier = Modifier.padding(top = 12.dp),
+                        fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 18.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+                        modifier = Modifier.padding(top = Space.m),
                     )
                 }
             }
@@ -146,27 +148,27 @@ private fun SearchPill(query: String, searching: Boolean, onChange: (String) -> 
             .fillMaxWidth()
             .clip(RoundedCornerShape(50))
             .background(PageCardColor)
-            .padding(horizontal = 18.dp, vertical = 12.dp),
+            .padding(horizontal = 18.dp, vertical = Space.m),
     ) {
         Box(Modifier.weight(1f)) {
             if (query.isEmpty()) {
                 Text(
                     stringResource(R.string.module_test_search), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold,
-                    fontSize = 13.sp, color = Color.White.copy(alpha = 0.45f),
+                    style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.45f),
                 )
             }
             BasicTextField(
                 value = query,
                 onValueChange = onChange,
                 singleLine = true,
-                textStyle = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color.White),
+                textStyle = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
                 cursorBrush = SolidColor(Color.White),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        if (searching) CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
+        if (searching) CircularProgressIndicator(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
     }
 }
 
@@ -180,18 +182,18 @@ private fun ResultRow(song: TestSong, running: Boolean, enabled: Boolean, onTest
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .clickable(enabled = enabled, onClick = onTest)
-            .padding(vertical = 8.dp, horizontal = 2.dp),
+            .padding(vertical = Space.s, horizontal = 2.dp),
     ) {
-        Box(Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.18f))) {
-            song.cover?.let { AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(44.dp)) }
+        Box(Modifier.size(com.mochyy.mochymusic.constants.CoverS).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.18f))) {
+            song.cover?.let { AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(com.mochyy.mochymusic.constants.CoverS)) }
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(song.track.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(song.subtitle, fontFamily = InterFontFamily, fontSize = 12.sp, color = PageSoftText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(song.track.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(song.subtitle, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = PageSoftText, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (running) {
-            CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+            CircularProgressIndicator(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(10.dp))
         }
         Box {
@@ -229,15 +231,15 @@ private fun StepRow(step: DiagnosticStep) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
         Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
             when (step.ok) {
-                null -> CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(15.dp))
+                null -> CircularProgressIndicator(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, strokeWidth = 2.dp, modifier = Modifier.size(15.dp))
                 true -> Icon(painterResource(R.drawable.check), null, tint = StatusOn, modifier = Modifier.size(18.dp))
                 false -> Icon(painterResource(R.drawable.close), null, tint = Color(0xFFFF8A80), modifier = Modifier.size(18.dp))
             }
         }
         Spacer(Modifier.width(10.dp))
         Column {
-            Text(step.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White)
-            Text(step.detail, fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 16.sp, color = PageSoftText)
+            Text(step.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
+            Text(step.detail, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp, color = PageSoftText)
         }
     }
 }

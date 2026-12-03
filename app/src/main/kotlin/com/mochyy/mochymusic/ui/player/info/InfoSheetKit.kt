@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player.info
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -54,7 +56,7 @@ internal fun InfoSheetTitle(text: String) {
     Text(
         text = text,
         color = Color.White,
-        fontSize = 28.sp,
+        style = MaterialTheme.typography.headlineMedium,
         lineHeight = 32.sp,
         fontWeight = FontWeight.Bold,
         letterSpacing = (-0.03).em,
@@ -67,7 +69,7 @@ internal fun InfoSectionTitle(text: String, modifier: Modifier = Modifier, trail
         Text(
             text = text,
             color = Color.White,
-            fontSize = 21.sp,
+            style = MaterialTheme.typography.titleLarge,
             lineHeight = 25.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = (-0.02).em,
@@ -143,7 +145,7 @@ internal fun StatLine(label: String, value: String) {
         Text(
             text = label,
             color = InfoMuted,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             lineHeight = 17.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(0.4f).padding(end = 10.dp),
@@ -151,7 +153,7 @@ internal fun StatLine(label: String, value: String) {
         Text(
             text = value,
             color = Color.White,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             lineHeight = 17.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(0.6f),
@@ -180,7 +182,7 @@ internal fun InfoPill(text: String, filled: Boolean, onClick: () -> Unit, enable
         Text(
             text = text,
             color = Color.White.copy(alpha = if (!enabled) 0.4f else if (filled) 1f else 0.75f),
-            fontSize = 12.sp,
+            style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -211,7 +213,7 @@ internal fun InfoBullet(label: String, value: String) {
                 append("  ")
                 withStyle(SpanStyle(color = Color.White)) { append(value) }
             },
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             lineHeight = 19.sp,
             fontWeight = FontWeight.SemiBold,
         )
@@ -225,7 +227,7 @@ internal fun InfoColumn(modifier: Modifier = Modifier, content: @Composable Colu
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = InfoSidePadding)
-            .padding(top = 8.dp, bottom = 28.dp),
+            .padding(top = Space.s, bottom = 28.dp),
         content = content,
     )
 }

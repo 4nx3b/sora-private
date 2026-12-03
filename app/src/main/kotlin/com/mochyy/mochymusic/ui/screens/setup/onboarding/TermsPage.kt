@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
@@ -105,14 +107,14 @@ internal fun TermsPage(
                 .widthIn(max = Onb.MaxContentWidth)
                 .fillMaxSize()
                 .padding(horizontal = side)
-                .padding(top = Onb.TopClearance + 4.dp),
+                .padding(top = Onb.TopClearance + Space.xs),
         ) {
             PoppingMascot(R.drawable.mochy_reading, entrance)
             Spacer(Modifier.height(8.dp))
             Text(
                 text = stringResource(R.string.terms_of_use_title),
                 color = Onb.Title,
-                fontSize = 32.sp,
+                style = MaterialTheme.typography.headlineLarge,
                 lineHeight = 36.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = OnbTitleTracking,
@@ -208,15 +210,15 @@ private fun TermsText(scroll: ScrollState, bottomRoom: Dp) {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(scroll)
-            .padding(horizontal = 24.dp)
+            .padding(horizontal = Space.xl)
             .padding(top = 26.dp, bottom = bottomRoom),
     ) {
-        Text(stringResource(R.string.onb_terms_updated, updated), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.onb_terms_updated, updated), color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
         Text(
             text = stringResource(R.string.terms_of_use_body),
             color = Onb.Subtitle.copy(alpha = 0.78f),
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             lineHeight = 22.sp,
             fontWeight = FontWeight.Normal,
         )
@@ -237,7 +239,7 @@ private fun AgreeTick(checked: Boolean, onToggle: () -> Unit) {
             .fillMaxWidth()
             .clip(CircleShape)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Checkbox, onClick = onToggle)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
+            .padding(horizontal = Space.s, vertical = Space.s),
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -262,7 +264,7 @@ private fun AgreeTick(checked: Boolean, onToggle: () -> Unit) {
             }
         }
         Spacer(Modifier.width(12.dp))
-        Text(stringResource(R.string.onb_terms_agree), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.onb_terms_agree), color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
     }
 }
 

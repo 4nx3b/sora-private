@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.devices
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -95,7 +97,7 @@ private fun ColumnScope.PairCodeContent(link: DevicesLink, tv: LinkPeer?, onClos
         label = "tvPairSheet",
     ) { done ->
         if (done) {
-            Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.fillMaxWidth().padding(vertical = Space.s), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.size(64.dp).clip(CircleShape).background(Color(0xFF5BD68A).copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.check), contentDescription = null, tint = Color(0xFF5BD68A), modifier = Modifier.size(30.dp))
                 }
@@ -104,8 +106,8 @@ private fun ColumnScope.PairCodeContent(link: DevicesLink, tv: LinkPeer?, onClos
                     stringResource(R.string.devices_paired_with, (state as? PairUi.Done)?.name.orEmpty()),
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 17.sp,
-                    color = Color.White,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 )
                 Spacer(Modifier.height(20.dp))
                 SheetPrimaryButton(stringResource(R.string.tv_done), onClick = onClose)
@@ -114,22 +116,22 @@ private fun ColumnScope.PairCodeContent(link: DevicesLink, tv: LinkPeer?, onClos
             Column(Modifier.fillMaxWidth()) {
                 SheetLabel(
                     if (tv != null) stringResource(R.string.tv_pair_sheet_title, tv.name) else stringResource(R.string.tv_pair_sheet_by_address),
-                    Modifier.padding(start = 4.dp),
+                    Modifier.padding(start = Space.xs),
                 )
                 Text(
                     if (tv != null) stringResource(R.string.devices_pair_detail, tv.name) else stringResource(R.string.tv_pair_sheet_address_detail),
                     fontFamily = InterFontFamily,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     lineHeight = 18.sp,
                     color = Muted,
-                    modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 18.dp),
+                    modifier = Modifier.padding(start = Space.xs, top = Space.xs, bottom = 18.dp),
                 )
                 if (tv == null) {
                     BasicTextField(
                         value = address,
                         onValueChange = { address = it.filter { char -> char.isDigit() || char == '.' || char == ':' }.take(21) },
                         singleLine = true,
-                        textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color.White),
+                        textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
                         cursorBrush = SolidColor(Color.White),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                         modifier = Modifier
@@ -137,9 +139,9 @@ private fun ColumnScope.PairCodeContent(link: DevicesLink, tv: LinkPeer?, onClos
                             .clip(RoundedCornerShape(16.dp))
                             .background(BoxColor)
                             .focusRequester(addressFocus)
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                            .padding(horizontal = Space.l, vertical = 14.dp),
                         decorationBox = { inner ->
-                            if (address.isEmpty()) Text(stringResource(R.string.tv_pair_address_hint), color = Color.White.copy(alpha = 0.3f), fontSize = 18.sp, fontFamily = InterFontFamily)
+                            if (address.isEmpty()) Text(stringResource(R.string.tv_pair_address_hint), color = Color.White.copy(alpha = 0.3f), style = MaterialTheme.typography.titleMedium, fontFamily = InterFontFamily)
                             inner()
                         },
                     )
@@ -160,9 +162,9 @@ private fun ColumnScope.PairCodeContent(link: DevicesLink, tv: LinkPeer?, onClos
                 Text(
                     state.note?.let { stringResource(it) }.orEmpty(),
                     fontFamily = InterFontFamily,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = if (state.isProblem) Color(0xFFFF8A80) else Muted,
-                    modifier = Modifier.padding(start = 4.dp, bottom = 8.dp).height(18.dp),
+                    modifier = Modifier.padding(start = Space.xs, bottom = Space.s).height(18.dp),
                 )
             }
         }

@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab.stage
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -190,8 +192,8 @@ internal fun StageRoom(
         }
 
         Column(
-            modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.align(Alignment.TopEnd).padding(Space.m),
+            verticalArrangement = Arrangement.spacedBy(Space.s),
         ) {
             RoomButton(R.drawable.refresh, stringResource(R.string.stage_reset_view)) {
                 yaw = DefaultCameraYaw
@@ -202,11 +204,11 @@ internal fun StageRoom(
         Text(
             stringResource(R.string.stage_room_hint),
             fontFamily = InterFontFamily,
-            fontSize = 11.sp,
+            style = MaterialTheme.typography.labelSmall,
             lineHeight = 14.sp,
             color = LabColors.Faint,
             textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 18.dp, vertical = 12.dp),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 18.dp, vertical = Space.m),
         )
     }
 }

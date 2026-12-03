@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.video
 
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.layout.width
@@ -144,7 +145,7 @@ internal fun BoxScope.VideoTopBar(
                 transformOrigin = TransformOrigin(0f, 0f)
                 alpha = WatermarkAlpha + (1f - WatermarkAlpha) * c
             }
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(Radius.m))
             .background(Color.White.copy(alpha = 0.12f)),
     )
     Column(

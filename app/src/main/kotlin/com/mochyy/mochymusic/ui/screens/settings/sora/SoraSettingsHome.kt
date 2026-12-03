@@ -1,5 +1,8 @@
 package com.mochyy.mochymusic.ui.screens.settings.sora
 
+import com.mochyy.mochymusic.ui.theme.Radius
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -60,7 +63,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.SettingsLayoutKey
@@ -114,7 +116,7 @@ private val TileGap = TileGapDp.dp
 private val MinHalfTile = 160.dp
 
 private fun Corners.shape(): Shape = when (this) {
-    Corners.Soft -> RoundedCornerShape(14.dp)
+    Corners.Soft -> RoundedCornerShape(Radius.m)
     Corners.Rounded -> RoundedCornerShape(24.dp)
     Corners.Pill -> RoundedCornerShape(percent = 50)
 }
@@ -155,7 +157,7 @@ internal fun SoraSettingsHome(
     val layout = draft ?: saved
     val style = layout.style
     Column(
-        modifier = modifier.fillMaxWidth().widthIn(max = MuzoMaxWidth).padding(horizontal = 16.dp),
+        modifier = modifier.fillMaxWidth().widthIn(max = MuzoMaxWidth).padding(horizontal = Space.l),
         verticalArrangement = Arrangement.spacedBy(TileGap),
     ) {
         AnimatedVisibility(
@@ -166,14 +168,18 @@ internal fun SoraSettingsHome(
             PageStyleCard(layout = layout, onChange = onDraftChange)
         }
 
-        TileList(
-            layout = layout,
-            selected = selected,
-            editing = editing,
-            open = open,
-            onLongPress = { if (!editing) { sHaptics.longPress(); onEditingChange(true) } },
-            onChange = onDraftChange,
-        )
+        if (editing) {
+            TileList(
+                layout = layout,
+                selected = selected,
+                editing = editing,
+                open = open,
+                onLongPress = { if (!editing) { sHaptics.longPress(); onEditingChange(true) } },
+                onChange = onDraftChange,
+            )
+        } else {
+            SettingsGroupedList(layout = layout, open = open)
+        }
 
         AnimatedVisibility(visible = !editing, enter = fadeIn(SoraMotion.fade()), exit = fadeOut(SoraMotion.fade())) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -292,6 +298,40 @@ private fun TileList(
     }
 }
 
+@Composable
+private fun SettingsGroupedList(layout: SettingsLayout, open: (String) -> Unit) {
+    val groups = remember(layout.items) {
+        val out = mutableListOf<MutableList<SettingsTileSpec>>(mutableListOf())
+        layout.items.forEach { item ->
+            when (item) {
+                is SettingsItem.CardBreak -> if (out.last().isNotEmpty()) out += mutableListOf<SettingsTileSpec>()
+                is SettingsItem.Tile -> if (!item.hidden) SettingsTileSpecs[item.id]?.let { out.last() += it }
+            }
+        }
+        out.filter { it.isNotEmpty() }
+    }
+    val icons = remember {
+        com.mochyy.mochymusic.ui.screens.settings.SettingsCategoriesCatalog.associate { it.route to it.iconRes }
+    }
+    Column {
+        groups.forEachIndexed { index, group ->
+            androidx.compose.runtime.key("group_$index") {
+                com.mochyy.mochymusic.ui.design.SettingsGroup(title = null, horizontalPadding = Space.xs) {
+                    group.forEachIndexed { i, spec ->
+                        com.mochyy.mochymusic.ui.design.SettingsRow(
+                            icon = painterResource(icons[spec.route] ?: R.drawable.settings),
+                            title = stringResource(spec.title),
+                            summary = stringResource(spec.summary),
+                            onClick = { open(spec.route) },
+                            showDivider = i < group.lastIndex,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 private class TileRow(val key: String, val firstIndex: Int, val items: List<SettingsItem>)
 
 private fun tileRows(items: List<SettingsItem>, halves: Boolean, editing: Boolean): List<TileRow> {
@@ -369,8 +409,7 @@ private fun SettingsTile(
                         Text(
                             stringResource(spec.title),
                             color = MuzoColors.Text,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.titleMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -378,7 +417,7 @@ private fun SettingsTile(
                             Text(
                                 stringResource(spec.summary),
                                 color = MuzoColors.Muted,
-                                fontSize = 15.sp,
+                                style = MaterialTheme.typography.bodyMedium,
                                 maxLines = if (half) 1 else 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -390,15 +429,14 @@ private fun SettingsTile(
         } else {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Space.l, vertical = Space.m),
             ) {
                 if (style.iconPosition == IconPosition.Start) TileArtSquare(spec, style, half, accent)
                 Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                     Text(
                         stringResource(spec.title),
                         color = MuzoColors.Text,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -406,7 +444,7 @@ private fun SettingsTile(
                         Text(
                             stringResource(spec.summary),
                             color = MuzoColors.Muted,
-                            fontSize = 15.sp,
+                            style = MaterialTheme.typography.bodyMedium,
                             maxLines = if (half) 1 else 2,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -520,9 +558,9 @@ private fun CardBreakRow(editing: Boolean, onRemove: () -> Unit, modifier: Modif
             .height(48.dp)
             .clip(RoundedCornerShape(percent = 50))
             .background(MuzoColors.Field)
-            .padding(start = 20.dp, end = 4.dp),
+            .padding(start = 20.dp, end = Space.xs),
     ) {
-        Text(stringResource(R.string.sora_card_break), color = MuzoColors.Muted, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.sora_card_break), color = MuzoColors.Muted, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         EditHandle(R.drawable.delete, stringResource(R.string.sora_card_break_remove), onRemove)
     }
 }
@@ -547,8 +585,8 @@ private fun PageStyleCard(layout: SettingsLayout, onChange: (SettingsLayout) -> 
             modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded },
         ) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.sora_page_style), color = MuzoColors.Text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-                Text(stringResource(R.string.sora_page_style_hint), color = MuzoColors.Muted, fontSize = 14.sp)
+                Text(stringResource(R.string.sora_page_style), color = MuzoColors.Text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.sora_page_style_hint), color = MuzoColors.Muted, style = MaterialTheme.typography.bodyMedium)
             }
             val turn by animateFloatAsState(if (expanded) 180f else 0f, SoraMotion.move(), label = "page-style-chevron")
             Icon(
@@ -575,7 +613,7 @@ private fun PageStyleCard(layout: SettingsLayout, onChange: (SettingsLayout) -> 
             enabled = style.searchBar == SearchBarPlace.Top || style.searchBar == SearchBarPlace.Bottom,
         ) { set(style.copy(compactSearchOnScroll = it)) }
 
-        Text(stringResource(R.string.sora_header), color = MuzoColors.Text, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+        Text(stringResource(R.string.sora_header), color = MuzoColors.Text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
         androidx.compose.material3.OutlinedTextField(
             value = style.title,
             onValueChange = { set(style.copy(title = it.take(40))) },
@@ -597,7 +635,7 @@ private fun PageStyleCard(layout: SettingsLayout, onChange: (SettingsLayout) -> 
         }) { set(style.copy(avatarShape = it)) }
         ToggleRow(R.string.sora_show_greeting, style.showGreeting) { set(style.copy(showGreeting = it)) }
 
-        Text(stringResource(R.string.sora_tiles), color = MuzoColors.Text, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+        Text(stringResource(R.string.sora_tiles), color = MuzoColors.Text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
         ToggleRow(R.string.sora_show_summaries, style.showSummaries) { set(style.copy(showSummaries = it)) }
         ChipGroup(R.string.sora_icons, TileIcons.entries, style.icons, {
             when (it) {
@@ -654,7 +692,7 @@ private fun PageStyleCard(layout: SettingsLayout, onChange: (SettingsLayout) -> 
             }
         }) { set(style.copy(dividers = it)) }
 
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.m), verticalArrangement = Arrangement.spacedBy(Space.m)) {
             OutlinePill(R.drawable.add, R.string.sora_add_card_break) {
                 onChange(layout.addCardBreak(layout.items.size, System.currentTimeMillis()))
             }
@@ -672,7 +710,7 @@ private val TileIconColours = listOf<Long?>(null, TileIconWhite, TileIconGrey, T
 @Composable
 private fun <T> ChipGroup(label: Int?, options: List<T>, selected: T, labelOf: (T) -> Int, onSelect: (T) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (label != null) Text(stringResource(label), color = MuzoColors.Text, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+        if (label != null) Text(stringResource(label), color = MuzoColors.Text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             options.forEach { option -> SoraChip(stringResource(labelOf(option)), option == selected) { onSelect(option) } }
         }
@@ -705,7 +743,7 @@ internal fun SoraChip(text: String, selected: Boolean, onClick: () -> Unit) {
                 Spacer(Modifier.width(10.dp))
             }
         }
-        Text(text, color = MuzoColors.Text, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+        Text(text, color = MuzoColors.Text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1)
     }
 }
 
@@ -719,7 +757,7 @@ private fun ToggleRow(label: Int, checked: Boolean, enabled: Boolean = true, onC
             .clickable(enabled = enabled) { onChange(!checked) }
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f },
     ) {
-        Text(stringResource(label), color = MuzoColors.Text, fontSize = 17.sp, modifier = Modifier.weight(1f))
+        Text(stringResource(label), color = MuzoColors.Text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
         com.mochyy.mochymusic.ui.component.AppSwitch(checked = checked, onCheckedChange = onChange, enabled = enabled)
     }
 }
@@ -737,7 +775,7 @@ private fun OutlinePill(icon: Int, label: Int, onClick: () -> Unit) {
     ) {
         Icon(painterResource(icon), null, tint = MuzoColors.Text, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(10.dp))
-        Text(stringResource(label), color = MuzoColors.Text, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+        Text(stringResource(label), color = MuzoColors.Text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -762,7 +800,7 @@ internal fun SoraEditorBar(
             modifier = Modifier
                 .widthIn(max = MuzoMaxWidth)
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = Space.l)
                 .lightweightGlass(RoundedCornerShape(percent = 50), MuzoColors.Field)
                 .padding(horizontal = 6.dp, vertical = 6.dp),
         ) {
@@ -776,11 +814,11 @@ internal fun SoraEditorBar(
                     .background(MuzoColors.Text)
                     .pressDepth()
                     .clickable { sHaptics.confirm(); onDone() }
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = Space.l),
             ) {
                 Icon(painterResource(R.drawable.check), null, tint = MuzoColors.OnPrimary, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.sora_done), color = MuzoColors.OnPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.sora_done), color = MuzoColors.OnPrimary, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -794,11 +832,11 @@ private fun BarAction(icon: Int, label: Int, onClick: () -> Unit) {
             .heightIn(min = 40.dp)
             .clip(RoundedCornerShape(percent = 50))
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = Space.m),
     ) {
         Icon(painterResource(icon), null, tint = MuzoColors.Text, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))
-        Text(stringResource(label), color = MuzoColors.Text, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(label), color = MuzoColors.Text, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -814,20 +852,18 @@ internal fun SoraSettingsTitle(style: PageStyle) {
     }
     val shownName = accountName.ifBlank { muzoName.orEmpty() }
     Column(
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.xs),
         modifier = Modifier.animateContentSize(SoraMotion.move()),
     ) {
         if (style.showGreeting && shownName.isNotBlank()) {
-            Text(stringResource(R.string.sora_greeting, shownName), color = MuzoColors.Text, fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.sora_greeting, shownName), color = MuzoColors.Text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (style.showTitle) {
             val large = style.header == HeaderSize.Large
             Text(
                 style.title.ifBlank { stringResource(R.string.settings) },
                 color = MuzoColors.Text,
-                fontSize = if (large) 40.sp else 28.sp,
-                lineHeight = if (large) 46.sp else 34.sp,
-                fontWeight = FontWeight.Bold,
+                style = if (large) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

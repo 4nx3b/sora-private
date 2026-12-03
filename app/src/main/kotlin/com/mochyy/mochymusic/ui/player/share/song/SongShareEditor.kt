@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player.share.song
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -184,16 +186,16 @@ private fun EditBackgroundPill(text: String, modifier: Modifier = Modifier, onCl
         text,
         fontFamily = InterFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 12.sp,
+        style = MaterialTheme.typography.labelMedium,
         letterSpacing = (-0.2).sp,
         color = Color.White,
         modifier = modifier
-            .padding(12.dp)
+            .padding(Space.m)
             .pressBounce(interaction)
             .clip(CircleShape)
             .background(Color.Black.copy(alpha = 0.38f))
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 14.dp, vertical = Space.s),
     )
 }
 
@@ -264,15 +266,15 @@ internal fun PopupSheetState.showCardStyle(session: SongShareSession) {
                                 value = session.cardOnlyDim,
                                 onValueChange = { session.cardOnlyDim = it },
                                 valueRange = 0.25f..1f,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = Space.xs),
                             )
                             if (bg is CardOnlyBackground.Video && bg.source is ShareVideoSource.Own) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(Space.s), modifier = Modifier.padding(top = 6.dp)) {
                                     CardActionText(stringResource(R.string.song_share_bg_which_part)) { popup.showVideoPart(session) }
                                     CardActionText(stringResource(R.string.song_share_bg_change_video), onClick = pickVideo)
                                 }
                             } else if (bg is CardOnlyBackground.Video && bg.source == ShareVideoSource.YouTube) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(Space.s), modifier = Modifier.padding(top = 6.dp)) {
                                     CardActionText(stringResource(R.string.song_share_bg_change_video), onClick = pickYouTubeVideo)
                                 }
                             }
@@ -291,7 +293,7 @@ internal fun PopupSheetState.showCardStyle(session: SongShareSession) {
                         value = session.cardOpacity,
                         onValueChange = { session.cardOpacity = it },
                         valueRange = 0.2f..1f,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = Space.xs),
                     )
                     LabSlider(
                         label = stringResource(R.string.song_share_card_blur),
@@ -299,7 +301,7 @@ internal fun PopupSheetState.showCardStyle(session: SongShareSession) {
                         value = session.cardBlur,
                         onValueChange = { session.cardBlur = it },
                         valueRange = 0f..1f,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = Space.xs),
                     )
                 }
                 // only true when the stories path is set up; without it every app gets the finished picture, blur and all
@@ -309,9 +311,9 @@ internal fun PopupSheetState.showCardStyle(session: SongShareSession) {
                         stringResource(R.string.song_share_card_blur_note),
                         fontFamily = InterFontFamily,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 11.sp,
+                        style = MaterialTheme.typography.labelSmall,
                         color = ShareMuted,
-                        modifier = Modifier.padding(horizontal = 4.dp),
+                        modifier = Modifier.padding(horizontal = Space.xs),
                     )
                 }
             }
@@ -353,7 +355,7 @@ private fun CardOnlyBackgroundPicker(
         }
     }
     Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
     ) {
         choices.forEach { (choice, label) ->
@@ -362,7 +364,7 @@ private fun CardOnlyBackgroundPicker(
                 stringResource(label),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 color = Color.White,
                 modifier = Modifier
                     .clip(CircleShape)
@@ -414,7 +416,7 @@ private fun CardOnlyBackgroundPicker(
                             }
                         }
                     }
-                    .padding(horizontal = 16.dp, vertical = 9.dp),
+                    .padding(horizontal = Space.l, vertical = 9.dp),
             )
         }
     }
@@ -426,18 +428,18 @@ private fun CardActionText(text: String, onClick: () -> Unit) {
         text,
         fontFamily = InterFontFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp,
+        style = MaterialTheme.typography.bodyMedium,
         color = Color.White,
         modifier = Modifier
             .clip(CircleShape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
+            .padding(horizontal = Space.s, vertical = Space.s),
     )
 }
 
 @Composable
 private fun SectionLabel(text: String) {
-    Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, letterSpacing = (-0.4).sp, color = Color.White)
+    Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, letterSpacing = (-0.4).sp, color = Color.White)
 }
 
 // the card cut out of the real picture, background and blur included, so every change shows as it will look
@@ -486,7 +488,7 @@ private fun CardColours(session: SongShareSession) {
     }
     val picked = session.cardTint
     Row(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.m),
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 2.dp, vertical = 2.dp),
     ) {
         colours.forEach { colour ->

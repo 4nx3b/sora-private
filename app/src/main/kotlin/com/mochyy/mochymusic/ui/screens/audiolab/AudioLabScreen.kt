@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -171,19 +174,19 @@ fun AudioLabScreen(
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             if (maxWidth >= 560.dp) {
                 // a tablet: side by side, so the cards don't stretch into long thin bars
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Space.m), modifier = Modifier.height(IntrinsicSize.Min)) {
                         equalizer(Modifier.weight(1f).fillMaxHeight())
                         effect(Modifier.weight(1f).fillMaxHeight())
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Space.m), modifier = Modifier.height(IntrinsicSize.Min)) {
                         qualityCard(Modifier.weight(1f).fillMaxHeight())
                         transition(Modifier.weight(1f).fillMaxHeight())
                         pass(Modifier.weight(1f).fillMaxHeight())
                     }
                 }
             } else {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
                     equalizer(Modifier)
                     effect(Modifier)
                     qualityCard(Modifier)
@@ -256,13 +259,13 @@ private fun BigHubCard(
             .damageBoundary(),
     ) {
         Box(Modifier.matchParentSize()) { sketch() }
-        Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 18.dp)) {
+        Column(Modifier.padding(start = Space.xl, end = Space.xl, top = 20.dp, bottom = 18.dp)) {
             StatusLine(status, on, Modifier.fillMaxWidth(0.66f))
             Spacer(Modifier.height(30.dp))
             Text(
                 title,
-                fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 30.sp,
-                letterSpacing = (-0.03).em, color = Color.White,
+                fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineLarge,
+                letterSpacing = (-0.03).em, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             )
         }
     }
@@ -283,15 +286,15 @@ private fun SmallHubCard(
             .fillMaxWidth()
             .heightIn(min = 60.dp)
             .pressBounce(interaction, pressedScale = 0.97f)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(Radius.l))
             .background(HubCard)
             .clickable(interaction, null, onClick = onClick)
             .damageBoundary(),
         contentAlignment = Alignment.CenterStart,
     ) {
         Box(Modifier.matchParentSize()) { sketch() }
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp).fillMaxWidth(0.62f)) {
-            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.White)
+        Column(Modifier.padding(horizontal = 20.dp, vertical = Space.m).fillMaxWidth(0.62f)) {
+            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
             Text(
                 status.uppercase(),
                 fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = Color(0xFF8A8A8E),

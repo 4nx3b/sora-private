@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player.share.song
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.content.Context
 import android.media.MediaMetadataRetriever
 import android.net.Uri
@@ -279,7 +281,7 @@ private fun SongBackgroundContent(session: SongShareSession, popup: PopupSheetSt
             targetState = pages.getOrNull(pager.currentPage),
             transitionSpec = { (fadeIn() + slideInVertically { it / 3 }).togetherWith(fadeOut()) },
             label = "songBackgroundPage",
-            modifier = Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 16.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 18.dp, bottom = Space.l),
         ) { page ->
             if (page == null) return@AnimatedContent
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
@@ -287,7 +289,7 @@ private fun SongBackgroundContent(session: SongShareSession, popup: PopupSheetSt
                     stringResource(page.label),
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.titleMedium,
                     letterSpacing = (-0.4).sp,
                     color = Color.White,
                 )
@@ -367,7 +369,7 @@ private fun DimCard(dim: Float, onDim: (Float) -> Unit, extra: @Composable () ->
             value = dim,
             onValueChange = onDim,
             valueRange = 0.2f..1f,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = Space.xs),
         )
         extra()
     }
@@ -379,12 +381,12 @@ private fun TextAction(text: String, onClick: () -> Unit) {
         text,
         fontFamily = InterFontFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp,
+        style = MaterialTheme.typography.bodyMedium,
         color = Color.White,
         modifier = Modifier
             .clip(CircleShape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
+            .padding(horizontal = Space.s, vertical = Space.s),
     )
 }
 

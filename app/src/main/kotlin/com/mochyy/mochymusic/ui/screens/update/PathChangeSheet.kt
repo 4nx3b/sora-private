@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.update
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -102,16 +103,16 @@ private fun PathChangeContent(toNightly: Boolean) {
             Column(Modifier.heightIn(min = artHeight - PopupSheetHandleHeight).padding(top = 38.dp, bottom = 20.dp)) {
                 Text(
                     stringResource(if (toNightly) R.string.channel_nightly_title else R.string.channel_release_title),
-                    fontSize = 36.sp,
+                    style = MaterialTheme.typography.headlineLarge,
                     lineHeight = 38.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = (-1.4).sp,
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
                     stringResource(if (toNightly) R.string.channel_nightly_tagline else R.string.channel_release_tagline),
-                    fontSize = 15.sp,
+                    style = MaterialTheme.typography.titleSmall,
                     lineHeight = 18.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = (-0.4).sp,
@@ -120,16 +121,16 @@ private fun PathChangeContent(toNightly: Boolean) {
             }
             Text(
                 stringResource(R.string.channel_nightly_question),
-                fontSize = 36.sp,
+                style = MaterialTheme.typography.headlineLarge,
                 lineHeight = 38.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-1.4).sp,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             )
             Spacer(Modifier.height(14.dp))
             Text(
                 stringResource(if (toNightly) R.string.channel_nightly_warning else R.string.channel_release_warning),
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleSmall,
                 lineHeight = 18.sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = (-0.4).sp,

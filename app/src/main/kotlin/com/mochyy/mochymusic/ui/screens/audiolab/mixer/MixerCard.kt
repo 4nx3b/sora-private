@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab.mixer
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -42,7 +44,7 @@ internal fun MixerCard(onOpen: () -> Unit, viewModel: MixerViewModel = hiltViewM
         picture = {
             Box(Modifier.fillMaxSize().clickable(onClick = onOpen)) {
                 val buses = state.buses + state.master
-                Canvas(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp)) {
+                Canvas(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = Space.l)) {
                     meters.tick.longValue
                     val count = buses.size
                     val slot = size.width / count
@@ -76,7 +78,7 @@ internal fun MixerCard(onOpen: () -> Unit, viewModel: MixerViewModel = hiltViewM
                 Text(
                     pluralStringResource(R.plurals.mixer_effect_count, effects, effects),
                     fontFamily = InterFontFamily,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = LabColors.Secondary,
                 )
                 Spacer(Modifier.weight(1f))

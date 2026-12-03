@@ -4,6 +4,8 @@
 
 package com.mochyy.mochymusic.ui.player.info
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -209,7 +211,7 @@ private fun MatchRow(match: Match, fallbackArt: String?, busy: Boolean, onClick:
                     hit.title,
                     color = Color.White,
                     fontFamily = InterFontFamily,
-                    fontSize = 15.sp,
+                    style = MaterialTheme.typography.titleSmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
@@ -223,14 +225,14 @@ private fun MatchRow(match: Match, fallbackArt: String?, busy: Boolean, onClick:
                 listOfNotNull(hit.artist.takeIf { it.isNotBlank() }, hit.album?.takeIf { it.isNotBlank() }).joinToString(" · "),
                 color = InfoMuted,
                 fontFamily = InterFontFamily,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             val chips = chipsOf(hit)
             if (chips.isNotEmpty() || hit.lossless) {
                 Spacer(Modifier.padding(top = 6.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
                     if (hit.lossless) Chip(stringResource(R.string.pc_force_results_lossless), LosslessFill)
                     chips.forEach { Chip(it, ChipFill) }
                 }
@@ -252,13 +254,13 @@ private fun Chip(text: String, fill: Color) {
         fontSize = 11.sp,
         style = Figures,
         maxLines = 1,
-        modifier = Modifier.clip(RoundedCornerShape(50)).background(fill).padding(horizontal = 8.dp, vertical = 3.dp),
+        modifier = Modifier.clip(RoundedCornerShape(50)).background(fill).padding(horizontal = Space.s, vertical = 3.dp),
     )
 }
 
 @Composable
 private fun Note(text: String) {
-    Text(text, color = InfoMuted, fontFamily = InterFontFamily, fontSize = 14.sp, modifier = Modifier.padding(vertical = 18.dp))
+    Text(text, color = InfoMuted, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 18.dp))
 }
 
 private fun chipsOf(hit: CatalogHit): List<String> = buildList {

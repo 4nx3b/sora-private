@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.studio
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.RepeatMode
@@ -549,7 +550,7 @@ private fun CoverEditor(
                     if (landscape && !inBackdrop) {
                         Modifier
                             .width(maxW * 0.46f)
-                            .padding(start = 12.dp, end = 28.dp)
+                            .padding(start = Space.m, end = 28.dp)
                     } else if (landscape) {
                         Modifier
                             .fillMaxWidth()

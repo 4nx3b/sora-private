@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
@@ -147,15 +149,15 @@ internal fun TutorialPage(page: Int, onNext: () -> Unit, onSkip: () -> Unit) {
         ) {
             Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(horizontal = side)) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.tutorial_title), color = Onb.Title, fontSize = 34.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold, letterSpacing = OnbTitleTracking)
-                    Text(stringResource(R.string.tutorial_subtitle), color = Onb.Muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.tutorial_title), color = Onb.Title, style = MaterialTheme.typography.headlineLarge, lineHeight = 38.sp, fontWeight = FontWeight.Bold, letterSpacing = OnbTitleTracking)
+                    Text(stringResource(R.string.tutorial_subtitle), color = Onb.Muted, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                 }
                 Text(
                     stringResource(R.string.tutorial_step, page + 1, TutorialPageCount, label),
                     color = Onb.Muted,
-                    fontSize = 11.sp,
+                    style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(top = 12.dp),
+                    modifier = Modifier.padding(top = Space.m),
                 )
             }
             Spacer(Modifier.height(4.dp))
@@ -452,7 +454,7 @@ private fun TutorialNote(page: Int, task: TutorialTask?, shown: Boolean, content
                 Text(
                     stringResource(look.text),
                     color = NoteInk,
-                    fontSize = 17.sp,
+                    style = MaterialTheme.typography.titleMedium,
                     lineHeight = 22.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = OnbTitleTracking,

@@ -4,6 +4,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -263,7 +265,7 @@ private fun SourcesTab(
             text = stringResource(R.string.sources_footer),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 4.dp),
+            modifier = Modifier.padding(horizontal = Space.xs),
         )
     }
 }
@@ -289,7 +291,7 @@ private fun RemoteServerDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(Radius.m))
                         .clickable { kind = option }
                         .padding(vertical = 6.dp),
                 ) {
@@ -299,10 +301,10 @@ private fun RemoteServerDialog(
             }
         }
         Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(Space.s),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 8.dp),
+                .padding(vertical = Space.s),
         ) {
             Text(
                 if (kind == RemoteServer.Kind.WEBDAV) "https://cloud.example.com/remote.php/dav/files/me/Music"

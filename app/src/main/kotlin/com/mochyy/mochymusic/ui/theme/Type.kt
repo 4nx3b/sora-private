@@ -10,7 +10,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 
@@ -38,6 +37,16 @@ internal val InterBoldOverride = FontFamily(
 
 internal val BundledBbhBartle = FontFamily(
     Font(R.font.bbh_bartle_regular, FontWeight.Normal),
+)
+
+internal val BundledBricolage = FontFamily(
+    Font(R.font.bricolage_grotesque_light, FontWeight.Light),
+    Font(R.font.bricolage_grotesque_bold, FontWeight.Bold),
+)
+
+internal val BundledFigtree = FontFamily(
+    Font(R.font.figtree_regular, FontWeight.Normal),
+    Font(R.font.figtree_semibold, FontWeight.SemiBold),
 )
 
 /** a look module's font, standing in for inter across the app while that look is on; null is inter */
@@ -89,8 +98,6 @@ internal fun subheadingTextStyle(base: TextStyle): RoleTextStyle = RoleTextStyle
 
 internal fun globalTextStyle(base: TextStyle): RoleTextStyle = RoleTextStyle(FontRole.GLOBAL, base)
 
-private val GlobalFontWeight = FontWeight.SemiBold
-private val GlobalLetterSpacing = (-0.05).em
 
 /** the app's text styles in [font], kept for callers that pass a single family */
 fun appTypography(font: FontFamily): Typography {
@@ -100,51 +107,41 @@ fun appTypography(font: FontFamily): Typography {
 
 /** the app's text styles with heading, subheading, and global roles applied */
 internal fun appTypography(resolved: ResolvedFonts): Typography {
-    fun heading(sizeSp: Int, lineSp: Int) = resolved.heading.applyTo(
-        TextStyle(
-            fontFamily = resolved.heading.family,
-            fontWeight = GlobalFontWeight,
-            fontSize = sizeSp.sp,
-            lineHeight = lineSp.sp,
-            letterSpacing = GlobalLetterSpacing,
-        ),
-    )
+    fun style(role: ResolvedRoleFont, fallback: FontFamily, size: Float, line: Float, weight: FontWeight, tracking: Float): TextStyle {
+        val base = TextStyle(
+            fontFamily = role.family,
+            fontWeight = weight,
+            fontSize = size.sp,
+            lineHeight = line.sp,
+            letterSpacing = tracking.sp,
+        )
+        return if (role.isDefaultPassThrough && role.family === BundledInter) base.copy(fontFamily = fallback) else role.applyTo(base)
+    }
 
-    fun subheading(sizeSp: Int, lineSp: Int) = resolved.subheading.applyTo(
-        TextStyle(
-            fontFamily = resolved.subheading.family,
-            fontWeight = GlobalFontWeight,
-            fontSize = sizeSp.sp,
-            lineHeight = lineSp.sp,
-            letterSpacing = GlobalLetterSpacing,
-        ),
-    )
+    fun heading(size: Float, line: Float, weight: FontWeight = FontWeight.Bold, tracking: Float = -0.4f) =
+        style(resolved.heading, BundledBricolage, size, line, weight, tracking)
 
-    fun body(sizeSp: Int, lineSp: Int) = resolved.global.applyTo(
-        TextStyle(
-            fontFamily = resolved.global.family,
-            fontWeight = GlobalFontWeight,
-            fontSize = sizeSp.sp,
-            lineHeight = lineSp.sp,
-            letterSpacing = GlobalLetterSpacing,
-        ),
-    )
+    fun subheading(size: Float, line: Float) =
+        style(resolved.subheading, BundledFigtree, size, line, FontWeight.SemiBold, -0.1f)
+
+    fun body(size: Float, line: Float, weight: FontWeight = FontWeight.Normal, tracking: Float = 0f) =
+        style(resolved.global, BundledFigtree, size, line, weight, tracking)
 
     return Typography(
-        displayLarge = heading(57, 64),
-        displayMedium = heading(45, 52),
-        displaySmall = heading(36, 44),
-        headlineLarge = heading(32, 40),
-        headlineMedium = heading(28, 36),
-        headlineSmall = heading(24, 32),
-        titleLarge = heading(22, 28),
-        titleMedium = subheading(16, 24),
-        titleSmall = subheading(14, 20),
-        bodyLarge = body(16, 24),
-        bodyMedium = body(14, 20),
-        bodySmall = body(12, 16),
-        labelLarge = body(14, 20),
-        labelMedium = body(12, 16),
-        labelSmall = body(11, 16),
+        displayLarge = heading(48f, 54f, FontWeight.Light, -0.5f),
+        displayMedium = heading(40f, 46f, FontWeight.Light, -0.5f),
+        displaySmall = heading(34f, 38f, FontWeight.Bold, -0.6f),
+        headlineLarge = heading(32f, 38f, tracking = -0.5f),
+        headlineMedium = heading(26f, 32f),
+        headlineSmall = heading(24f, 30f),
+        titleLarge = heading(22f, 28f, tracking = -0.3f),
+        titleMedium = subheading(17f, 24f),
+        titleSmall = subheading(15f, 20f),
+        bodyLarge = body(16f, 24f),
+        bodyMedium = body(14f, 21f),
+        bodySmall = body(12.5f, 18f),
+        labelLarge = body(14f, 20f, FontWeight.SemiBold),
+        labelMedium = body(12f, 16f, FontWeight.SemiBold),
+        labelSmall = body(11f, 14f, FontWeight.SemiBold, 0.2f),
     )
 }

@@ -11,7 +11,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.LocalDatabase
@@ -165,5 +168,45 @@ internal fun LibraryPlaylistsPage(navController: NavController) {
             scope.playGathered(player, title, shuffle) { ordered.flatMap { list -> database.playlistSongs(list.id).first().map { it.song } } }
         },
         navController = navController,
+        headerExtra = { TelegramShortcutRows(navController) },
     )
+}
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@androidx.compose.runtime.Composable
+private fun TelegramShortcutRows(navController: NavController) {
+    var raw by com.mochyy.mochymusic.utils.rememberPreference(com.mochyy.mochymusic.constants.TelegramShortcutsKey, defaultValue = "")
+    val shortcuts = androidx.compose.runtime.remember(raw) { com.mochyy.mochymusic.telegram.TelegramShortcuts.decode(raw) }
+    if (shortcuts.isEmpty()) return
+    val database = com.mochyy.mochymusic.LocalDatabase.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    androidx.compose.foundation.layout.Column(
+        modifier = androidx.compose.ui.Modifier.padding(horizontal = com.mochyy.mochymusic.ui.theme.Space.l, vertical = com.mochyy.mochymusic.ui.theme.Space.s),
+    ) {
+        val appContext = LocalContext.current.applicationContext
+        shortcuts.forEach { shortcut ->
+            com.mochyy.mochymusic.ui.design.TrackRow(
+                cover = null,
+                title = shortcut.title,
+                meta = stringResource(R.string.telegram_shortcut_subtitle),
+                onClick = {
+                    scope.launch {
+                        val id = com.mochyy.mochymusic.telegram.TelegramShortcutPlaylists.ensure(appContext, database, shortcut)
+                        if (id != shortcut.playlistId) raw = com.mochyy.mochymusic.telegram.TelegramShortcuts.withPlaylist(raw, shortcut.chatId, id)
+                        navController.navigate("local_playlist/$id")
+                        com.mochyy.mochymusic.telegram.TelegramShortcutPlaylists.refresh(appContext, database, shortcut.chatId, id)
+                    }
+                },
+                onLongClick = { raw = com.mochyy.mochymusic.telegram.TelegramShortcuts.toggle(raw, shortcut.chatId, shortcut.title) },
+                onLongClickLabel = stringResource(R.string.telegram_shortcut_remove),
+                contentPadding = 0.dp,
+                coverPlaceholder = {
+                    com.mochyy.mochymusic.ui.component.TelegramChatAvatar(
+                        channel = com.mochyy.mochymusic.telegram.TelegramChannel(chatId = shortcut.chatId, title = shortcut.title, username = null, memberCount = 0, isBroadcastChannel = true, photoMinithumbnail = null),
+                        size = com.mochyy.mochymusic.ui.theme.Size.trackCover,
+                    )
+                },
+            )
+        }
+    }
 }

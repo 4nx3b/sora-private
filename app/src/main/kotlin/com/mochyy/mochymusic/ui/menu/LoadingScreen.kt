@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
@@ -29,8 +30,8 @@ fun LoadingScreen(
 
                 Text(
                     text = stringResource(R.string.progress_percent, value.toString()),
-                    color = Color.White,
-                    fontSize = 26.sp,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+                    style = MaterialTheme.typography.headlineMedium,
                 )
 
             }

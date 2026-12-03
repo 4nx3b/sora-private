@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.screens.update
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
@@ -159,7 +161,7 @@ internal fun SheetPrimaryButton(text: String, onClick: () -> Unit) {
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = text, fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp)
+        Text(text = text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp)
     }
 }
 
@@ -242,11 +244,11 @@ private fun ColumnScope.UpdateSheetContent(
             }
 
             Spacer(Modifier.height(14.dp))
-            Text("Mochy", fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
+            Text("Mochy", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     installed,
-                    fontSize = 44.sp,
+                    style = MaterialTheme.typography.headlineLarge,
                     lineHeight = 46.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = (-2).sp,
@@ -263,9 +265,9 @@ private fun ColumnScope.UpdateSheetContent(
             )
 
             Spacer(Modifier.height(22.dp))
-            Text(stringResource(R.string.update_actions), fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
+            Text(stringResource(R.string.update_actions), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
             Spacer(Modifier.height(10.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 ActionRow(
                     icon = R.drawable.refresh,
                     label = if (state is UpdateState.Checking) stringResource(
@@ -426,10 +428,10 @@ private fun StatusRow(
     }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
             Text(
                 big,
-                fontSize = 40.sp,
+                style = MaterialTheme.typography.headlineLarge,
                 lineHeight = 42.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-1.8).sp,
@@ -441,7 +443,7 @@ private fun StatusRow(
             val interaction = remember { MutableInteractionSource() }
             Text(
                 action,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontFamily = FontFamily.Monospace,
                 letterSpacing = 0.6.sp,
                 modifier = Modifier
@@ -450,7 +452,7 @@ private fun StatusRow(
                     .background(Color.White.copy(alpha = 0.2f))
                     .border(1.dp, Color.White.copy(alpha = 0.22f), CircleShape)
                     .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onAction)
-                    .padding(horizontal = 16.dp, vertical = 7.dp),
+                    .padding(horizontal = Space.l, vertical = 7.dp),
             )
         }
     }
@@ -486,10 +488,10 @@ private fun ActionRow(
             .pressBounce(interaction, pressedScale = 0.97f)
             .fillMaxWidth()
             .height(56.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(Radius.l))
             .background(MenuRowSurface.copy(alpha = if (enabled) 1f else 0.6f))
             .clickable(enabled = enabled, interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = Space.l),
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -511,7 +513,7 @@ private fun ActionRow(
         Spacer(Modifier.width(14.dp))
         Text(
             label,
-            fontSize = 17.sp,
+            style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             letterSpacing = (-0.5).sp,
             color = Color.White.copy(alpha = contentAlpha),
@@ -520,7 +522,7 @@ private fun ActionRow(
             modifier = Modifier.weight(1f),
         )
         if (hint != null) {
-            Text(hint, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = Color.White.copy(alpha = 0.4f))
+            Text(hint, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, color = Color.White.copy(alpha = 0.4f))
         }
     }
 }
@@ -565,7 +567,7 @@ private fun ColumnScope.UpdateDetailContent(
                 indication = RemoteFocus,
                 onClick = onBack,
             )
-            .padding(vertical = 4.dp),
+            .padding(vertical = Space.xs),
     ) {
         Icon(
             painter = painterResource(R.drawable.arrow_back),
@@ -581,7 +583,7 @@ private fun ColumnScope.UpdateDetailContent(
         Spacer(modifier = Modifier.width(10.dp))
         Text(
             text = release.title,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -595,10 +597,10 @@ private fun ColumnScope.UpdateDetailContent(
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
             .background(MenuRowSurface)
-            .padding(16.dp)
+            .padding(Space.l)
             .animateContentSize()
     ) {
-        Text(text = stringResource(R.string.update_changelog), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(text = stringResource(R.string.update_changelog), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(4.dp))
         ChangelogMarkdown(
             markdown = release.body,
@@ -612,7 +614,7 @@ private fun ColumnScope.UpdateDetailContent(
     Text(
         text = stringResource(R.string.update_to_be_installed),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        fontSize = 11.sp,
+        style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.SemiBold,
     )
     Spacer(modifier = Modifier.height(8.dp))
@@ -625,12 +627,12 @@ private fun ColumnScope.UpdateDetailContent(
             .background(MenuRowSurface)
             .padding(14.dp)
     ) {
-        AppIconImage(modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)))
+        AppIconImage(modifier = Modifier.size(44.dp).clip(RoundedCornerShape(Radius.m)))
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = release.apkName ?: "mochy.apk",
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -638,7 +640,7 @@ private fun ColumnScope.UpdateDetailContent(
             Text(
                 text = "${BuildConfig.APPLICATION_ID} · ${formatBytes(release.apkSizeBytes)}",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 11.sp,
+                style = MaterialTheme.typography.labelSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -647,7 +649,7 @@ private fun ColumnScope.UpdateDetailContent(
 
     error?.let {
         Spacer(modifier = Modifier.height(10.dp))
-        Text(text = it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+        Text(text = it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
     }
 
     Spacer(modifier = Modifier.height(18.dp))
@@ -705,7 +707,7 @@ private fun ColumnScope.UpdateDetailContent(
                 release.apkUrl == null -> stringResource(R.string.update_no_apk)
                 else -> stringResource(R.string.update_install_here)
             },
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Bold,
         )
     }
@@ -726,7 +728,7 @@ private fun ColumnScope.UpdateDetailContent(
                 onClick = { context.openUrl(release.htmlUrl) },
             )
     ) {
-        Text(text = stringResource(R.string.update_open_web), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Text(text = stringResource(R.string.update_open_web), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
     }
     }
 }

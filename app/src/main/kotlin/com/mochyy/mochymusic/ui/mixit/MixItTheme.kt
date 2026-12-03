@@ -12,10 +12,10 @@ import kotlin.math.roundToInt
  * Warm DJ amber-gold accents over deep obsidian surfaces, matching Mochy's dark glass aesthetic.
  */
 internal object MixItColors {
-    val SheetSurface = Color(0xFF101013)
-    val DeckBackground = Color(0xFF15151A)
-    val CardSurface = Color(0xFF1B1B21)
-    val CardSurfaceElevated = Color(0xFF23232B)
+    val SheetSurface: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF101013), Color(0xFF131417))
+    val DeckBackground: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF15151A), Color(0xFF1C1E22))
+    val CardSurface: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1B1B21), Color(0xFF1C1E22))
+    val CardSurfaceElevated: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF23232B), Color(0xFF262930))
     val Hairline = Color.White.copy(alpha = 0.09f)
 
     // Signature DJ Gold from the Transition Editor concept

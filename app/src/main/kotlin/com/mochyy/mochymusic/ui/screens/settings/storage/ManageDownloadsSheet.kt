@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.storage
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -230,7 +232,7 @@ private fun ManageDownloadsContent(
         Text(
             all?.let { "${it.size} $songWord · ${formatSize(totalBytes)}" } ?: " ",
             style = storageText(12f, FontWeight.Medium, StorageMuted, 0f),
-            modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 10.dp),
+            modifier = Modifier.padding(start = Space.xs, top = Space.s, bottom = 10.dp),
         )
         Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.12f)))
 
@@ -263,7 +265,7 @@ private fun ManageDownloadsContent(
                         }
                     }
                     item(key = "all-label") {
-                        Column(Modifier.padding(bottom = 8.dp)) {
+                        Column(Modifier.padding(bottom = Space.s)) {
                             SheetLabel(allLabel)
                             SortSwitch(sort) { sort = DownloadSort.entries[(sort.ordinal + 1) % DownloadSort.entries.size] }
                         }
@@ -293,7 +295,7 @@ private fun LazyListScope.shelf(
 ) {
     item(key = "$key-label") {
         val allPicked by remember(songs) { derivedStateOf { songs.all { it.song.id in picks.ids } } }
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = Space.s)) {
             Column(Modifier.weight(1f)) {
                 SheetLabel(title)
                 if (subtitle != null) Text(subtitle, style = storageText(12f, FontWeight.Medium, StorageMuted, -0.1f))
@@ -309,7 +311,7 @@ private fun LazyListScope.shelf(
                         .clickable {
                             val ids = songs.map { it.song.id }
                             if (allPicked) picks.ids.removeAll(ids) else ids.filterNot { it in picks.ids }.forEach(picks.ids::add)
-                        }.padding(horizontal = 12.dp, vertical = 6.dp),
+                        }.padding(horizontal = Space.m, vertical = 6.dp),
             )
         }
     }
@@ -322,7 +324,7 @@ private fun LazyListScope.downloadRows(
     songs: List<DownloadedSong>,
     picks: DownloadPicks,
 ) {
-    items(songs, key = { "$prefix-${it.song.id}" }) { download ->
+    items(songs, key = { "$prefix-${it.song.id}" }, contentType = { "download" }) { download ->
         DownloadRow(download, picked = download.song.id in picks.ids, picking = picks.ids.isNotEmpty()) {
             picks.toggle(download.song.id)
         }
@@ -339,7 +341,7 @@ private fun SortSwitch(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
             Modifier
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(Radius.s))
                 .clickable(onClick = onNext)
                 .padding(vertical = 2.dp),
     ) {
@@ -370,7 +372,7 @@ private fun DownloadRow(
                 .clip(RoundedCornerShape(14.dp))
                 .background(if (picked) Color.White.copy(alpha = 0.07f) else Color.Transparent)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = RemoteFocus, onClick = onToggle)
-                .padding(horizontal = 4.dp, vertical = 6.dp),
+                .padding(horizontal = Space.xs, vertical = 6.dp),
     ) {
         AsyncImage(
             model = song.song.thumbnailUrl?.resize(144, 144),
@@ -379,7 +381,7 @@ private fun DownloadRow(
             modifier =
                 Modifier
                     .size(50.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(Radius.m))
                     .background(BoneColor),
         )
         Column(
@@ -387,7 +389,7 @@ private fun DownloadRow(
             modifier =
                 Modifier
                     .weight(1f)
-                    .padding(horizontal = 12.dp),
+                    .padding(horizontal = Space.m),
         ) {
             Text(
                 song.song.title,
@@ -409,7 +411,7 @@ private fun DownloadRow(
             enter = fadeIn() + scaleIn(initialScale = 0.5f),
             exit = fadeOut() + scaleOut(targetScale = 0.5f),
         ) {
-            PlaylistSelectTick(checked = picked, modifier = Modifier.padding(start = 4.dp))
+            PlaylistSelectTick(checked = picked, modifier = Modifier.padding(start = Space.xs))
         }
         if (!picking) Spacer(Modifier.width(4.dp))
     }

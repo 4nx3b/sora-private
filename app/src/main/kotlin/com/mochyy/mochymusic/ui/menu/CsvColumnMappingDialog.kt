@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -63,8 +65,8 @@ fun CsvColumnMappingDialog(
                 .fillMaxWidth(0.95f)
                 .clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.surface)
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(Space.xl),
+            verticalArrangement = Arrangement.spacedBy(Space.l),
         ) {
             Text(
                 text = stringResource(R.string.map_csv_columns),
@@ -76,10 +78,10 @@ fun CsvColumnMappingDialog(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(Radius.s))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                        .padding(Space.m),
+                    verticalArrangement = Arrangement.spacedBy(Space.s),
                 ) {
                     Text(
                         text = stringResource(R.string.pc_preview),
@@ -91,12 +93,12 @@ fun CsvColumnMappingDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Space.xs),
                     ) {
                         csvState.previewRows.take(5).forEachIndexed { rowIndex, row ->
                             Column(
                                 modifier = Modifier.verticalScroll(rememberScrollState()),
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalArrangement = Arrangement.spacedBy(Space.xs),
                             ) {
                                 row.forEachIndexed { colIndex, cell ->
                                     Box(
@@ -133,7 +135,7 @@ fun CsvColumnMappingDialog(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.s),
             ) {
                 Checkbox(
                     checked = hasHeader,
@@ -171,8 +173,8 @@ fun CsvColumnMappingDialog(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    .padding(top = Space.s),
+                horizontalArrangement = Arrangement.spacedBy(Space.s, Alignment.End),
             ) {
                 OutlinedButton(onClick = onDismiss) {
                     Text(stringResource(R.string.cancel))
@@ -207,7 +209,7 @@ private fun ColumnSelector(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.s),
     ) {
         Text(
             text = label,
@@ -284,8 +286,8 @@ fun CsvImportProgressDialog(
                 .fillMaxWidth(0.85f)
                 .clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.surface)
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(Space.xl),
+            verticalArrangement = Arrangement.spacedBy(Space.l),
         ) {
             Text(
                 text = stringResource(R.string.importing_csv),
@@ -311,10 +313,10 @@ fun CsvImportProgressDialog(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(Radius.s))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                        .padding(Space.m),
+                    verticalArrangement = Arrangement.spacedBy(Space.s),
                 ) {
                     Text(
                         text = stringResource(R.string.recently_converted),
@@ -328,8 +330,8 @@ fun CsvImportProgressDialog(
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(4.dp))
                                 .background(MaterialTheme.colorScheme.background)
-                                .padding(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                                .padding(Space.s),
+                            verticalArrangement = Arrangement.spacedBy(Space.xs),
                         ) {
                             Text(
                                 text = log.title,

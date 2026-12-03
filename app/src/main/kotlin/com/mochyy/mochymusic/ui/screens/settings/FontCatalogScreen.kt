@@ -3,6 +3,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -93,7 +94,7 @@ fun FontCatalogScreen(navController: NavController) {
                     stringResource(R.string.sf_pro_error_footer),
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White.copy(alpha = 0.6f),
-                    modifier = Modifier.padding(horizontal = 24.dp),
+                    modifier = Modifier.padding(horizontal = Space.xl),
                 )
             }
             else -> fonts.groupBy { it.family ?: it.name }.forEach { (family, entries) ->

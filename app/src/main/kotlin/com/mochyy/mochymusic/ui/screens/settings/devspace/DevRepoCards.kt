@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.devspace
 
+import com.mochyy.mochymusic.ui.theme.Space
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
@@ -194,7 +195,7 @@ internal fun RepoIssuesSection(
     val open = stats?.issues.orEmpty().filter { it.open }
     val resolved = stats?.issues.orEmpty().filter { !it.open }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
         DevPanel {
             Text(stringResource(R.string.dev_repo_issues), style = devText(17f, tracking = -0.6f))
             Spacer(Modifier.height(10.dp))
@@ -265,7 +266,7 @@ private fun FilterChips(
     onSelect: (IssueFilter) -> Unit,
 ) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
     ) {
         IssueFilter.entries.forEach { f ->
@@ -295,7 +296,7 @@ private fun IssueList(
     onShowAll: () -> Unit,
 ) {
     val visible = if (showAll) issues else issues.take(IssueRowsShown)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
         visible.forEach { IssueRow(it) { context.openDevUrl(it.url) } }
         if (!showAll && issues.size > IssueRowsShown) {
             Text(
@@ -307,7 +308,7 @@ private fun IssueList(
                         .clip(CircleShape)
                         .background(DevPill)
                         .clickable(onClick = onShowAll)
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                        .padding(horizontal = Space.l, vertical = Space.s),
             )
         }
     }
@@ -327,7 +328,7 @@ private fun IssueRow(
                 .clip(RoundedCornerShape(18.dp))
                 .background(DevRow)
                 .clickable(onClick = onClick)
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+                .padding(horizontal = 14.dp, vertical = Space.m),
     ) {
         Column(Modifier.weight(1f)) {
             Text(issue.title, style = devText(15f, FontWeight.SemiBold, tracking = -0.2f), maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -346,7 +347,7 @@ private fun IssueRow(
                     Modifier
                         .clip(CircleShape)
                         .background(if (bug) BugFill else DevPill)
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                        .padding(horizontal = 10.dp, vertical = Space.xs),
             )
         }
     }
@@ -362,7 +363,7 @@ private fun SkeletonRow() {
     )
     Box(
         Modifier
-            .padding(bottom = 8.dp)
+            .padding(bottom = Space.s)
             .fillMaxWidth()
             .height(56.dp)
             .graphicsLayer { alpha = pulse }
@@ -373,7 +374,7 @@ private fun SkeletonRow() {
 
 @Composable
 private fun Note(text: String) {
-    Text(text, style = devText(14f, FontWeight.Medium, DevMuted, -0.2f), modifier = Modifier.padding(vertical = 8.dp))
+    Text(text, style = devText(14f, FontWeight.Medium, DevMuted, -0.2f), modifier = Modifier.padding(vertical = Space.s))
 }
 
 @Composable

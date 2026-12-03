@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -36,7 +38,7 @@ import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.music.innertube.models.SongItem
 import com.music.innertube.models.YTItem
 
-internal val SpeedDialTileShape = RoundedCornerShape(12.dp)
+internal val SpeedDialTileShape = RoundedCornerShape(Radius.m)
 
 // dark only where the title sits, so the cover stays bright above it
 private val TitleFade = Brush.verticalGradient(
@@ -92,14 +94,14 @@ fun SpeedDialGridItem(
         Row(
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(horizontal = 8.dp, vertical = 7.dp)
+                .padding(horizontal = Space.s, vertical = 7.dp)
                 .fillMaxWidth(),
             verticalAlignment = Alignment.Bottom
         ) {
             Text(
                 text = item.title,
                 style = TileTitleStyle,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)

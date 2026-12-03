@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -84,8 +86,8 @@ fun ProviderOrder(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(30.dp))
-            .background(Color(0xFF1A1A1C))
-            .padding(12.dp),
+            .background(com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1A1A1C), Color(0xFF1C1E22)))
+            .padding(Space.m),
     ) {
         Box(Modifier.fillMaxWidth().height(rowHeight * items.size + ArrowGap * (items.size - 1).coerceAtLeast(0))) {
             // the arrows stay put between the slots; the rows move over them
@@ -138,7 +140,7 @@ fun ProviderOrder(
                             .background(if (isDragged) Color(0xFF242428) else Color(0xFF111113))
                             .pressBounce(press, pressedScale = 0.97f)
                             .clickable(interactionSource = press, indication = androidx.compose.foundation.LocalIndication.current) { onTap(id) }
-                            .padding(start = 16.dp, end = 6.dp),
+                            .padding(start = Space.l, end = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(Modifier.graphicsLayer { alpha = if (on) 1f else 0.45f }) {
@@ -147,7 +149,7 @@ fun ProviderOrder(
                         Spacer(Modifier.width(14.dp))
                         val dim by animateFloatAsState(if (on) 1f else 0.5f, tween(260, easing = RowEasing), label = "rowDim")
                         Column(Modifier.weight(1f).graphicsLayer { alpha = dim }) {
-                            Text(name(id), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White, maxLines = 1)
+                            Text(name(id), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1)
                             status(id)?.let { line ->
                                 androidx.compose.animation.AnimatedContent(
                                     targetState = line,
@@ -157,7 +159,7 @@ fun ProviderOrder(
                                     },
                                     label = "rowStatus",
                                 ) { text ->
-                                    Text(text, fontFamily = InterFontFamily, fontSize = 11.sp, color = LabColors.Secondary, maxLines = 1)
+                                    Text(text, fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, color = LabColors.Secondary, maxLines = 1)
                                 }
                             }
                         }

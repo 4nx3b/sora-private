@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations.discord
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -83,22 +86,22 @@ import kotlin.math.roundToInt
 
 /** the mock's colours, read straight off it */
 internal object DiscordColors {
-    val Card = Color(0xFF1F1F1F)
-    val ToggleCard = Color(0xFF232323)
-    val Field = Color(0xFF171717)
-    val FieldSelected = Color(0xFF2B2B2B)
-    val Profile = Color(0xFF0D0D0D)
-    val Activity = Color(0xFF1E1E1E)
-    val Cover = Color(0xFF0C0C0C)
+    val Card: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1F1F1F), Color(0xFF1C1E22))
+    val ToggleCard: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF232323), Color(0xFF262930))
+    val Field: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF171717), Color(0xFF1C1E22))
+    val FieldSelected: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2B2B2B), Color(0xFF262930))
+    val Profile: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF0D0D0D), Color(0xFF131417))
+    val Activity: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1E1E1E), Color(0xFF1C1E22))
+    val Cover: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF0C0C0C), Color(0xFF131417))
     val Banner = Color(0xFF3C3C3C)
     val Primary = Color.White
     val Secondary = Color.White.copy(alpha = 0.55f)
     val Hint = Color.White.copy(alpha = 0.32f)
-    val Menu = Color(0xFF1E1F23)
+    val Menu: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1E1F23), Color(0xFF262930))
     val Blurple = Color(0xFF5865F2)
 }
 
-private val CardShape = RoundedCornerShape(20.dp)
+private val CardShape = RoundedCornerShape(Radius.l)
 private val FieldHeight = 38.dp
 
 /** how long the dropdown takes to unfold and fold */
@@ -112,9 +115,9 @@ internal fun DiscordSectionTitle(
     Text(
         text = text,
         color = Color.White.copy(alpha = 0.5f),
-        fontSize = 16.sp,
+        style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold,
-        modifier = modifier.padding(start = 4.dp, top = 22.dp, bottom = 10.dp),
+        modifier = modifier.padding(start = Space.xs, top = 22.dp, bottom = 10.dp),
     )
 }
 
@@ -137,7 +140,7 @@ internal fun DiscordCard(
 
 @Composable
 internal fun DiscordCardTitle(text: String) {
-    Text(text, color = DiscordColors.Primary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+    Text(text, color = DiscordColors.Primary, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
 }
 
 /** a card that turns one behaviour on or off, with a line saying what it does */
@@ -153,13 +156,13 @@ internal fun DiscordSwitchCard(
             Column(
                 Modifier
                     .weight(1f)
-                    .padding(end = 12.dp),
+                    .padding(end = Space.m),
             ) {
                 DiscordCardTitle(title)
                 Text(
                     text = description,
                     color = DiscordColors.Secondary,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.padding(top = 2.dp),
                 )
@@ -175,9 +178,9 @@ private fun FieldLabel(text: String) {
     Text(
         text = text,
         color = DiscordColors.Secondary,
-        fontSize = 12.sp,
+        style = MaterialTheme.typography.bodySmall,
         fontWeight = FontWeight.Medium,
-        modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
+        modifier = Modifier.padding(top = Space.s, bottom = 6.dp),
     )
 }
 
@@ -211,10 +214,10 @@ internal fun DiscordTextField(
                         .height(FieldHeight)
                         .clip(CircleShape)
                         .background(DiscordColors.Field)
-                        .padding(horizontal = 16.dp),
+                        .padding(horizontal = Space.l),
             ) {
                 if (value.isEmpty()) {
-                    Text(hint, color = DiscordColors.Hint, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                    Text(hint, color = DiscordColors.Hint, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1)
                 }
                 inner()
             }
@@ -289,7 +292,7 @@ internal fun <T> DiscordDropdown(
             exit = shrinkVertically(tween(UnfoldMs), shrinkTowards = Alignment.Top) + fadeOut(tween(140)),
         ) {
             // every choice, the current one included, so picking doesn't reshuffle the list mid-fold
-            Column(Modifier.padding(bottom = 4.dp)) {
+            Column(Modifier.padding(bottom = Space.xs)) {
                 options.forEach { option ->
                     DropdownRow(
                         text = label(option),
@@ -323,13 +326,13 @@ private fun DropdownRow(
             Modifier
                 .fillMaxWidth()
                 .height(FieldHeight)
-                .padding(horizontal = 4.dp, vertical = 2.dp)
+                .padding(horizontal = Space.xs, vertical = 2.dp)
                 .clip(CircleShape)
                 .background(if (highlighted) DiscordColors.FieldSelected else Color.Transparent)
                 .clickable(onClick = onClick)
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = Space.m),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 24.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = Space.xl)) {
             if (icon != null) {
                 Image(
                     painter = painterResource(icon),
@@ -344,7 +347,7 @@ private fun DropdownRow(
             Text(
                 text = text,
                 color = color,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -415,9 +418,9 @@ internal fun DiscordImageSourceCard(
             Text(
                 text = stringResource(R.string.discord_canvas_note),
                 color = DiscordColors.Secondary,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 lineHeight = 16.sp,
-                modifier = Modifier.padding(start = 4.dp, top = 10.dp),
+                modifier = Modifier.padding(start = Space.xs, top = 10.dp),
             )
         }
         if (selected.isRotating && spin != null) {
@@ -438,9 +441,9 @@ internal fun DiscordImageSourceCard(
             Text(
                 text = stringResource(R.string.discord_spin_note),
                 color = DiscordColors.Secondary,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 lineHeight = 16.sp,
-                modifier = Modifier.padding(start = 4.dp, top = 10.dp),
+                modifier = Modifier.padding(start = Space.xs, top = 10.dp),
             )
         }
     }
@@ -454,7 +457,7 @@ private fun CustomPictureRow(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(top = 12.dp),
+        modifier = Modifier.padding(top = Space.m),
     ) {
         AsyncImage(
             model = picture.takeIf { it.isNotBlank() },
@@ -479,8 +482,8 @@ private fun CustomPictureRow(
         ) {
             Text(
                 text = stringResource(if (picture.isBlank()) R.string.discord_custom_pick else R.string.discord_custom_change),
-                color = Color.White,
-                fontSize = 14.sp,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
             )
         }
@@ -488,9 +491,9 @@ private fun CustomPictureRow(
     Text(
         text = stringResource(R.string.discord_custom_note),
         color = DiscordColors.Secondary,
-        fontSize = 12.sp,
+        style = MaterialTheme.typography.bodySmall,
         lineHeight = 16.sp,
-        modifier = Modifier.padding(start = 4.dp, top = 10.dp),
+        modifier = Modifier.padding(start = Space.xs, top = 10.dp),
     )
 }
 
@@ -543,7 +546,7 @@ internal fun <T> DiscordSegmented(
                 .height(36.dp)
                 .clip(CircleShape)
                 .background(DiscordColors.Field)
-                .padding(4.dp),
+                .padding(Space.xs),
     ) {
         options.forEachIndexed { index, option ->
             if (index > 0) {
@@ -568,7 +571,7 @@ internal fun <T> DiscordSegmented(
                 Text(
                     text = label(option),
                     color = if (isSelected) DiscordColors.Primary else DiscordColors.Secondary,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                 )
             }
@@ -636,7 +639,7 @@ internal fun DiscordStepSlider(
                         cornerRadius = radius,
                     )
                     drawRoundRect(
-                        color = Color.White,
+                        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                         topLeft = Offset(0f, y - thickness / 2),
                         size = Size(size.width * fraction.coerceAtLeast(0.02f), thickness),
                         cornerRadius = radius,
@@ -669,7 +672,7 @@ private val SliderLabelWidth = 52.dp
 @Composable
 internal fun DiscordNoticeCard(text: String) {
     DiscordCard {
-        Text(text, color = DiscordColors.Primary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Text(text, color = DiscordColors.Primary, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -697,7 +700,7 @@ internal fun DiscordPlaceholderCard() {
         Text(
             stringResource(R.string.discord_placeholder_list_title),
             color = DiscordColors.Primary,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
         )
         Spacer(Modifier.height(4.dp))

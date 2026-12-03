@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -96,12 +99,12 @@ import kotlinx.coroutines.flow.first
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 
 object LabColors {
-    val Card = Color(0xFF1C1C1E)
-    val Stage = Color(0xFF0E0E10)
-    val StageLine = Color(0xFF2E2E32)
-    val Row = Color(0xFF26262A)
-    val RowSelected = Color(0xFF34343A)
-    val Chip = Color(0xFF232327)
+    val Card: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1C1C1E), Color(0xFF1C1E22))
+    val Stage: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF0E0E10), Color(0xFF131417))
+    val StageLine: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2E2E32), Color(0xFF3A3E46))
+    val Row: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF26262A), Color(0xFF262930))
+    val RowSelected: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF34343A), Color(0xFF30343C))
+    val Chip: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF232327), Color(0xFF262930))
     val Primary = Color.White
     val Secondary = Color(0xFF9A9AA0)
     val Faint = Color(0xFF5C5C63)
@@ -208,7 +211,7 @@ fun LabToggleRow(
                 }
             }
             .clickable(enabled = enabled) { onCheckedChange(!checked) }
-            .padding(horizontal = 6.dp, vertical = 8.dp),
+            .padding(horizontal = 6.dp, vertical = Space.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leadingDot) {
@@ -226,14 +229,14 @@ fun LabToggleRow(
                 text = title,
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleSmall,
                 color = if (enabled) LabColors.Primary else LabColors.Faint,
             )
             if (subtitle != null && !hideDescriptions) {
                 Text(
                     text = subtitle,
                     fontFamily = InterFontFamily,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     lineHeight = 15.sp,
                     color = if (enabled) LabColors.Secondary else LabColors.Faint,
                 )
@@ -262,7 +265,7 @@ fun LabSlider(
                 text = label,
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 color = if (enabled) LabColors.Primary else LabColors.Faint,
                 modifier = Modifier.weight(1f),
             )
@@ -270,7 +273,7 @@ fun LabSlider(
                 text = valueText,
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 color = if (enabled) LabColors.Primary else LabColors.Faint,
             )
         }
@@ -292,7 +295,7 @@ fun LabPanel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
             .background(LabColors.Row)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.l, vertical = Space.m),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         content = content,
     )
@@ -312,12 +315,12 @@ fun LabCollapsible(visible: Boolean, content: @Composable ColumnScope.() -> Unit
 
 @Composable
 fun LabSectionLabel(text: String, modifier: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {}) {
-    Row(modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().padding(top = Space.xs, bottom = Space.s), verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = text.uppercase(),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 12.sp,
+            style = MaterialTheme.typography.labelMedium,
             letterSpacing = 1.4.sp,
             color = LabColors.Secondary,
             modifier = Modifier.weight(1f),
@@ -331,9 +334,9 @@ fun LabSectionLabel(text: String, modifier: Modifier = Modifier, actions: @Compo
 fun LabTextAction(text: String, iconRes: Int? = null, enabled: Boolean = true, busy: Boolean = false, onClick: () -> Unit) {
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(Radius.m))
             .clickable(enabled = enabled && !busy, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .padding(horizontal = Space.s, vertical = Space.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (iconRes != null) {
@@ -346,7 +349,7 @@ fun LabTextAction(text: String, iconRes: Int? = null, enabled: Boolean = true, b
             )
             Spacer(Modifier.width(6.dp))
         }
-        Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
+        Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium,
             color = if (enabled) Color.White else LabColors.Faint)
     }
 }
@@ -366,7 +369,7 @@ fun LabChips(
 ) {
     Row(
         modifier = modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         leading()
@@ -393,14 +396,14 @@ private fun LabChipPill(chip: LabChip, selected: Boolean, onSelect: (String) -> 
                     interaction, onClick = { onSelect(chip.key) }, onLongClick = { onLongPress(chip.key) },
                 ) else Modifier.clickable(interaction, null) { onSelect(chip.key) }
             )
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = Space.l),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (chip.dot != null) {
             Box(Modifier.size(8.dp).clip(CircleShape).background(chip.dot))
             Spacer(Modifier.width(8.dp))
         }
-        Text(chip.label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = fg, maxLines = 1)
+        Text(chip.label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = fg, maxLines = 1)
     }
 }
 
@@ -429,7 +432,7 @@ fun LabSegmented(
             .clip(RoundedCornerShape(height / 2))
             .background(LabColors.Card)
             .border(1.dp, LabColors.StageLine, RoundedCornerShape(height / 2))
-            .padding(4.dp),
+            .padding(Space.xs),
     ) {
         val segment = maxWidth / options.size
         val offset by animateDpAsState(segment * selectedIndex, spring(dampingRatio = 0.82f, stiffness = 520f), label = "segment")
@@ -452,7 +455,7 @@ fun LabSegmented(
                         .clickable(remember { MutableInteractionSource() }, null) { onSelect(index) },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = color,
+                    Text(label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = color,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
@@ -604,14 +607,14 @@ fun LabSelect(
                 .fillMaxWidth()
                 .height(50.dp)
                 .clickable { open = !open }
-                .padding(start = 16.dp, end = 12.dp),
+                .padding(start = Space.l, end = Space.m),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = options.getOrNull(selectedIndex).orEmpty(),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleSmall,
                 color = if (selectedIndex == mutedIndex) LabColors.Secondary else LabColors.Primary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -630,7 +633,7 @@ fun LabSelect(
             exit = shrinkVertically(tween(200, easing = FastOutSlowInEasing), shrinkTowards = Alignment.Top) + fadeOut(tween(120)),
         ) {
             Column {
-                Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(1.dp).background(LabSelectEdge))
+                Box(Modifier.fillMaxWidth().padding(horizontal = Space.m).height(1.dp).background(LabSelectEdge))
                 Column(
                     Modifier
                         .heightIn(max = maxListHeight)
@@ -670,7 +673,7 @@ private fun LabSelectRow(label: String, picked: Boolean, onClick: () -> Unit) {
             text = label,
             fontFamily = InterFontFamily,
             fontWeight = if (picked) FontWeight.SemiBold else FontWeight.Medium,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.titleSmall,
             color = if (picked) LabColors.Primary else LabColors.Secondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

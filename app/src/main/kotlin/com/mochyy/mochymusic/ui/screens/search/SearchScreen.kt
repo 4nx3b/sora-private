@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -359,6 +360,17 @@ private fun SearchBrowseContent(
     topPadding: Dp = searchTopBarHeight(withTitle = true),
 ) {
     val sections by viewModel.moodAndGenres.collectAsState()
+    val dayPart = com.mochyy.mochymusic.ui.design.rememberDayPart()
+    val offline = com.mochyy.mochymusic.ui.design.rememberOffline()
+    val greeting = stringResource(
+        when (dayPart) {
+            com.mochyy.mochymusic.ui.design.DayPart.Morning -> R.string.gatefold_greeting_morning
+            com.mochyy.mochymusic.ui.design.DayPart.Afternoon -> R.string.gatefold_greeting_afternoon
+            com.mochyy.mochymusic.ui.design.DayPart.Evening -> R.string.gatefold_greeting_evening
+            com.mochyy.mochymusic.ui.design.DayPart.LateNight -> R.string.gatefold_greeting_late
+        },
+    )
+    val savedLabel = stringResource(R.string.gatefold_saved_on_phone)
     val bottomInset = LocalPlayerAwareWindowInsets.current
         .asPaddingValues()
         .calculateBottomPadding()
@@ -371,6 +383,15 @@ private fun SearchBrowseContent(
             bottom = bottomInset + 24.dp,
         ),
     ) {
+        item(key = "intro", contentType = "intro") {
+            com.mochyy.mochymusic.ui.design.MoodIntro(
+                greeting = greeting,
+                moods = com.mochyy.mochymusic.ui.design.moodQueriesFor(dayPart),
+                onMood = { navController.navigate(searchRoute(it)) },
+                offlineLabel = if (offline) savedLabel else null,
+                onOffline = { navController.navigate("auto_playlist/downloaded") },
+            )
+        }
         val list = sections
         if (list == null) {
             item(key = "loading") {
@@ -384,44 +405,63 @@ private fun SearchBrowseContent(
         } else {
             list.forEachIndexed { sectionIndex, section ->
                 item(key = "header_${sectionIndex}_${section.title}") {
-                    SearchSectionHeader(
+                    com.mochyy.mochymusic.ui.design.SectionHeader(
                         title = section.title,
-                        ruleAbove = false,
-                        ruleBelow = true,
+                        top = if (sectionIndex == 0) com.mochyy.mochymusic.ui.theme.Space.s else com.mochyy.mochymusic.ui.theme.Space.xxl,
                     )
                 }
-                val rows = section.items.chunked(columns)
-                itemsIndexed(
-                    items = rows,
-                    key = { rowIndex, _ -> "row_${sectionIndex}_$rowIndex" },
-                    contentType = { _, _ -> "moodRow" },
-                ) { _, row ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = SearchHorizontalPadding, vertical = 5.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        row.forEach { item ->
+                if (sectionIndex == 0) {
+                    val rows = section.items.chunked(columns)
+                    itemsIndexed(
+                        items = rows,
+                        key = { rowIndex, _ -> "row_${sectionIndex}_$rowIndex" },
+                        contentType = { _, _ -> "moodRow" },
+                    ) { _, row ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = SearchHorizontalPadding, vertical = com.mochyy.mochymusic.ui.theme.Space.xs + 2.dp),
+                            horizontalArrangement = Arrangement.spacedBy(com.mochyy.mochymusic.ui.theme.Space.m),
+                        ) {
+                            row.forEach { item ->
 
-                            LaunchedEffect(item.endpoint.browseId, item.endpoint.params) {
-                                viewModel.requestCovers(item.endpoint.browseId, item.endpoint.params)
+                                LaunchedEffect(item.endpoint.browseId, item.endpoint.params) {
+                                    viewModel.requestCovers(item.endpoint.browseId, item.endpoint.params)
+                                }
+                                MoodTile(
+                                    title = item.title,
+                                    stripeColor = item.stripeColor,
+                                    covers = viewModel.covers[
+                                        coverKey(item.endpoint.browseId, item.endpoint.params)
+                                    ].orEmpty(),
+                                    onClick = {
+                                        navController.navigate(
+                                            "genre/${item.endpoint.browseId}?params=${item.endpoint.params}"
+                                        )
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                )
                             }
-                            MoodTile(
-                                title = item.title,
-                                stripeColor = item.stripeColor,
-                                covers = viewModel.covers[
-                                    coverKey(item.endpoint.browseId, item.endpoint.params)
-                                ].orEmpty(),
-                                onClick = {
-                                    navController.navigate(
-                                        "genre/${item.endpoint.browseId}?params=${item.endpoint.params}"
-                                    )
-                                },
-                                modifier = Modifier.weight(1f),
-                            )
+                            repeat(columns - row.size) { Spacer(modifier = Modifier.weight(1f)) }
                         }
-                        repeat(columns - row.size) { Spacer(modifier = Modifier.weight(1f)) }
+                    }
+                } else {
+                    itemsIndexed(
+                        items = section.items,
+                        key = { idx, _ -> "list_${sectionIndex}_$idx" },
+                        contentType = { _, _ -> "moodListRow" },
+                    ) { _, item ->
+                        LaunchedEffect(item.endpoint.browseId, item.endpoint.params) {
+                            viewModel.requestCovers(item.endpoint.browseId, item.endpoint.params)
+                        }
+                        com.mochyy.mochymusic.ui.design.TrackRow(
+                            cover = viewModel.covers[coverKey(item.endpoint.browseId, item.endpoint.params)].orEmpty().firstOrNull(),
+                            title = item.title,
+                            meta = null,
+                            onClick = {
+                                navController.navigate("genre/${item.endpoint.browseId}?params=${item.endpoint.params}")
+                            },
+                        )
                     }
                 }
                 item(key = "gap_${sectionIndex}") { Spacer(modifier = Modifier.height(22.dp)) }
@@ -477,7 +517,7 @@ internal fun SearchActiveContent(
         if (query.isEmpty()) {
             if (state.history.isNotEmpty()) {
                 item(key = "history_header") {
-                    SearchSectionHeader(title = stringResource(R.string.search_history))
+                    com.mochyy.mochymusic.ui.design.SectionHeader(title = stringResource(R.string.search_history), top = Space.s, bottom = Space.s)
                 }
                 items(
                     items = state.history,
@@ -501,7 +541,7 @@ internal fun SearchActiveContent(
         } else {
             if (state.suggestions.isNotEmpty()) {
                 item(key = "suggestion_header") {
-                    SearchSectionHeader(title = stringResource(R.string.suggestions))
+                    com.mochyy.mochymusic.ui.design.SectionHeader(title = stringResource(R.string.suggestions), top = Space.s, bottom = Space.s)
                 }
                 items(
                     items = state.suggestions,
@@ -520,7 +560,7 @@ internal fun SearchActiveContent(
             if (state.items.isNotEmpty()) {
                 item(key = "top_result_header") {
                     Spacer(modifier = Modifier.height(10.dp))
-                    SearchSectionHeader(title = stringResource(R.string.search_top_result))
+                    com.mochyy.mochymusic.ui.design.SectionHeader(title = stringResource(R.string.search_top_result), top = Space.s, bottom = Space.s)
                 }
                 items(
                     items = state.items,
@@ -557,7 +597,7 @@ internal fun SearchActiveContent(
                             Text(
                                 text = stringResource(R.string.search_offline_no_matches),
                                 color = SearchColors.Secondary,
-                                fontSize = 13.sp,
+                                style = MaterialTheme.typography.bodyMedium,
                             )
                         } else {
                             SearchLoadingDots()
@@ -605,7 +645,7 @@ private fun SuggestionResultRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = SearchHorizontalPadding, vertical = 8.dp),
+            .padding(horizontal = SearchHorizontalPadding, vertical = Space.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SearchArtwork(

@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
@@ -136,7 +138,7 @@ private fun PresetSheetContent(
     }
 
     // the nav bar gap only counts while the keyboard is down, the sheet already sits above it when it's up
-    Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp)) {
+    Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = Space.m)) {
         val deleteLabel = stringResource(R.string.preset_sheet_delete)
         SheetHeader(
             icon = place.icon,
@@ -147,7 +149,7 @@ private fun PresetSheetContent(
             } else null,
         )
         Spacer(Modifier.height(SheetHeaderGap))
-        SheetLabel(stringResource(R.string.preset_sheet_name), Modifier.padding(start = 4.dp, bottom = 10.dp))
+        SheetLabel(stringResource(R.string.preset_sheet_name), Modifier.padding(start = Space.xs, bottom = 10.dp))
         SheetTextField(
             value = field,
             onValueChange = { if (it.text.length <= MaxNameLength) field = it },
@@ -160,10 +162,10 @@ private fun PresetSheetContent(
             Text(
                 stringResource(R.string.preset_sheet_taken),
                 fontFamily = InterFontFamily,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 lineHeight = 18.sp,
                 color = TakenColor,
-                modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+                modifier = Modifier.padding(start = Space.xs, top = Space.s),
             )
         }
         Spacer(Modifier.height(14.dp))

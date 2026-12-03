@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -110,7 +112,7 @@ fun PlaybackLogsDialog(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
                 ) {
-                    items(logs) { log ->
+                    items(logs, contentType = { "log" }) { log ->
                         PlaybackLogEntryItem(log)
                     }
                 }
@@ -125,7 +127,7 @@ private fun PlaybackLogEntryItem(log: PlaybackLogEntry) {
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(vertical = 4.dp),
+                .padding(vertical = Space.xs),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -139,7 +141,7 @@ private fun PlaybackLogEntryItem(log: PlaybackLogEntry) {
             )
             Spacer(modifier = Modifier.width(8.dp))
             Surface(
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(Radius.s),
                 color =
                     when (log.level) {
                         PlaybackLogLevel.ERROR -> MaterialTheme.colorScheme.errorContainer
@@ -152,7 +154,7 @@ private fun PlaybackLogEntryItem(log: PlaybackLogEntry) {
                 Text(
                     text = log.level.name,
                     style = MaterialTheme.typography.labelSmall,
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                    modifier = Modifier.padding(horizontal = Space.xs, vertical = 1.dp),
                     color =
                         when (log.level) {
                             PlaybackLogLevel.ERROR -> MaterialTheme.colorScheme.onErrorContainer

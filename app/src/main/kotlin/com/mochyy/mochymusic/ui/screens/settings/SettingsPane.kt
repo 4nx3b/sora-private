@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -123,7 +124,7 @@ fun SettingsPanePlaceholder() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black),
+            .background(com.mochyy.mochymusic.ui.theme.ActivePalette.current.page),
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -141,7 +142,7 @@ fun SettingsPanePlaceholder() {
                 text = stringResource(R.string.settings_pane_hint),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Medium,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleSmall,
                 color = Color.White.copy(alpha = 0.5f),
                 textAlign = TextAlign.Center,
             )

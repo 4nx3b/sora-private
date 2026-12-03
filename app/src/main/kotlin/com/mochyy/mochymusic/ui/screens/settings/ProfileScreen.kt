@@ -7,6 +7,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.component.BlurEffectCache
 import com.mochyy.mochymusic.ui.component.rememberDeviceTilt
 import androidx.activity.compose.BackHandler
@@ -463,11 +464,11 @@ fun ProfileScreen(navController: NavController) {
     val bottomBarInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
 
     // the Mochy page, and over it the profile page when the card has been tapped
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+    Box(modifier = Modifier.fillMaxSize().background(com.mochyy.mochymusic.ui.theme.ActivePalette.current.page)) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black)
+                .background(com.mochyy.mochymusic.ui.theme.ActivePalette.current.page)
                 .onGloballyPositioned { rootOnScreen = it.positionOnScreen() }
                 .pointerInput(Unit) {
                     // a new touch is "in the header" only if the header itself says so (it sees it next)
@@ -835,6 +836,9 @@ fun ProfileScreen(navController: NavController) {
                         Spacer(Modifier.height(24.dp))
                         ListeningTimeCard(totalListeningMs, onViewStats = { navController.navigate("stats") })
                         Spacer(Modifier.height(16.dp))
+                        com.mochyy.mochymusic.ui.design.SectionHeader(title = stringResource(R.string.profile_settings_title), start = 0.dp, end = 0.dp, top = com.mochyy.mochymusic.ui.theme.Space.s, bottom = com.mochyy.mochymusic.ui.theme.Space.xs)
+                        OpenSettingsRow(onClick = { navController.navigate("mochy_settings") })
+                        Spacer(Modifier.height(28.dp))
                         val openDevSpace: (Int) -> Unit = { personIndex ->
                             zoomOutState.dismissAll()
                             navController.navigate("developer_space?person=$personIndex")
@@ -855,9 +859,6 @@ fun ProfileScreen(navController: NavController) {
                         DeveloperCard(onClick = { navController.navigate("developer_space") })
                         Spacer(Modifier.height(16.dp))
                         DiscordCard(onClick = { context.openDevUrl(DiscordUrl) })
-                        Spacer(Modifier.height(28.dp))
-                        Text(stringResource(R.string.profile_settings_title), style = PageTitle.copy(fontSize = 15.sp), modifier = Modifier.padding(start = 2.dp, bottom = 10.dp))
-                        OpenSettingsRow(onClick = { navController.navigate("mochy_settings") })
                         Spacer(Modifier.height(180.dp))
                     }
                     },
@@ -1044,7 +1045,7 @@ private fun Modifier.clipBottomRounded(radius: () -> Float): Modifier = graphics
 }
 
 private val PageTitleCache = com.mochyy.mochymusic.ui.theme.headingTextStyle(
-    TextStyle(fontWeight = FontWeight.Bold, fontSize = 23.sp, letterSpacing = (-0.6).sp, color = Color.White),
+    TextStyle(fontWeight = FontWeight.Bold, fontSize = 23.sp, letterSpacing = (-0.6).sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
 )
 private val PageTitle: TextStyle get() = PageTitleCache.current()
 
@@ -1108,12 +1109,12 @@ private fun TimeValue(value: String, unit: String, k: Float) {
             fontSize = figureSp(44f * k),
             fontWeight = FontWeight.Bold,
             fontFamily = InterFontFamily,
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             letterSpacing = (-2).sp,
         )
         Text(
             unit,
-            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(18f * k), color = Color.White),
+            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(18f * k), color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
             modifier = Modifier.padding(start = 1.dp, bottom = (6 * k).dp),
         )
     }
@@ -1141,7 +1142,7 @@ private fun VersionCard(
                 Text(
                     // "7.1.1 build#1093" -> "7.1.1"
                     BuildConfig.VERSION_NAME.substringBefore(' '),
-                    style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(44f * k), letterSpacing = (-2).sp, color = Color.White),
+                    style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(44f * k), letterSpacing = (-2).sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1187,7 +1188,7 @@ private fun VersionCapsule(update: Boolean, onAbout: () -> Unit) {
             .clip(CircleShape)
             .background(Color(0xFF4D4D4D))
             .clickable(onClick = onAbout)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = Space.l, vertical = Space.s),
     ) {
         AnimatedContent(
             targetState = shown,
@@ -1215,7 +1216,7 @@ private fun VersionCapsule(update: Boolean, onAbout: () -> Unit) {
         ) { label ->
             Text(
                 label,
-                style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color.White),
+                style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
                 maxLines = 1,
                 softWrap = false,
             )
@@ -1240,7 +1241,7 @@ private fun DeveloperCard(onClick: () -> Unit) {
             .clip(RoundedCornerShape(22.dp))
             .background(PageCard)
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.l, vertical = Space.m),
     ) {
         // room for every face at rest, 40% of a face apart; pressed they spill to the right
         Box(Modifier.size(width = face + face * 0.4f * (DevPeople.size - 1), height = face)) {
@@ -1275,7 +1276,7 @@ private fun DiscordCard(onClick: () -> Unit) {
             .clip(RoundedCornerShape(22.dp))
             .background(PageCard)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.l, vertical = Space.m),
     ) {
         Image(
             painter = rememberResourcePainter(R.drawable.mochy_discord),
@@ -1289,7 +1290,7 @@ private fun DiscordCard(onClick: () -> Unit) {
         Spacer(Modifier.width(12.dp))
         Text(
             stringResource(R.string.profile_join_discord),
-            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.6).sp, color = Color.White),
+            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.6).sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
@@ -1308,7 +1309,7 @@ private fun OpenSettingsRow(onClick: () -> Unit) {
             .clip(RoundedCornerShape(22.dp))
             .background(PageCard)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = Space.l),
     ) {
         Box(
             modifier = Modifier

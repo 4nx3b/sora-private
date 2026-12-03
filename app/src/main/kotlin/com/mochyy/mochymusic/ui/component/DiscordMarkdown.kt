@@ -105,7 +105,7 @@ private fun AnnotatedString.Builder.blockLine(line: String, emoji: MutableMap<St
                 2 -> 1.25.em
                 else -> 1.1.em
             }
-            withStyle(SpanStyle(fontWeight = FontWeight.Bold, fontSize = size, color = Color.White)) { inline(heading.groupValues[2], emoji) }
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold, fontSize = size, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)) { inline(heading.groupValues[2], emoji) }
         }
         line.startsWith("-# ") -> withStyle(SpanStyle(fontSize = 0.85.em, color = Dim)) { inline(line.removePrefix("-# "), emoji) }
         line.startsWith("> ") || line == ">" -> {

@@ -5,6 +5,7 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -233,17 +234,17 @@ private fun FontSample(family: FontFamily, fontName: String, weight: Animatable<
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
-        modifier = Modifier.fillMaxSize().padding(start = 10.dp, end = 10.dp, bottom = 16.dp),
+        modifier = Modifier.fillMaxSize().padding(start = 10.dp, end = 10.dp, bottom = Space.l),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            val sample = TextStyle(fontFamily = family, fontSize = 40.sp, color = Color.White)
+            val sample = TextStyle(fontFamily = family, fontSize = 40.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
             BasicText("Aa", style = sample.copy(fontWeight = FontWeight.Normal), modifier = Modifier.graphicsLayer { alpha = 1f - weight.value })
             BasicText("Aa", style = sample.copy(fontWeight = FontWeight.Bold), modifier = Modifier.graphicsLayer { alpha = weight.value })
         }
         Spacer(Modifier.height(6.dp))
         BasicText(
             fontName,
-            style = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = Color.White),
+            style = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

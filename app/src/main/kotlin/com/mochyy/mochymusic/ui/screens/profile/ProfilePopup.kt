@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.screens.profile
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Arrangement
@@ -153,7 +155,7 @@ fun ProfilePopupHost(navController: NavController) {
             Box(
                 Modifier
                     .align(if (wide) Alignment.Center else Alignment.TopEnd)
-                    .padding(top = 8.dp, end = 16.dp, start = 16.dp)
+                    .padding(top = Space.s, end = Space.l, start = Space.l)
                     .onGloballyPositioned { cardBounds = it.boundsInWindow() }
                     .pointerInput(Unit) {
                         var dragged = 0f
@@ -195,12 +197,12 @@ fun ProfilePopupHost(navController: NavController) {
                         // material setting, a flat field only when glass is off entirely
                         .lightweightGlass(RoundedCornerShape(28.dp), MuzoColors.Field)
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
-                        .padding(vertical = 16.dp),
+                        .padding(vertical = Space.l),
                 ) {
                     val signedIn = token != null
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = Space.l),
                     ) {
                         MuzoAvatar(profile?.avatarUrl ?: user?.avatar_url ?: user?.avatar ?: localPicture.ifBlank { null }, 56.dp)
                         Spacer(Modifier.width(12.dp))
@@ -208,26 +210,26 @@ fun ProfilePopupHost(navController: NavController) {
                             Text(
                                 profile?.name?.ifBlank { null } ?: user?.name?.ifBlank { null } ?: user?.username ?: stringResource(R.string.sora_popup_guest),
                                 color = MuzoColors.Text,
-                                fontSize = 20.sp,
+                                style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                             user?.username?.let {
-                                Text("@$it", color = MuzoColors.Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text("@$it", color = MuzoColors.Muted, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
                     Spacer(Modifier.height(10.dp))
                     if (signedIn) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = Space.s)) {
                             PopupStat(profile?.followers, R.string.muzo_stat_followers, Modifier.weight(1f))
                             PopupStat(profile?.following, R.string.muzo_stat_following, Modifier.weight(1f))
                             PopupStat(profile?.playlistCount, R.string.muzo_stat_playlists, Modifier.weight(1f))
                             PopupStat(profile?.friends, R.string.muzo_stat_friends, Modifier.weight(1f))
                         }
                     } else {
-                        Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                        Box(Modifier.fillMaxWidth().padding(horizontal = Space.l)) {
                             MuzoPillButton(stringResource(R.string.sora_popup_sign_in), true, { go(YouTubeSyncRoute) }, Modifier.fillMaxWidth())
                         }
                     }
@@ -247,11 +249,11 @@ fun ProfilePopupHost(navController: NavController) {
                         if (signedIn) add(Triple(R.drawable.logout, R.string.sora_popup_account) { go(YouTubeSyncRoute) })
                     }
                     Column(
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(Space.s),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = Space.m),
                     ) {
                         pills.chunked(2).forEach { pair ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                                 pair.forEach { (icon, label, action) -> PopupPill(icon, label, action, Modifier.weight(1f)) }
                                 if (pair.size == 1) Spacer(Modifier.weight(1f))
                             }
@@ -266,8 +268,8 @@ fun ProfilePopupHost(navController: NavController) {
 @Composable
 private fun PopupStat(value: Int?, label: Int, modifier: Modifier = Modifier) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
-        Text(value?.toString() ?: "–", color = MuzoColors.Text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-        Text(stringResource(label), color = MuzoColors.Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(value?.toString() ?: "–", color = MuzoColors.Text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(stringResource(label), color = MuzoColors.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -281,11 +283,11 @@ private fun PopupPill(icon: Int, label: Int, onClick: () -> Unit, modifier: Modi
             .clip(RoundedCornerShape(percent = 50))
             .background(MuzoColors.Raised)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = Space.m),
     ) {
         Icon(painterResource(icon), null, tint = MuzoColors.Text, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text(stringResource(label), color = MuzoColors.Text, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(label), color = MuzoColors.Text, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

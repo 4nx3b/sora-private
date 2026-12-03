@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.content.Intent
 import android.os.Build
 import android.util.Log
@@ -113,25 +115,25 @@ fun DebugLogsScreen(navController: NavController) {
         title = stringResource(R.string.debug_logs_title),
         onBack = { navController.navigateUp() },
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = Space.l), verticalArrangement = Arrangement.spacedBy(Space.m)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(16.dp)).background(MuzoColors.Field).padding(horizontal = 16.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(16.dp)).background(MuzoColors.Field).padding(horizontal = Space.l),
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.debug_logs_capture), color = MuzoColors.Text, fontSize = 16.sp)
-                    Text(stringResource(R.string.debug_logs_capture_desc), color = MuzoColors.Muted, fontSize = 13.sp)
+                    Text(stringResource(R.string.debug_logs_capture), color = MuzoColors.Text, style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.debug_logs_capture_desc), color = MuzoColors.Muted, style = MaterialTheme.typography.bodyMedium)
                 }
                 AppSwitch(checked = enabled, onCheckedChange = { setEnabled(it) })
             }
-            Text(stringResource(R.string.debug_logs_keep), color = MuzoColors.Muted, fontSize = 13.sp)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.debug_logs_keep), color = MuzoColors.Muted, style = MaterialTheme.typography.bodyMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                 Capacities.forEach { n ->
                     LogChip(label = "${n / 1000}k", selected = capacity == n) { haptics.tick(); setCapacity(n) }
                 }
             }
-            Text(stringResource(R.string.debug_logs_levels), color = MuzoColors.Muted, fontSize = 13.sp)
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.debug_logs_levels), color = MuzoColors.Muted, style = MaterialTheme.typography.bodyMedium)
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                 LogChip(label = stringResource(R.string.debug_logs_all), selected = levels.isEmpty()) { haptics.tick(); levels = emptySet() }
                 Levels.forEach { p ->
                     LogChip(label = levelName(p), selected = p in levels) {
@@ -140,16 +142,16 @@ fun DebugLogsScreen(navController: NavController) {
                     }
                 }
             }
-            Text(stringResource(R.string.debug_logs_search), color = MuzoColors.Muted, fontSize = 13.sp)
+            Text(stringResource(R.string.debug_logs_search), color = MuzoColors.Muted, style = MaterialTheme.typography.bodyMedium)
             BasicTextField(
                 value = query,
                 onValueChange = { query = it },
                 singleLine = true,
                 textStyle = TextStyle(color = MuzoColors.Text, fontSize = 15.sp),
                 cursorBrush = SolidColor(MuzoColors.Text),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).background(MuzoColors.Field).padding(horizontal = 16.dp, vertical = 14.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).background(MuzoColors.Field).padding(horizontal = Space.l, vertical = 14.dp),
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                 MuzoPillButton(stringResource(R.string.debug_logs_export), true, { haptics.tick(); exporter.launch("sora-logs-${stamp()}.txt") })
                 MuzoPillButton(stringResource(R.string.debug_logs_share), false, {
                     haptics.tick()
@@ -168,11 +170,11 @@ fun DebugLogsScreen(navController: NavController) {
             Text(
                 if (shown.isEmpty()) stringResource(R.string.debug_logs_empty) else stringResource(R.string.debug_logs_count, shown.size),
                 color = MuzoColors.Muted,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
             )
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MuzoColors.Field).padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MuzoColors.Field).padding(Space.m),
+                verticalArrangement = Arrangement.spacedBy(Space.xs),
             ) {
                 shown.takeLast(ShownLines).forEach { line ->
                     Text(
@@ -184,7 +186,7 @@ fun DebugLogsScreen(navController: NavController) {
                             else -> MuzoColors.Muted
                         },
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 12.sp,
+                        style = MaterialTheme.typography.bodySmall,
                     )
                 }
             }
@@ -217,7 +219,7 @@ private fun LogChip(label: String, selected: Boolean, onClick: () -> Unit) {
     Text(
         label,
         color = MuzoColors.Text,
-        fontSize = 13.sp,
+        style = MaterialTheme.typography.bodyMedium,
         modifier = Modifier
             .pressScale(interaction)
             .heightIn(min = 48.dp)

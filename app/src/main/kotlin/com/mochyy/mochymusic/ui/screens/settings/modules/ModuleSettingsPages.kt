@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -59,7 +61,7 @@ fun ModuleSettingsPages(open: (String) -> Unit, selected: String? = null, viewMo
                 .clip(RoundedCornerShape(22.dp))
                 .background(if (selected == row.route) SelectedBubbleColor else BubbleColor)
                 .clickable { open(row.route) }
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = Space.l),
         ) {
             Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0xFF333338)), contentAlignment = Alignment.Center) {
                 if (row.icon != null) {
@@ -73,8 +75,8 @@ fun ModuleSettingsPages(open: (String) -> Unit, selected: String? = null, viewMo
             }
             Spacer(Modifier.width(12.dp))
             Column {
-                Text(row.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(row.subtitle, fontFamily = InterFontFamily, fontSize = 12.sp, color = Color.White.copy(alpha = 0.55f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(row.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(row.subtitle, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.55f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

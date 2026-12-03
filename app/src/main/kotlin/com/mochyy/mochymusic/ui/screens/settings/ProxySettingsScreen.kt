@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.screens.settings.previews.ProxyPreview
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
@@ -103,7 +104,7 @@ fun ProxySettingsScreen(navController: NavController) {
             text = stringResource(R.string.proxy_intro),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.White.copy(alpha = 0.6f),
-            modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 14.dp),
+            modifier = Modifier.padding(start = Space.xs, end = Space.xs, bottom = 14.dp),
         )
 
         SettingsGroup(
@@ -241,7 +242,7 @@ private fun TypeDialog(selected: Proxy.Type, onSelect: (Proxy.Type) -> Unit, onD
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(role = Role.RadioButton) { onSelect(option) }
-                    .padding(vertical = 4.dp),
+                    .padding(vertical = Space.xs),
             ) {
                 RadioButton(selected = option == selected, onClick = { onSelect(option) })
                 Text(stringResource(option.labelRes()), style = MaterialTheme.typography.bodyLarge)

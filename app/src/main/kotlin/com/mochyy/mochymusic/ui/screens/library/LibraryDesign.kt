@@ -10,6 +10,8 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.res.stringResource
 import com.mochyy.mochymusic.ui.component.containerTransformSource
 import androidx.compose.foundation.shape.CircleShape
@@ -99,9 +101,8 @@ fun LibraryRule(modifier: Modifier = Modifier) {
 fun LibrarySectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        color = SearchColors.Primary,
-        fontSize = 20.sp,
-        fontWeight = FontWeight.Bold,
+        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+        style = MaterialTheme.typography.titleLarge,
         modifier = modifier.padding(horizontal = SearchHorizontalPadding),
     )
 }
@@ -270,7 +271,7 @@ private fun LibraryCardLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         color = SearchColors.Primary,
-        fontSize = 15.sp,
+        style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Bold,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -290,17 +291,32 @@ private fun LibraryCount(count: Int) {
 
 /** Centred placeholder for a screen or section with nothing in it. */
 @Composable
-fun LibraryEmptyState(modifier: Modifier = Modifier, text: String = stringResource(R.string.lib_nothing_to_show)) {
+fun LibraryEmptyState(
+    modifier: Modifier = Modifier,
+    text: String = stringResource(R.string.lib_nothing_to_show),
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
     Box(
         modifier = modifier.fillMaxWidth().padding(vertical = 56.dp, horizontal = SearchHorizontalPadding),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = text,
-            color = SearchColors.Secondary,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Medium,
-        )
+        androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = text,
+                color = SearchColors.Secondary,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+            )
+            if (actionLabel != null && onAction != null) {
+                androidx.compose.material3.TextButton(
+                    onClick = onAction,
+                    modifier = Modifier.padding(top = com.mochyy.mochymusic.ui.theme.Space.s),
+                ) {
+                    Text(actionLabel, style = MaterialTheme.typography.labelLarge, color = SearchColors.Primary)
+                }
+            }
+        }
     }
 }
 
@@ -342,7 +358,7 @@ fun LibraryCategoryCard(
         Column(
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = 14.dp, top = 11.dp, end = 12.dp),
+                .padding(start = 14.dp, top = 11.dp, end = Space.m),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (icon != null) {

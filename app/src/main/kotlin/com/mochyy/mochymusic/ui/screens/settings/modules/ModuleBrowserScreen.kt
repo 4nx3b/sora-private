@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.widget.Toast
@@ -180,7 +182,7 @@ fun ModuleBrowserScreen(
         else -> null
     }
 
-    Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.TopCenter) {
+    Box(Modifier.fillMaxSize().background(com.mochyy.mochymusic.ui.theme.ActivePalette.current.page), contentAlignment = Alignment.TopCenter) {
         if (store != null) TopPicksGlow(glow, list)
         Box(Modifier.fillMaxSize().widthIn(max = StoreMaxWidth)) {
             LazyColumn(
@@ -216,7 +218,7 @@ fun ModuleBrowserScreen(
                             stringResource(R.string.module_browser_sign_out),
                             color = Color.White.copy(alpha = 0.45f),
                             fontFamily = InterFontFamily,
-                            fontSize = 13.sp,
+                            style = MaterialTheme.typography.bodyMedium,
                             textAlign = TextAlign.Center,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -268,7 +270,7 @@ private fun LazyListScope.storeItems(
 ) {
     if (store.chart.isNotEmpty()) {
         item(key = "best-title", contentType = "title") {
-            BrowserSectionTitle(stringResource(R.string.module_store_best), Modifier.padding(start = StorePadding, end = StorePadding, bottom = 16.dp))
+            BrowserSectionTitle(stringResource(R.string.module_store_best), Modifier.padding(start = StorePadding, end = StorePadding, bottom = Space.l))
         }
         item(key = "best", contentType = "best") {
             TopPicks(store.chart, picks, featuredWidth, added, fetching, onOpen, onAction)
@@ -284,7 +286,7 @@ private fun LazyListScope.storeItems(
             Modifier.fillMaxWidth().height(StoreTitleHeight).padding(horizontal = StorePadding).graphicsLayer { alpha = titleAlpha() },
             contentAlignment = Alignment.CenterStart,
         ) {
-            BrowserSectionTitle(stringResource(R.string.module_store_categories), Modifier.padding(end = StoreButton + 12.dp))
+            BrowserSectionTitle(stringResource(R.string.module_store_categories), Modifier.padding(end = StoreButton + Space.m))
         }
     }
     // the chips themselves float over this gap, so they can stick under the bar once it reaches it
@@ -293,7 +295,7 @@ private fun LazyListScope.storeItems(
         item(key = "nothing", contentType = "note") { BrowserNote(null, stringResource(R.string.module_browser_nothing), Modifier.padding(horizontal = StorePadding)) }
     }
     items(rows, key = { "row-${it.first().id}" }, contentType = { "row" }) { row ->
-        Row(Modifier.padding(horizontal = StorePadding, vertical = 7.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.padding(horizontal = StorePadding, vertical = 7.dp), horizontalArrangement = Arrangement.spacedBy(Space.m)) {
             row.forEach { module ->
                 BrowserModuleCard(module, actionFor(module, added), fetching == module.id, onOpen, onAction, Modifier.weight(1f))
             }

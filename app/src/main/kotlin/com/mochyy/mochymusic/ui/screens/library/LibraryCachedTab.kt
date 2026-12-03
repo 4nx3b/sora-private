@@ -36,7 +36,7 @@ internal fun LazyListScope.libraryCachedTab(
 ) {
     if (data.songs.isEmpty()) {
         item(key = "cached_empty") {
-            LibraryEmptyState(text = stringResource(R.string.lib_cached_empty))
+            LibraryEmptyState(actionLabel = androidx.compose.ui.res.stringResource(R.string.empty_search_music), onAction = { navController.navigate("search_input") }, text = stringResource(R.string.lib_cached_empty))
         }
     } else {
         libraryShelfCards(data, navController, spaceAbove = 0.dp)

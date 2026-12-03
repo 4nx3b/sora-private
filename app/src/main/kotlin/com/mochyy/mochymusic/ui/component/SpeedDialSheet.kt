@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -145,7 +146,7 @@ fun SpeedDialSheet(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(bottom = 24.dp)
+            .padding(bottom = Space.xl)
     ) {
         SpeedDialHeader(
             ownerName = ownerName,
@@ -224,7 +225,7 @@ private fun SpeedDialHeader(
                 text = ownerName?.let { stringResource(R.string.speed_dial_owner, it) }
                     ?: stringResource(R.string.speed_dial_owner_you),
                 style = OwnerStyle,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

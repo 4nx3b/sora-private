@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -77,9 +80,9 @@ private fun PathCard(icon: Painter, title: String, description: String, onClick:
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 22.dp)) {
             PageBadge(icon = icon, size = 44.dp)
             Spacer(Modifier.height(34.dp))
-            Text(title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, letterSpacing = OnbTitleTracking)
+            Text(title, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, letterSpacing = OnbTitleTracking)
             Spacer(Modifier.height(4.dp))
-            Text(description, color = Onb.Subtitle, fontSize = 12.sp, lineHeight = 16.sp)
+            Text(description, color = Onb.Subtitle, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp)
         }
     }
 }
@@ -133,10 +136,10 @@ internal fun WelcomeBackPage(
                     Text(
                         shown,
                         color = if (isProblem) OnbError else Onb.Subtitle,
-                        fontSize = 13.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         lineHeight = 18.sp,
                         fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(start = 4.dp, top = 4.dp),
+                        modifier = Modifier.padding(start = Space.xs, top = Space.xs),
                     )
                 }
             }
@@ -155,29 +158,29 @@ private fun BackRow(
     modifier: Modifier = Modifier,
     description: String? = null,
 ) {
-    OnbCard(modifier = modifier.fillMaxWidth(), onClick = onClick, shape = RoundedCornerShape(20.dp)) {
+    OnbCard(modifier = modifier.fillMaxWidth(), onClick = onClick, shape = RoundedCornerShape(Radius.l)) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = Space.m),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(Radius.m))
                     .background(Onb.Badge),
             ) {
                 Icon(icon, contentDescription = null, tint = Onb.Page, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
-                if (label != null) Text(label, color = Onb.Muted, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold)
-                Text(title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                if (description != null) Text(description, color = Onb.Muted, fontSize = 12.sp, maxLines = 2)
+                if (label != null) Text(label, color = Onb.Muted, style = MaterialTheme.typography.labelSmall, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text(title, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                if (description != null) Text(description, color = Onb.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 2)
             }
             if (busy) {
                 Spacer(Modifier.width(10.dp))
-                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White)
+                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
             }
         }
     }

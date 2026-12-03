@@ -75,7 +75,7 @@ fun YouTubeBrowseScreen(
         contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
     ) {
         if (browseResult == null) {
-            items(8) {
+            items(8, contentType = { "row" }) {
                 ShimmerHost {
                     GridItemPlaceHolder(fillMaxWidth = true)
                 }

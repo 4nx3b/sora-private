@@ -1,5 +1,8 @@
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
@@ -123,7 +126,7 @@ internal fun AccountsPage(
         subtitle = stringResource(R.string.onb_accounts_subtitle),
         footer = { OnbButton(stringResource(R.string.onb_continue), onClick = onContinue) },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
             AccountPill(
                 label = AccountService.YOUTUBE_MUSIC.label,
                 status = if (youTubeSignedIn) accountName.ifBlank { signedIn } else signIn,
@@ -237,15 +240,15 @@ private fun AccountPill(
         Row(
             modifier = Modifier
                 .heightIn(min = 64.dp)
-                .padding(start = 12.dp, end = 20.dp),
+                .padding(start = Space.m, end = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             leading()
             Spacer(Modifier.width(14.dp))
             Text(
                 label,
-                color = Color.White,
-                fontSize = 18.sp,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -256,7 +259,7 @@ private fun AccountPill(
             Text(
                 status,
                 color = Onb.Subtitle,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -274,19 +277,19 @@ private fun AccountRow(
     leading: @Composable () -> Unit,
     onClick: () -> Unit,
 ) {
-    OnbCard(modifier = Modifier.fillMaxWidth(), onClick = onClick, shape = RoundedCornerShape(20.dp)) {
+    OnbCard(modifier = Modifier.fillMaxWidth(), onClick = onClick, shape = RoundedCornerShape(Radius.l)) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = Space.m),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             leading()
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(label, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(label, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     if (signedIn) stringResource(R.string.onb_accounts_signed_in) else description,
                     color = Onb.Muted,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     maxLines = 2,
                 )
             }

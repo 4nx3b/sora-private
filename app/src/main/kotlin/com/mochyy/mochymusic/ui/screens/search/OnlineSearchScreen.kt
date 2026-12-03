@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -159,17 +160,18 @@ fun OnlineSearchScreen(
 
         if (viewState.history.isNotEmpty()) {
             item(key = "history_header") {
-                Text(
-                    text = stringResource(R.string.search_history),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp).animateItem()
+                com.mochyy.mochymusic.ui.design.SectionHeader(
+                    title = stringResource(R.string.search_history),
+                    modifier = Modifier.animateItem(),
+                    start = Space.l,
+                    end = Space.l,
+                    top = Space.l,
+                    bottom = Space.s,
                 )
             }
         }
 
-        itemsIndexed(viewState.history, key = { _, it -> "history_${it.query}" }) { index, history ->
+        itemsIndexed(viewState.history, key = { _, it -> "history_${it.query}" }, contentType = { _, _ -> "history" }) { index, history ->
             SuggestionItem(
                 query = history.query,
                 online = false,
@@ -199,17 +201,18 @@ fun OnlineSearchScreen(
 
         if (viewState.suggestions.isNotEmpty()) {
             item(key = "suggestions_header") {
-                Text(
-                    text = stringResource(R.string.suggestions),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp).animateItem()
+                com.mochyy.mochymusic.ui.design.SectionHeader(
+                    title = stringResource(R.string.suggestions),
+                    modifier = Modifier.animateItem(),
+                    start = Space.l,
+                    end = Space.l,
+                    top = Space.s,
+                    bottom = Space.s,
                 )
             }
         }
 
-        itemsIndexed(viewState.suggestions, key = { _, it -> "suggestion_$it" }) { index, query ->
+        itemsIndexed(viewState.suggestions, key = { _, it -> "suggestion_$it" }, contentType = { _, _ -> "suggestion" }) { index, query ->
             SuggestionItem(
                 query = query,
                 online = true,
@@ -239,7 +242,7 @@ fun OnlineSearchScreen(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 16.dp, top = 8.dp).animateItem()
+                    modifier = Modifier.padding(start = Space.l, top = Space.s).animateItem()
                 )
             }
             item(key = "search_divider_spacer") {
@@ -247,7 +250,7 @@ fun OnlineSearchScreen(
             }
         }
 
-        itemsIndexed(viewState.items, key = { _, it -> "item_${it.id}" }) { index, item ->
+        itemsIndexed(viewState.items, key = { _, it -> "item_${it.id}" }, contentType = { _, _ -> "result" }) { index, item ->
             val active = when (item) {
                 is SongItem -> mediaMetadata?.id == item.id
                 is AlbumItem -> mediaMetadata?.album?.id == item.id
@@ -399,7 +402,7 @@ fun SuggestionItem(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
-            .padding(horizontal = 16.dp, vertical = 1.dp)
+            .padding(horizontal = Space.l, vertical = 1.dp)
             .fillMaxWidth()
             .height(SuggestionItemHeight)
             .clip(shape)
@@ -414,7 +417,7 @@ fun SuggestionItem(
             Icon(
                 painterResource(R.drawable.history),
                 contentDescription = null,
-                modifier = Modifier.padding(horizontal = 16.dp).alpha(0.5f)
+                modifier = Modifier.padding(horizontal = Space.l).alpha(0.5f)
             )
         }
 

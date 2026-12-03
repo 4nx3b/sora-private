@@ -6,6 +6,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.telegram
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -92,7 +93,7 @@ fun TelegramSettingsScreen(navController: NavController) {
         title = stringResource(R.string.telegram_title),
         onBack = { navController.navigateUp() },
     ) {
-        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(horizontal = Space.l), verticalArrangement = Arrangement.spacedBy(Space.m)) {
             val progress = download
             when {
                 progress != null -> {
@@ -182,7 +183,7 @@ private fun Signed(onOpen: (TelegramChannel) -> Unit, onLogOut: () -> Unit, onSy
         }
     })
     invite?.let { preview ->
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
             Text(preview.title, color = MuzoColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(stringResource(R.string.telegram_members, preview.memberCount), color = MuzoColors.Muted)
             if (!preview.alreadyJoined) {
@@ -212,11 +213,11 @@ private fun Signed(onOpen: (TelegramChannel) -> Unit, onLogOut: () -> Unit, onSy
             if (shown.isEmpty()) {
                 Text(stringResource(R.string.telegram_no_results), color = MuzoColors.Muted)
             } else {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                     shown.forEach { channel ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(Space.m),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 56.dp)

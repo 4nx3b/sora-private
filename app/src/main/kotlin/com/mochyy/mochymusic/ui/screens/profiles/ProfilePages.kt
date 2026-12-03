@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.profiles
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -138,7 +140,7 @@ internal fun CreateProfilePage(
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = horizontalPadding)
-                    .padding(top = top, bottom = 16.dp),
+                    .padding(top = top, bottom = Space.l),
             ) {
                 ProfileTitle(
                     stringResource(R.string.profiles_create_title),
@@ -195,7 +197,7 @@ internal fun CreateProfilePage(
                 Text(
                     stringResource(R.string.profiles_passcode_optional),
                     color = Onb.Faint,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
             }
@@ -208,7 +210,7 @@ internal fun CreateProfilePage(
                 contentAlignment = Alignment.Center,
             ) {
                 if (busy) {
-                    CircularProgressIndicator(color = Color.White, strokeWidth = 2.5.dp, modifier = Modifier.padding(8.dp))
+                    CircularProgressIndicator(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, strokeWidth = 2.5.dp, modifier = Modifier.padding(Space.s))
                 } else {
                     OrPill(
                         text = stringResource(R.string.profiles_create_button),
@@ -256,11 +258,11 @@ internal fun ForgotPasscodePage(
         Spacer(Modifier.height(20.dp))
         ProfileTitle(stringResource(R.string.profiles_forgot))
         Spacer(Modifier.height(12.dp))
-        Text(profile.question.orEmpty(), color = Onb.Subtitle, fontSize = 18.sp, lineHeight = 23.sp, fontWeight = FontWeight.Bold)
+        Text(profile.question.orEmpty(), color = Onb.Subtitle, style = MaterialTheme.typography.titleMedium, lineHeight = 23.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(18.dp))
         OnbTextField(value = answer, onValueChange = { answer = it.take(80) }, placeholder = stringResource(R.string.profiles_answer_hint))
         Spacer(Modifier.height(12.dp))
-        Text(problem.orEmpty(), color = OnbError, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.heightIn(min = 18.dp))
+        Text(problem.orEmpty(), color = OnbError, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.heightIn(min = 18.dp))
         Spacer(Modifier.height(12.dp))
         OnbButton(
             text = stringResource(R.string.profiles_continue),
@@ -288,7 +290,7 @@ internal fun ForgotPasscodePage(
 @Composable
 internal fun DeletePage(profile: MochyProfile, isLast: Boolean, onCancel: () -> Unit, onConfirmed: () -> Unit) {
     var confirmed by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+    Column(Modifier.fillMaxWidth().padding(vertical = Space.s)) {
         ProfileCircle(profile, size = 60.dp)
         Spacer(Modifier.height(20.dp))
         ProfileTitle(stringResource(R.string.profiles_delete_title, profile.name.ifBlank { stringResource(R.string.profiles_unnamed) }))
@@ -296,17 +298,17 @@ internal fun DeletePage(profile: MochyProfile, isLast: Boolean, onCancel: () -> 
         Text(
             stringResource(if (isLast) R.string.profiles_delete_last_body else R.string.profiles_delete_body),
             color = Onb.Subtitle,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.titleSmall,
             lineHeight = 20.sp,
             fontWeight = FontWeight.SemiBold,
         )
         Spacer(Modifier.height(22.dp))
         if (confirmed) {
-            CircularProgressIndicator(color = Color.White, strokeWidth = 2.5.dp, modifier = Modifier.align(Alignment.CenterHorizontally))
+            CircularProgressIndicator(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, strokeWidth = 2.5.dp, modifier = Modifier.align(Alignment.CenterHorizontally))
             return@Column
         }
         if (profile.hasPasscode) {
-            Text(stringResource(R.string.profiles_delete_passcode), color = Onb.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, bottom = 10.dp))
+            Text(stringResource(R.string.profiles_delete_passcode), color = Onb.Muted, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = Space.xs, bottom = 10.dp))
             PasscodeEntry(profile, header = false, onUnlocked = {
                 confirmed = true
                 onConfirmed()
@@ -329,5 +331,5 @@ internal fun DeletePage(profile: MochyProfile, isLast: Boolean, onCancel: () -> 
 
 @Composable
 private fun FieldLabel(text: String) {
-    Text(text, color = Onb.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
+    Text(text, color = Onb.Muted, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = Space.xs, bottom = Space.s))
 }

@@ -417,31 +417,33 @@ private fun ChatScreenContent(
             .widthIn(max = MuzoMaxWidth)
             .fillMaxSize(),
     ) {
-        // The page's own header: back, the chat's name, the room it belongs to.
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
-        ) {
+        // The page's own header: back on its own row, then the chat's name large, with the room and who is in it beneath.
+        Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp)) {
             com.mochyy.mochymusic.ui.screens.muzo.MuzoRoundIconButton(
                 R.drawable.arrow_back_ios,
                 stringResource(R.string.back_content_desc),
                 onBack,
             )
-            Spacer(Modifier.width(12.dp))
-            Column {
-                Text(
-                    text = stringResource(R.string.ported_comments),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                )
-                roomState?.roomCode?.let { code ->
-                    Text(
-                        text = "${stringResource(R.string.room_code)}: $code",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            Text(
+                text = stringResource(R.string.ported_comments),
+                style = MaterialTheme.typography.displaySmall,
+                modifier = Modifier.padding(start = 12.dp, top = 12.dp),
+            )
+            val people = roomState?.users?.size ?: 0
+            val codeLine = roomState?.roomCode?.let { "${stringResource(R.string.room_code)}: $it" }
+            val peopleLine = if (people > 0) stringResource(R.string.listen_together_chat_people, people) else null
+            val meta = listOfNotNull(codeLine, peopleLine).joinToString(" · ")
+            if (meta.isNotEmpty()) Text(
+                text = meta,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 12.dp, top = 4.dp),
+            )
+            androidx.compose.material3.HorizontalDivider(
+                modifier = Modifier.padding(top = 12.dp),
+                thickness = 1.dp,
+                color = MuzoColors.Divider,
+            )
         }
 
         NowPlayingStrip(track = roomState?.currentTrack, motion = motion)
@@ -1923,7 +1925,7 @@ internal fun SharedTrackCard(
                 contentScale = ContentScale.Crop,
                 modifier =
                     Modifier
-                        .size(52.dp)
+                        .size(com.mochyy.mochymusic.constants.CoverS)
                         .clip(RoundedCornerShape(8.dp)),
             )
             Spacer(modifier = Modifier.width(10.dp))
@@ -2478,7 +2480,7 @@ internal fun ShareSongPickerSheet(
                                     contentScale = ContentScale.Crop,
                                     modifier =
                                         Modifier
-                                            .size(44.dp)
+                                            .size(com.mochyy.mochymusic.constants.CoverXs)
                                             .clip(RoundedCornerShape(8.dp)),
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))

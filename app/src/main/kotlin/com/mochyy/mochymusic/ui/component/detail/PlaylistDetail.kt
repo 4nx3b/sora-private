@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.utils.jumpTo
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
@@ -174,7 +177,7 @@ private val PlaylistCreatorStyleCache = com.mochyy.mochymusic.ui.theme.subheadin
 internal val PlaylistCreatorStyle: TextStyle get() = PlaylistCreatorStyleCache.current()
 
 private val PlaylistStatsStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
-    TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 14.sp, letterSpacing = (-0.02).em),
+    TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 14.sp, letterSpacing = 0.01.em),
 )
 internal val PlaylistStatsStyle: TextStyle get() = PlaylistStatsStyleCache.current()
 
@@ -184,12 +187,12 @@ private val PillLabelStyleCache = com.mochyy.mochymusic.ui.theme.subheadingTextS
 internal val PillLabelStyle: TextStyle get() = PillLabelStyleCache.current()
 
 private val TrackTitleStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
-    TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 17.sp, letterSpacing = (-0.03).em),
+    TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 17.sp, letterSpacing = 0.em),
 )
 internal val TrackTitleStyle: TextStyle get() = TrackTitleStyleCache.current()
 
 private val TrackSubtitleStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
-    TextStyle(fontWeight = FontWeight.Medium, fontSize = 11.5.sp, lineHeight = 14.sp, letterSpacing = (-0.02).em),
+    TextStyle(fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 14.sp, letterSpacing = 0.em),
 )
 internal val TrackSubtitleStyle: TextStyle get() = TrackSubtitleStyleCache.current()
 
@@ -496,7 +499,7 @@ fun PlaylistDetailScaffold(
                 onBackClick = onBackClick,
                 onBackLongClick = onBackLongClick,
                 onMoreClick = onMoreClick,
-                onMiniCoverClick = { scope.launch { lazyListState.animateScrollToItem(0) } },
+                onMiniCoverClick = { scope.launch { lazyListState.jumpTo(0) } },
                 roundCapsule = effectiveRoundCapsule,
                 mode = modeBar,
             )
@@ -1008,7 +1011,7 @@ fun PlaylistHeader(
             Text(
                 text = title,
                 style = if (useMinimal) PlaylistCompactTitleStyle else PlaylistTitleStyle,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1254,7 +1257,7 @@ private fun CreatorRow(creators: List<CreatorUi>, onClick: ((CreatorUi) -> Unit)
         // the lead creator opens; an album by several artists leads with the first of them
         modifier = if (onClick != null) {
             Modifier
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(Radius.s))
                 .clickable { onClick(creators.first()) }
         } else {
             Modifier
@@ -1312,7 +1315,7 @@ private fun CreatorAvatar(creator: CreatorUi, size: Dp, modifier: Modifier = Mod
             Text(
                 text = creator.name.take(1).uppercase(),
                 style = PlaylistStatsStyle.copy(fontSize = 8.sp, fontWeight = FontWeight.Bold),
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             )
         }
     }
@@ -1334,9 +1337,9 @@ fun <T : Enum<T>> PlaylistSortControl(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(Radius.s))
                 .clickable { expanded = true }
-                .padding(vertical = 4.dp)
+                .padding(vertical = Space.xs)
         ) {
             Text(
                 text = label(current).lowercase(),
@@ -1355,8 +1358,8 @@ fun <T : Enum<T>> PlaylistSortControl(
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            shape = RoundedCornerShape(18.dp),
-            containerColor = Color(0xFF1E1F23),
+            shape = RoundedCornerShape(com.mochyy.mochymusic.ui.theme.Radius.m),
+            containerColor = com.mochyy.mochymusic.ui.theme.ActivePalette.current.raised,
         ) {
             options.forEach { option ->
                 DropdownMenuItem(
@@ -1430,7 +1433,7 @@ fun PlaylistTrackRow(
                 onClick = onClick,
                 onLongClick = onLongClick,
             )
-            .padding(start = PlaylistInset, end = 24.dp, top = verticalPadding, bottom = verticalPadding)
+            .padding(start = PlaylistInset, end = Space.xl, top = verticalPadding, bottom = verticalPadding)
     ) {
         Box(
             modifier = Modifier
@@ -1597,15 +1600,26 @@ fun PlaylistSectionTitle(
     onClick: (() -> Unit)? = null,
     showChevron: Boolean = true,
 ) {
+    if (onClick == null) {
+        com.mochyy.mochymusic.ui.design.SectionHeader(
+            title = title,
+            modifier = modifier,
+            start = PlaylistInset,
+            end = PlaylistInset,
+            top = Space.xs,
+            bottom = Space.xs,
+        )
+        return
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
-            .padding(start = PlaylistInset - 4.dp, end = PlaylistInset)
+            .padding(start = PlaylistInset - Space.xs, end = PlaylistInset)
             .clip(RoundedCornerShape(10.dp))
             .clickable(enabled = onClick != null) { onClick?.invoke() }
-            .padding(horizontal = 4.dp, vertical = 4.dp)
+            .padding(horizontal = Space.xs, vertical = Space.xs)
     ) {
-        Text(text = title, style = SectionTitleStyle, color = Color.White, maxLines = 1)
+        Text(text = title, style = SectionTitleStyle, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1)
         if (showChevron) {
             Spacer(Modifier.width(6.dp))
             Icon(
@@ -1635,14 +1649,14 @@ fun FeaturedArtistsRow(
             contentPadding = PaddingValues(horizontal = PlaylistInset),
             horizontalArrangement = Arrangement.spacedBy(15.dp),
         ) {
-            items(items = artists, key = { it.id }) { artist ->
+            items(items = artists, key = { it.id }, contentType = { "artist" }) { artist ->
                 val looked = rememberArtistThumbnail(artist.id.takeIf { artist.thumbnailUrl == null }, artist.name)
                 val thumbnail = artist.thumbnailUrl ?: looked.value
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
                         .width(95.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(Radius.m))
                         .clickable { onArtistClick(artist) }
                 ) {
                     Box(

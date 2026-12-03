@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -135,7 +136,7 @@ internal fun ModuleNavBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
-                .padding(horizontal = bar.side, vertical = 8.dp)
+                .padding(horizontal = bar.side, vertical = Space.s)
                 .align(Alignment.TopCenter)
                 .height(height)
                 .press3D(maxTilt = 4f, pressedScale = 0.985f)

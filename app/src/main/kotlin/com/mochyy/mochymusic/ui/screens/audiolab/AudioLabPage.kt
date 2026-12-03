@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.os.Build
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -115,7 +117,7 @@ fun AudioLabPage(
         modifier = modifier
             .fillMaxSize()
             // what shows round the backdrop's edges as it shrinks back
-            .background(Color.Black),
+            .background(com.mochyy.mochymusic.ui.theme.ActivePalette.current.page),
     ) {
         val wide = maxWidth > ContentMaxWidth + SideMargin * 2
         // on a tablet the title lines up with the sheet's content, not the screen's edge
@@ -142,7 +144,7 @@ fun AudioLabPage(
                                 .fillMaxWidth(if (wide) 0.4f else 0.5f)
                                 // past the header's bottom, so what stands in it dips under the sheet
                                 .height(headerDp + LabArtOverhang)
-                                .padding(top = statusTop + 24.dp),
+                                .padding(top = statusTop + Space.xl),
                         ) { art(hidden) }
                     }
                     LabHeader(title, subtitle, inset, statusTop, titleScale)
@@ -170,7 +172,7 @@ fun AudioLabPage(
                                         .widthIn(max = ContentMaxWidth)
                                         .fillMaxWidth()
                                         .padding(horizontal = SideMargin)
-                                        .padding(top = 30.dp, bottom = bottomInset + 32.dp),
+                                        .padding(top = 30.dp, bottom = bottomInset + Space.xxl),
                                     content = content,
                                 )
                             }
@@ -233,10 +235,10 @@ fun LabSheetTitle(text: String, modifier: Modifier = Modifier) {
         text,
         fontFamily = InterFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 22.sp,
+        style = MaterialTheme.typography.titleLarge,
         letterSpacing = (-0.02).em,
         color = Color(0xFF8E8E93),
-        modifier = modifier.padding(start = 4.dp, top = 6.dp, bottom = 12.dp),
+        modifier = modifier.padding(start = Space.xs, top = 6.dp, bottom = Space.m),
     )
 }
 
@@ -247,9 +249,9 @@ fun LabGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(30.dp))
-            .background(Color(0xFF1A1A1C))
-            .padding(12.dp),
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+            .background(com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1A1A1C), Color(0xFF1C1E22)))
+            .padding(Space.m),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Space.s),
         content = content,
     )
 }
@@ -325,15 +327,15 @@ private fun LabBadge(text: String) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .background(Color(0xFF2C2C2E))
+            .background(com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2C2C2E), Color(0xFF262930)))
             .border(1.5.dp, Color(0xFFFFF59D), RoundedCornerShape(50))
-            .padding(horizontal = 12.dp, vertical = 3.dp),
+            .padding(horizontal = Space.m, vertical = 3.dp),
     ) {
         Text(
             text,
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             letterSpacing = 0.08.em,
             color = Color(0xFFFFD866),
             maxLines = 1,

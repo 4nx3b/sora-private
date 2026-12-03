@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.utils.stableSystemBars
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -55,7 +56,7 @@ fun ComingSoonScreen(
                     top = WindowInsets.stableSystemBars.only(WindowInsetsSides.Top).asPaddingValues().calculateTopPadding(),
                     bottom = 8.dp
                 )
-                .padding(horizontal = 4.dp, vertical = 8.dp)
+                .padding(horizontal = Space.xs, vertical = Space.s)
         ) {
             IconButton(onClick = { navController.navigateUp() }) {
                 Icon(
@@ -76,7 +77,7 @@ fun ComingSoonScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 32.dp),
+                .padding(horizontal = Space.xxl),
             contentAlignment = Alignment.Center,
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {

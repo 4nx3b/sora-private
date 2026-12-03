@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -49,7 +50,7 @@ private val BarHeight = 44.dp
 private val BarFill = Color(0xFF3A3D42).copy(alpha = 0.78f)
 
 private val FieldTextCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
-    TextStyle(fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.2).sp, color = Color.White),
+    TextStyle(fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.2).sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
 )
 private val FieldText: TextStyle get() = FieldTextCache.current()
 
@@ -71,7 +72,7 @@ fun PlaylistSearchBar(
         modifier = modifier
             .fillMaxWidth()
             .stableStatusBarsPadding()
-            .padding(start = 28.dp, end = 22.dp, top = 6.dp, bottom = 12.dp),
+            .padding(start = 28.dp, end = 22.dp, top = 6.dp, bottom = Space.m),
     ) {
         Box(
             contentAlignment = Alignment.CenterStart,

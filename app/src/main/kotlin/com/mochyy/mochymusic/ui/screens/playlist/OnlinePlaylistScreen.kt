@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -401,7 +402,7 @@ fun OnlinePlaylistScreen(
                 item(key = "related_title") {
                     PlaylistSectionTitle(
                         title = stringResource(R.string.playlist_related),
-                        modifier = Modifier.padding(top = 28.dp, bottom = 8.dp),
+                        modifier = Modifier.padding(top = 28.dp, bottom = Space.s),
                     )
                 }
 
@@ -413,7 +414,7 @@ fun OnlinePlaylistScreen(
                         horizontalArrangement = Arrangement.spacedBy(HomeCardSpacing),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        items(relatedItems.distinctBy { it.id }, key = { it.id }) { item ->
+                        items(relatedItems.distinctBy { it.id }, key = { it.id }, contentType = { "item" }) { item ->
                             HomeCoverCard(
                                 title = item.title,
                                 subtitle = when (item) {

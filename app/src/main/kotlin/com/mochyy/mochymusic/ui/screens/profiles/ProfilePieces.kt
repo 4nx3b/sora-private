@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.profiles
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -110,8 +112,8 @@ internal fun ProfileCircle(
 internal fun ProfileTitle(text: String, modifier: Modifier = Modifier, center: Boolean = false) {
     Text(
         text,
-        color = Color.White,
-        fontSize = 30.sp,
+        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+        style = MaterialTheme.typography.headlineLarge,
         lineHeight = 34.sp,
         fontWeight = FontWeight.Bold,
         letterSpacing = OnbTitleTracking,
@@ -124,7 +126,7 @@ internal fun ProfileTitle(text: String, modifier: Modifier = Modifier, center: B
 @Composable
 internal fun OrPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Column(modifier = modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(stringResource(R.string.profiles_or), color = Onb.Faint, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.profiles_or), color = Onb.Faint, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(10.dp))
         ProfilePill(text = text, onClick = onClick, enabled = enabled)
     }
@@ -152,9 +154,9 @@ internal fun ProfilePill(text: String, onClick: () -> Unit, modifier: Modifier =
             .clip(CircleShape)
             .background(ProfileLook.Pill)
             .clickable(interactionSource = interaction, indication = RemoteFocus, enabled = enabled, onClick = onClick)
-            .padding(horizontal = 24.dp, vertical = 11.dp),
+            .padding(horizontal = Space.xl, vertical = 11.dp),
     ) {
-        Text(text, color = textColor, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text(text, color = textColor, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -252,13 +254,13 @@ internal fun PasscodeEntry(
             triesLeft != null -> pluralStringResource(R.plurals.profiles_wrong_passcode, triesLeft ?: 0, triesLeft ?: 0)
             else -> null
         }
-        Text(note.orEmpty(), color = OnbError, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.heightIn(min = 18.dp))
+        Text(note.orEmpty(), color = OnbError, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.heightIn(min = 18.dp))
         if (onForgot != null && profile.hasBackupQuestion) {
             Spacer(Modifier.height(10.dp))
             Text(
                 stringResource(R.string.profiles_forgot),
                 color = Onb.Subtitle,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
                     .clip(CircleShape)

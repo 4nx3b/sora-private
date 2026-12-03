@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player.info
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -166,7 +167,7 @@ private fun LoadingBullet(label: String) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 3.dp)) {
         Box(Modifier.size(9.dp).clip(CircleShape).background(InfoMuted))
         Spacer(Modifier.width(9.dp))
-        Text(text = label, color = InfoMuted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Text(text = label, color = InfoMuted, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.width(8.dp))
         LoadingBar(width = 64.dp, height = 10.dp)
     }
@@ -188,7 +189,7 @@ private fun SourceChip(source: AboutSource, onClick: () -> Unit) {
             )
             .padding(horizontal = 11.dp),
     ) {
-        Text(text = source.label, color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Text(text = source.label, color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.width(6.dp))
         Icon(Icons.Rounded.SwapVert, contentDescription = stringResource(R.string.pc_about_change_source), tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(14.dp))
     }
@@ -220,7 +221,7 @@ private fun AboutCard(about: SongAbout, source: AboutSource, onSwitch: (AboutSou
                         shownText != null -> Text(
                             text = shownText,
                             color = Color.White,
-                            fontSize = 14.sp,
+                            style = MaterialTheme.typography.bodyMedium,
                             lineHeight = 20.sp,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -228,7 +229,7 @@ private fun AboutCard(about: SongAbout, source: AboutSource, onSwitch: (AboutSou
                             Text(
                                 text = stringResource(R.string.about_song_nothing_yet, shownSource.label),
                                 color = InfoMuted,
-                                fontSize = 14.sp,
+                                style = MaterialTheme.typography.bodyMedium,
                                 lineHeight = 20.sp,
                             )
                             // the first other source that does have something, so the button never leads to another empty card
@@ -247,7 +248,7 @@ private fun AboutCard(about: SongAbout, source: AboutSource, onSwitch: (AboutSou
                 Text(
                     text = stringResource(R.string.about_song_provided_by, source.label.lowercase()),
                     color = InfoMuted,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.End,
                     modifier = Modifier
@@ -330,7 +331,7 @@ private fun ArtistRow(artists: List<AboutArtist>, onOpenArtist: (String) -> Unit
                 Text(
                     text = artist.name,
                     color = Color.White,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -361,7 +362,7 @@ private fun StoreRow(links: List<StoreLink>) = BoxWithConstraints(Modifier.fillM
                 Text(
                     text = link.service.label,
                     color = Color.White,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,

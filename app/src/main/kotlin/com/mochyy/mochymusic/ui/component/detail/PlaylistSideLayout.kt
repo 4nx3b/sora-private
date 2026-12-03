@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.utils.jumpTo
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
@@ -132,7 +133,7 @@ internal fun PlaylistSideBySide(
                     onBackClick = onBackClick,
                     onBackLongClick = onBackLongClick,
                     onMoreClick = onMoreClick,
-                    onMiniCoverClick = { scope.launch { lazyListState.animateScrollToItem(0) } },
+                    onMiniCoverClick = { scope.launch { lazyListState.jumpTo(0) } },
                     mode = modeBar,
                 )
             }

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.devspace
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -38,7 +39,7 @@ fun DevPlaygroundScreen(navController: NavController) {
         backLabel = stringResource(R.string.dev_spaces_back_label),
         onBack = { navController.navigateUp() },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
             RepoFiguresCard(
                 title = stringResource(R.string.dev_since_this_build),
                 subtitle = stringResource(R.string.dev_since_build_subtitle),

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import androidx.compose.material3.MaterialTheme
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -145,7 +146,7 @@ private fun ModuleMenuRow(title: String, picture: Any?, enabled: Boolean, onClic
         }
         Spacer(Modifier.width(14.dp))
         Text(
-            title, color = Color.White.copy(alpha = alpha), fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+            title, color = Color.White.copy(alpha = alpha), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
         )
     }

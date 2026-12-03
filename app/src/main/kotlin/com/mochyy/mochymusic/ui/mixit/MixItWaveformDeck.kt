@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.mixit
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -631,7 +634,7 @@ internal fun MixItWaveformDeck(
                             strokeWidth = 7.dp.toPx(),
                         )
                         drawLine(
-                            color = Color.White,
+                            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                             start = Offset(headX, 0f),
                             end = Offset(headX, size.height),
                             strokeWidth = 2.dp.toPx(),
@@ -693,13 +696,13 @@ internal fun MixItWaveformDeck(
                         .clip(CircleShape)
                         .background(Color.Black.copy(alpha = 0.78f))
                         .border(1.dp, MixItColors.Gold.copy(alpha = 0.75f), CircleShape)
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                        .padding(horizontal = Space.m, vertical = Space.xs),
                 ) {
                     Text(
                         text = formatMixDuration(draft.durationMs, outAnalysis?.beatMs?.toDouble()),
                         fontFamily = InterFontFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 11.5.sp,
+                        style = MaterialTheme.typography.labelMedium,
                         color = MixItColors.GoldBright,
                     )
                 }
@@ -827,7 +830,7 @@ private fun FullSongMiniScrubber(
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(
@@ -842,7 +845,7 @@ private fun FullSongMiniScrubber(
             modifier = Modifier
                 .weight(1f)
                 .height(22.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(Radius.s))
                 .background(Color.White.copy(alpha = 0.05f))
                 .pointerInput(Unit) {
                     detectTapGestures { offset ->

@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.ui.utils.jumpTo
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import com.mochyy.mochymusic.ui.utils.stableSystemBars
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -57,11 +60,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.em
 import com.mochyy.mochymusic.ui.component.BlurEffectCache
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -335,7 +335,7 @@ private fun HomeCompactTop(
 }
 
 private val HomeCardShape = RoundedCornerShape(HomeCardCornerRadius)
-private val CommunityThumbShape = RoundedCornerShape(12.dp)
+private val CommunityThumbShape = RoundedCornerShape(Radius.m)
 private val CommunityCardScrim = Brush.verticalGradient(
     colors = listOf(
         Color.Transparent,
@@ -386,13 +386,13 @@ fun CommunityPlaylistCard(
                         }
                 ) {
                     Column(
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(Space.s),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
                             .fillMaxSize()
                             .wrapContentSize(Alignment.Center)
                     ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                             item.songs.take(3).forEach { song ->
                                 AsyncImage(
                                     model = song.thumbnail.resize(256, 256),
@@ -404,7 +404,7 @@ fun CommunityPlaylistCard(
                                 )
                             }
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                             item.songs.drop(3).take(2).forEach { song ->
                                 AsyncImage(
                                     model = song.thumbnail.resize(256, 256),
@@ -429,14 +429,14 @@ fun CommunityPlaylistCard(
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(start = 24.dp, bottom = 28.dp, end = 16.dp, top = 16.dp)
+                    .padding(start = Space.xl, bottom = 28.dp, end = Space.l, top = Space.l)
             ) {
                 Text(
                     text = item.playlist.title,
                     style = MaterialTheme.typography.titleLarge,
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
@@ -487,12 +487,12 @@ fun AllTimeHitsCard(
         Text(
             text = artistName,
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             maxLines = 1,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(12.dp)
+                .padding(Space.m)
         )
     }
 }
@@ -778,7 +778,7 @@ fun HomeScreen(
 
     LaunchedEffect(scrollToTop?.value) {
         if (scrollToTop?.value == true) {
-            lazylistState.animateScrollToItem(0)
+            lazylistState.jumpTo(0)
             backStackEntry?.savedStateHandle?.set("scrollToTop", false)
         }
     }
@@ -1223,7 +1223,7 @@ fun HomeScreen(
         shapes = MaterialTheme.shapes,
         typography = homeTypography,
     ) {
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().background(com.mochyy.mochymusic.ui.theme.ActivePalette.current.page)) {
         BoxWithConstraints(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.TopStart
@@ -1629,12 +1629,12 @@ fun HomeScreen(
                                         horizontalArrangement = Arrangement.spacedBy(HomeCardSpacing)
                                     ) {
                                         localPlaylists?.let { items ->
-                                            items(items = items, key = { it.id }) { item ->
+                                            items(items = items, key = { it.id }, contentType = { "home_shelf_item" }) { item ->
                                                 localItemCard(item)
                                             }
                                         }
                                         accountPlaylists?.let { items ->
-                                            items(items = items, key = { it.id }) { item ->
+                                            items(items = items, key = { it.id }, contentType = { "home_shelf_item" }) { item ->
                                                 ytItemCard(item)
                                             }
                                         }
@@ -1839,13 +1839,8 @@ fun HomeScreen(
 
                         Text(
                             text = stringResource(R.string.home),
-                            style = TextStyle(
-                                fontFamily = InterFontFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 32.sp,
-                                letterSpacing = (-0.06).em,
-                            ),
-                            color = Color.White,
+                            style = MaterialTheme.typography.displaySmall,
+                            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                             maxLines = 1,
                             modifier = Modifier.graphicsLayer {
                                 alpha = topBarProgress
@@ -1871,7 +1866,7 @@ fun HomeScreen(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(vertical = 4.dp)
+                            modifier = Modifier.padding(vertical = Space.xs)
                         ) {
                             val avatarBoundsModifier = Modifier.onGloballyPositioned { heroAvatarRect = it.boundsInWindow() }
                             if (profileImageUrl != null) {

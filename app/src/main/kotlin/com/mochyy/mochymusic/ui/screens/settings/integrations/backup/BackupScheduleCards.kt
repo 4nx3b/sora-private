@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations.backup
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -57,7 +58,7 @@ internal fun BackupScheduleCards(connected: Boolean) {
         Text(
             stringResource(R.string.backup_auto_desc),
             style = storageText(13f, FontWeight.Medium, StorageMuted, -0.2f),
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(top = Space.s),
         )
         AnimatedVisibility(visible = scheduled) {
             Column {
@@ -80,7 +81,7 @@ internal fun BackupScheduleCards(connected: Boolean) {
         Text(
             stringResource(R.string.backup_keep_note),
             style = storageText(13f, FontWeight.Medium, StorageMuted, -0.2f),
-            modifier = Modifier.padding(top = 12.dp),
+            modifier = Modifier.padding(top = Space.m),
         )
     }
 }
@@ -114,7 +115,7 @@ private fun ValueRow(label: String, value: String) {
 
 @Composable
 private fun EndLabels(start: String, end: String) {
-    Row(Modifier.padding(top = 4.dp, start = 4.dp, end = 4.dp)) {
+    Row(Modifier.padding(top = Space.xs, start = Space.xs, end = Space.xs)) {
         Text(start, style = storageText(10f, FontWeight.Medium, StorageMuted, 0f), modifier = Modifier.weight(1f))
         Text(end, style = storageText(10f, FontWeight.Medium, StorageMuted, 0f))
     }

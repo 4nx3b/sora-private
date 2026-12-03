@@ -5,6 +5,8 @@
 
 package com.mochyy.mochymusic.ui.player.share
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -96,19 +98,19 @@ internal fun PictureBackgroundControls(
             value = picture.opacity,
             onValueChange = { v -> onChange(picture.copy(opacity = v)) },
             valueRange = 0.2f..1f,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = Space.xs),
         )
         Text(
             stringResource(R.string.ps_share_bg_change_picture),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             color = Color.White,
             modifier = Modifier
                 .padding(top = 6.dp)
                 .clip(CircleShape)
                 .clickable(onClick = onPickAnother)
-                .padding(horizontal = 6.dp, vertical = 8.dp),
+                .padding(horizontal = 6.dp, vertical = Space.s),
         )
     }
 }
@@ -119,7 +121,7 @@ internal fun ColourBackgroundControls(colour: Color, palette: List<Color>, onPic
     Column {
         Row(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp),
+            modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Space.xs),
         ) {
             (palette + ShareBasicColours).forEach { c ->
                 Box(
@@ -139,7 +141,7 @@ internal fun ColourBackgroundControls(colour: Color, palette: List<Color>, onPic
                     stringResource(R.string.ps_share_bg_own_colour),
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = Color.White,
                     modifier = Modifier.weight(1f),
                 )
@@ -147,7 +149,7 @@ internal fun ColourBackgroundControls(colour: Color, palette: List<Color>, onPic
                     hexOf(colour),
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = ShareMuted,
                 )
             }
@@ -162,10 +164,10 @@ internal fun ShareHint(text: String) {
         text,
         fontFamily = InterFontFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 13.sp,
+        style = MaterialTheme.typography.bodyMedium,
         color = ShareMuted,
         textAlign = TextAlign.Center,
-        modifier = Modifier.padding(horizontal = 24.dp),
+        modifier = Modifier.padding(horizontal = Space.xl),
     )
 }
 

@@ -176,7 +176,7 @@ fun LibrarySongsScreen(
         }
         if (shown.rows.isEmpty()) {
             item(key = "empty", contentType = "empty") {
-                if (query.text.isNotBlank()) GeneratedNoResults(query.text) else LibraryEmptyState()
+                if (query.text.isNotBlank()) GeneratedNoResults(query.text) else LibraryEmptyState(actionLabel = androidx.compose.ui.res.stringResource(R.string.empty_search_music), onAction = { navController.navigate("search_input") }, )
             }
         }
         items(shown.rows, key = { it.key }, contentType = { if (it is SongRow.Heading) "heading" else "track" }) { row ->

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -61,11 +62,11 @@ fun PreferenceEntry(
                 enabled = isEnabled && onClick != null,
                 onClick = onClick ?: {},
             ).alpha(if (isEnabled) 1f else 0.5f)
-            .padding(horizontal = 16.dp, vertical = 16.dp),
+            .padding(horizontal = Space.l, vertical = Space.l),
     ) {
         if (icon != null) {
             Box(
-                modifier = Modifier.padding(horizontal = 4.dp),
+                modifier = Modifier.padding(horizontal = Space.xs),
             ) {
                 icon()
             }
@@ -127,7 +128,7 @@ fun <T> ListPreference(
                         .clickable {
                             showDialog = false
                             onValueSelected(value)
-                        }.padding(horizontal = 16.dp, vertical = 12.dp),
+                        }.padding(horizontal = Space.l, vertical = Space.m),
                 ) {
                     RadioButton(
                         selected = value == selectedValue,
@@ -137,7 +138,7 @@ fun <T> ListPreference(
                     Text(
                         text = valueText(value),
                         style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.padding(start = 16.dp),
+                        modifier = Modifier.padding(start = Space.l),
                     )
                 }
             }
@@ -339,6 +340,6 @@ fun PreferenceGroupTitle(
         text = title.uppercase(),
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(16.dp),
+        modifier = modifier.padding(Space.l),
     )
 }

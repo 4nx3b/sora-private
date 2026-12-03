@@ -5,6 +5,9 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -104,25 +107,25 @@ fun LibraryProgressCard(
         )
         Column(
             modifier = Modifier
-                .padding(bottom = 12.dp)
+                .padding(bottom = Space.m)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(Radius.l))
                 .background(SearchColors.Tile)
                 .clickable(role = Role.Button, onClick = onClick)
-                .padding(horizontal = 18.dp, vertical = 16.dp),
+                .padding(horizontal = 18.dp, vertical = Space.l),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = title,
                     color = SearchColors.Primary,
-                    fontSize = 18.sp,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
                 )
                 Text(
                     text = "${(batch.fraction * 100).toInt()}%",
                     color = SearchColors.Primary,
-                    fontSize = 18.sp,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
             }
@@ -143,7 +146,7 @@ internal fun ProgressBar(fraction: State<Float>, modifier: Modifier = Modifier, 
             .background(Color.White.copy(alpha = 0.16f))
             .drawBehind {
                 drawRoundRect(
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                     size = Size(size.width * fraction.value.coerceIn(0.02f, 1f), size.height),
                     cornerRadius = CornerRadius(size.height / 2f),
                 )

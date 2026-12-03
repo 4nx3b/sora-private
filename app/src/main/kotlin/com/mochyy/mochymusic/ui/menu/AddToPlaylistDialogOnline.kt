@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
@@ -162,7 +163,7 @@ fun AddToPlaylistDialogOnline(
                                 IconButton(onClick = { searchQuery = "" }) {
                                     Icon(
                                         painter = painterResource(R.drawable.close),
-                                        contentDescription = null,
+                                        contentDescription = androidx.compose.ui.res.stringResource(R.string.clear_search),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
@@ -180,7 +181,7 @@ fun AddToPlaylistDialogOnline(
                         textStyle = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 6.dp)
+                            .padding(horizontal = Space.l, vertical = 6.dp)
                     )
                 }
             }
@@ -189,7 +190,7 @@ fun AddToPlaylistDialogOnline(
                 item {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(start = 16.dp),
+                        modifier = Modifier.padding(start = Space.l),
                     ) {
                         SortHeader(
                             sortType = sortType,
@@ -217,7 +218,7 @@ fun AddToPlaylistDialogOnline(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 16.dp),
+                            .padding(vertical = Space.l),
                         textAlign = TextAlign.Center
                     )
                 }

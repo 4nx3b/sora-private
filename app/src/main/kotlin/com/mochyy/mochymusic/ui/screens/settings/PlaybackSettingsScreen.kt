@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.screens.settings.previews.TransitionsPreview
 import com.mochyy.mochymusic.ui.screens.settings.previews.NowPlayingPreview
 import com.mochyy.mochymusic.ui.screens.settings.previews.ModulesPreview
@@ -182,7 +183,7 @@ private fun listeningItems(): List<SettingsItem> {
                     onValueChange = { onHistoryDurationChange(it.toInt().toFloat()) },
                     valueRange = 1f..60f,
                     steps = 58,
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier.padding(top = Space.s),
                 )
             },
             icon = painterResource(R.drawable.history),
@@ -206,7 +207,7 @@ private fun listeningItems(): List<SettingsItem> {
                     onValueChange = { onPreloadSongsChange(it.toInt()) },
                     valueRange = 0f..PreloadSongsMax.toFloat(),
                     steps = PreloadSongsMax - 1,
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier.padding(top = Space.s),
                 )
                 }
             },
@@ -294,7 +295,7 @@ private fun failureItems(): List<SettingsItem> {
                     onValueChange = { onFailureTimeoutChange(it.toInt()) },
                     valueRange = 5f..20f,
                     steps = 14,
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier.padding(top = Space.s),
                 )
             },
             icon = painterResource(R.drawable.speed),

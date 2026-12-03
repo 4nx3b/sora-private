@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab.mixer
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -109,7 +111,7 @@ fun MixerScreen(
                     Spacer(Modifier.height(14.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth().graphicsLayer { alpha = dim },
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Space.l),
                     ) {
                         Column(Modifier.weight(1.05f)) {
                             LabCard(padding = 12.dp) {
@@ -261,9 +263,9 @@ private fun LoudnessCard(meters: MixerMeterState, wide: Boolean) {
 @Composable
 private fun Reading(name: String, value: String, unit: String) {
     Column {
-        Text(name, fontFamily = InterFontFamily, fontSize = 11.sp, color = LabColors.Secondary)
+        Text(name, fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, color = LabColors.Secondary)
         Row {
-            Text(value, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = LabColors.Primary)
+            Text(value, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = LabColors.Primary)
             Spacer(Modifier.padding(start = 3.dp))
             Text(unit, fontFamily = InterFontFamily, fontSize = 10.sp, color = LabColors.Secondary, modifier = Modifier.padding(top = 6.dp))
         }

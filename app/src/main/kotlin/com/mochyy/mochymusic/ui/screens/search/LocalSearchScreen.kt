@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -148,15 +149,15 @@ fun LocalSearchScreen(
 
         distinctResultMap.forEach { (filter, items) ->
             if (result.filter == LocalFilter.ALL) {
-                item(key = filter) {
+                item(key = filter, contentType = "filter") {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Space.l),
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(ListItemHeight)
                             .clickable { viewModel.filter.value = filter }
-                            .padding(start = 12.dp, end = 18.dp),
+                            .padding(start = Space.m, end = 18.dp),
                     ) {
                         Text(
                             text = stringResource(

@@ -1,5 +1,8 @@
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -46,7 +49,7 @@ private val BlockAccent = Color(0xFFFF6B63)
 private val BlockFill = Color(0x26FF453A)
 private val SafeAccent = Color(0xFF4CD964)
 private val SafeFill = Color(0x1F30D158)
-private val WarningCardShape = RoundedCornerShape(20.dp)
+private val WarningCardShape = RoundedCornerShape(Radius.l)
 
 // pops up before running or adding a script / code module so nobody installs sketchy stuff blind
 internal fun PopupSheetState.showScriptWarningSheet(
@@ -114,17 +117,17 @@ private fun ScriptWarningContent(
             Column(Modifier.weight(1f)) {
                 Text(
                     stringResource(if (isCodeModule) R.string.module_script_warn_code_title else R.string.module_script_warn_title),
-                    color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge,
                 )
                 Text(
-                    targetName, color = SearchColors.Secondary, fontFamily = InterFontFamily, fontSize = 13.sp, maxLines = 1,
+                    targetName, color = SearchColors.Secondary, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, maxLines = 1,
                 )
             }
         }
         Spacer(Modifier.height(14.dp))
         Text(
             stringResource(if (isCodeModule) R.string.module_script_warn_code_body else R.string.module_script_warn_body),
-            color = SearchColors.Secondary, fontFamily = InterFontFamily, fontSize = 14.sp, lineHeight = 20.sp,
+            color = SearchColors.Secondary, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp,
         )
 
         Spacer(Modifier.height(16.dp))
@@ -169,11 +172,11 @@ private fun ScriptWarningContent(
             stringResource(R.string.modules_cancel),
             color = SearchColors.Secondary,
             fontFamily = InterFontFamily,
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 6.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(Radius.m))
                 .clickable(onClick = onCancel)
                 .padding(vertical = 10.dp),
             textAlign = TextAlign.Center,
@@ -204,15 +207,15 @@ private fun ScriptBlockedContent(
             Column(Modifier.weight(1f)) {
                 Text(
                     stringResource(R.string.module_script_blocked_title),
-                    color = BlockAccent, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp,
+                    color = BlockAccent, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge,
                 )
-                Text(targetName, color = SearchColors.Secondary, fontFamily = InterFontFamily, fontSize = 13.sp, maxLines = 1)
+                Text(targetName, color = SearchColors.Secondary, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
             }
         }
         Spacer(Modifier.height(14.dp))
         Text(
             stringResource(R.string.module_script_blocked_body),
-            color = SearchColors.Secondary, fontFamily = InterFontFamily, fontSize = 14.sp, lineHeight = 20.sp,
+            color = SearchColors.Secondary, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp,
         )
         if (findings.isNotEmpty()) {
             Spacer(Modifier.height(14.dp))
@@ -236,9 +239,9 @@ private fun SecurityInfoCard(title: String, body: String, fill: Color, titleColo
             .fillMaxWidth()
             .clip(WarningCardShape)
             .background(fill)
-            .padding(16.dp),
+            .padding(Space.l),
     ) {
-        Text(title, color = titleColor, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-        Text(body, color = Color.White.copy(alpha = 0.78f), fontFamily = InterFontFamily, fontSize = 13.sp, lineHeight = 18.sp)
+        Text(title, color = titleColor, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+        Text(body, color = Color.White.copy(alpha = 0.78f), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 18.sp)
     }
 }

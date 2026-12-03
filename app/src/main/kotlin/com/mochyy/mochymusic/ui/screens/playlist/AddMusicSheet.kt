@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -189,11 +191,11 @@ private fun AddMusicContent(playlistId: String, startInLibrary: Boolean, picks: 
     ) {
         Text(
             text = stringResource(R.string.add_music),
-            color = Color.White,
-            fontSize = 26.sp,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+            style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             letterSpacing = (-0.03).em,
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.padding(top = Space.xs),
         )
 
         Spacer(Modifier.height(16.dp))
@@ -208,7 +210,7 @@ private fun AddMusicContent(playlistId: String, startInLibrary: Boolean, picks: 
 
         // While searching neither chip is lit: the search covers everything. Tapping one clears it.
         Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState()),
@@ -316,7 +318,7 @@ private fun LazyListScope.librarySongRows(
     added: Set<String>,
     picks: AddMusicPicks,
 ) {
-    items(items = songs, key = { "$keyPrefix-${it.id}" }) { song ->
+    items(items = songs, key = { "$keyPrefix-${it.id}" }, contentType = { "song" }) { song ->
         PickRow(
             id = song.id,
             title = song.song.title,
@@ -335,7 +337,7 @@ private fun LazyListScope.onlineSongRows(
     added: Set<String>,
     picks: AddMusicPicks,
 ) {
-    items(items = songs, key = { "$keyPrefix-${it.id}" }) { song ->
+    items(items = songs, key = { "$keyPrefix-${it.id}" }, contentType = { "song" }) { song ->
         PickRow(
             id = song.id,
             title = song.title,

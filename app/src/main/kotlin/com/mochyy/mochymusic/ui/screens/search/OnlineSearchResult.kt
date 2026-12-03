@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -256,6 +257,13 @@ fun OnlineSearchResult(
                     bottom = bottomInset + 24.dp,
                 ),
             ) {
+                item(key = "query_title", contentType = "queryTitle") {
+                    com.mochyy.mochymusic.ui.design.CollapsingTitle(
+                        title = query.text,
+                        listState = listState,
+                        modifier = Modifier.padding(horizontal = SearchHorizontalPadding, vertical = com.mochyy.mochymusic.ui.theme.Space.s),
+                    )
+                }
                 if (searchFilter == null) {
 
                     val page = summary
@@ -271,7 +279,7 @@ fun OnlineSearchResult(
                     } else {
                         if (top != null) {
                             item(key = "top_header") {
-                                SearchSectionHeader(title = stringResource(R.string.search_top_results), ruleAbove = false)
+                                com.mochyy.mochymusic.ui.design.SectionHeader(title = stringResource(R.string.search_top_results), top = com.mochyy.mochymusic.ui.theme.Space.s)
                             }
                             item(key = "top_card") {
                                 val active = mediaMetadata?.id == top.id
@@ -294,10 +302,7 @@ fun OnlineSearchResult(
                                 val ruleAbove = !renderedSection
                                 renderedSection = true
                                 item(key = "summary_header_${index}_${section.title}") {
-                                    SearchSectionHeader(
-                                        title = if (index == 0) stringResource(R.string.search_exact_matches) else section.title,
-                                        ruleAbove = ruleAbove,
-                                    )
+                                    com.mochyy.mochymusic.ui.design.SectionHeader(title = if (index == 0) stringResource(R.string.search_exact_matches) else section.title, top = if (ruleAbove) com.mochyy.mochymusic.ui.theme.Space.xxl else com.mochyy.mochymusic.ui.theme.Space.s)
                                 }
                                 val chunked = rows.chunked(columns)
                                 items(
@@ -374,7 +379,7 @@ fun OnlineSearchResult(
                             1f to Color.Transparent,
                         )
                     )
-                    .padding(top = statusTop + SearchTopClearance - 4.dp, bottom = 14.dp),
+                    .padding(top = statusTop + SearchTopClearance - Space.xs, bottom = 14.dp),
             ) {
                 SearchCategoryRow(
                     categories = SearchCategories.map { stringResource(it.first) },
@@ -545,7 +550,7 @@ private fun TopResultCard(
             )
         }
 
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(Space.l)) {
         SearchArtwork(
             url = item.thumbnail,
             size = 108.dp,
@@ -613,8 +618,8 @@ private fun ResultRowChunk(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = SearchHorizontalPadding - 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(horizontal = SearchHorizontalPadding - Space.s),
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
         ) {
             items.forEach { item ->
                 ResultRow(
@@ -682,7 +687,7 @@ private fun ResultRow(
                     onClick = onClick,
                     onLongClick = onLongClick,
                 )
-                .padding(horizontal = horizontalPadding, vertical = 8.dp),
+                .padding(horizontal = horizontalPadding, vertical = Space.s),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SearchArtwork(

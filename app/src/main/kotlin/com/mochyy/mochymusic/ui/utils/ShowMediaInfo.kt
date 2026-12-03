@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.utils
 
+import com.mochyy.mochymusic.ui.theme.Space
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.text.format.Formatter
@@ -65,6 +66,7 @@ fun ShowMediaInfo(videoId: String) {
     val windowInsets = WindowInsets.systemBars
     var info by remember { mutableStateOf<MediaInfo?>(null) }
     val database = LocalDatabase.current
+    val missing = if (videoId.startsWith("telegram://")) "—" else "N/A"
     var song by remember { mutableStateOf<Song?>(null) }
     var currentFormat by remember { mutableStateOf<FormatEntity?>(null) }
     val playerConnection = LocalPlayerConnection.current
@@ -73,7 +75,11 @@ fun ShowMediaInfo(videoId: String) {
     val clipboardManager = LocalClipboard.current
 
     LaunchedEffect(Unit, videoId) {
-        info = YouTube.getMediaInfo(videoId).getOrNull()
+        info = if (videoId.startsWith("telegram://")) {
+            runCatching { com.mochyy.mochymusic.telegram.TelegramSongInfo.youTubeMatchInfo(database, videoId) }.getOrNull()
+        } else {
+            YouTube.getMediaInfo(videoId).getOrNull()
+        }
     }
     LaunchedEffect(Unit, videoId) {
         database.song(videoId).collect { song = it }
@@ -90,8 +96,8 @@ fun ShowMediaInfo(videoId: String) {
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .padding(bottom = windowInsets.asPaddingValues().calculateBottomPadding())
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp)
+            .padding(horizontal = Space.l),
+        verticalArrangement = Arrangement.spacedBy(Space.xl)
     ) {
 
         item {
@@ -135,7 +141,7 @@ fun ShowMediaInfo(videoId: String) {
         if (song != null || info != null) {
             item {
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(24.dp)
+                    verticalArrangement = Arrangement.spacedBy(Space.xl)
                 ) {
 
                     Row(
@@ -172,8 +178,9 @@ fun ShowMediaInfo(videoId: String) {
                         )
                         InfoItem(
                             label = stringResource(R.string.media_id),
-                            value = song?.id ?: videoId,
-                            modifier = Modifier.weight(1f)
+                            value = if (videoId.startsWith("telegram://")) "Telegram \u00B7 " + (song?.album?.title ?: com.mochyy.mochymusic.telegram.TelegramMediaId.decode(videoId)?.chatId?.toString() ?: "") else (song?.id ?: videoId),
+                            modifier = Modifier.weight(1f),
+                            copyValue = song?.id ?: videoId,
                         )
                     }
 
@@ -181,17 +188,24 @@ fun ShowMediaInfo(videoId: String) {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        val viewCount = info?.viewCount?.toInt()?.let { shortNumberFormatter(it) } ?: "N/A"
+                        val viewCount = info?.viewCount?.toInt()?.let { shortNumberFormatter(it) } ?: missing
                         InfoItem(
                             label = stringResource(R.string.views),
                             value = stringResource(R.string.song_info_views_count, viewCount),
                             modifier = Modifier.weight(1f)
                         )
-                        val likeCount = info?.like?.toInt()?.let { shortNumberFormatter(it) } ?: "N/A"
+                        val likeCount = info?.like?.toInt()?.let { shortNumberFormatter(it) } ?: missing
                         InfoItem(
                             label = stringResource(R.string.likes),
                             value = stringResource(R.string.song_info_likes_count, likeCount),
                             modifier = Modifier.weight(1f)
+                        )
+                    }
+                    if (videoId.startsWith("telegram://") && info != null) {
+                        Text(
+                            text = stringResource(R.string.song_info_via_youtube_match),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
 
@@ -201,12 +215,12 @@ fun ShowMediaInfo(videoId: String) {
                     ) {
                         InfoItem(
                             label = stringResource(R.string.dislikes),
-                            value = info?.dislike?.let { shortNumberFormatter(it.toInt()) } ?: "N/A",
+                            value = info?.dislike?.let { shortNumberFormatter(it.toInt()) } ?: missing,
                             modifier = Modifier.weight(1f)
                         )
                         InfoItem(
                             label = stringResource(R.string.subscribers),
-                            value = info?.subscribers ?: "N/A",
+                            value = info?.subscribers ?: missing,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -217,12 +231,12 @@ fun ShowMediaInfo(videoId: String) {
                     ) {
                         InfoItem(
                             label = stringResource(R.string.song_info_itag_label),
-                            value = currentFormat?.itag?.toString() ?: "N/A",
+                            value = currentFormat?.itag?.toString() ?: missing,
                             modifier = Modifier.weight(1f)
                         )
                         InfoItem(
                             label = stringResource(R.string.loudness),
-                            value = currentFormat?.loudnessDb?.let { "$it dB" } ?: "N/A",
+                            value = currentFormat?.loudnessDb?.let { "$it dB" } ?: missing,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -238,7 +252,7 @@ fun ShowMediaInfo(videoId: String) {
                         )
                         InfoItem(
                             label = stringResource(R.string.bitrate),
-                            value = currentFormat?.bitrate?.let { "${it / 1000} Kbps" } ?: "N/A",
+                            value = currentFormat?.bitrate?.let { "${it / 1000} Kbps" } ?: missing,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -249,12 +263,12 @@ fun ShowMediaInfo(videoId: String) {
                     ) {
                         InfoItem(
                             label = stringResource(R.string.codecs),
-                            value = currentFormat?.codecs ?: "N/A",
+                            value = currentFormat?.codecs ?: missing,
                             modifier = Modifier.weight(1f)
                         )
                         InfoItem(
                             label = stringResource(R.string.sample_rate),
-                            value = currentFormat?.sampleRate?.let { "$it Hz" } ?: "N/A",
+                            value = currentFormat?.sampleRate?.let { "$it Hz" } ?: missing,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -267,7 +281,7 @@ fun ShowMediaInfo(videoId: String) {
                             label = stringResource(R.string.file_size),
                             value = currentFormat?.contentLength?.let {
                                 Formatter.formatShortFileSize(context, it)
-                            } ?: "N/A",
+                            } ?: missing,
                             modifier = Modifier.weight(1f)
                         )
                         InfoItem(
@@ -282,7 +296,7 @@ fun ShowMediaInfo(videoId: String) {
             }
 
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                     Text(
                         text = stringResource(R.string.description),
                         style = MaterialTheme.typography.labelMedium.copy(
@@ -320,7 +334,7 @@ fun ShowMediaInfo(videoId: String) {
                     contentAlignment = Alignment.Center
                 ) {
                     ShimmerHost {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                             TextPlaceholder()
                             TextPlaceholder()
                             TextPlaceholder()
@@ -340,19 +354,20 @@ fun ShowMediaInfo(videoId: String) {
 fun InfoItem(
     label: String,
     value: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    copyValue: String = value,
 ) {
     val context = LocalContext.current
     val copiedMessage = stringResource(R.string.media_info_copied, label)
     Column(
         modifier = modifier
-            .padding(end = 8.dp)
+            .padding(end = Space.s)
             .clickable {
                 val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager
-                cm.setPrimaryClip(ClipData.newPlainText(label, value))
+                cm.setPrimaryClip(ClipData.newPlainText(label, copyValue))
                 Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT).show()
             },
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.spacedBy(Space.xs)
     ) {
         Text(
             text = label,

@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.update
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -513,7 +516,7 @@ private fun ColumnScope.AboutSheetContent(
         ) {
             Spacer(Modifier.height(18.dp))
             Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
+                horizontalAlignment = Alignment.Start,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Box(
@@ -532,20 +535,16 @@ private fun ColumnScope.AboutSheetContent(
                     )
                 }
                 Spacer(Modifier.height(14.dp))
-                Text(
+                com.mochyy.mochymusic.ui.design.TitleReveal(
                     text = stringResource(R.string.about_app),
-                    fontSize = 36.sp,
-                    lineHeight = 38.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = (-1.4).sp,
+                    style = MaterialTheme.typography.displaySmall,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = stringResource(R.string.about_mochy_music_version, installed),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = (-0.4).sp,
-                    color = Color.White.copy(alpha = 0.9f),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.muted,
                 )
             }
 
@@ -554,54 +553,17 @@ private fun ColumnScope.AboutSheetContent(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(RoundedCornerShape(Radius.l))
                         .background(MenuRowSurface)
-                        .padding(horizontal = 18.dp, vertical = 16.dp),
+                        .padding(horizontal = 18.dp, vertical = Space.l),
             ) {
                 Text(
                     text = stringResource(R.string.about_app_description),
-                    fontSize = 15.sp,
+                    style = MaterialTheme.typography.titleSmall,
                     lineHeight = 19.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = (-0.4).sp,
                 )
-            }
-
-            Spacer(Modifier.height(18.dp))
-            SectionHeader(stringResource(R.string.about_actions))
-            Spacer(Modifier.height(8.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                AboutPillRow(
-                    text = stringResource(R.string.about_support_me),
-                    onClick = { popup.showSupportSheet() },
-                )
-                AboutPillRow(
-                    text = stringResource(R.string.about_github),
-                    onClick = { context.openUrl(GithubRepoUrl) },
-                )
-            }
-
-            Spacer(Modifier.height(18.dp))
-            SectionHeader(stringResource(R.string.about_meet_lead_dev))
-            Spacer(Modifier.height(8.dp))
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(MenuRowSurface)
-                        .padding(vertical = 6.dp),
-            ) {
-                LeadDevs.forEach { dev ->
-                    PersonRow(
-                        name = dev.name,
-                        subtitle = null,
-                        avatarUrl = githubAvatarUrl(dev.githubUser),
-                        fallbackRes = dev.fallbackAvatar,
-                        showArrow = true,
-                        onClick = { onOpenDevSpace(dev.devSpaceIndex) },
-                    )
-                }
             }
 
             Spacer(Modifier.height(18.dp))
@@ -633,6 +595,43 @@ private fun ColumnScope.AboutSheetContent(
             )
 
             Spacer(Modifier.height(18.dp))
+            SectionHeader(stringResource(R.string.about_meet_lead_dev))
+            Spacer(Modifier.height(8.dp))
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(MenuRowSurface)
+                        .padding(vertical = 6.dp),
+            ) {
+                LeadDevs.forEach { dev ->
+                    PersonRow(
+                        name = dev.name,
+                        subtitle = null,
+                        avatarUrl = githubAvatarUrl(dev.githubUser),
+                        fallbackRes = dev.fallbackAvatar,
+                        showArrow = true,
+                        onClick = { onOpenDevSpace(dev.devSpaceIndex) },
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(18.dp))
+            SectionHeader(stringResource(R.string.about_actions))
+            Spacer(Modifier.height(8.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
+                AboutPillRow(
+                    text = stringResource(R.string.about_support_me),
+                    onClick = { popup.showSupportSheet() },
+                )
+                AboutPillRow(
+                    text = stringResource(R.string.about_github),
+                    onClick = { context.openUrl(GithubRepoUrl) },
+                )
+            }
+
+            Spacer(Modifier.height(18.dp))
             SectionHeader(stringResource(R.string.about_license))
             Spacer(Modifier.height(8.dp))
             val offlineGplTitle = stringResource(R.string.about_license_offline_title)
@@ -644,7 +643,7 @@ private fun ColumnScope.AboutSheetContent(
                     url = "$GithubRepoUrl/blob/main/LICENSE",
                     assetPath = Gpl3Asset,
                 )
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 LicenseCard(
                     entry = offlineGplEntry,
                     onClick = {
@@ -701,7 +700,7 @@ private fun ColumnScope.CreditsSheetContent() {
         Spacer(Modifier.height(8.dp))
         Text(
             text = stringResource(R.string.about_credits),
-            fontSize = 36.sp,
+            style = MaterialTheme.typography.headlineLarge,
             lineHeight = 38.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = (-1.4).sp,
@@ -742,7 +741,7 @@ private fun ColumnScope.LicenseSheetContent(popup: PopupSheetState) {
         Spacer(Modifier.height(8.dp))
         Text(
             text = stringResource(R.string.about_license),
-            fontSize = 36.sp,
+            style = MaterialTheme.typography.headlineLarge,
             lineHeight = 38.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = (-1.4).sp,
@@ -812,7 +811,7 @@ private fun ColumnScope.LicenseTextSheetContent(
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = tag,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = (-0.2).sp,
                     color = Color.White.copy(alpha = 0.55f),
@@ -820,7 +819,7 @@ private fun ColumnScope.LicenseTextSheetContent(
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = title,
-                    fontSize = 24.sp,
+                    style = MaterialTheme.typography.headlineMedium,
                     lineHeight = 28.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = (-0.8).sp,
@@ -841,7 +840,7 @@ private fun ColumnScope.LicenseTextSheetContent(
                 item(key = "failed") {
                     Text(
                         text = stringResource(R.string.about_license_failed),
-                        fontSize = 13.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = Color.White.copy(alpha = 0.65f),
                     )
                 }
@@ -850,17 +849,17 @@ private fun ColumnScope.LicenseTextSheetContent(
                 item(key = "loading") {
                     Text(
                         text = stringResource(R.string.about_license_loading),
-                        fontSize = 13.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = Color.White.copy(alpha = 0.65f),
                     )
                 }
             }
             else -> {
-                itemsIndexed(itemsList, key = { index, _ -> index }) { _, paragraph ->
+                itemsIndexed(itemsList, key = { index, _ -> index }, contentType = { _, _ -> "paragraph" }) { _, paragraph ->
                     Text(
                         text = paragraph,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 11.5.sp,
+                        style = MaterialTheme.typography.labelMedium,
                         lineHeight = 16.sp,
                         color = Color.White.copy(alpha = 0.85f),
                     )
@@ -874,7 +873,7 @@ private fun ColumnScope.LicenseTextSheetContent(
 private fun SectionHeader(title: String) {
     Text(
         text = title,
-        fontSize = 15.sp,
+        style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.SemiBold,
         letterSpacing = (-0.3).sp,
         color = Color.White.copy(alpha = 0.55f),
@@ -901,7 +900,7 @@ private fun AboutPillRow(
     ) {
         Text(
             text = text,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             letterSpacing = (-0.4).sp,
             maxLines = 1,
@@ -923,14 +922,14 @@ private fun AboutCardButton(
                 .pressBounce(interaction, pressedScale = 0.97f)
                 .fillMaxWidth()
                 .height(54.dp)
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(Radius.l))
                 .background(MenuRowSurface)
                 .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
                 .padding(horizontal = 18.dp),
     ) {
         Text(
             text = text,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             letterSpacing = (-0.4).sp,
             maxLines = 1,
@@ -956,7 +955,7 @@ private fun PersonRow(
                 .pressBounce(interaction, pressedScale = 0.98f)
                 .fillMaxWidth()
                 .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = Space.l, vertical = 10.dp),
     ) {
         GithubAvatar(
             url = avatarUrl,
@@ -967,7 +966,7 @@ private fun PersonRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = name,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.4).sp,
                 maxLines = 1,
@@ -976,7 +975,7 @@ private fun PersonRow(
             if (subtitle != null) {
                 Text(
                     text = subtitle,
-                    fontSize = 11.sp,
+                    style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Medium,
                     letterSpacing = (-0.2).sp,
                     color = Color.White.copy(alpha = 0.65f),
@@ -1008,10 +1007,10 @@ private fun AndMoreRow(
                 .pressBounce(interaction, pressedScale = 0.97f)
                 .fillMaxWidth()
                 .height(54.dp)
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(Radius.l))
                 .background(MenuRowSurface)
                 .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = Space.l),
     ) {
         Box(
             contentAlignment = Alignment.CenterStart,
@@ -1031,7 +1030,7 @@ private fun AndMoreRow(
         Spacer(Modifier.width(12.dp))
         Text(
             text = stringResource(R.string.about_and_more),
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             letterSpacing = (-0.4).sp,
         )
@@ -1053,12 +1052,12 @@ private fun LicenseCard(
                 .clip(RoundedCornerShape(22.dp))
                 .background(MenuRowSurface)
                 .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-                .padding(horizontal = 18.dp, vertical = 16.dp),
+                .padding(horizontal = 18.dp, vertical = Space.l),
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = entry.tag,
-                fontSize = 11.sp,
+                style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = (-0.2).sp,
                 color = Color.White.copy(alpha = 0.55f),
@@ -1066,14 +1065,14 @@ private fun LicenseCard(
             Spacer(Modifier.height(2.dp))
             Text(
                 text = entry.title,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.4).sp,
             )
             Spacer(Modifier.height(2.dp))
             Text(
                 text = entry.subtitle,
-                fontSize = 11.5.sp,
+                style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Medium,
                 letterSpacing = (-0.2).sp,
                 color = Color.White.copy(alpha = 0.55f),

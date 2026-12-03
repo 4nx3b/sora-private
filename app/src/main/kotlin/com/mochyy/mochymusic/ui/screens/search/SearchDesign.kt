@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.background
@@ -101,16 +103,16 @@ val SearchTitleBlockHeight = 62.dp
 val SearchTopClearance = 18.dp
 
 object SearchColors {
-    val Field = Color(0xFF141416)
-    val FieldFocused = Color(0xFF1E1E21)
-    val Tile = Color(0xFF121214)
-    val TileHigh = Color(0xFF1C1C1F)
-    val Divider = Color(0xFF232326)
+    val Field: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF141416), Color(0xFF1C1E22))
+    val FieldFocused: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1E1E21), Color(0xFF262930))
+    val Tile: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF121214), Color(0xFF1C1E22))
+    val TileHigh: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1C1C1F), Color(0xFF262930))
+    val Divider: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF232326), Color(0xFF3A3E46))
     val Primary = Color.White
     val Secondary = Color(0xFF9A9AA0)
     val Placeholder = Color(0xFF77777D)
 
-    fun page(pureBlack: Boolean): Color = Color.Black
+    fun page(pureBlack: Boolean): Color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.page
 }
 
 val SearchCollapseEasing = CubicBezierEasing(0.57f, 0.53f, 0f, 1f)
@@ -329,12 +331,10 @@ fun SearchGlassTopBar(
                         Column(verticalArrangement = Arrangement.Center) {
                             Text(
                                 text = title,
-                                style = MaterialTheme.typography.displaySmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 34.sp,
-                                ),
-                                color = SearchColors.Primary,
+                                style = MaterialTheme.typography.displaySmall,
+                                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                                 maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             )
                             if (subtitle != null) {
                                 Text(
@@ -510,7 +510,7 @@ fun SearchField(
                     Modifier
                 }
             )
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = Space.l),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leading != null) {
@@ -581,11 +581,8 @@ fun SearchSectionHeader(
         }
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge.copy(
-                fontSize = if (large) 22.sp else 18.sp,
-                fontWeight = FontWeight.Bold,
-            ),
-            color = SearchColors.Primary,
+            style = if (large) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -614,21 +611,13 @@ fun MoodTile(
 
     var titleWraps by remember(title) { mutableStateOf(false) }
 
-    val tileBrush = remember(tint) {
-        Brush.linearGradient(
-            colors = listOf(
-                blendOver(tint.copy(alpha = 0.55f), SearchColors.Tile),
-                blendOver(tint.copy(alpha = 0.16f), SearchColors.Tile),
-            )
-        )
-    }
+    val tileFill = blendOver(tint.copy(alpha = 0.30f), com.mochyy.mochymusic.ui.theme.ActivePalette.current.field)
 
     Box(
         modifier = modifier
-            .height(76.dp)
-            .clip(RoundedCornerShape(14.dp))
-
-            .background(brush = tileBrush)
+            .height(96.dp)
+            .clip(RoundedCornerShape(com.mochyy.mochymusic.ui.theme.Radius.m))
+            .background(tileFill)
             .clickable(onClick = onClick),
     ) {
 
@@ -636,7 +625,7 @@ fun MoodTile(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
                 .padding(end = 2.dp)
-                .size(width = 84.dp, height = 76.dp)
+                .size(width = 84.dp, height = 96.dp)
 
                 // read in the layer, not in composition: the title's wrap is only known after layout, and every wrapping tile composed twice
                 .graphicsLayer {
@@ -676,13 +665,8 @@ fun MoodTile(
 
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium.copy(
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-
-                lineHeight = 17.sp,
-            ),
-            color = SearchColors.Primary,
+            style = MaterialTheme.typography.titleLarge,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             onTextLayout = { result ->
@@ -691,7 +675,7 @@ fun MoodTile(
             },
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .padding(start = 14.dp, end = 70.dp),
+                .padding(start = com.mochyy.mochymusic.ui.theme.Space.l, end = 70.dp),
         )
     }
 }
@@ -716,7 +700,7 @@ private fun BoxScope.LayeredCover(
                 translationY = with(density) { offsetY.toPx() }
                 this.alpha = alpha
 
-                shape = RoundedCornerShape(8.dp)
+                shape = RoundedCornerShape(Radius.s)
                 clip = true
             }
             .background(SearchColors.TileHigh),
@@ -753,9 +737,9 @@ fun SearchCategoryRow(
     LazyRow(
         modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = SearchHorizontalPadding),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
     ) {
-        itemsIndexed(categories) { index, label ->
+        itemsIndexed(categories, key = { index, label -> "$index:$label" }, contentType = { _, _ -> "category" }) { index, label ->
             val selected = index == selectedIndex
             Box(
                 modifier = Modifier
@@ -763,7 +747,7 @@ fun SearchCategoryRow(
                     .clip(RoundedCornerShape(50))
                     .background(if (selected) Color.White else SearchColors.Tile)
                     .clickable { onSelect(index) }
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = Space.l),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -792,7 +776,7 @@ fun SearchSimpleRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = SearchHorizontalPadding, vertical = 4.dp)
+            .padding(horizontal = SearchHorizontalPadding, vertical = Space.xs)
             .clip(RoundedCornerShape(if (pill) 14.dp else 0.dp))
             .then(if (pill) Modifier.background(SearchColors.Tile) else Modifier)
             .clickable(onClick = onClick)

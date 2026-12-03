@@ -5,6 +5,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -162,7 +163,7 @@ private fun NavBarFooter(text: String) {
         text = text,
         style = MaterialTheme.typography.bodyMedium,
         color = Color.White.copy(alpha = 0.6f),
-        modifier = Modifier.padding(horizontal = 28.dp, vertical = 4.dp),
+        modifier = Modifier.padding(horizontal = 28.dp, vertical = Space.xs),
     )
 }
 
@@ -189,7 +190,7 @@ private fun dialItem(
                     onValueChange = onValue,
                     valueRange = range,
                     steps = steps,
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier.padding(top = Space.s),
                 )
             }
         },

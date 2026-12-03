@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.profiles
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -363,7 +364,7 @@ private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder)
                 Text(
                     text = avatarLetter,
                     color = ProfileLook.CircleInk,
-                    fontSize = 19.sp,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.graphicsLayer { alpha = progress() },
                 )
@@ -394,8 +395,8 @@ private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder)
         ) {
             Text(
                 text = rowDisplayName,
-                color = Color.White,
-                fontSize = 16.sp,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -417,7 +418,7 @@ private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder)
                 Text(
                     rowDisplayName,
                     color = Color.Transparent,
-                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                 )

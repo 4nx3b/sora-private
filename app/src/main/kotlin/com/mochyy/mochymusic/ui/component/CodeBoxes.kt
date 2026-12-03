@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -104,7 +106,7 @@ fun CodeBoxes(
                         bringIntoView.bringIntoView()
                     }
                 },
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
         ) {
             repeat(length) { index ->
                 if (splitAfter in 1 until length && index == splitAfter) Spacer(Modifier.width(SplitGap))
@@ -152,7 +154,7 @@ private fun CodeBox(digit: Char?, active: Boolean, masked: Boolean, color: Color
                 if (masked) {
                     Box(Modifier.size(12.dp).clip(CircleShape).background(Color.White))
                 } else {
-                    Text(digit.toString(), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = Color.White)
+                    Text(digit.toString(), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
                 }
             }
         }

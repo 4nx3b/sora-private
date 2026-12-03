@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -73,8 +74,8 @@ fun GlassSettingsScreen(navController: NavController) {
     ) {
         com.mochyy.mochymusic.ui.screens.gesture.PortedPreviewHeader { com.mochyy.mochymusic.ui.screens.gesture.GlassPreview() }
         androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(16.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (!supported) Text("Blur needs Android 12 or newer.", modifier = Modifier.padding(horizontal = 16.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+            if (!supported) Text("Blur needs Android 12 or newer.", modifier = Modifier.padding(horizontal = Space.l))
             com.mochyy.mochymusic.ui.screens.muzo.MuzoSegmented(
                 options = listOf("Off", "Acrylic", "Frosted"),
                 selected = material,
@@ -85,7 +86,7 @@ fun GlassSettingsScreen(navController: NavController) {
                         else -> setGlassMaterial(context, liquid = true)
                     }
                 },
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = Space.l, vertical = Space.s),
             )
             Text(
                 when (material) {
@@ -95,15 +96,15 @@ fun GlassSettingsScreen(navController: NavController) {
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp),
+                modifier = Modifier.padding(horizontal = Space.l),
             )
             val on = supported && material != 0
-            Text("Apply to", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 16.dp, top = 16.dp))
+            Text("Apply to", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = Space.l, top = Space.l))
             BoolRow("Navigation bar", GlassNavBarKey, false, on)
             BoolRow("Miniplayer", GlassMiniPlayerKey, false, on)
             BoolRow("Sliders", GlassSlidersKey, false, on)
             BoolRow("Toggles", GlassTogglesKey, false, on)
-            Text(if (material == 1) "Acrylic properties" else "Frosted properties", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 16.dp, top = 16.dp))
+            Text(if (material == 1) "Acrylic properties" else "Frosted properties", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = Space.l, top = Space.l))
             BlurTuning.forEach { (title, value) -> ValueRow(title, value, on) }
             BoolRow("Backdrop vibrancy", GlassVibrancyKey, true, on)
             BoolRow("Performance mode", GlassPerformanceKey, false, on)
@@ -114,7 +115,7 @@ fun GlassSettingsScreen(navController: NavController) {
                     }
                 },
                 enabled = on,
-                modifier = Modifier.padding(horizontal = 8.dp),
+                modifier = Modifier.padding(horizontal = Space.s),
             ) { Text("Reset properties") }
             Spacer(Modifier.height(40.dp))
         }
@@ -134,7 +135,7 @@ private fun ValueRow(title: String, value: GlassValue, enabled: Boolean) {
     androidx.compose.runtime.DisposableEffect(value.key) { onDispose { live.remove(value.key) } }
     val shown = (live[value.key] ?: v).coerceIn(value.range)
     androidx.compose.foundation.layout.Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = Space.xl, end = Space.xl, top = Space.m),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
     ) {
         Text(title, modifier = Modifier.weight(1f), color = androidx.compose.ui.graphics.Color.White.copy(alpha = if (enabled) 1f else 0.38f))
@@ -159,7 +160,7 @@ private fun ValueRow(title: String, value: GlassValue, enabled: Boolean) {
                 enabled = enabled,
                 onValueChangeFinished = onFinished,
                 modifier = Modifier
-                    .padding(horizontal = 24.dp)
+                    .padding(horizontal = Space.xl)
                     .sliderDragScrollLock(),
             )
         } else {
@@ -170,7 +171,7 @@ private fun ValueRow(title: String, value: GlassValue, enabled: Boolean) {
                 valueRange = value.range,
                 enabled = enabled,
                 modifier = Modifier
-                    .padding(horizontal = 24.dp)
+                    .padding(horizontal = Space.xl)
                     .sliderDragScrollLock(),
             )
         }

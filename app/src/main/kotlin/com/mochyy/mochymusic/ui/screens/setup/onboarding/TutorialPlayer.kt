@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import android.content.Context
 import android.os.Build
 import androidx.compose.animation.AnimatedContent
@@ -569,7 +571,7 @@ private fun TutorialExpandMenu(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = chevronEndDp, bottom = menuBottomDp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(Space.l),
             horizontalAlignment = Alignment.End,
         ) {
             slots.forEachIndexed { index, action ->
@@ -603,7 +605,7 @@ private fun TutorialExpandMenu(
                     Text(
                         text = stringResource(action.labelRes),
                         style = chevronMenuLabelStyle(Color.White, 14.sp),
-                        modifier = Modifier.padding(end = 4.dp),
+                        modifier = Modifier.padding(end = Space.xs),
                     )
                     Box(contentAlignment = Alignment.Center) {
                         PressScaleActionButton(
@@ -672,7 +674,7 @@ private fun TutorialActionMenuSheet(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = 20.dp)
-                    .padding(top = 42.dp, bottom = 24.dp),
+                    .padding(top = 42.dp, bottom = Space.xl),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -684,15 +686,15 @@ private fun TutorialActionMenuSheet(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(52.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(Radius.m))
                             .background(Color.White.copy(alpha = 0.08f)),
                     )
                     Spacer(Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = song.title,
-                            color = Color.White,
-                            fontSize = 16.sp,
+                            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -700,7 +702,7 @@ private fun TutorialActionMenuSheet(
                         Text(
                             text = stringResource(R.string.ps_menu_by_artist, song.artist),
                             color = Color(0xFFB3B3B3),
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.bodySmall,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -802,8 +804,8 @@ private fun TutorialLyrics(
                 .graphicsLayer { alpha = open() },
         ) {
             Column {
-                Text(song.title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(song.artist, color = Color.White.copy(alpha = 0.6f), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(song.title, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(song.artist, color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Column(
@@ -817,7 +819,7 @@ private fun TutorialLyrics(
                     translationY = (1f - p) * 48.dp.toPx()
                 },
         ) {
-            Text(song.lyric, color = Color.White, fontSize = 32.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold)
+            Text(song.lyric, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.headlineLarge, lineHeight = 38.sp, fontWeight = FontWeight.Bold)
             // the lines still to come, as soft bars rather than words
             for (width in listOf(0.82f, 0.64f, 0.74f)) {
                 Spacer(Modifier.height(22.dp))
@@ -992,8 +994,8 @@ private fun BoxScope.BackCardPeek() {
 private fun BoxScope.LyricLine(lyric: String) {
     Text(
         text = lyric,
-        color = Color.White,
-        fontSize = 15.sp,
+        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+        style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.SemiBold,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -1031,7 +1033,7 @@ private fun BoxScope.NextUp(next: TutorialSong) {
                 text = "${next.title} - ${next.artist}",
                 style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 15.sp),
                 fontWeight = FontWeight.SemiBold,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.offset
@@ -85,7 +87,7 @@ private val SinkingFoot = Modifier.drawWithCache {
 internal fun PlaylistStylePreview(style: PlaylistStyle, coverRadius: Dp) {
     when (style) {
         PlaylistStyle.FLOW -> Box(Modifier.fillMaxSize().background(ArtFill)) {
-            TitleBars(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 38.dp))
+            TitleBars(Modifier.align(Alignment.BottomStart).padding(start = Space.m, bottom = 38.dp))
         }
         // the squared cover over a soft blur of itself
         PlaylistStyle.CLASSIC -> Column(Modifier.fillMaxSize().background(SoftArtFill).padding(top = 14.dp)) {
@@ -96,9 +98,9 @@ internal fun PlaylistStylePreview(style: PlaylistStyle, coverRadius: Dp) {
                     .background(ArtLight, RoundedCornerShape(scaledRadius(coverRadius, 0.28f))),
             )
             Spacer(Modifier.height(10.dp))
-            TitleBars(Modifier.padding(start = 12.dp))
+            TitleBars(Modifier.padding(start = Space.m))
         }
-        PlaylistStyle.MINIMAL -> Column(Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 16.dp)) {
+        PlaylistStyle.MINIMAL -> Column(Modifier.fillMaxSize().padding(start = Space.m, end = Space.m, top = Space.l)) {
             Bar(56.dp, 7.dp)
             Spacer(Modifier.height(5.dp))
             Bar(26.dp, 8.dp)
@@ -117,17 +119,17 @@ internal fun PlayerStylePreview(style: PlayerStyle) {
         PlayerStyle.IPOD -> IpodPreview()
         // the video across the card with a line of lyrics over it and the pane's bar at the bottom right
         PlayerStyle.VIDEO -> Box(Modifier.fillMaxSize().background(ArtFill)) {
-            Column(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 22.dp)) {
+            Column(Modifier.align(Alignment.BottomStart).padding(start = Space.m, bottom = 22.dp)) {
                 Bar(54.dp, 6.dp, BoneDim)
                 Spacer(Modifier.height(5.dp))
                 Bar(92.dp, 9.dp)
             }
-            Box(Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 8.dp)) { Bar(40.dp, 3.dp, BoneDim) }
+            Box(Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = Space.s)) { Bar(40.dp, 3.dp, BoneDim) }
         }
         // a big quiet time on black, the date small over it
         PlayerStyle.BEDSIDE -> Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+            verticalArrangement = Arrangement.spacedBy(Space.s, Alignment.CenterVertically),
             modifier = Modifier.fillMaxSize().background(Color.Black),
         ) {
             Bar(46.dp, 5.dp, BoneDim)
@@ -140,7 +142,7 @@ internal fun PlayerStylePreview(style: PlayerStyle) {
         // the cover on one side, a stacked clock on black on the other
         PlayerStyle.BEDSIDE_TILES -> Column(Modifier.fillMaxSize().background(Color.Black)) {
             Box(Modifier.fillMaxWidth().weight(1f).background(ArtFill)) {
-                Column(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 10.dp)) {
+                Column(Modifier.align(Alignment.BottomStart).padding(start = Space.m, bottom = 10.dp)) {
                     Bar(64.dp, 7.dp)
                     Spacer(Modifier.height(6.dp))
                     Bar(PreviewWidth - 36.dp, 2.5.dp, Bone)
@@ -158,7 +160,7 @@ internal fun PlayerStylePreview(style: PlayerStyle) {
         }
         PlayerStyle.LYRICS -> Column(
             verticalArrangement = Arrangement.spacedBy(7.dp),
-            modifier = Modifier.fillMaxSize().padding(start = 12.dp, top = 18.dp),
+            modifier = Modifier.fillMaxSize().padding(start = Space.m, top = 18.dp),
         ) {
             Bar(70.dp, 7.dp, BoneDim)
             Bar(100.dp, 9.dp)
@@ -172,7 +174,7 @@ internal fun PlayerStylePreview(style: PlayerStyle) {
             modifier = Modifier.fillMaxSize().padding(top = 14.dp),
         ) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.size(92.dp).background(BoneDim, CircleShape)) {
-                Box(Modifier.size(70.dp).background(ArtFill, RoundedCornerShape(12.dp)))
+                Box(Modifier.size(70.dp).background(ArtFill, RoundedCornerShape(Radius.m)))
             }
             Spacer(Modifier.height(8.dp))
             Bar(70.dp, 7.dp)
@@ -197,7 +199,7 @@ internal fun PlayerStylePreview(style: PlayerStyle) {
         }
         PlayerStyle.PULSE -> Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+            verticalArrangement = Arrangement.spacedBy(Space.s, Alignment.CenterVertically),
             modifier = Modifier.fillMaxSize().background(Color.Black),
         ) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.size(88.dp).border(3.dp, BoneDim, CircleShape)) {
@@ -220,9 +222,9 @@ internal fun PlayerStylePreview(style: PlayerStyle) {
         // one column flush left: cover, title, line, a lyric
         PlayerStyle.STACK -> Column(
             verticalArrangement = Arrangement.spacedBy(7.dp),
-            modifier = Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 16.dp),
+            modifier = Modifier.fillMaxSize().padding(start = Space.m, end = Space.m, top = Space.l),
         ) {
-            Box(Modifier.size(72.dp).background(ArtFill, RoundedCornerShape(8.dp)))
+            Box(Modifier.size(72.dp).background(ArtFill, RoundedCornerShape(Radius.s)))
             Bar(76.dp, 8.dp)
             Bar(PreviewWidth - 36.dp, 2.5.dp, Bone)
             Bar(90.dp, 7.dp, BoneDim)
@@ -250,12 +252,12 @@ internal fun HomeStylePreview(style: HomeStyle, coverRadius: Dp) {
     when (style) {
         HomeStyle.MOCHYY -> Column(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxWidth().height(108.dp).background(ArtFill)) {
-                TitleBars(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 12.dp))
+                TitleBars(Modifier.align(Alignment.BottomStart).padding(start = Space.m, bottom = Space.m))
             }
             Spacer(Modifier.height(10.dp))
-            Shelf(radius, Modifier.padding(start = 12.dp))
+            Shelf(radius, Modifier.padding(start = Space.m))
         }
-        HomeStyle.LISTEN_NOW -> Column(Modifier.fillMaxSize().padding(start = 12.dp, end = 10.dp, top = 16.dp)) {
+        HomeStyle.LISTEN_NOW -> Column(Modifier.fillMaxSize().padding(start = Space.m, end = 10.dp, top = Space.l)) {
             Bar(62.dp, 6.dp)
             Spacer(Modifier.height(9.dp))
             repeat(3) {
@@ -267,7 +269,7 @@ internal fun HomeStylePreview(style: HomeStyle, coverRadius: Dp) {
             Spacer(Modifier.height(6.dp))
             Shelf(radius)
         }
-        HomeStyle.HOP_IN -> Column(Modifier.fillMaxSize().padding(start = 10.dp, end = 10.dp, top = 16.dp)) {
+        HomeStyle.HOP_IN -> Column(Modifier.fillMaxSize().padding(start = 10.dp, end = 10.dp, top = Space.l)) {
             Bar(34.dp, 6.dp)
             Spacer(Modifier.height(9.dp))
             repeat(2) {
@@ -288,7 +290,7 @@ internal fun HomeStylePreview(style: HomeStyle, coverRadius: Dp) {
 private fun IpodPreview() {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxSize().padding(12.dp),
+        modifier = Modifier.fillMaxSize().padding(Space.m),
     ) {
         Box(Modifier.fillMaxWidth().height(58.dp).background(Color.White.copy(alpha = 0.85f), RoundedCornerShape(6.dp)))
         Spacer(Modifier.height(12.dp))
@@ -301,7 +303,7 @@ private fun IpodPreview() {
 // title and artist, the seek bar and the three buttons under a player's cover
 @Composable
 private fun NowPlayingBars() {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = Space.m)) {
         TitleBars()
         Spacer(Modifier.height(8.dp))
         Bar(PreviewWidth, 2.5.dp, Bone)
@@ -321,7 +323,7 @@ private fun NowPlayingBars() {
 // a title and the line under it, like the mock's two white bars
 @Composable
 internal fun TitleBars(modifier: Modifier = Modifier) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = modifier) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.xs), modifier = modifier) {
         Bar(42.dp, 4.5.dp)
         Bar(30.dp, 4.5.dp)
     }

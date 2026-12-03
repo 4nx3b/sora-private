@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Radius
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
@@ -149,7 +150,7 @@ fun ModulePageScreen(navController: NavController, id: String, pageId: String, v
         SubSettingsScaffold(title = entry?.module?.info?.name.orEmpty(), backLabel = entry?.module?.info?.name, onBack = { navController.navigateUp() }) {
             Text(
                 stringResource(R.string.module_page_missing),
-                fontFamily = InterFontFamily, fontSize = 14.sp, lineHeight = 20.sp, color = LabColors.Secondary,
+                fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp, color = LabColors.Secondary,
             )
         }
         return
@@ -181,7 +182,7 @@ internal fun ModulePageSheetContent(
     val page = skin?.pages?.firstOrNull { it.id == pageId }
     if (entry == null || skin == null || page == null || navController == null) {
         Column(Modifier.fillMaxWidth().padding(20.dp)) {
-            Text(stringResource(R.string.module_page_missing), fontFamily = InterFontFamily, fontSize = 14.sp, color = LabColors.Secondary)
+            Text(stringResource(R.string.module_page_missing), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, color = LabColors.Secondary)
         }
         return
     }
@@ -214,8 +215,8 @@ internal fun ModulePageSheetContent(
         ) {
             Text(
                 page.title.ifBlank { entry.module.info.name },
-                fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 19.sp,
-                color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
             )
             Box(
                 contentAlignment = Alignment.Center,
@@ -514,7 +515,7 @@ private fun PageActionButtonBlock(block: PageBlock.ActionButton, page: PageConte
             }
             Text(
                 page.subject.fill(block.text, page.entry.values, playing),
-                fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
+                fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall,
                 color = textColor, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
@@ -748,7 +749,7 @@ private fun PageShaderBlock(block: PageBlock.Shader, skin: ModuleSkin, values: M
     (loaded as? PageProgram.Broken)?.let {
         Spacer(Modifier.height(6.dp))
         Text(
-            stringResource(R.string.module_page_shader_problem, it.why), fontFamily = InterFontFamily, fontSize = 12.sp,
+            stringResource(R.string.module_page_shader_problem, it.why), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall,
             lineHeight = 17.sp, color = LabColors.Secondary, modifier = Modifier.padding(horizontal = 4.dp),
         )
     }
@@ -774,11 +775,11 @@ private fun PageBlockView(block: PageBlock, page: PageContext) {
     val navController = page.navController
     when (block) {
         is PageBlock.Heading -> Text(
-            page.subject.fill(block.text, page.entry.values, playing), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Color.White,
+            page.subject.fill(block.text, page.entry.values, playing), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             modifier = Modifier.padding(top = 8.dp, start = 4.dp),
         )
         is PageBlock.Paragraph -> Text(
-            page.subject.fill(block.text, page.entry.values, playing), fontFamily = InterFontFamily, fontSize = 14.sp, lineHeight = 20.sp, color = LabColors.Secondary,
+            page.subject.fill(block.text, page.entry.values, playing), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp, color = LabColors.Secondary,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
         is PageBlock.Picture -> AsyncImage(
@@ -799,7 +800,7 @@ private fun PageBlockView(block: PageBlock, page: PageContext) {
                 },
             contentAlignment = Alignment.Center,
         ) {
-            Text(page.subject.fill(block.text, page.entry.values, playing), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.Black)
+            Text(page.subject.fill(block.text, page.entry.values, playing), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = Color.Black)
         }
         PageBlock.Divider -> Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.12f)))
         is PageBlock.Space -> Spacer(Modifier.height(block.size))
@@ -829,22 +830,22 @@ private fun PageRow(@DrawableRes icon: Int, title: String, subtitle: String?, on
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(Radius.l))
             .background(LabColors.Card)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
         Box(
-            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(LabColors.Row),
+            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(Radius.m)).background(LabColors.Row),
             contentAlignment = Alignment.Center,
         ) {
             Icon(painterResource(icon), null, tint = Color.White, modifier = Modifier.size(20.dp))
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             subtitle?.let {
-                Text(it, fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(it, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Icon(painterResource(R.drawable.navigate_next), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))

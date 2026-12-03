@@ -274,7 +274,7 @@ internal fun SongInfoStill(
         Column(modifier = Modifier.weight(1f)) {
             FadingOverflowText(
                 text = title,
-                style = androidx.compose.material3.MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                style = androidx.compose.material3.MaterialTheme.typography.headlineMedium,
                 color = Color.White,
             )
             Text(
@@ -384,7 +384,7 @@ private fun SongLines(
             // it's cut and scrolls by, as it did against the buttons.
             FadingOverflowText(
                 text = title,
-                style = androidx.compose.material3.MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                style = androidx.compose.material3.MaterialTheme.typography.headlineMedium,
                 color = Color.White,
                 modifier = Modifier
                     .weight(1f, fill = false)

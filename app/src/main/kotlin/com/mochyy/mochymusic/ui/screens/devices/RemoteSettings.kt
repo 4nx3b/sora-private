@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.devices
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -75,14 +77,14 @@ internal fun RemoteSettingsSection(link: DevicesLink, target: RemoteTarget) {
         shown == null && failed -> Text(
             stringResource(R.string.remote_settings_failed),
             fontFamily = InterFontFamily,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             color = Muted,
             modifier = Modifier.padding(start = 2.dp, bottom = 10.dp),
         )
         shown == null -> Text(
             stringResource(R.string.remote_settings_loading),
             fontFamily = InterFontFamily,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             color = Muted,
             modifier = Modifier.padding(start = 2.dp),
         )
@@ -91,9 +93,9 @@ internal fun RemoteSettingsSection(link: DevicesLink, target: RemoteTarget) {
                 section,
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
-                color = Color.White,
-                modifier = Modifier.padding(start = 2.dp, top = 4.dp, bottom = 8.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+                modifier = Modifier.padding(start = 2.dp, top = Space.xs, bottom = Space.s),
             )
             Card {
                 items.forEach { setting -> SettingRow(setting) { value -> change(setting, value) } }
@@ -125,8 +127,8 @@ private fun SettingRow(setting: RemoteSetting, onChange: (Any) -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ChoiceRow(setting: RemoteSetting, onPick: (String) -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-        Text(setting.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White)
+    Column(Modifier.fillMaxWidth().padding(horizontal = Space.l, vertical = Space.m)) {
+        Text(setting.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
         Spacer(Modifier.height(8.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             setting.options.forEach { (value, label) ->
@@ -142,10 +144,10 @@ private fun SecondsRow(setting: RemoteSetting, onPick: (Float) -> Unit) {
     val stored = (setting.value as? Number)?.toFloat() ?: setting.min
     var dragged by remember(setting.key, stored) { mutableFloatStateOf(stored) }
     val steps = ((setting.max - setting.min) / setting.step).roundToInt() - 1
-    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
+    Column(Modifier.fillMaxWidth().padding(start = Space.l, end = Space.l, top = Space.m, bottom = Space.xs)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(setting.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White, modifier = Modifier.weight(1f))
-            Text(stringResource(R.string.remote_seconds, dragged.roundToInt()), fontFamily = InterFontFamily, fontSize = 13.sp, color = Muted)
+            Text(setting.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.remote_seconds, dragged.roundToInt()), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, color = Muted)
         }
         Slider(
             value = dragged,

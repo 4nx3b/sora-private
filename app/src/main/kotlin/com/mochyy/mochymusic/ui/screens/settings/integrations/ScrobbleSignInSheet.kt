@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -102,18 +104,18 @@ fun ScrobbleSignInContent(
         }
     }
 
-    Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+    Column(Modifier.fillMaxWidth().padding(bottom = Space.m)) {
         Text(
             stringResource(R.string.scrobble_sign_in_title, site.label),
             color = SearchColors.Primary,
-            fontSize = 22.sp,
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
         )
         Spacer(Modifier.height(6.dp))
         Text(
             stringResource(if (usesToken) R.string.scrobble_token_sign_in_body else R.string.scrobble_sign_in_body, site.label),
             color = SearchColors.Secondary,
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             lineHeight = 20.sp,
         )
         Spacer(Modifier.height(22.dp))
@@ -140,12 +142,12 @@ fun ScrobbleSignInContent(
                 Text(
                     stringResource(R.string.scrobble_get_token, site.label),
                     color = SearchColors.Primary,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
-                        .padding(top = 10.dp, start = 4.dp)
+                        .padding(top = 10.dp, start = Space.xs)
                         .clickable { uriHandler.openUri(url) }
-                        .padding(vertical = 4.dp),
+                        .padding(vertical = Space.xs),
                 )
             }
         } else {
@@ -191,9 +193,9 @@ fun ScrobbleSignInContent(
             Text(
                 it,
                 color = ProblemColor,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 lineHeight = 18.sp,
-                modifier = Modifier.padding(top = 12.dp, start = 4.dp),
+                modifier = Modifier.padding(top = Space.m, start = Space.xs),
             )
         }
         Spacer(Modifier.height(22.dp))
@@ -206,7 +208,7 @@ fun ScrobbleSignInContent(
         Text(
             stringResource(R.string.scrobble_sign_up, site.label),
             color = SearchColors.Secondary,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()

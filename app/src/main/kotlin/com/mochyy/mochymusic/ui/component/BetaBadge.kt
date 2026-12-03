@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
@@ -25,12 +27,12 @@ fun BetaBadge(
     Text(
         label,
         color = color,
-        fontSize = 11.sp,
+        style = MaterialTheme.typography.labelSmall,
         fontFamily = FontFamily.Monospace,
         letterSpacing = 1.sp,
         modifier = modifier
             .border(1.dp, color.copy(alpha = 0.8f), CircleShape)
-            .padding(horizontal = 12.dp, vertical = 3.dp),
+            .padding(horizontal = Space.m, vertical = 3.dp),
     )
 }
 

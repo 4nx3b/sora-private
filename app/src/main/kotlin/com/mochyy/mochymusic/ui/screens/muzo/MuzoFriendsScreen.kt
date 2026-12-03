@@ -1,5 +1,8 @@
 package com.mochyy.mochymusic.ui.screens.muzo
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.component.hazeSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -114,9 +117,9 @@ fun MuzoFriendsScreen(navController: NavController) {
                             Spacer(Modifier.height(8.dp))
                             MuzoRoundIconButton(R.drawable.arrow_back_ios, stringResource(R.string.back_content_desc), { navController.navigateUp() })
                             Spacer(Modifier.height(16.dp))
-                            Text(stringResource(R.string.muzo_friends_title), color = MuzoColors.Text, fontSize = 40.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.muzo_friends_title), color = MuzoColors.Text, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(16.dp))
-                            Text(label, color = MuzoColors.Muted, fontSize = 15.sp, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
+                            Text(label, color = MuzoColors.Muted, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = Space.xs, bottom = Space.s))
                             MuzoSearchField(query, { query = it }, stringResource(R.string.muzo_find_people), label)
                             Spacer(Modifier.height(16.dp))
                             if (results == null) {
@@ -132,7 +135,7 @@ fun MuzoFriendsScreen(navController: NavController) {
                     val shown = results
                     when {
                         shown != null -> loadItems(shown, R.string.muzo_no_results) { people ->
-                            items(people, key = { "s" + it.id }) { p ->
+                            items(people, key = { "s" + it.id }, contentType = { "p" }) { p ->
                                 PersonRow(p, onClick = { openProfile(p) }) {
                                     when {
                                         p.id in friendIds -> MuzoPillButton(stringResource(R.string.muzo_message), false, { openChat(p) })
@@ -148,16 +151,16 @@ fun MuzoFriendsScreen(navController: NavController) {
                             }
                         }
                         tab == 0 -> loadItems(friends, R.string.muzo_no_friends) { people ->
-                            items(people, key = { "f" + it.id }) { p ->
+                            items(people, key = { "f" + it.id }, contentType = { "p" }) { p ->
                                 PersonRow(p, onClick = { openProfile(p) }) {
                                     MuzoPillButton(stringResource(R.string.muzo_message), false, { openChat(p) })
                                 }
                             }
                         }
                         else -> loadItems(requests, R.string.muzo_no_requests) { list ->
-                            items(list, key = { "r" + it.id }) { r ->
+                            items(list, key = { "r" + it.id }, contentType = { "r" }) { r ->
                                 PersonRow(r.person, onClick = { openProfile(r.person) }) {
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                                         MuzoPillButton(stringResource(R.string.muzo_accept), true, horizontalPadding = 16.dp, onClick = {
                                             act({ MuzoSocialService.acceptRequest(context, r.id) }) { reload++ }
                                         })
@@ -197,7 +200,7 @@ fun MuzoPresence(online: Boolean?) {
     Text(
         stringResource(if (online == true) R.string.muzo_online else R.string.muzo_offline),
         color = MuzoColors.Muted,
-        fontSize = 16.sp,
+        style = MaterialTheme.typography.bodyLarge,
         maxLines = 1,
     )
 }
@@ -209,11 +212,11 @@ private fun PersonRow(person: MuzoPerson, onClick: () -> Unit, trailing: @Compos
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = MuzoGutter, vertical = 8.dp),
+            .padding(horizontal = MuzoGutter, vertical = Space.s),
     ) {
-        MuzoAvatar(person.avatarUrl, 56.dp)
-        Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
-            Text(person.name, color = MuzoColors.Text, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        MuzoAvatar(person.avatarUrl, com.mochyy.mochymusic.constants.AvatarM)
+        Column(Modifier.weight(1f).padding(horizontal = Space.l)) {
+            Text(person.name, color = MuzoColors.Text, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             MuzoPresence(person.online)
         }
         trailing()
@@ -236,14 +239,14 @@ private fun MuzoSearchField(value: String, onValueChange: (String) -> Unit, plac
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(Radius.l))
                     .background(MuzoColors.Field)
-                    .border(1.dp, MuzoColors.Divider, RoundedCornerShape(20.dp))
-                    .padding(horizontal = 16.dp),
+                    .border(1.dp, MuzoColors.Divider, RoundedCornerShape(Radius.l))
+                    .padding(horizontal = Space.l),
             ) {
                 Icon(painterResource(R.drawable.search_outline), contentDescription = null, tint = MuzoColors.Muted, modifier = Modifier.size(22.dp))
-                Box(Modifier.weight(1f).padding(start = 12.dp)) {
-                    if (value.isEmpty()) Text(placeholder, color = MuzoColors.Muted, fontSize = 17.sp, maxLines = 1)
+                Box(Modifier.weight(1f).padding(start = Space.m)) {
+                    if (value.isEmpty()) Text(placeholder, color = MuzoColors.Muted, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                     inner()
                 }
             }

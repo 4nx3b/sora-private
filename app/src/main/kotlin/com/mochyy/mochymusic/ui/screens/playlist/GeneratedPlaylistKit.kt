@@ -8,6 +8,8 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.ui.utils.jumpTo
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -124,7 +126,7 @@ fun GeneratedPlaylistPage(
                 compact = true,
                 onSearchClick = {
                     scope.launch {
-                        lazyListState.animateScrollToItem(0)
+                        lazyListState.jumpTo(0)
                         runCatching { searchFocus.requestFocus() }
                     }
                 },
@@ -164,7 +166,7 @@ fun GeneratedSearchCapsule(
             .height(SearchFieldHeight)
             .clip(RoundedCornerShape(50))
             .background(Color.White.copy(alpha = if (focused) 0.16f else 0.1f))
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = Space.l),
     ) {
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (query.text.isEmpty()) {
@@ -180,7 +182,7 @@ fun GeneratedSearchCapsule(
                 value = query,
                 onValueChange = onQueryChange,
                 singleLine = true,
-                textStyle = TextStyle(color = Color.White, fontSize = 15.sp),
+                textStyle = TextStyle(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, fontSize = 15.sp),
                 cursorBrush = SolidColor(Color.White),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
@@ -219,7 +221,7 @@ fun GeneratedGroupHeader(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = SectionTitleStyle,
-        color = Color.White,
+        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         maxLines = 1,
         modifier = modifier.padding(start = PlaylistInset, end = PlaylistInset, top = 22.dp, bottom = 6.dp),
     )
@@ -232,7 +234,7 @@ fun GeneratedNoResults(query: String, modifier: Modifier = Modifier) {
         text = stringResource(R.string.platform_generated_empty, query),
         style = PlaylistStatsStyle.copy(fontSize = 13.sp),
         color = Color.White.copy(alpha = 0.6f),
-        modifier = modifier.padding(horizontal = PlaylistInset, vertical = 24.dp),
+        modifier = modifier.padding(horizontal = PlaylistInset, vertical = Space.xl),
     )
 }
 

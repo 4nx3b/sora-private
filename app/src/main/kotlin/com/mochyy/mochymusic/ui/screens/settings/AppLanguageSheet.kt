@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -87,17 +89,17 @@ private fun AppLanguagePicker(selected: String, onPick: (String) -> Unit) {
     val navBottom = WindowInsets.stableSystemBars.asPaddingValues().calculateBottomPadding()
 
     Column(Modifier.fillMaxWidth().fillMaxHeight()) {
-        SheetLabel(stringResource(R.string.app_language), Modifier.padding(start = 4.dp))
+        SheetLabel(stringResource(R.string.app_language), Modifier.padding(start = Space.xs))
         Text(
             text = stringResource(R.string.app_language_incomplete),
             color = Color.White.copy(alpha = 0.55f),
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             lineHeight = 18.sp,
-            modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 14.dp),
+            modifier = Modifier.padding(start = Space.xs, top = Space.xs, bottom = 14.dp),
         )
         SheetSearchField(value = query, onValueChange = { query = it }, placeholder = stringResource(R.string.app_language_search))
         LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(Space.s),
             contentPadding = PaddingValues(top = 14.dp, bottom = 12.dp + navBottom),
             modifier = Modifier.fillMaxWidth().weight(1f),
         ) {

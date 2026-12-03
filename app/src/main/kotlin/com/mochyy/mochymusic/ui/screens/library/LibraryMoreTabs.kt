@@ -50,7 +50,7 @@ fun LazyListScope.libraryHistoryTab(
         return
     }
     if (events.isEmpty()) {
-        item(key = "history_empty") { LibraryEmptyState(text = stringResource(R.string.lib_history_empty)) }
+        item(key = "history_empty") { LibraryEmptyState(actionLabel = androidx.compose.ui.res.stringResource(R.string.empty_search_music), onAction = { navController.navigate("search_input") }, text = stringResource(R.string.lib_history_empty)) }
         return
     }
     val days = events.entries.take(HistoryDays).map { (day, plays) -> day to plays.take(HistoryPerDay) }

@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -83,7 +85,7 @@ internal fun ModuleOptions(
         if (range != null) {
             SliderField(field, value, range) { onField(field.id, it) }
             if (field.description.isNotBlank()) {
-                Text(field.description, fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 17.sp, color = PageSoftText, modifier = Modifier.padding(top = 6.dp, start = 6.dp))
+                Text(field.description, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 17.sp, color = PageSoftText, modifier = Modifier.padding(top = 6.dp, start = 6.dp))
             }
             Spacer(Modifier.height(16.dp))
             return@forEach
@@ -100,7 +102,7 @@ internal fun ModuleOptions(
             }
         }
         if (field.description.isNotBlank() && field.kind != FieldKind.Toggle) {
-            Text(field.description, fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 17.sp, color = PageSoftText, modifier = Modifier.padding(top = 6.dp, start = 6.dp))
+            Text(field.description, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 17.sp, color = PageSoftText, modifier = Modifier.padding(top = 6.dp, start = 6.dp))
         }
         Spacer(Modifier.height(16.dp))
     }
@@ -109,8 +111,8 @@ internal fun ModuleOptions(
 @Composable
 private fun FieldLabel(text: String) {
     Text(
-        text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White,
-        modifier = Modifier.padding(start = 2.dp, bottom = 8.dp),
+        text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+        modifier = Modifier.padding(start = 2.dp, bottom = Space.s),
     )
 }
 
@@ -131,14 +133,14 @@ private fun OptionList(options: List<StreamOption>, picked: String, onPick: (Str
                     .padding(horizontal = 18.dp, vertical = 11.dp),
             ) {
                 Text(
-                    option.label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
+                    option.label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium,
                     color = if (lit) Color.Black else Color.White, modifier = Modifier.weight(1f),
                 )
                 if (lit) Icon(painterResource(R.drawable.check), null, tint = Color.Black, modifier = Modifier.size(16.dp))
             }
         }
         options.firstOrNull { it.id == picked }?.description?.takeIf { it.isNotBlank() }?.let {
-            Text(it, fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 17.sp, color = PageSoftText, modifier = Modifier.padding(top = 2.dp, start = 6.dp))
+            Text(it, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 17.sp, color = PageSoftText, modifier = Modifier.padding(top = 2.dp, start = 6.dp))
         }
     }
 }
@@ -148,9 +150,9 @@ private fun ToggleField(field: ModuleField, on: Boolean, onChange: (Boolean) -> 
     PageCard(padding = 14) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { onChange(!on) }) {
             Column(Modifier.weight(1f)) {
-                Text(field.label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White)
+                Text(field.label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
                 if (field.description.isNotBlank()) {
-                    Text(field.description, fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 17.sp, color = PageSoftText)
+                    Text(field.description, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 17.sp, color = PageSoftText)
                 }
             }
             Spacer(Modifier.width(12.dp))
@@ -204,19 +206,19 @@ private fun TextField(field: ModuleField, saved: String, onSave: (String) -> Uni
             .fillMaxWidth()
             .clip(RowShape)
             .background(PageCardColor)
-            .padding(horizontal = 18.dp, vertical = 12.dp),
+            .padding(horizontal = 18.dp, vertical = Space.m),
     ) {
         if (text.isEmpty()) {
             Text(
                 field.hint.ifBlank { stringResource(R.string.module_field_hint) },
-                fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color.White.copy(alpha = 0.45f),
+                fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.45f),
             )
         }
         BasicTextField(
             value = text,
             onValueChange = { text = it },
             singleLine = true,
-            textStyle = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color.White),
+            textStyle = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
             cursorBrush = SolidColor(Color.White),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = {

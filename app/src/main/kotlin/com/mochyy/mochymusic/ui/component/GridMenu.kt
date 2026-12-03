@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
@@ -91,7 +92,7 @@ fun LazyGridScope.GridMenuItem(
                     onClick = onClick
                 )
                 .alpha(if (enabled) 1f else 0.5f)
-                .padding(12.dp)
+                .padding(Space.m)
         ) {
             Box(
                 modifier = Modifier
@@ -166,7 +167,7 @@ fun LazyGridScope.SleepTimerGridMenu(
                 .clickable(
                     onClick = onClick
                 )
-                .padding(12.dp)
+                .padding(Space.m)
         ) {
             Box(
                 modifier = Modifier

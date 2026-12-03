@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.menu.songedit
 
+import androidx.compose.material3.MaterialTheme
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -159,7 +160,7 @@ internal fun SongCoverCarousel(state: SongEditState, modifier: Modifier = Modifi
             Text(
                 text = stringResource(R.string.song_edit_cover_looking),
                 color = Color.White.copy(alpha = 0.45f),
-                fontSize = 11.sp,
+                style = MaterialTheme.typography.labelSmall,
             )
         }
     }
@@ -230,7 +231,7 @@ private fun CoverPage(
         Text(
             text = label,
             color = Color.White.copy(alpha = 0.8f),
-            fontSize = 11.sp,
+            style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

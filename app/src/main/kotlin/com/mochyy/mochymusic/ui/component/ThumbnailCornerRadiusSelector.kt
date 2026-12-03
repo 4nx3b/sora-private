@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -75,7 +76,7 @@ fun ThumbnailCornerRadiusModal(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(24.dp),
+                        .padding(Space.xl),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Spacer(modifier = Modifier.height(16.dp))
@@ -83,7 +84,7 @@ fun ThumbnailCornerRadiusModal(
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Space.l)
                     ) {
 
                         Box(
@@ -104,7 +105,7 @@ fun ThumbnailCornerRadiusModal(
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .padding(16.dp)
+                                    .padding(Space.l)
                             )
                             Box(
                                 modifier = Modifier
@@ -114,7 +115,7 @@ fun ThumbnailCornerRadiusModal(
                                     .background(
                                         MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
                                     )
-                                    .padding(vertical = 8.dp),
+                                    .padding(vertical = Space.s),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
@@ -229,7 +230,7 @@ fun ThumbnailCornerRadiusModal(
                                 valueRange = 0f..45f,
                                 modifier = Modifier
                                     .weight(1f)
-                                    .padding(horizontal = 8.dp),
+                                    .padding(horizontal = Space.s),
                                 colors = SliderDefaults.colors(
                                     thumbColor = MaterialTheme.colorScheme.primary,
                                     activeTrackColor = MaterialTheme.colorScheme.primary,
@@ -249,7 +250,7 @@ fun ThumbnailCornerRadiusModal(
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(top = 8.dp),
+                                .padding(top = Space.s),
                             textAlign = TextAlign.Center,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -266,7 +267,7 @@ fun ThumbnailCornerRadiusModal(
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Space.l),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         TextButton(
@@ -334,7 +335,7 @@ private fun ChipsGrid(
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(Space.s)
     ) {
         chunkedValues.forEach { rowValues ->
             Row(

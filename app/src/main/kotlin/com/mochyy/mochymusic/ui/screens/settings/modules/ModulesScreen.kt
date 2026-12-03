@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.screens.settings.previews.ModulesPreview
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
@@ -168,7 +170,7 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
                 removing = null
             },
         ) {
-            Text(stringResource(R.string.module_remove_body), fontFamily = InterFontFamily, fontSize = 14.sp, lineHeight = 20.sp)
+            Text(stringResource(R.string.module_remove_body), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp)
         }
     }
 }
@@ -185,16 +187,16 @@ private fun ThirdPartyCard(onDocs: () -> Unit) {
             .clickable(onClick = onDocs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TwoPhones(Modifier.padding(start = 26.dp, top = 12.dp).width(84.dp).fillMaxHeight())
+        TwoPhones(Modifier.padding(start = 26.dp, top = Space.m).width(84.dp).fillMaxHeight())
         Spacer(Modifier.width(18.dp))
         val docs = stringResource(R.string.modules_third_party_docs)
         Text(
             buildAnnotatedString {
                 append(stringResource(R.string.modules_third_party))
                 append(' ')
-                withStyle(SpanStyle(color = Color.White, fontWeight = FontWeight.Bold)) { append(docs) }
+                withStyle(SpanStyle(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, fontWeight = FontWeight.Bold)) { append(docs) }
             },
-            fontFamily = InterFontFamily, fontSize = 12.5.sp, lineHeight = 16.sp, letterSpacing = (-0.2).sp,
+            fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 16.sp, letterSpacing = (-0.2).sp,
             color = LabColors.Secondary,
             modifier = Modifier.weight(1f).padding(end = 18.dp),
         )

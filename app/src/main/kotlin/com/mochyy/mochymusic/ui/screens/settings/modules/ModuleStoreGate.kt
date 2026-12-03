@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -121,13 +122,13 @@ private fun WelcomeContent(name: String, scroll: ScrollState) {
         Column(Modifier.fillMaxWidth().verticalScroll(scroll).padding(horizontal = 26.dp)) {
             Spacer(Modifier.height(artHeight - TitleOverlap))
             Text(
-                stringResource(R.string.module_store_welcome_title), color = Color.White, fontFamily = InterFontFamily,
-                fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 38.sp, letterSpacing = (-1.2).sp,
+                stringResource(R.string.module_store_welcome_title), color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, fontFamily = InterFontFamily,
+                fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineLarge, lineHeight = 38.sp, letterSpacing = (-1.2).sp,
             )
             Spacer(Modifier.height(14.dp))
             Text(
                 stringResource(R.string.module_store_welcome_body, name.trim().ifBlank { stringResource(R.string.module_store_welcome_there) }),
-                color = BrowserSoft, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 15.sp, lineHeight = 21.sp,
+                color = BrowserSoft, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.titleSmall, lineHeight = 21.sp,
             )
             Spacer(Modifier.height(20.dp))
             StoreTerms()
@@ -157,13 +158,13 @@ private fun WelcomeArt(modifier: Modifier) {
 private fun StoreTerms() {
     val parts = stringArrayResource(R.array.module_store_terms)
     Column(Modifier.fillMaxWidth().clip(TermsShape).background(BrowserCard).padding(horizontal = 22.dp, vertical = 20.dp)) {
-        Text(stringResource(R.string.module_store_terms_intro), color = Color.White.copy(alpha = 0.8f), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        Text(stringResource(R.string.module_store_terms_intro), color = Color.White.copy(alpha = 0.8f), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
         parts.toList().chunked(2).forEach { part ->
             Spacer(Modifier.height(14.dp))
-            Text(part[0], color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Text(part[0], color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
             part.getOrNull(1)?.let {
                 Spacer(Modifier.height(4.dp))
-                Text(it, color = BrowserSoft, fontFamily = InterFontFamily, fontSize = 13.sp, lineHeight = 18.sp)
+                Text(it, color = BrowserSoft, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 18.sp)
             }
         }
     }
@@ -181,9 +182,9 @@ internal fun ForkNote(modifier: Modifier = Modifier) {
             modifier = Modifier.size(48.dp),
         )
         Spacer(Modifier.height(14.dp))
-        Text(stringResource(R.string.module_store_fork_title), color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+        Text(stringResource(R.string.module_store_fork_title), color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.module_store_fork_body), color = BrowserSoft, fontFamily = InterFontFamily, fontSize = 14.sp, lineHeight = 20.sp)
+        Text(stringResource(R.string.module_store_fork_body), color = BrowserSoft, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp)
         ForkPart(stringResource(R.string.module_store_fork_users_title), stringResource(R.string.module_store_fork_users))
         ForkPart(stringResource(R.string.module_store_fork_devs_title), stringResource(R.string.module_store_fork_devs))
         Spacer(Modifier.height(18.dp))
@@ -194,7 +195,7 @@ internal fun ForkNote(modifier: Modifier = Modifier) {
 @Composable
 private fun ForkPart(title: String, body: String) {
     Spacer(Modifier.height(18.dp))
-    Text(title, color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+    Text(title, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
     Spacer(Modifier.height(4.dp))
-    Text(body, color = BrowserSoft, fontFamily = InterFontFamily, fontSize = 14.sp, lineHeight = 20.sp)
+    Text(body, color = BrowserSoft, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp)
 }

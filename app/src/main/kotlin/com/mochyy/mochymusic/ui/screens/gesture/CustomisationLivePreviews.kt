@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import android.graphics.Shader
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -220,7 +222,7 @@ internal fun AnimationPreview() {
             Modifier
                 .align(Alignment.Center)
                 .offset(y = (-14).dp)
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = Space.l)
                 .fillMaxWidth()
                 .height(2.dp)
                 .background(BoneDim, CircleShape),
@@ -360,7 +362,7 @@ internal fun StatusBarPreview(shown: Boolean) {
                 .padding(horizontal = 10.dp)
                 .fillMaxWidth()
                 .height(72.dp)
-                .background(ArtFill, RoundedCornerShape(8.dp)),
+                .background(ArtFill, RoundedCornerShape(Radius.s)),
         )
         Spacer(Modifier.height(10.dp))
         TitleBars(Modifier.padding(start = 10.dp))

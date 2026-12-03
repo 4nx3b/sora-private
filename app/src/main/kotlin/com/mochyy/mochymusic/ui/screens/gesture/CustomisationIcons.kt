@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -136,7 +137,7 @@ internal fun IconsSection() {
                     text = stringResource(R.string.customise_icons_caption),
                     style = CaptionStyle,
                     color = Color.White.copy(alpha = 0.45f),
-                    modifier = Modifier.padding(start = CardTextInset, end = CardTextInset, top = 16.dp),
+                    modifier = Modifier.padding(start = CardTextInset, end = CardTextInset, top = Space.l),
                 )
             }
         }
@@ -174,7 +175,7 @@ private fun PickedIcon(icon: AppIcon, art: Map<Int, Painter>, expanded: Boolean,
                 Text(
                     text = stringResource(icon.label),
                     style = CardLabelStyle,
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -227,7 +228,7 @@ private fun FamilyIcons(
     Spacer(Modifier.height(10.dp))
     // swiped sideways: a family's tiles and its custom one don't fit across a phone with their names
     Row(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.m),
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
@@ -322,7 +323,7 @@ private fun CustomizeButton(open: Boolean, onClick: () -> Unit) {
             .clip(CircleShape)
             .drawBehind { drawRect(fill) }
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-            .padding(horizontal = 9.dp, vertical = 4.dp),
+            .padding(horizontal = 9.dp, vertical = Space.xs),
     )
 }
 
@@ -330,10 +331,10 @@ private fun CustomizeButton(open: Boolean, onClick: () -> Unit) {
 @Composable
 private fun ColorSwatches(selected: AppIconColor, onPick: (AppIconColor) -> Unit) {
     Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.m),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = CardTextInset, end = CardTextInset, top = 16.dp),
+            .padding(start = CardTextInset, end = CardTextInset, top = Space.l),
     ) {
         AppIconColor.entries.chunked(SwatchesPerRow).forEach { row ->
             Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {

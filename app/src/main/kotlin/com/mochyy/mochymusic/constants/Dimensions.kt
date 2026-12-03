@@ -52,3 +52,13 @@ val BottomSheetSoftAnimationSpec = spring<Dp>(
     dampingRatio = Spring.DampingRatioNoBouncy,
     stiffness = Spring.StiffnessLow
 )
+
+val CoverXs = 40.dp
+val CoverS get() = ListThumbnailSize
+val CoverM = 64.dp
+val CoverL get() = SmallGridThumbnailHeight
+val CoverXl get() = GridThumbnailHeight
+val AvatarS = 32.dp
+val AvatarM = 48.dp
+val AvatarL = 96.dp
+const val VideoAspect = 16f / 9f

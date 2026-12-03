@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations.discord
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
@@ -168,7 +170,7 @@ fun DiscordScreen(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(horizontal = 20.dp)
-                .padding(bottom = bottomInset + 12.dp),
+                .padding(bottom = bottomInset + Space.m),
         )
     }
 }
@@ -219,14 +221,14 @@ private fun AccountButton(
         Text(
             text = text,
             color = if (action != null) Color.White else DiscordColors.Secondary,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
         )
     }
     if (inviting) {
-        LoginNote(stringResource(R.string.discord_login_note), Modifier.padding(top = 8.dp))
+        LoginNote(stringResource(R.string.discord_login_note), Modifier.padding(top = Space.s))
         // discord's consent page lists the whole presence bundle, so say up front what mochy really uses
-        LoginNote(stringResource(R.string.discord_permissions_note), Modifier.padding(top = 4.dp, bottom = 8.dp))
+        LoginNote(stringResource(R.string.discord_permissions_note), Modifier.padding(top = Space.xs, bottom = Space.s))
     }
 }
 
@@ -235,11 +237,11 @@ private fun LoginNote(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         color = DiscordColors.Secondary,
-        fontSize = 12.sp,
+        style = MaterialTheme.typography.bodySmall,
         textAlign = TextAlign.Center,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = Space.l),
     )
 }
 
@@ -354,7 +356,7 @@ private fun CustomizeSection(
     Text(
         text = stringResource(R.string.discord_buttons_note),
         color = DiscordColors.Secondary,
-        fontSize = 12.sp,
-        modifier = Modifier.padding(start = 4.dp, top = 10.dp),
+        style = MaterialTheme.typography.bodySmall,
+        modifier = Modifier.padding(start = Space.xs, top = 10.dp),
     )
 }

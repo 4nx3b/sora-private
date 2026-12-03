@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -117,33 +118,33 @@ private fun SongRow(index: Int, song: MediaMetadata, block: PageBlock.Songs, act
             .clip(RoundedCornerShape(16.dp))
             .background(LabColors.Card)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = Space.m, vertical = 10.dp),
     ) {
         if (block.numbers) {
             Text(
-                (index + 1).toString(), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
+                (index + 1).toString(), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium,
                 color = if (active) accent else LabColors.Secondary, modifier = Modifier.width(28.dp),
             )
         }
         if (block.covers) {
             AsyncImage(
                 model = song.thumbnailUrl, contentDescription = null, contentScale = ContentScale.Crop,
-                modifier = Modifier.size(44.dp).clip(RoundedCornerShape(block.corner)).background(LabColors.Row),
+                modifier = Modifier.size(com.mochyy.mochymusic.constants.CoverS).clip(RoundedCornerShape(block.corner)).background(LabColors.Row),
             )
             Spacer(Modifier.width(12.dp))
         }
         Column(Modifier.weight(1f)) {
             Text(
-                song.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
+                song.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall,
                 color = if (active) accent else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             Text(
-                song.artists.joinToString(", ") { it.name }, fontFamily = InterFontFamily, fontSize = 12.sp,
+                song.artists.joinToString(", ") { it.name }, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall,
                 color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
         if (song.duration > 0) {
-            Text(makeTimeString(song.duration * 1000L), fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary)
+            Text(makeTimeString(song.duration * 1000L), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary)
         }
     }
 }
@@ -193,8 +194,8 @@ private fun PagePlayer(block: PageBlock.Player, page: PageContext) {
     val style = ActiveSkin.style?.takeIf { it.skin.moduleId == page.entry.id } ?: mine.firstOrNull()
     if (style == null) {
         Text(
-            stringResource(R.string.module_page_no_player), fontFamily = InterFontFamily, fontSize = 13.sp,
-            lineHeight = 18.sp, color = LabColors.Secondary, modifier = Modifier.padding(horizontal = 4.dp),
+            stringResource(R.string.module_page_no_player), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium,
+            lineHeight = 18.sp, color = LabColors.Secondary, modifier = Modifier.padding(horizontal = Space.xs),
         )
         return
     }
@@ -232,7 +233,7 @@ private fun PageStyles(page: PageContext) {
     var playerStyle by rememberEnumPreference(PlayerStyleKey, PlayerStyle.FLAGSHIP)
     val picked = ActiveSkin.style?.key?.takeIf { playerStyle == PlayerStyle.MODULE }
     Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
     ) {
         mine.forEach { style ->
@@ -246,9 +247,9 @@ private fun PageStyles(page: PageContext) {
                         ActiveSkin.pick(style.key)
                         playerStyle = PlayerStyle.MODULE
                     }
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .padding(horizontal = Space.l, vertical = 10.dp),
             ) {
-                Text(style.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = if (lit) Color.Black else Color.White, maxLines = 1)
+                Text(style.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = if (lit) Color.Black else Color.White, maxLines = 1)
             }
         }
     }

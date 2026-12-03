@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -425,7 +426,7 @@ fun AutoPlaylistScreen(
 
         if (current.isEmpty()) {
             item(key = "empty_placeholder") {
-                EmptyPlaceholder(
+                EmptyPlaceholder(actionLabel = androidx.compose.ui.res.stringResource(R.string.empty_search_music), onAction = { navController.navigate("search_input") },
                     icon = R.drawable.music_note,
                     text = stringResource(R.string.playlist_is_empty),
                 )
@@ -605,7 +606,7 @@ private fun LikedSourceSeparator(source: ImportSource?, modifier: Modifier = Mod
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = PlaylistInset, end = PlaylistInset, top = 14.dp, bottom = 4.dp),
+            .padding(start = PlaylistInset, end = PlaylistInset, top = 14.dp, bottom = Space.xs),
     ) {
         if (source != null) {
             ImportSourceIcon(source, size = 14.dp)

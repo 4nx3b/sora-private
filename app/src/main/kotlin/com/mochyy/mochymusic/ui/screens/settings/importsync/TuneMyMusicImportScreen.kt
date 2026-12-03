@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings.importsync
 
+import com.mochyy.mochymusic.ui.theme.Space
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -54,7 +55,7 @@ fun TuneMyMusicImportScreen(
                 style = MaterialTheme.typography.bodyLarge,
             )
             Spacer(Modifier.height(16.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
                 Step(1, stringResource(R.string.tunemymusic_step_1))
                 Step(2, stringResource(R.string.tunemymusic_step_2))
                 Step(3, stringResource(R.string.tunemymusic_step_3))

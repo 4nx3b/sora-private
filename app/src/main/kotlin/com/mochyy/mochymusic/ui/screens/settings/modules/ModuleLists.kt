@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,7 +54,7 @@ internal fun ModuleServers(id: String, viewModel: ModulesViewModel) {
     LaunchedEffect(id) { viewModel.loadServers(id) }
 
     PageSectionTitle(stringResource(R.string.module_servers), stringResource(R.string.module_servers_body))
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
         servers.forEach { server -> ServerRow(server) { viewModel.removeServer(id, server.url) } }
         PillButton(stringResource(R.string.module_server_add), icon = R.drawable.add) { overlay.showAddServerSheet(id, viewModel) }
     }
@@ -88,14 +91,14 @@ internal fun ModuleItems(id: String, module: ItemListModule, viewModel: ModulesV
         module.itemsLabel,
         if (tried > 0) stringResource(R.string.module_items_working, working, items.size) else module.itemsAbout.ifBlank { null },
     )
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
         items.forEach { item -> ItemRow(item) { viewModel.removeItem(id, item.id) } }
         PillButton(stringResource(R.string.module_items_add), icon = R.drawable.add, filled = items.isEmpty()) {
             overlay.showAddItemsSheet(id, module.info.name, viewModel)
         }
     }
     if (tried > 0 && module.itemsAbout.isNotBlank()) {
-        Text(module.itemsAbout, fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 17.sp, color = PageSoftText, modifier = Modifier.padding(top = 10.dp, start = 6.dp, end = 6.dp))
+        Text(module.itemsAbout, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 17.sp, color = PageSoftText, modifier = Modifier.padding(top = 10.dp, start = 6.dp, end = 6.dp))
     }
 }
 
@@ -118,16 +121,16 @@ private fun ListCard(name: String, detail: String?, icon: String?, working: Bool
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(Radius.l))
                 .background(PageCardColor)
-                .padding(horizontal = 12.dp, vertical = 11.dp),
+                .padding(horizontal = Space.m, vertical = 11.dp),
         ) {
             ModuleLogo(seed, name, size = 40, art = icon, corner = 0.28f)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White,
+                        name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
                     )
                     if (working != null) {
@@ -135,7 +138,7 @@ private fun ListCard(name: String, detail: String?, icon: String?, working: Bool
                         StatusDot(if (working) StatusOn else StatusTrouble, size = 7.dp)
                     }
                 }
-                detail?.let { Text(it, fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 16.sp, color = PageSoftText, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                detail?.let { Text(it, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp, color = PageSoftText, maxLines = 2, overflow = TextOverflow.Ellipsis) }
             }
         }
     }
@@ -147,20 +150,20 @@ internal fun ModulePages(entry: ModuleEntry, viewModel: ModulesViewModel, onOpen
     val pages = remember(entry.id) { viewModel.skinOf(entry.id)?.pages.orEmpty() }
     if (pages.isEmpty()) return
     PageSectionTitle(stringResource(R.string.module_pages), stringResource(R.string.module_pages_off).takeIf { !entry.enabled })
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
         pages.forEach { page ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(Radius.l))
                     .background(PageCardColor)
                     .clickable(enabled = entry.enabled) { onOpen(page.id) }
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                    .padding(horizontal = Space.l, vertical = 14.dp),
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(page.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White.copy(alpha = if (entry.enabled) 1f else 0.45f))
-                    if (page.inSettings) Text(stringResource(R.string.module_page_in_settings), fontFamily = InterFontFamily, fontSize = 12.sp, color = PageSoftText)
+                    Text(page.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = if (entry.enabled) 1f else 0.45f))
+                    if (page.inSettings) Text(stringResource(R.string.module_page_in_settings), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = PageSoftText)
                 }
                 Icon(painterResource(R.drawable.navigate_next), null, tint = PageSoftText, modifier = Modifier.size(18.dp))
             }

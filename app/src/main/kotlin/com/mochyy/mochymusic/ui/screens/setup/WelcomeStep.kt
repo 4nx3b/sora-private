@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.setup
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -134,7 +135,7 @@ fun WelcomeStep(isHiding: Boolean, onNext: () -> Unit) {
             )
             Text(
                 text = stringResource(R.string.app_name),
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 fontSize = (58f * u).sp,
                 lineHeight = (60f * u).sp,
                 fontWeight = FontWeight.Bold,
@@ -146,7 +147,7 @@ fun WelcomeStep(isHiding: Boolean, onNext: () -> Unit) {
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .navigationBarsPadding()
-                .padding(start = layout.titleStart, end = 24.dp, bottom = 30.dp)
+                .padding(start = layout.titleStart, end = Space.xl, bottom = 30.dp)
                 .graphicsLayer { alpha = enter.value * (1f - leave) },
         ) {
             Text(

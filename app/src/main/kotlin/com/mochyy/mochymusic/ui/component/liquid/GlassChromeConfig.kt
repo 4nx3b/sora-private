@@ -166,7 +166,11 @@ fun rememberGlassConfig(): GlassConfig {
         rim = tuningValue(GlassValues.Rim),
         quality = tuningValue(GlassValues.Quality),
     )
-    return remember(enabled, acrylic, navBar, miniPlayer, sliders, toggles, performance, reduceBlur, speed, tuning) {
-        GlassConfig(enabled, acrylic, navBar, miniPlayer, sliders, toggles, performance, reduceBlur, speed == 0f, tuning)
+    val (liquidOn, acrylicOn) = resolveMaterial(enabled, acrylic)
+    return remember(liquidOn, acrylicOn, navBar, miniPlayer, sliders, toggles, performance, reduceBlur, speed, tuning) {
+        GlassConfig(liquidOn, acrylicOn, navBar, miniPlayer, sliders, toggles, performance, reduceBlur, speed == 0f, tuning)
     }
 }
+
+internal fun resolveMaterial(liquid: Boolean, acrylic: Boolean): Pair<Boolean, Boolean> =
+    if (acrylic) false to true else liquid to false

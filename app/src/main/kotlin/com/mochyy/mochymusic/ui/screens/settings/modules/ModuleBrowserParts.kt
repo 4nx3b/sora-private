@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import android.text.format.Formatter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -87,11 +90,11 @@ internal fun AccountChip(person: FeedPerson, modifier: Modifier = Modifier) {
             AsyncImage(model = person.avatar, contentDescription = description, modifier = Modifier.size(30.dp).clip(CircleShape))
         } else {
             Box(Modifier.size(30.dp).clip(CircleShape).background(BrowserBone), contentAlignment = Alignment.Center) {
-                Text(person.name.take(1).uppercase(), color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(person.name.take(1).uppercase(), color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
             }
         }
         Box(Modifier.padding(horizontal = 10.dp).width(1.dp).height(20.dp).background(Color.White.copy(alpha = 0.35f)))
-        Box(Modifier.padding(end = 4.dp).size(12.dp).clip(CircleShape).background(if (person.member) BrowserOnline else BrowserSoft))
+        Box(Modifier.padding(end = Space.xs).size(12.dp).clip(CircleShape).background(if (person.member) BrowserOnline else BrowserSoft))
     }
 }
 
@@ -99,10 +102,10 @@ internal fun AccountChip(person: FeedPerson, modifier: Modifier = Modifier) {
 internal fun BrowserSectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
-        color = Color.White,
+        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         fontFamily = InterFontFamily,
         fontWeight = FontWeight.Black,
-        fontSize = 30.sp,
+        style = MaterialTheme.typography.headlineLarge,
         letterSpacing = (-0.8).sp,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -130,7 +133,7 @@ internal fun FeaturedCard(
         BannerArt(module.banner ?: module.icon, FeaturedBannerRatio)
         ModuleRow(
             module, action, fetching, onAction, getLabel = true, detail = false,
-            modifier = Modifier.padding(start = 13.dp, end = 19.dp, top = 12.dp, bottom = 26.dp),
+            modifier = Modifier.padding(start = 13.dp, end = 19.dp, top = Space.m, bottom = 26.dp),
         )
     }
 }
@@ -178,9 +181,9 @@ private fun ModuleRow(module: FeedModule, action: BrowserAction, fetching: Boole
         ModuleLogo(module.moduleId ?: module.id, module.name, size = 49, art = module.icon, corner = 0.23f, fromStore = true)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(module.name, color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.3).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(module.name, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, letterSpacing = (-0.3).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             module.author?.let {
-                Text(stringResource(R.string.module_browser_by, it), color = BrowserSoft, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.module_browser_by, it), color = BrowserSoft, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (detail) {
                 val facts = remember(module.version, module.size) {
@@ -217,10 +220,10 @@ private fun CardPill(action: BrowserAction, fetching: Boolean, getLabel: Boolean
         Modifier
             .clip(RoundedCornerShape(14.dp))
             .clickable(enabled = !fetching && action != BrowserAction.Added, onClick = onClick)
-            .padding(vertical = 10.dp, horizontal = 4.dp),
+            .padding(vertical = 10.dp, horizontal = Space.xs),
     ) {
         Box(
-            Modifier.height(PillHeight).widthIn(min = 49.dp).clip(RoundedCornerShape(PillHeight / 2)).background(fill).padding(horizontal = 12.dp),
+            Modifier.height(PillHeight).widthIn(min = 49.dp).clip(RoundedCornerShape(PillHeight / 2)).background(fill).padding(horizontal = Space.m),
             contentAlignment = Alignment.Center,
         ) {
             if (fetching) {
@@ -242,14 +245,14 @@ internal fun UpdatesRow(pending: List<PendingUpdate>, onClick: () -> Unit, modif
             .clip(CardShape)
             .background(BrowserRaised)
             .clickable(onClick = onClick)
-            .padding(start = 23.dp, end = 12.dp),
+            .padding(start = 23.dp, end = Space.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(painterResource(R.drawable.sync), null, tint = Color.White, modifier = Modifier.size(24.dp))
         Spacer(Modifier.width(18.dp))
         Text(
             pluralStringResource(R.plurals.module_updates_available, pending.size, pending.size),
-            color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = (-0.6).sp,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, letterSpacing = (-0.6).sp,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.width(10.dp))
@@ -298,10 +301,10 @@ internal fun BrowserNote(
 ) {
     Column(modifier.fillMaxWidth().padding(top = 26.dp).clip(CardShape).background(BrowserCard).padding(20.dp)) {
         title?.let {
-            Text(it, color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text(it, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
         }
-        Text(body, color = BrowserSoft, fontFamily = InterFontFamily, fontSize = 14.sp, lineHeight = 20.sp)
+        Text(body, color = BrowserSoft, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp)
         primary?.let {
             Spacer(Modifier.height(16.dp))
             PillButton(text = it, filled = true, onClick = onPrimary)
@@ -327,7 +330,7 @@ internal fun ActionPill(action: BrowserAction, fetching: Boolean, getLabel: Bool
     Box(
         modifier = Modifier
             .height(40.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(Radius.l))
             .background(if (action.isBright) Color.White else BrowserPill)
             .clickable(enabled = !fetching && action != BrowserAction.Added, onClick = onClick)
             .padding(horizontal = 18.dp),
@@ -337,7 +340,7 @@ internal fun ActionPill(action: BrowserAction, fetching: Boolean, getLabel: Bool
             CircularProgressIndicator(color = Color.Black, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
         } else {
             val ink = if (action.isBright) Color.Black else Color.White.copy(alpha = 0.8f)
-            Text(stringResource(label), color = ink, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text(stringResource(label), color = ink, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

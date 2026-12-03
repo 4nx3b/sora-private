@@ -1813,6 +1813,21 @@ class MusicService :
                 val mediaId = player.currentMediaItem?.mediaId
                 val format = StreamFacts.selectedAudio(tracks)
                 if (mediaId != null && format != null) recordDecodedFormat(mediaId, format)
+                if (mediaId != null && format != null && mediaId.startsWith("telegram://")) {
+                    val rate = format.sampleRate.takeIf { it > 0 }
+                    val codec = StreamFacts.codecOf(format.sampleMimeType, format.codecs)
+                    scope.launch(Dispatchers.IO) {
+                        runCatching {
+                            val row = database.format(mediaId).first() ?: return@runCatching
+                            val updated = row.copy(
+                                sampleRate = rate ?: row.sampleRate,
+                                codecs = codec?.lowercase() ?: row.codecs,
+                                mimeType = format.sampleMimeType ?: row.mimeType,
+                            )
+                            if (updated != row) database.upsert(updated)
+                        }
+                    }
+                }
                 // audio that no decoder on this phone takes isn't an error to the player: the song
                 // "plays" on in silence. Only the main player's song: a Crossmix's next one waits
                 if (mediaId != null && player === this@MusicService.player &&
@@ -2877,7 +2892,7 @@ class MusicService :
         val seedItem = (player.mediaItemCount - 1 downTo 0)
             .asSequence()
             .map { player.getMediaItemAt(it) }
-            .firstOrNull { !it.mediaId.startsWith("LOCAL_") && it.mediaId !in usedInfiniteSeeds && it.mediaId !in hidden }
+            .firstOrNull { !it.mediaId.startsWith("LOCAL_") && !it.mediaId.startsWith("telegram://") && it.mediaId !in usedInfiniteSeeds && it.mediaId !in hidden }
             ?: return emptyList()
         val seed = seedItem.mediaId
         usedInfiniteSeeds += seed
@@ -4544,6 +4559,7 @@ class MusicService :
             // wasn't already in the cache: the song played as Opus with a FLAC badge until the
             // decoder said otherwise.
             if (mediaId.startsWith(ModuleCacheKeyPrefix)) {
+                if (holdsWhole(downloadCache, mediaId, dataSpec) || holdsWhole(playerCache, mediaId, dataSpec)) return@Factory dataSpec
                 // offline mode switched on mid-song: the rest of it isn't fetched either
                 if (com.mochyy.mochymusic.utils.OfflineMode.isOn) throw com.music.innertube.OfflineModeException()
                 return@Factory dataSpec.withRequestHeaders(
@@ -5959,8 +5975,26 @@ class MusicService :
         return null
     }
 
+    private fun wholeByKey(cache: SimpleCache, key: String): Boolean = runCatching {
+        val length = androidx.media3.datasource.cache.ContentMetadata.getContentLength(cache.getContentMetadata(key))
+        length > 0L && cache.isCached(key, 0L, length)
+    }.getOrDefault(false)
+
+    private fun cachedModuleKey(mediaId: String): String? {
+        if (mediaId.startsWith("LOCAL_") || mediaId.startsWith("telegram://")) return null
+        for (id in sourceModules.order.value) {
+            if (id == com.mochyy.mochymusic.modules.SourceModules.YouTubeId) continue
+            val key = "$ModuleCacheKeyPrefix$id|$mediaId"
+            if (wholeByKey(downloadCache, key) || wholeByKey(playerCache, key)) return key
+        }
+        return null
+    }
+
     private suspend fun routeStream(mediaId: String): com.mochyy.mochymusic.playback.custom.CustomStreamResult? {
         // offline: no provider is asked; the song plays if it's cached, and is skipped if not.
+        cachedModuleKey(mediaId)?.let { key ->
+            return com.mochyy.mochymusic.playback.custom.CustomStreamResult(streamUrl = mediaId, source = "cache", cacheKey = key)
+        }
         // An imported file is never looked for online, even one whose file has gone missing.
         if (com.mochyy.mochymusic.utils.OfflineMode.isOn || mediaId.startsWith("LOCAL_")) return null
         // a remote library's file (a WebDAV URL or an SMB share): it plays as the address

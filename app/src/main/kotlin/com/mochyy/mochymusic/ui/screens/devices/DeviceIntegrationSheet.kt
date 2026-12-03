@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.devices
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -166,7 +168,7 @@ private fun HeroCard() {
             .fillMaxWidth()
             .clip(CardShape)
             .background(MenuRowSurface)
-            .padding(16.dp),
+            .padding(Space.l),
     ) {
         LinkPicture(Modifier.width(112.dp).height(40.dp), scale = 0.9f, centered = false)
         Spacer(Modifier.height(10.dp))
@@ -174,9 +176,9 @@ private fun HeroCard() {
             stringResource(R.string.devices_hero),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             lineHeight = 18.sp,
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         )
     }
 }
@@ -197,7 +199,7 @@ private fun DeviceRow(
             .clip(CardShape)
             .background(MenuRowSurface)
             .clickable(onClick = onOpen)
-            .padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 14.dp),
+            .padding(start = Space.l, end = Space.m, top = 14.dp, bottom = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(device.kind.icon, contentDescription = device.kind.label(), tint = Color.White, modifier = Modifier.size(24.dp))
@@ -207,8 +209,8 @@ private fun DeviceRow(
                 device.name,
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
-                color = Color.White,
+                style = MaterialTheme.typography.titleSmall,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -218,7 +220,7 @@ private fun DeviceRow(
                 Text(
                     statusOf(device, live, steering, now),
                     fontFamily = InterFontFamily,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = Muted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -280,7 +282,7 @@ private fun AddDevicesBox(full: Boolean, onClick: () -> Unit) {
                 )
             }
             .clickable(enabled = !full, onClick = onClick)
-            .padding(vertical = 18.dp, horizontal = 16.dp),
+            .padding(vertical = 18.dp, horizontal = Space.l),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -290,7 +292,7 @@ private fun AddDevicesBox(full: Boolean, onClick: () -> Unit) {
             stringResource(if (full) R.string.devices_full else R.string.devices_add_more),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             color = Color.White.copy(alpha = if (full) 0.4f else 0.8f),
         )
     }

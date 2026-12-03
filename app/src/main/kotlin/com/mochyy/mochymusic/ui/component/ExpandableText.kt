@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -97,11 +99,11 @@ fun ExpandableText(
         if (hasOverflow) {
             Box(
                 modifier = Modifier
-                    .padding(top = 8.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .padding(top = Space.s)
+                    .clip(RoundedCornerShape(Radius.s))
                     .background(MaterialTheme.colorScheme.secondaryContainer)
                     .clickable { isExpanded = !isExpanded }
-                    .padding(horizontal = 10.dp, vertical = 4.dp)
+                    .padding(horizontal = 10.dp, vertical = Space.xs)
             ) {
                 Text(
                     text = stringResource(if (isExpanded) R.string.show_less else R.string.show_more),

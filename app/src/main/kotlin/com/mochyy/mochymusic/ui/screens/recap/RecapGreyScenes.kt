@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.recap
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -372,7 +373,7 @@ private fun StoryAvatar(data: RecapStoryData, geo: StoryGeometry, chapter: Recap
                 text = data.name.first().uppercase(),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 64.sp,
+                style = MaterialTheme.typography.headlineLarge,
                 color = Color(0xFF2C2C2E),
             )
         }

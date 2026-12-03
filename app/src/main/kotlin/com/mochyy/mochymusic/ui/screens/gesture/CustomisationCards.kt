@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -81,10 +83,10 @@ internal val CustomisePageMargin = 20.dp
 internal const val MaxCoverRadius = 45f
 
 // how round covers are until someone changes it, and where the reset puts them back
-internal const val DefaultCoverRadius = 25f
+internal const val DefaultCoverRadius = 10f
 
 internal val CardShape = RoundedCornerShape(22.dp)
-internal val SliderCardShape = RoundedCornerShape(20.dp)
+internal val SliderCardShape = RoundedCornerShape(Radius.l)
 private val RoundingCardHeight = 186.dp
 internal val StyleCardHeight = 187.dp
 internal val CardTextInset = 22.dp
@@ -107,7 +109,7 @@ private val CardLabelStyleCache = com.mochyy.mochymusic.ui.theme.subheadingTextS
 internal val CardLabelStyle: TextStyle get() = CardLabelStyleCache.current()
 
 private val CardValueStyleCache = com.mochyy.mochymusic.ui.theme.headingTextStyle(
-    TextStyle(fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 34.sp, letterSpacing = (-0.045).em, color = Color.White),
+    TextStyle(fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 34.sp, letterSpacing = (-0.045).em, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
 )
 internal val CardValueStyle: TextStyle get() = CardValueStyleCache.current()
 
@@ -150,7 +152,7 @@ fun CoverRoundingSection(
                 style = CardValueStyle,
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(start = CardTextInset, bottom = 24.dp),
+                    .padding(start = CardTextInset, bottom = Space.xl),
             )
         }
 
@@ -195,7 +197,7 @@ internal fun CardTitle(title: String, canReset: Boolean, onReset: (() -> Unit)?)
                         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                         onReset()
                     }
-                    .padding(8.dp),
+                    .padding(Space.s),
             )
         }
     }
@@ -219,10 +221,10 @@ internal fun CustomiseSliderCard(
             .clip(SliderCardShape)
             .background(LabColors.Card)
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
-            .padding(start = CardTextInset, end = CardTextInset, top = 16.dp, bottom = 12.dp),
+            .padding(start = CardTextInset, end = CardTextInset, top = Space.l, bottom = Space.m),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Text(text = title, style = SliderTitleStyle, color = Color.White, modifier = Modifier.weight(1f))
+            Text(text = title, style = SliderTitleStyle, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, modifier = Modifier.weight(1f))
             if (valueText != null) Text(text = valueText, style = SliderTitleStyle, color = Color.White.copy(alpha = 0.7f))
         }
         Spacer(Modifier.height(4.dp))
@@ -273,7 +275,7 @@ private fun RoundingSwatch(radiusPx: Float, modifier: Modifier) {
             )
             lineTo(x + arcR + tail, y)
         }
-        drawPath(path = path, color = Color.White, style = Stroke(width = 4.5.dp.toPx(), cap = StrokeCap.Round))
+        drawPath(path = path, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = Stroke(width = 4.5.dp.toPx(), cap = StrokeCap.Round))
     }
 }
 
@@ -455,7 +457,7 @@ internal fun PreviewCard(
             autoSize = TextAutoSize.StepBased(minFontSize = 17.sp, maxFontSize = 32.sp),
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = CardTextInset, bottom = 24.dp, end = PreviewWidth + 28.dp),
+                .padding(start = CardTextInset, bottom = Space.xl, end = PreviewWidth + 28.dp),
         )
         // drawn last so the outline runs over the preview's edge too
         Box(modifier = Modifier.matchParentSize().border(2.dp, ring, CardShape))

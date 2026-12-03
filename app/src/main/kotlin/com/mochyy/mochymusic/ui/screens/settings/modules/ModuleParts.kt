@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -139,7 +140,7 @@ internal fun FeatureChips(adds: Set<ModuleFeature>, modifier: Modifier = Modifie
             ) {
                 Icon(painterResource(featureIcon(feature)), null, tint = LabColors.Secondary, modifier = Modifier.size(12.dp))
                 Spacer(Modifier.width(4.dp))
-                Text(stringResource(featureLabel(feature)), fontFamily = InterFontFamily, fontSize = 11.sp, color = LabColors.Secondary)
+                Text(stringResource(featureLabel(feature)), fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, color = LabColors.Secondary)
             }
         }
     }
@@ -217,7 +218,7 @@ internal fun ModuleSectionTitle(title: String, subtitle: String? = null, showDon
     Column(Modifier.padding(start = 2.dp, bottom = 14.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp,
+                title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineMedium,
                 letterSpacing = (-0.6).sp, color = Color(0xFFB4B4B8), modifier = Modifier.weight(1f),
             )
             AnimatedVisibility(
@@ -229,7 +230,7 @@ internal fun ModuleSectionTitle(title: String, subtitle: String? = null, showDon
             }
         }
         subtitle?.let {
-            Text(it, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = LabColors.Secondary)
+            Text(it, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = LabColors.Secondary)
         }
     }
 }
@@ -238,7 +239,7 @@ internal fun ModuleSectionTitle(title: String, subtitle: String? = null, showDon
 @Composable
 private fun DonePill(onClick: () -> Unit) {
     Text(
-        stringResource(R.string.done), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+        stringResource(R.string.done), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium,
         color = Color.Black, maxLines = 1,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
@@ -273,10 +274,10 @@ internal fun DashedSlot(text: String, onClick: () -> Unit, compact: Boolean = fa
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PlusSquare(size = 40.dp)
                 Spacer(Modifier.width(14.dp))
-                Text(text, fontFamily = InterFontFamily, fontSize = 16.sp, color = Color.White.copy(alpha = 0.85f))
+                Text(text, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = 0.85f))
             }
         } else {
-            Text(text, fontFamily = InterFontFamily, fontSize = 19.sp, letterSpacing = (-0.3).sp, color = Color.White.copy(alpha = 0.88f))
+            Text(text, fontFamily = InterFontFamily, style = MaterialTheme.typography.titleLarge, letterSpacing = (-0.3).sp, color = Color.White.copy(alpha = 0.88f))
             Spacer(Modifier.height(14.dp))
             PlusSquare(size = 52.dp)
         }

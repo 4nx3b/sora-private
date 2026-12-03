@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -91,7 +93,7 @@ fun ModuleScreen(navController: NavController, id: String, viewModel: ModulesVie
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(com.mochyy.mochymusic.ui.theme.ActivePalette.current.page)
             .coverTintBackground(art, seed = id),
     ) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -103,7 +105,7 @@ fun ModuleScreen(navController: NavController, id: String, viewModel: ModulesVie
             Column(Modifier.padding(horizontal = 20.dp)) {
                 ModuleHeader(entry)
                 Spacer(Modifier.height(20.dp))
-                Box(Modifier.fillMaxWidth().padding(horizontal = 4.dp).height(1.dp).background(Color.White.copy(alpha = 0.3f)))
+                Box(Modifier.fillMaxWidth().padding(horizontal = Space.xs).height(1.dp).background(Color.White.copy(alpha = 0.3f)))
                 Spacer(Modifier.height(20.dp))
                 EnableCard(entry) { turningOn ->
                     val needsWarn = turningOn &&
@@ -160,7 +162,7 @@ fun ModuleScreen(navController: NavController, id: String, viewModel: ModulesVie
                 if (id == AppleMusicModule.Id) {
                     Spacer(Modifier.height(14.dp))
                     Text(
-                        stringResource(R.string.module_apple_limits), fontFamily = InterFontFamily, fontSize = 12.sp,
+                        stringResource(R.string.module_apple_limits), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall,
                         lineHeight = 17.sp, color = Color.White.copy(alpha = 0.5f), modifier = Modifier.padding(horizontal = 6.dp),
                     )
                 }
@@ -215,15 +217,15 @@ private fun ModuleHeader(entry: ModuleEntry) {
         Spacer(Modifier.height(18.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                info.name, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 32.sp,
-                letterSpacing = (-1).sp, lineHeight = 36.sp, color = Color.White, modifier = Modifier.weight(1f, fill = false),
+                info.name, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineLarge,
+                letterSpacing = (-1).sp, lineHeight = 36.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, modifier = Modifier.weight(1f, fill = false),
             )
             Spacer(Modifier.width(12.dp))
             StatusDot(statusColor(entry), size = 18.dp)
         }
         Spacer(Modifier.height(4.dp))
         Text(
-            builtInModuleDescription(entry), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
+            builtInModuleDescription(entry), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall,
             lineHeight = 20.sp, color = Color.White.copy(alpha = 0.92f),
         )
         Spacer(Modifier.height(8.dp))
@@ -268,7 +270,7 @@ private fun RemoveButton(onClick: () -> Unit) {
     ) {
         Icon(painterResource(R.drawable.delete), null, tint = Color(0xFFFF8A80), modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(12.dp))
-        Text(stringResource(R.string.module_remove), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color(0xFFFF8A80))
+        Text(stringResource(R.string.module_remove), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = Color(0xFFFF8A80))
     }
 }
 

@@ -6,6 +6,9 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -187,9 +190,9 @@ internal fun PopupSheetState.showConfirm(title: String, message: String, action:
             )
         },
     ) {
-        Text(text = title, color = SearchColors.Primary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(text = title, color = SearchColors.Primary, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
-        Text(text = message, color = SearchColors.Secondary, fontSize = 14.sp, lineHeight = 20.sp)
+        Text(text = message, color = SearchColors.Secondary, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp)
         Spacer(Modifier.height(12.dp))
     }
 }
@@ -200,7 +203,7 @@ private class ManageAction(@DrawableRes val icon: Int, val label: String, val on
 private fun ManageLayout(first: ManageAction, second: ManageAction, wide: ManageAction? = null, rows: List<ManageAction>) {
     Column(
         verticalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.padding(bottom = 16.dp),
+        modifier = Modifier.padding(bottom = Space.l),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ManageTile(first, Modifier.weight(1f))
@@ -218,10 +221,10 @@ private fun ManageTile(action: ManageAction, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .heightIn(min = 92.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(Radius.l))
             .background(MenuRowSurface)
             .clickable(role = Role.Button, onClick = action.onClick)
-            .padding(16.dp),
+            .padding(Space.l),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         ManageIcon(action.icon)
@@ -240,7 +243,7 @@ private fun ManageRow(action: ManageAction) {
             .clip(RoundedCornerShape(16.dp))
             .background(MenuRowSurface)
             .clickable(role = Role.Button, onClick = action.onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.l, vertical = Space.m),
     ) {
         ManageIcon(action.icon)
         Spacer(Modifier.width(14.dp))
@@ -259,7 +262,7 @@ private fun ManageLabel(text: String) {
     Text(
         text = text,
         color = SearchColors.Primary,
-        fontSize = 15.sp,
+        style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Bold,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,

@@ -504,6 +504,11 @@ class MainActivity : ComponentActivity() {
             com.mochyy.mochymusic.ui.utils.AppMotion.durationScale,
             lifecycle,
         )
+        com.mochyy.mochymusic.ui.theme.ActivePalette.current = when {
+            dataStore[PureBlackKey] == true -> com.mochyy.mochymusic.ui.theme.AppPalettes.PureBlack
+            dataStore[com.mochyy.mochymusic.constants.SoftDarkModeKey] == true -> com.mochyy.mochymusic.ui.theme.AppPalettes.SoftDark
+            else -> com.mochyy.mochymusic.ui.theme.AppPalettes.Dark
+        }
         setContent(parent = motionRecomposer) {
             mochyApp(
                 playerConnection = playerConnection,
@@ -596,6 +601,14 @@ class MainActivity : ComponentActivity() {
         // paints a black background under light-mode colours and the app looks dark on a
         // phone set to light.
         val pureBlack = pureBlackEnabled && useDarkTheme
+        val softDarkEnabled by rememberPreference(com.mochyy.mochymusic.constants.SoftDarkModeKey, defaultValue = false)
+        androidx.compose.runtime.SideEffect {
+            com.mochyy.mochymusic.ui.theme.ActivePalette.current = when {
+                pureBlack -> com.mochyy.mochymusic.ui.theme.AppPalettes.PureBlack
+                softDarkEnabled && useDarkTheme -> com.mochyy.mochymusic.ui.theme.AppPalettes.SoftDark
+                else -> com.mochyy.mochymusic.ui.theme.AppPalettes.Dark
+            }
+        }
 
         val (selectedThemeColorInt) = rememberPreference(SelectedThemeColorKey, defaultValue = DefaultThemeColor.toArgb())
         val selectedThemeColor = Color(selectedThemeColorInt)
@@ -656,6 +669,7 @@ class MainActivity : ComponentActivity() {
         MochyTheme(
             darkTheme = useDarkTheme,
             pureBlack = pureBlack,
+            softDark = softDarkEnabled && useDarkTheme,
         ) {
             BoxWithConstraints(
                 modifier = Modifier
@@ -664,9 +678,8 @@ class MainActivity : ComponentActivity() {
             ) {
                 val glassState = remember { GlassState().also { rootGlassState = it } }
                 val glassChrome = com.mochyy.mochymusic.ui.component.liquid.rememberGlassConfig()
-                val recordsBackdrop = androidx.compose.runtime.rememberUpdatedState(glassChrome.anySurface)
                 val appBackdrop = com.kyant.backdrop.backdrops.rememberLayerBackdrop(
-                    onDraw = remember { { if (recordsBackdrop.value) drawContent() } },
+                    onDraw = remember { { drawContent() } },
                 )
                 val hideAppChrome = remember { mutableStateOf(false) }
                 val detailAccentColor = remember { mutableStateOf<Color?>(null) }
@@ -1611,7 +1624,7 @@ class MainActivity : ComponentActivity() {
                         animations = prefs[com.mochyy.mochymusic.constants.EnableElementBlurAnimatorKey] ?: true,
                         speed = prefs[com.mochyy.mochymusic.constants.AnimationSpeedKey] ?: 1f,
                         elementBlur = prefs[com.mochyy.mochymusic.constants.ElementBlurKey] ?: true,
-                        coverRadius = prefs[com.mochyy.mochymusic.constants.ThumbnailCornerRadiusKey] ?: 25f,
+                        coverRadius = prefs[com.mochyy.mochymusic.constants.ThumbnailCornerRadiusKey] ?: 10f,
                     )
                 }
                 .distinctUntilChanged()

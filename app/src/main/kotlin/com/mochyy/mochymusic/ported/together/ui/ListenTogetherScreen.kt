@@ -22,6 +22,10 @@
 
 package com.mochyy.mochymusic.ported.together.ui
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.WindowInsets
@@ -414,29 +418,36 @@ fun ListenTogetherScreen(
                 title = stringResource(R.string.ported_listen_together),
                 subtitle = stringResource(R.string.listen_together_description),
                 onBack = onBack,
+                actions = {
+                    val headerAvatarIndex by AppSettings.listenTogetherAvatarIndex.collectAsState()
+                    val avatarLabel = stringResource(R.string.username)
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .clickable(onClick = onOpenSettings)
+                            .semantics { contentDescription = avatarLabel },
+                    ) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(CircleShape)
+                                .background(MuzoColors.Raised)
+                                .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape),
+                        ) {
+                            AvatarFace(
+                                avatarIndex = headerAvatarIndex,
+                                userId = null,
+                                fallbackName = model.usernameInput.takeIf { it.isNotBlank() } ?: savedUsername,
+                                contentColor = MuzoColors.Text,
+                                fontSize = 14.sp,
+                            )
+                        }
+                    }
+                },
             )
-        }
-
-        item {
-            ConnectionStatusCard(
-                connectionState = connectionState,
-                onConnect = { manager.connect() },
-                onDisconnect = { manager.disconnect() },
-                onReconnect = { manager.forceReconnect() },
-                errorMessage = model.joinErrorMessage,
-            )
-        }
-
-        if (connectionState == ConnectionState.CONNECTED) {
-            item {
-                Text(
-                    text = stringResource(R.string.ported_listen_together_background_disconnect_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
         }
 
         // Join/Create section (always visible, morphs based on state)
@@ -490,6 +501,28 @@ fun ListenTogetherScreen(
                     scope.launch { bringIntoViewRequester.bringIntoView() }
                 },
             )
+        }
+
+        item {
+            ConnectionStatusCard(
+                connectionState = connectionState,
+                onConnect = { manager.connect() },
+                onDisconnect = { manager.disconnect() },
+                onReconnect = { manager.forceReconnect() },
+                errorMessage = model.joinErrorMessage,
+            )
+        }
+
+        if (connectionState == ConnectionState.CONNECTED) {
+            item {
+                Text(
+                    text = stringResource(R.string.ported_listen_together_background_disconnect_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
 
         // Room details (visible when in a room)
@@ -562,35 +595,18 @@ fun ListenTogetherScreen(
         }
 
         // Settings link
-        item {
-            val settingsTitle = stringResource(R.string.settings)
-            TogetherCard(fill = MuzoColors.Field, onClick = onOpenSettings) {
-                androidx.compose.foundation.layout.Row(
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                ) {
-                    androidx.compose.foundation.layout.Box(
-                        contentAlignment = androidx.compose.ui.Alignment.Center,
-                        modifier = Modifier.size(44.dp).clip(CircleShape).background(MuzoColors.Raised),
-                    ) {
-                        androidx.compose.material3.Icon(
-                            imageVector = Icons.Rounded.Settings,
-                            contentDescription = null,
-                            tint = MuzoColors.Text,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(14.dp))
-                    androidx.compose.foundation.layout.Column {
-                        Text(settingsTitle, color = MuzoColors.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                        Text(
-                            text = stringResource(R.string.listen_together_settings_desc),
-                            color = MuzoColors.Muted,
-                            fontSize = 13.sp,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
+        item(key = "settings_group", contentType = "settingsGroup") {
+            com.mochyy.mochymusic.ui.design.SettingsGroup(
+                title = stringResource(R.string.settings),
+                horizontalPadding = 0.dp,
+            ) {
+                com.mochyy.mochymusic.ui.design.SettingsRow(
+                    icon = androidx.compose.ui.graphics.vector.rememberVectorPainter(Icons.Rounded.Settings),
+                    title = stringResource(R.string.settings),
+                    summary = stringResource(R.string.listen_together_settings_desc),
+                    onClick = onOpenSettings,
+                    showDivider = false,
+                )
             }
         }
     }
@@ -610,13 +626,13 @@ private fun TogetherCard(
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
     androidx.compose.foundation.layout.Column(
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(com.mochyy.mochymusic.ui.theme.Space.m),
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(com.mochyy.mochymusic.ui.theme.Radius.l))
             .background(fill)
             .then(if (onClick != null) Modifier.pressDepth().clickable(onClick = onClick) else Modifier)
-            .padding(20.dp),
+            .padding(com.mochyy.mochymusic.ui.theme.ScreenPadding),
         content = content,
     )
 }
@@ -1230,8 +1246,6 @@ private fun JoinCreateRoomSection(
     onCancelJoin: () -> Unit = {},
     onFieldFocused: () -> Unit = {},
 ) {
-    val avatarIndex by AppSettings.listenTogetherAvatarIndex.collectAsState()
-
     TogetherCard(fill = MuzoColors.Field) {
             val usernameBorderColor by animateColorAsState(
                 targetValue = if (isInRoom) {
@@ -1269,12 +1283,10 @@ private fun JoinCreateRoomSection(
                 label = { Text(stringResource(R.string.username)) },
                 placeholder = { Text(stringResource(R.string.enter_username)) },
                 leadingIcon = {
-                    AvatarFace(
-                        avatarIndex = avatarIndex,
-                        userId = null,
-                        fallbackName = (usernameInput.takeIf { it.isNotBlank() } ?: savedUsername),
-                        contentColor = usernameIconTint,
-                        fontSize = 16.sp,
+                    Icon(
+                        imageVector = Icons.Rounded.Person,
+                        contentDescription = null,
+                        tint = usernameIconTint,
                     )
                 },
                 trailingIcon = {
@@ -1989,7 +2001,7 @@ private fun SuggestSongDialog(
                                     model = thumb,
                                     contentDescription = null,
                                     modifier = Modifier
-                                        .size(44.dp)
+                                        .size(com.mochyy.mochymusic.constants.CoverXs)
                                         .clip(RoundedCornerShape(8.dp)),
                                     contentScale = ContentScale.Crop,
                                 )

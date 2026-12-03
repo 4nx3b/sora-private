@@ -1,5 +1,8 @@
 package com.mochyy.mochymusic.ui.screens.muzo
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -48,15 +51,15 @@ import com.mochyy.mochymusic.R
 object MuzoColors {
     val LogWarn = Color(0xFFFFD60A)
     val LogError = Color(0xFFFF6961)
-    val Surface = Color(0xFF1C1C1E)
-    val Raised = Color(0xFF3A3A3C)
-    val Field = Color(0xFF1F1F21)
-    val Track = Color(0xFF48484A)
+    val Surface: Color get() = com.mochyy.mochymusic.ui.theme.ActivePalette.current.surface
+    val Raised: Color get() = com.mochyy.mochymusic.ui.theme.ActivePalette.current.raised
+    val Field: Color get() = com.mochyy.mochymusic.ui.theme.ActivePalette.current.field
+    val Track: Color get() = com.mochyy.mochymusic.ui.theme.ActivePalette.current.track
     val Scrim = Color(0x99000000)
-    val Selected = Color(0xFF636366)
-    val Text = Color.White
-    val Muted = Color(0xFFA1A1A6)
-    val Divider = Color(0xFF38383A)
+    val Selected: Color get() = com.mochyy.mochymusic.ui.theme.ActivePalette.current.selected
+    val Text: Color get() = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text
+    val Muted: Color get() = com.mochyy.mochymusic.ui.theme.ActivePalette.current.muted
+    val Divider: Color get() = com.mochyy.mochymusic.ui.theme.ActivePalette.current.divider
     val OnPrimary = Color.Black
     val Danger = Color(0xFFFF8A80)
 }
@@ -116,7 +119,7 @@ fun MuzoPillButton(
         Text(
             text,
             color = if (primary) MuzoColors.OnPrimary else MuzoColors.Text,
-            fontSize = 18.sp,
+            style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
         )
@@ -153,7 +156,7 @@ fun MuzoSegmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit,
                         .clip(RoundedCornerShape(percent = 50))
                         .clickable(role = Role.Tab) { onSelect(index) },
                 ) {
-                    Text(label, color = MuzoColors.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(label, color = MuzoColors.Text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -173,7 +176,7 @@ fun MuzoAvatar(url: String?, size: Dp, modifier: Modifier = Modifier) {
 
 @Composable
 fun MuzoArt(url: String?, size: Dp, modifier: Modifier = Modifier) {
-    Box(modifier.size(size).clip(RoundedCornerShape(8.dp)).background(MuzoColors.Raised), contentAlignment = Alignment.Center) {
+    Box(modifier.size(size).clip(RoundedCornerShape(Radius.s)).background(MuzoColors.Raised), contentAlignment = Alignment.Center) {
         if (url.isNullOrBlank()) {
             Icon(painterResource(R.drawable.music_note), contentDescription = null, tint = MuzoColors.Muted, modifier = Modifier.size(size / 3))
         } else {
@@ -183,8 +186,15 @@ fun MuzoArt(url: String?, size: Dp, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun MuzoNote(text: String, modifier: Modifier = Modifier) {
-    Text(text, color = MuzoColors.Muted, fontSize = 16.sp, modifier = modifier.padding(horizontal = MuzoGutter, vertical = 24.dp))
+fun MuzoNote(text: String, modifier: Modifier = Modifier, actionLabel: String? = null, onAction: (() -> Unit)? = null) {
+    androidx.compose.foundation.layout.Column(modifier.padding(horizontal = MuzoGutter, vertical = Space.xl)) {
+        Text(text, color = MuzoColors.Muted, style = MaterialTheme.typography.bodyLarge)
+        if (actionLabel != null && onAction != null) {
+            androidx.compose.material3.TextButton(onClick = onAction, modifier = Modifier.padding(top = Space.s)) {
+                Text(actionLabel, style = MaterialTheme.typography.labelLarge, color = MuzoColors.Text)
+            }
+        }
+    }
 }
 
 @Composable

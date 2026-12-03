@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab.stage
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,13 +54,13 @@ private fun StageAddPicker(stage: State<StageSettings>, onPick: (StageSource) ->
     // the list reaches the screen's bottom edge, so its last row clears the gesture bar
     val navBottom = WindowInsets.stableSystemBars.asPaddingValues().calculateBottomPadding()
     Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.s),
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
             .padding(top = sheetHandleRoom(), bottom = 12.dp + navBottom),
     ) {
-        SheetLabel(stringResource(R.string.stage_add_title), Modifier.padding(start = 4.dp, bottom = 4.dp))
+        SheetLabel(stringResource(R.string.stage_add_title), Modifier.padding(start = Space.xs, bottom = Space.xs))
         for (source in StageSource.entries) {
             val count = counts[source] ?: 0
             val full = count >= StageNative.Copies

@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -78,7 +80,7 @@ private const val ImmersiveScrollPx = 24f
 
 /** The artwork's top inside a 60dp row - where the card's artwork grows to. */
 private val RowArtTop = (60.dp - RowArtSize) / 2
-private val RowArtShape = RoundedCornerShape(8.dp)
+private val RowArtShape = RoundedCornerShape(Radius.s)
 
 /** The handle's touch target. Centred on the button column below (34dp at [PlayerHorizontalPadding]). */
 private val HandleSize = 44.dp
@@ -272,7 +274,28 @@ fun QueueScreen(
                     // With the controls hidden, the first tap brings them back; the next closes.
                     .clickable { if (immersive) immersive = false else onClose() },
             )
-            Spacer(modifier = Modifier.weight(1f))
+            androidx.compose.foundation.layout.Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = com.mochyy.mochymusic.ui.theme.Space.m),
+            ) {
+                androidx.compose.material3.Text(
+                    text = trackInfo.title,
+                    style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
+                if (trackInfo.artist.isNotBlank()) {
+                    androidx.compose.material3.Text(
+                        text = trackInfo.artist,
+                        style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.7f),
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                }
+            }
             PressScaleActionButton(
                 icon = if (trackInfo.liked) R.drawable.ic_untitled_heart else R.drawable.ic_untitled_heart_unfill,
                 tint = if (trackInfo.liked) Color.White else Color.White.copy(alpha = 0.85f),
@@ -385,7 +408,7 @@ fun QueueScreen(
                         modifier = Modifier
                             .animateItem()
                             .then(enter)
-                            .padding(start = LyricsHeaderArtX, top = 6.dp, bottom = 12.dp),
+                            .padding(start = LyricsHeaderArtX, top = 6.dp, bottom = Space.m),
                     )
 
                     is QueueRow.Song -> ReorderableItem(
@@ -510,10 +533,6 @@ private fun buildQueueRows(items: List<QueueItemData>, currentIndex: Int): List<
     }
 
     val current = currentIndex.coerceIn(-1, items.lastIndex)
-    if (current > 0) {
-        rows += QueueRow.Header(QueueSection.HISTORY)
-        for (i in 0 until current) addSong(i, QueueSection.HISTORY)
-    }
     if (current >= 0) {
         rows += QueueRow.Header(QueueSection.NOW_PLAYING)
         addSong(current, QueueSection.NOW_PLAYING)
@@ -544,6 +563,12 @@ private fun buildQueueRows(items: List<QueueItemData>, currentIndex: Int): List<
     if (hasAutoplay) {
         rows += QueueRow.Header(QueueSection.AUTOPLAY)
         for (j in continueEnd until items.size) addSong(j, QueueSection.AUTOPLAY)
+    }
+
+    // played songs sit at the bottom, so the page opens on what is playing and what comes next
+    if (current > 0) {
+        rows += QueueRow.Header(QueueSection.HISTORY)
+        for (i in 0 until current) addSong(i, QueueSection.HISTORY)
     }
     return rows
 }
@@ -583,11 +608,22 @@ private fun QueueSectionHeader(
         QueueSection.AUTOPLAY -> similar
     }
 
+    if (subtitle == null && section != QueueSection.HISTORY) {
+        com.mochyy.mochymusic.ui.design.SectionHeader(
+            title = title,
+            modifier = modifier,
+            start = LyricsHeaderArtX,
+            end = PlayerHorizontalPadding,
+            top = Space.l,
+            bottom = Space.s,
+        )
+        return
+    }
     Row(
         verticalAlignment = Alignment.Bottom,
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = LyricsHeaderArtX, end = PlayerHorizontalPadding, top = 16.dp, bottom = 8.dp),
+            .padding(start = LyricsHeaderArtX, end = PlayerHorizontalPadding, top = Space.l, bottom = Space.s),
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -618,7 +654,7 @@ private fun QueueSectionHeader(
                     .clip(CircleShape)
                     .background(Color.White.copy(alpha = 0.12f))
                     .clickable(onClick = onClearHistory)
-                    .padding(horizontal = 12.dp, vertical = 5.dp),
+                    .padding(horizontal = Space.m, vertical = 5.dp),
             )
         }
     }

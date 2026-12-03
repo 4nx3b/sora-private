@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -80,14 +82,14 @@ internal fun LinkImportPage(
         Spacer(Modifier.height(16.dp))
         when (pending) {
             is PendingImport.Loading -> Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = Color.White)
+                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
                 Spacer(Modifier.width(12.dp))
-                Text(stringResource(R.string.onb_link_reading_body), color = Onb.Subtitle, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.onb_link_reading_body), color = Onb.Subtitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             }
-            is PendingImport.Failed -> Text(pending.message, color = Color(0xFFFF8A80), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            is PendingImport.Failed -> Text(pending.message, color = Color(0xFFFF8A80), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             is PendingImport.Ready -> LinkPreviewCard(pending.parsed)
             PendingImport.Idle -> if (link.isNotBlank() && !recognised) {
-                Text(stringResource(R.string.onb_link_unknown), color = Onb.Muted, fontSize = 14.sp)
+                Text(stringResource(R.string.onb_link_unknown), color = Onb.Muted, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -107,8 +109,8 @@ private fun LinkField(link: String, onLinkChange: (String) -> Unit, onDone: () -
             val showPaste = link.isEmpty()
             Text(
                 text = stringResource(if (showPaste) R.string.onb_link_paste else R.string.onb_link_clear),
-                color = Color.White,
-                fontSize = 13.sp,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
                     .clip(CircleShape)
@@ -120,7 +122,7 @@ private fun LinkField(link: String, onLinkChange: (String) -> Unit, onDone: () -
                             onLinkChange("")
                         }
                     }
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                    .padding(horizontal = 14.dp, vertical = Space.s),
             )
         },
     )
@@ -133,7 +135,7 @@ private fun LinkPreviewCard(parsed: ParsedImport) {
     val cover = parsed.playlistCovers[name]
     val author = parsed.playlistOrigins[name]?.author
     OnbCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(Space.l)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -150,7 +152,7 @@ private fun LinkPreviewCard(parsed: ParsedImport) {
                 }
                 Spacer(Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(name, color = Color.White, fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(name, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.titleMedium, lineHeight = 21.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         parsed.provider?.let { source ->
                             ImportSourceIcon(source, size = 18.dp)
@@ -160,7 +162,7 @@ private fun LinkPreviewCard(parsed: ParsedImport) {
                         Text(
                             text = parsed.provider?.let { stringResource(R.string.onb_link_source_songs, it.label, songs) } ?: songs,
                             color = Onb.Muted,
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.bodySmall,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -173,7 +175,7 @@ private fun LinkPreviewCard(parsed: ParsedImport) {
             }
             parsed.warnings.forEach { warning ->
                 Spacer(Modifier.height(12.dp))
-                Text(warning, color = Onb.Muted, fontSize = 12.sp, lineHeight = 16.sp)
+                Text(warning, color = Onb.Muted, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp)
             }
         }
     }
@@ -190,7 +192,7 @@ private fun AuthorRow(author: PlaylistAuthor) {
                 .clip(CircleShape)
                 .background(Onb.ButtonPrimary),
         ) {
-            Text(author.name.take(1).uppercase(), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(author.name.take(1).uppercase(), color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
             if (author.avatarUrl != null) {
                 AsyncImage(model = author.avatarUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             }
@@ -199,7 +201,7 @@ private fun AuthorRow(author: PlaylistAuthor) {
         Text(
             text = stringResource(R.string.onb_link_by, author.name),
             color = Onb.Subtitle,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

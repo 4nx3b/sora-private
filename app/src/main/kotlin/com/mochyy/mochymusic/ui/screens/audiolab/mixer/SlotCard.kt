@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab.mixer
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -151,12 +154,12 @@ private fun SlotHeader(
 ) {
     Row(Modifier.fillMaxWidth().padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(24.dp).clip(CircleShape).background(if (on) accent else LabColors.Row), contentAlignment = Alignment.Center) {
-            Text("${position + 1}", fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = if (on) Color.Black else LabColors.Secondary)
+            Text("${position + 1}", fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium, color = if (on) Color.Black else LabColors.Secondary)
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = LabColors.Primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (origin != null) Text(origin, fontFamily = InterFontFamily, fontSize = 11.sp, color = LabColors.Secondary, maxLines = 1)
+            Text(name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium, color = LabColors.Primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (origin != null) Text(origin, fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, color = LabColors.Secondary, maxLines = 1)
         }
         HeaderIcon(R.drawable.arrow_upward, stringResource(R.string.mixer_move_up), onUp)
         HeaderIcon(R.drawable.arrow_downward, stringResource(R.string.mixer_move_down), onDown)
@@ -188,13 +191,13 @@ private fun SlotKnobs(kind: FxKind, values: () -> List<Float>, accent: Color, on
     for ((i, knob) in others) {
         val value = values().getOrElse(i) { knob.default }
         if (knob.scale == KnobScale.Toggle) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(fxText(knob.name), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = LabColors.Primary, modifier = Modifier.weight(1f))
+            Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = Space.xs), verticalAlignment = Alignment.CenterVertically) {
+                Text(fxText(knob.name), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = LabColors.Primary, modifier = Modifier.weight(1f))
                 AppSwitch(checked = value > 0.5f, onCheckedChange = { onChange(i, if (it) 1f else 0f) })
             }
         } else {
             val labels = knob.choices.map { fxText(it) }
-            Text(fxText(knob.name), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = LabColors.Secondary, modifier = Modifier.padding(start = 6.dp, top = 4.dp, bottom = 6.dp))
+            Text(fxText(knob.name), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium, color = LabColors.Secondary, modifier = Modifier.padding(start = 6.dp, top = Space.xs, bottom = 6.dp))
             // three or fewer fit side by side; longer lists unroll under a field
             if (labels.size in 2..3) {
                 LabSegmented(labels, value.toInt().coerceIn(0, labels.lastIndex), { onChange(i, it.toFloat()) }, height = 40.dp)
@@ -237,7 +240,7 @@ private fun SlotMeters(uid: Long, kind: FxKind, accent: Color) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         kind.meters.take(MixerNative.MaxMeters).forEachIndexed { i, meter ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(fxText(meter.name), fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary, modifier = Modifier.width(84.dp))
+                Text(fxText(meter.name), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, modifier = Modifier.width(84.dp))
                 Canvas(Modifier.weight(1f).height(8.dp)) {
                     tick.longValue
                     val v = readings[1 + i]
@@ -264,7 +267,7 @@ private fun MeterValue(tick: androidx.compose.runtime.MutableLongState, readings
         text = text,
         fontFamily = InterFontFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 12.sp,
+        style = MaterialTheme.typography.labelMedium,
         color = LabColors.Primary,
         modifier = Modifier.width(58.dp),
     )
@@ -291,12 +294,12 @@ private fun ScriptFooter(uid: Long, onEdit: () -> Unit) {
         Text(
             text = console.ifEmpty { stringResource(R.string.mixer_console_empty) },
             fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
+            style = MaterialTheme.typography.labelSmall,
             lineHeight = 14.sp,
             color = LabColors.Secondary,
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(Radius.m))
                 .background(LabColors.Stage)
                 .padding(10.dp),
         )
@@ -305,7 +308,7 @@ private fun ScriptFooter(uid: Long, onEdit: () -> Unit) {
 
 @Composable
 private fun SlotNote(text: String) {
-    Text(text, fontFamily = InterFontFamily, fontSize = 13.sp, lineHeight = 17.sp, color = LabColors.Secondary, modifier = Modifier.padding(6.dp))
+    Text(text, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 17.sp, color = LabColors.Secondary, modifier = Modifier.padding(6.dp))
 }
 
 @Composable
@@ -325,9 +328,9 @@ private fun ProblemNote(code: String, onResume: () -> Unit) {
             .padding(vertical = 6.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(Color(0x33F26B6B))
-            .padding(12.dp),
+            .padding(Space.m),
     ) {
-        Text(text, fontFamily = InterFontFamily, fontSize = 13.sp, lineHeight = 17.sp, color = LabColors.Primary)
+        Text(text, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 17.sp, color = LabColors.Primary)
         if (code == "too_slow") {
             Spacer(Modifier.height(6.dp))
             LabTextAction(stringResource(R.string.mixer_problem_resume), onClick = onResume)

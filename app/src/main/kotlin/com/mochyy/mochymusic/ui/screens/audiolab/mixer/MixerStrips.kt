@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab.mixer
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -99,7 +102,7 @@ fun MixerStrips(
     val all = state.buses + state.master
     Box(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
         Column {
-            Row(horizontalArrangement = Arrangement.spacedBy(StripGap), modifier = Modifier.padding(horizontal = 4.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(StripGap), modifier = Modifier.padding(horizontal = Space.xs)) {
                 for (bus in all) {
                     androidx.compose.runtime.key(bus.id) {
                         BusStrip(
@@ -114,7 +117,7 @@ fun MixerStrips(
                 }
                 if (state.buses.size < MixerNative.MaxBuses) AddBusTile(stripWidth, onAdd = store::addBus)
             }
-            Cables(all, stripWidth, Modifier.padding(horizontal = 4.dp).height(CableRoom))
+            Cables(all, stripWidth, Modifier.padding(horizontal = Space.xs).height(CableRoom))
         }
     }
 }
@@ -150,14 +153,14 @@ private fun BusStrip(
                 .clickable(onClick = onOpen),
             contentAlignment = Alignment.Center,
         ) {
-            Text(if (bus.isMaster) "M" else "${bus.id + 1}", fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = LabColors.Primary)
+            Text(if (bus.isMaster) "M" else "${bus.id + 1}", fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium, color = LabColors.Primary)
         }
         Spacer(Modifier.height(6.dp))
         Text(
             label,
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             color = LabColors.Primary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -167,7 +170,7 @@ private fun BusStrip(
         Box(
             Modifier
                 .height(24.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(Radius.m))
                 .background(if (fxCount > 0) accent.copy(alpha = 0.2f) else LabColors.Chip)
                 .clickable(onClick = onOpen)
                 .padding(horizontal = 10.dp),
@@ -177,7 +180,7 @@ private fun BusStrip(
                 if (fxCount > 0) stringResource(R.string.mixer_strip_fx_count, fxCount) else stringResource(R.string.mixer_strip_fx),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 11.sp,
+                style = MaterialTheme.typography.labelSmall,
                 color = if (fxCount > 0) accent else LabColors.Secondary,
                 maxLines = 1,
             )
@@ -189,7 +192,7 @@ private fun BusStrip(
             StereoMeter(meters, meterIndex, Modifier.width(14.dp).height(FaderHeight))
         }
         Spacer(Modifier.height(8.dp))
-        Text(dbText(bus.gainDb), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = LabColors.Primary)
+        Text(dbText(bus.gainDb), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium, color = LabColors.Primary)
         Spacer(Modifier.height(8.dp))
         PanDial(bus.pan, accent, stringResource(R.string.mixer_pan_label, label)) { store.setPan(bus.id, it) }
         Spacer(Modifier.height(8.dp))
@@ -338,7 +341,7 @@ private fun RoundToggle(text: String, description: String, on: Boolean, color: C
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = if (on) Color.Black else LabColors.Secondary)
+        Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium, color = if (on) Color.Black else LabColors.Secondary)
     }
 }
 
@@ -353,7 +356,7 @@ private fun SongPill(on: Boolean, accent: Color, onClick: () -> Unit) {
             .padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(stringResource(R.string.mixer_takes_song), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = if (on) accent else LabColors.Faint)
+        Text(stringResource(R.string.mixer_takes_song), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelSmall, color = if (on) accent else LabColors.Faint)
     }
 }
 
@@ -361,7 +364,7 @@ private fun SongPill(on: Boolean, accent: Color, onClick: () -> Unit) {
 private fun MasterLoudness(meters: MixerMeterState) {
     val shortTerm by remember { androidx.compose.runtime.derivedStateOf { (meters.tick.longValue / 8).let { meters.loudness[1] } } }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(lufsText(shortTerm), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = LabColors.Primary)
+        Text(lufsText(shortTerm), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, color = LabColors.Primary)
         Text("LUFS", fontFamily = InterFontFamily, fontSize = 10.sp, color = LabColors.Secondary)
     }
 }
@@ -380,7 +383,7 @@ private fun AddBusTile(stripWidth: Dp, onAdd: () -> Unit) {
     ) {
         Icon(painterResource(R.drawable.add), null, tint = LabColors.Primary, modifier = Modifier.size(26.dp))
         Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.mixer_add_bus), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = LabColors.Primary)
+        Text(stringResource(R.string.mixer_add_bus), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium, color = LabColors.Primary)
     }
 }
 

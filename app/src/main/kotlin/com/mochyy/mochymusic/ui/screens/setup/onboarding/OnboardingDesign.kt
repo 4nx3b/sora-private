@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.unit.em
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -113,30 +115,28 @@ internal fun OnboardingPage(
                     .fillMaxWidth()
                     .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                     .padding(horizontal = side)
-                    .padding(top = contentTop, bottom = 16.dp),
+                    .padding(top = contentTop, bottom = Space.l),
             ) {
-                badge()
-                Spacer(Modifier.height(22.dp))
+                Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) { badge() }
+                Spacer(Modifier.height(Space.xl))
                 Text(
                     text = title,
                     color = Onb.Title,
-                    fontSize = 34.sp,
-                    lineHeight = 38.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = OnbTitleTracking,
+                    style = MaterialTheme.typography.displaySmall,
                 )
                 if (subtitle != null) {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(Space.s))
                     Text(
                         text = subtitle,
                         color = Onb.Subtitle,
-                        fontSize = 18.sp,
-                        lineHeight = 23.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = OnbSubtitleTracking,
+                        style = MaterialTheme.typography.bodyLarge,
                     )
                 }
-                Spacer(Modifier.height(22.dp))
+                androidx.compose.material3.HorizontalDivider(
+                    modifier = Modifier.padding(vertical = Space.xl),
+                    thickness = com.mochyy.mochymusic.ui.theme.Size.hairline,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.divider,
+                )
                 content()
             }
             Column(
@@ -199,7 +199,7 @@ internal fun OnbButton(
         Text(
             text = text,
             color = if (style == OnbButtonStyle.Primary) Color.White else Onb.Muted,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -222,7 +222,7 @@ internal fun OnbTextField(
         value = value,
         onValueChange = onValueChange,
         singleLine = true,
-        textStyle = TextStyle(color = Color.White, fontFamily = InterFontFamily, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.03).em),
+        textStyle = TextStyle(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, fontFamily = InterFontFamily, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.03).em),
         cursorBrush = SolidColor(Color.White),
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Done),
         keyboardActions = if (onDone != null) KeyboardActions(onDone = { onDone() }) else KeyboardActions.Default,
@@ -238,7 +238,7 @@ internal fun OnbTextField(
                     .heightIn(min = 50.dp),
             ) {
                 Box(modifier = Modifier.weight(1f).padding(vertical = 14.dp)) {
-                    if (value.isEmpty()) Text(placeholder, color = Onb.Faint, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (value.isEmpty()) Text(placeholder, color = Onb.Faint, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     inner()
                 }
                 trailing?.invoke()
@@ -298,10 +298,10 @@ internal fun OnbToggleCard(
                     Spacer(Modifier.width(14.dp))
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text(title, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                     if (description.isNotEmpty()) {
                         Spacer(Modifier.height(3.dp))
-                        Text(description, color = Onb.Muted, fontSize = 11.sp, lineHeight = 14.sp)
+                        Text(description, color = Onb.Muted, style = MaterialTheme.typography.labelSmall, lineHeight = 14.sp)
                     }
                 }
                 Spacer(Modifier.width(12.dp))

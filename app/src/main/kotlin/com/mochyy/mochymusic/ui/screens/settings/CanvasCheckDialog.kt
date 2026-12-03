@@ -6,6 +6,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -119,7 +120,7 @@ fun CanvasCheckDialog(onDismiss: () -> Unit) {
     DefaultDialog(onDismiss = onDismiss, title = { Text(stringResource(R.string.canvas_check)) }) {
         Text(
             text = stringResource(R.string.canvas_check_desc),
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             color = Color.White.copy(alpha = 0.6f),
         )
         Spacer(Modifier.height(12.dp))
@@ -135,7 +136,7 @@ fun CanvasCheckDialog(onDismiss: () -> Unit) {
                         text = name,
                         fontFamily = InterFontFamily,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 14.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = Color.White,
                         modifier = Modifier.weight(1f),
                     )
@@ -147,7 +148,7 @@ fun CanvasCheckDialog(onDismiss: () -> Unit) {
                             CheckState.NOT_CONNECTED -> stringResource(R.string.canvas_check_not_connected)
                         },
                         fontFamily = InterFontFamily,
-                        fontSize = 12.sp,
+                        style = MaterialTheme.typography.bodySmall,
                         color = when (state) {
                             CheckState.RUNNING -> Color.White.copy(alpha = 0.5f)
                             CheckState.REACHABLE -> Color(0xFF4CD964)

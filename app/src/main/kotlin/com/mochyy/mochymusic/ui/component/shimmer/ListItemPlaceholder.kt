@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component.shimmer
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,7 +33,7 @@ fun ListItemPlaceHolder(
         modifier
             .padding(vertical = 2.dp)
             .height(ListItemHeight)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = Space.l),
     ) {
         Spacer(
             modifier =

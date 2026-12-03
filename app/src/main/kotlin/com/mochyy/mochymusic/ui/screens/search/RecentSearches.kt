@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -127,7 +129,7 @@ fun LazyListScope.recentSearchItems(
     if (items.isEmpty()) return
     item(key = "recent_searches_header") {
         Row(
-            Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 4.dp).animateItem(),
+            Modifier.fillMaxWidth().padding(start = Space.l, end = Space.xs, top = Space.m, bottom = Space.xs).animateItem(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -155,12 +157,12 @@ fun LazyListScope.recentSearchItems(
 private fun RecentSearchRow(recent: RecentSearch, shape: Shape, onOpen: () -> Unit, onRemove: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier
-            .padding(horizontal = 16.dp, vertical = 1.dp)
+            .padding(horizontal = Space.l, vertical = 1.dp)
             .fillMaxWidth()
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .clickable(onClick = onOpen)
-            .padding(start = 10.dp, top = 8.dp, bottom = 8.dp),
+            .padding(start = 10.dp, top = Space.s, bottom = Space.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AsyncImage(
@@ -169,7 +171,7 @@ private fun RecentSearchRow(recent: RecentSearch, shape: Shape, onOpen: () -> Un
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(48.dp)
-                .clip(if (recent.kind == RecentSearch.Kind.Artist) CircleShape else RoundedCornerShape(8.dp))
+                .clip(if (recent.kind == RecentSearch.Kind.Artist) CircleShape else RoundedCornerShape(Radius.s))
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest),
         )
         Spacer(Modifier.width(12.dp))

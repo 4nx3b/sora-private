@@ -6,6 +6,8 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -137,7 +139,7 @@ private val BigLineStyleCache = com.mochyy.mochymusic.ui.theme.headingTextStyle(
 )
 private val BigLineStyle: TextStyle get() = BigLineStyleCache.current()
 
-private val TallCardShape = RoundedCornerShape(20.dp)
+private val TallCardShape = RoundedCornerShape(Radius.l)
 
 /**
  * the page both screens are. [groups] is null while the first answer is on its way, and
@@ -290,7 +292,7 @@ internal fun SimilarPage(
                                 horizontalArrangement = Arrangement.spacedBy(HomeCardSpacing),
                                 modifier = Modifier.revealOnAppear(key = "playlists", seenState = revealSeen),
                             ) {
-                                items(groups.playlists, key = { it.id }) { playlist ->
+                                items(groups.playlists, key = { it.id }, contentType = { "playlist" }) { playlist ->
                                     TallPlaylistCard(
                                         playlist = playlist,
                                         onClick = { open(playlist) },
@@ -306,7 +308,7 @@ internal fun SimilarPage(
                             PlaylistSectionTitle(
                                 title = songsTitle,
                                 showChevron = false,
-                                modifier = Modifier.padding(top = 30.dp, bottom = 8.dp),
+                                modifier = Modifier.padding(top = 30.dp, bottom = Space.s),
                             )
                         }
                         item(key = "songs") {
@@ -331,7 +333,7 @@ internal fun SimilarPage(
                             PlaylistSectionTitle(
                                 title = albumsTitle,
                                 showChevron = false,
-                                modifier = Modifier.padding(top = 30.dp, bottom = 8.dp),
+                                modifier = Modifier.padding(top = 30.dp, bottom = Space.s),
                             )
                         }
                         item(key = "albums") {
@@ -340,7 +342,7 @@ internal fun SimilarPage(
                                 horizontalArrangement = Arrangement.spacedBy(HomeCardSpacing),
                                 modifier = Modifier.revealOnAppear(key = "albums", seenState = revealSeen),
                             ) {
-                                items(groups.albums, key = { it.id }) { album ->
+                                items(groups.albums, key = { it.id }, contentType = { "album" }) { album ->
                                     val active = album.id == mediaMetadata?.album?.id
                                     HomeCoverCard(
                                         title = album.title,
@@ -461,11 +463,11 @@ private fun SimilarTitleBand(
                 .align(Alignment.BottomStart)
                 .padding(start = PlaylistInset - 3.dp, end = PlaylistInset, bottom = 14.dp)
         ) {
-            Text(text = smallLine, style = SmallLineStyle, color = Color.White, maxLines = 1)
+            Text(text = smallLine, style = SmallLineStyle, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1)
             Text(
                 text = bigLine,
                 style = BigLineStyle,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -556,13 +558,13 @@ private fun TallPlaylistCard(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 12.dp, bottom = 14.dp)
+                .padding(start = Space.l, end = Space.m, bottom = 14.dp)
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = playlist.title,
                     style = TrackTitleStyle.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold),
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -616,7 +618,7 @@ internal fun PagedSongGrid(
             .fillMaxWidth()
             .height(homeRowHeight() * rows + 6.dp * (rows - 1)),
     ) {
-        items(items = songs, key = { it.id }) { song ->
+        items(items = songs, key = { it.id }, contentType = { "song" }) { song ->
             Box(modifier = Modifier.width(columnWidth)) {
                 val active = song.id == activeId
                 HomeTrackRow(

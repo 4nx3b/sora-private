@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player.flagship
 
+import com.mochyy.mochymusic.ui.theme.Space
 import android.graphics.Bitmap
 import android.graphics.ComposeShader
 import android.graphics.LinearGradient
@@ -539,7 +540,7 @@ internal fun FlagshipLandscape(
                         .padding(
                             start = startInset + CoverGutter,
                             end = CoverGutter + 10.dp,
-                            bottom = bottomInset + 8.dp,
+                            bottom = bottomInset + Space.s,
                         )
                         .pointerInput(Unit) {
                             awaitEachGesture {
@@ -616,7 +617,7 @@ internal fun FlagshipLandscape(
             editing = editMode,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = endInset + 14.dp, bottom = bottomInset + 16.dp),
+                .padding(end = endInset + 14.dp, bottom = bottomInset + Space.l),
         )
 
         // right panel: resting title + seek + transport, or full-height lyrics/queue, with the bottom deck/bar cleanly underneath
@@ -632,7 +633,7 @@ internal fun FlagshipLandscape(
                         verticalArrangement = Arrangement.Center,
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(top = 24.dp, bottom = 4.dp)
+                            .padding(top = Space.xl, bottom = Space.xs)
                             .graphicsLayer {
                                 val p = pageProgress()
                                 alpha = 1f - p
@@ -737,7 +738,7 @@ internal fun FlagshipLandscape(
                 )
             }
             if (!onTv) {
-                bottom(Modifier.padding(horizontal = 8.dp))
+                bottom(Modifier.padding(horizontal = Space.s))
             }
         }
     }

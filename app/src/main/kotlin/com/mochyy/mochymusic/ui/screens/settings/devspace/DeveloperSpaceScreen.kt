@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.devspace
 
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -100,7 +101,7 @@ fun DeveloperSpaceScreen(navController: NavController, initialPage: Int = 0) {
     val glassState = remember { GlassState() }
     val ready = stats != null || !loading
 
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
+    Box(Modifier.fillMaxSize().background(com.mochyy.mochymusic.ui.theme.ActivePalette.current.page)) {
         // glassRoot wraps the content only, the glass bar is a sibling or it crashes (see docs/notes/settings.md)
         Box(
             Modifier
@@ -164,7 +165,7 @@ fun DeveloperSpaceScreen(navController: NavController, initialPage: Int = 0) {
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = DevSideInset - 8.dp, top = topInset + 14.dp),
+            modifier = Modifier.padding(start = DevSideInset - Space.s, top = topInset + 14.dp),
         ) {
             BackButton(onClick = { navController.navigateUp() })
             Spacer(Modifier.size(8.dp))

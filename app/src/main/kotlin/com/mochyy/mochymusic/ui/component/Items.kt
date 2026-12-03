@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animate
@@ -195,7 +196,7 @@ inline fun ListItem(
             )
     ) {
         Box(
-            modifier = Modifier.padding(start = 12.dp, top = 6.dp, end = 6.dp, bottom = 6.dp),
+            modifier = Modifier.padding(start = Space.m, top = 6.dp, end = 6.dp, bottom = 6.dp),
             contentAlignment = Alignment.Center
         ) {
             thumbnailContent()
@@ -267,7 +268,7 @@ fun ListItem(
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.secondary,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.muted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -306,7 +307,7 @@ fun ListItem(
         if (!subtitle.isNullOrEmpty()) {
             Text(
                 text = subtitle,
-                color = MaterialTheme.colorScheme.secondary,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.muted,
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -397,7 +398,7 @@ fun GridItem(
         Text(
             text = subtitle,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.secondary,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.muted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -532,7 +533,7 @@ fun SongGridItem(
         Text(
             text = subtitle,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.secondary,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.muted,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -702,7 +703,7 @@ fun AlbumGridItem(
         Text(
             text = album.artists.joinToString { it.name },
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.secondary,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.muted,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
@@ -834,7 +835,7 @@ fun PlaylistGridItem(
         Text(
             text = subtitle,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.secondary,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.muted,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
@@ -1041,7 +1042,7 @@ fun YouTubeGridItem(
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.secondary,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.muted,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1274,7 +1275,7 @@ fun LocalThumbnail(
             ) {
                 if (isPlaying) {
                     PlayingIndicator(
-                        color = Color.White,
+                        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                         barWidth = 2.dp,
                         spacing = 1.5.dp,
                         modifier = Modifier.height(14.dp)
@@ -1297,7 +1298,7 @@ fun LocalThumbnail(
                 exit = fadeOut(),
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .padding(8.dp)
+                    .padding(Space.s)
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -1320,7 +1321,7 @@ fun LocalThumbnail(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(8.dp)
+                    .padding(Space.s)
                     .size(36.dp)
                     .clip(CircleShape)
                     .background(Color.Black.copy(alpha = ActiveBoxAlpha))
@@ -1428,7 +1429,7 @@ fun BoxScope.OverlayEditButton(
         exit = fadeOut(),
         modifier = Modifier
             .align(alignment)
-            .then(if (alignment == Alignment.BottomEnd) Modifier.padding(8.dp) else Modifier)
+            .then(if (alignment == Alignment.BottomEnd) Modifier.padding(Space.s) else Modifier)
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -1460,7 +1461,7 @@ fun BoxScope.AlbumPlayButton(
         exit = fadeOut(),
         modifier = Modifier
             .align(Alignment.BottomEnd)
-            .padding(8.dp)
+            .padding(Space.s)
     ) {
         Box(
             contentAlignment = Alignment.Center,

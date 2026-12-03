@@ -6,6 +6,8 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -79,7 +81,7 @@ private fun ColumnScope.ChooseVersionContent(match: TrackMatch, onDone: () -> Un
     Text(
         text = stringResource(R.string.pc_version_title),
         color = SearchColors.Primary,
-        fontSize = 26.sp,
+        style = MaterialTheme.typography.headlineMedium,
         fontWeight = FontWeight.Bold,
         letterSpacing = (-0.5).sp,
     )
@@ -92,7 +94,7 @@ private fun ColumnScope.ChooseVersionContent(match: TrackMatch, onDone: () -> Un
             }
         },
         color = SearchColors.Secondary,
-        fontSize = 13.sp,
+        style = MaterialTheme.typography.bodyMedium,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
     )
@@ -108,9 +110,9 @@ private fun ColumnScope.ChooseVersionContent(match: TrackMatch, onDone: () -> Un
         Text(
             text = message.orEmpty(),
             color = SearchColors.Secondary,
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(vertical = 24.dp),
+            modifier = Modifier.padding(vertical = Space.xl),
         )
         return
     }
@@ -119,7 +121,7 @@ private fun ColumnScope.ChooseVersionContent(match: TrackMatch, onDone: () -> Un
         verticalArrangement = Arrangement.spacedBy(6.dp),
         contentPadding = PaddingValues(bottom = 12.dp),
     ) {
-        items(list, key = { it.song.id }) { candidate ->
+        items(list, key = { it.song.id }, contentType = { "candidate" }) { candidate ->
             val song = candidate.song
             val isCurrent = song.id == match.songId
             VersionRow(song = song, sourceSeconds = sourceSeconds, isCurrent = isCurrent) {
@@ -154,7 +156,7 @@ private fun VersionRow(song: SongItem, sourceSeconds: Double?, isCurrent: Boolea
             Text(
                 text = song.title,
                 color = SearchColors.Primary,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -166,7 +168,7 @@ private fun VersionRow(song: SongItem, sourceSeconds: Double?, isCurrent: Boolea
                     song.album?.name,
                 ).joinToString(" · "),
                 color = SearchColors.Secondary,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -176,13 +178,13 @@ private fun VersionRow(song: SongItem, sourceSeconds: Double?, isCurrent: Boolea
             Text(
                 text = song.duration?.let { makeTimeString(it * 1000L) } ?: "–:––",
                 color = SearchColors.Primary,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
                 text = if (isCurrent) stringResource(R.string.pc_in_library) else lengthHint(song.duration, sourceSeconds).orEmpty(),
                 color = SearchColors.Secondary,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
             )
         }
     }

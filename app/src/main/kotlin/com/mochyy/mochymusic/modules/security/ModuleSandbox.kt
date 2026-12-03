@@ -328,6 +328,7 @@ internal object SafeAppSettings {
 
         // customisation
         Toggle("pureblack", "customisation", "Pure black", "True AMOLED black surfaces", PureBlackKey, default = false),
+        Toggle("softdark", "customisation", "Enable soft dark mode", "Softer charcoal dark theme with off-white text", com.mochyy.mochymusic.constants.SoftDarkModeKey, default = false),
         Toggle("dynamictheme", "customisation", "Dynamic theme", "Tint the app from the current cover art", DynamicThemeKey, default = true),
         Choice(
             "playerstyle", "customisation", "Player style", "Choose the full player layout", PlayerStyleKey,

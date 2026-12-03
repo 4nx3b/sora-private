@@ -39,6 +39,7 @@ const val ForceDarkTheme = true
 fun MochyTheme(
     darkTheme: Boolean = ForceDarkTheme,
     pureBlack: Boolean = false,
+    softDark: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -64,7 +65,7 @@ fun MochyTheme(
                 surfaceVariant = Color(0xFF1A1A1A),
                 onSurfaceVariant = Color.White,
                 surfaceTint = Color.Black
-            )
+            ).withPalette(AppPalettes.Dark)
         } else {
             lightColorScheme(
                 primary = Color.Black,
@@ -86,11 +87,11 @@ fun MochyTheme(
         }
     }
 
-    val colorScheme = remember(baseColorScheme, pureBlack, darkTheme) {
-        if (darkTheme && pureBlack) {
-            baseColorScheme.pureBlack(true)
-        } else {
-            baseColorScheme
+    val colorScheme = remember(baseColorScheme, pureBlack, softDark, darkTheme) {
+        when {
+            darkTheme && pureBlack -> baseColorScheme.pureBlack(true)
+            darkTheme && softDark -> baseColorScheme.softDark()
+            else -> baseColorScheme
         }
     }
 
@@ -131,6 +132,35 @@ fun Bitmap.extractGradientColors(): List<Color> {
         listOf(Color(orderedColors[0]), Color(orderedColors[1]))
     else
         listOf(Color(0xFF595959), Color(0xFF0D0D0D))
+}
+
+fun ColorScheme.softDark(): ColorScheme = withPalette(AppPalettes.SoftDark)
+
+fun ColorScheme.withPalette(p: AppPalette): ColorScheme {
+    val surface = p.surface
+    val tile = p.field
+    val higher = p.raised
+    val text = p.text
+    val muted = p.muted
+    return copy(
+        background = surface,
+        onBackground = text,
+        surface = surface,
+        onSurface = text,
+        surfaceTint = surface,
+        surfaceVariant = tile,
+        onSurfaceVariant = muted,
+        surfaceContainerLowest = surface,
+        surfaceContainerLow = tile,
+        surfaceContainer = tile,
+        surfaceContainerHigh = higher,
+        surfaceContainerHighest = higher,
+        surfaceBright = higher,
+        surfaceDim = surface,
+        outline = p.divider,
+        outlineVariant = p.divider,
+        error = Color(0xFFF2B8B5),
+    )
 }
 
 fun ColorScheme.pureBlack(apply: Boolean) =

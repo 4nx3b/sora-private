@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations.discord
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -83,9 +86,9 @@ internal fun DiscordToggleCard(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(Radius.l))
                 .background(DiscordColors.ToggleCard)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = Space.l, vertical = Space.m),
     ) {
         Image(
             painter = painterResource(R.drawable.integration_discord),
@@ -98,15 +101,15 @@ internal fun DiscordToggleCard(
         Column(
             Modifier
                 .weight(1f)
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = Space.m),
         ) {
             Text(
                 stringResource(R.string.discord_enable_rich_presence),
                 color = DiscordColors.Primary,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
             )
-            Text(status, color = DiscordColors.Secondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+            Text(status, color = DiscordColors.Secondary, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
         }
         AppSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
     }
@@ -124,7 +127,7 @@ internal fun DiscordProfileCard(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(Radius.l))
                 .background(DiscordColors.Profile),
     ) {
         Box(
@@ -141,11 +144,11 @@ internal fun DiscordProfileCard(
                         .align(Alignment.BottomStart),
             )
         }
-        Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 10.dp)) {
+        Column(Modifier.padding(start = Space.xl, end = Space.xl, top = 10.dp)) {
             Text(
                 text = profile?.displayName ?: stringResource(R.string.discord_not_connected),
                 color = DiscordColors.Primary,
-                fontSize = 20.sp,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -155,7 +158,7 @@ internal fun DiscordProfileCard(
                     profile?.let { listOfNotNull(it.username, it.pronouns).joinToString(" · ") }
                         ?: stringResource(R.string.discord_login_to_show_profile),
                 color = DiscordColors.Secondary,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -164,7 +167,7 @@ internal fun DiscordProfileCard(
                 Text(
                     text = bio,
                     color = DiscordColors.Secondary,
-                    fontSize = 11.sp,
+                    style = MaterialTheme.typography.labelSmall,
                     lineHeight = 15.sp,
                     fontWeight = FontWeight.Normal,
                     maxLines = 3,
@@ -176,7 +179,7 @@ internal fun DiscordProfileCard(
         DiscordActivityPreview(
             track = track,
             settings = settings,
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 24.dp),
+            modifier = Modifier.padding(start = Space.xl, end = Space.xl, top = Space.l, bottom = Space.xl),
         )
     }
 }
@@ -257,7 +260,7 @@ internal fun DiscordActivityPreview(
         Text(
             text = prefix + activity.name,
             color = DiscordColors.Primary,
-            fontSize = 11.sp,
+            style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -289,7 +292,7 @@ internal fun DiscordActivityPreview(
                                 .clip(CircleShape)
                                 .background(DiscordColors.Profile),
                     ) {
-                        Text(button.label, color = DiscordColors.Primary, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                        Text(button.label, color = DiscordColors.Primary, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, maxLines = 1)
                     }
                 }
             }
@@ -333,7 +336,7 @@ private fun Times(
         Box(
             Modifier
                 .weight(1f)
-                .padding(horizontal = 8.dp)
+                .padding(horizontal = Space.s)
                 .height(3.dp)
                 .clip(CircleShape)
                 .background(Color.White.copy(alpha = 0.2f)),
@@ -364,7 +367,7 @@ private fun Pictures(
         Box(
             Modifier
                 .size(60.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(Radius.s))
                 .background(DiscordColors.Cover),
         ) {
             large?.let { PictureView(it) }

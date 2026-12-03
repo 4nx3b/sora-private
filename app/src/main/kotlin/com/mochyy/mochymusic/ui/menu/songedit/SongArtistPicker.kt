@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.menu.songedit
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -107,7 +108,7 @@ internal fun SongArtistPicker(state: SongEditState, sidePadding: Dp) {
             contentPadding = PaddingValues(horizontal = sidePadding),
             modifier = Modifier.fillMaxWidth().bleedHorizontally(sidePadding),
         ) {
-            items(state.artists.toList(), key = { "picked:${it.id}" }) { artist ->
+            items(state.artists.toList(), key = { "picked:${it.id}" }, contentType = { "artist" }) { artist ->
                 ArtistCircle(artist = artist, picked = true, label = artist.name) {
                     if (state.artists.size > 1) {
                         state.artists.remove(artist)
@@ -116,7 +117,7 @@ internal fun SongArtistPicker(state: SongEditState, sidePadding: Dp) {
                     }
                 }
             }
-            items(unpicked, key = { "found:${it.id}" }) { artist ->
+            items(unpicked, key = { "found:${it.id}" }, contentType = { "artist" }) { artist ->
                 ArtistCircle(artist = artist, picked = false, label = artist.name) { state.artists.add(artist) }
             }
             if (offerTyped && typedArtist != null) {
@@ -195,7 +196,7 @@ private fun ArtistCircle(artist: EditedArtist, picked: Boolean, label: String, o
         Text(
             text = label,
             color = Color.White.copy(alpha = if (picked) 1f else 0.7f),
-            fontSize = 11.sp,
+            style = MaterialTheme.typography.labelSmall,
             fontWeight = if (picked) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

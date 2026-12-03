@@ -5,6 +5,8 @@
 
 package com.mochyy.mochymusic.ui.screens.profile
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -111,9 +113,9 @@ private fun EditProfileContent(currentName: String, currentPhoto: Any?, profileI
                 Text(
                     stringResource(R.string.profile_data_privacy_hint),
                     color = Onb.Faint,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(start = 4.dp),
+                    modifier = Modifier.padding(start = Space.xs),
                 )
                 OnbButton(
                     text = stringResource(R.string.profile_done),
@@ -130,11 +132,11 @@ private fun EditProfileContent(currentName: String, currentPhoto: Any?, profileI
                 )
             },
         ) {
-            Text(stringResource(R.string.profile_username_label), color = Onb.Muted, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.profile_username_label), color = Onb.Muted, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(10.dp))
             OnbTextField(value = name, onValueChange = { name = it.take(32) }, placeholder = stringResource(R.string.profile_username_placeholder))
             Spacer(Modifier.height(24.dp))
-            Text(stringResource(R.string.profile_picture_label), color = Onb.Muted, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.profile_picture_label), color = Onb.Muted, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(12.dp))
             EditablePhoto(photo = cropped ?: currentPhoto, onClick = ::pickPhoto)
             if (profile != null) {
@@ -148,7 +150,7 @@ private fun EditProfileContent(currentName: String, currentPhoto: Any?, profileI
 // "Set passcode" under the picture, or change, remove and the backup question once there is one
 @Composable
 private fun PasscodeButtons(profile: MochyProfile, popup: PopupSheetState) {
-    Text(stringResource(R.string.profiles_passcode), color = Onb.Muted, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    Text(stringResource(R.string.profiles_passcode), color = Onb.Muted, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
     Spacer(Modifier.height(12.dp))
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (!profile.hasPasscode) {

@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.mixit
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -64,7 +66,7 @@ internal fun MixItTransitionConnectorRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = PlaylistInset, end = 24.dp, top = 2.dp, bottom = 6.dp),
+            .padding(start = PlaylistInset, end = Space.xl, top = 2.dp, bottom = 6.dp),
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Row(
@@ -81,7 +83,7 @@ internal fun MixItTransitionConnectorRow(
                     text = label,
                     fontFamily = InterFontFamily,
                     fontWeight = if (isCustom) FontWeight.SemiBold else FontWeight.Medium,
-                    fontSize = 11.5.sp,
+                    style = MaterialTheme.typography.labelMedium,
                     color = if (isCustom) MixItColors.GoldBright else Color.White.copy(alpha = 0.58f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -100,7 +102,7 @@ internal fun MixItTransitionConnectorRow(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(end = 12.dp)
+                    .padding(end = Space.m)
                     .height(1.dp)
                     .background(
                         if (isCustom) MixItColors.Gold.copy(alpha = 0.38f)
@@ -126,13 +128,13 @@ internal fun MixItTransitionConnectorRow(
                     shape = CircleShape,
                 )
                 .clickable(interactionSource = interaction, indication = null, onClick = onEditClick)
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = Space.m),
         ) {
             Text(
                 text = stringResource(if (isCustom) R.string.mixit_edit_custom else R.string.mixit_edit_transition),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 11.sp,
+                style = MaterialTheme.typography.labelSmall,
                 color = if (isCustom) MixItColors.GoldBright else Color.White.copy(alpha = 0.92f),
                 maxLines = 1,
             )
@@ -162,7 +164,7 @@ internal fun MixItActiveBanner(
             .background(MixItColors.Gold.copy(alpha = 0.14f))
             .border(1.dp, MixItColors.Gold.copy(alpha = 0.45f), CircleShape)
             .clickable(interactionSource = interaction, indication = null, onClick = onOpenMixIt)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 14.dp, vertical = Space.s),
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_mix_it),
@@ -179,7 +181,7 @@ internal fun MixItActiveBanner(
             },
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 12.sp,
+            style = MaterialTheme.typography.labelMedium,
             color = MixItColors.GoldBright,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -190,7 +192,7 @@ internal fun MixItActiveBanner(
             text = stringResource(R.string.mixit_edit_pill),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 11.sp,
+            style = MaterialTheme.typography.labelSmall,
             color = MixItColors.OnGold,
             modifier = Modifier
                 .clip(CircleShape)

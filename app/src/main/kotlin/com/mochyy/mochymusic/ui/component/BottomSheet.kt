@@ -226,7 +226,7 @@ fun BottomSheet(
         )
     }
         if (!isPillTransition) {
-            val sheetCornerShape = remember { RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp) }
+            val sheetCornerShape = remember { RoundedCornerShape(topStart = com.mochyy.mochymusic.ui.theme.Radius.l, topEnd = com.mochyy.mochymusic.ui.theme.Radius.l) }
             // Latches once the sheet has been opened, so later drags reuse the composed content.
             var contentEverShown by remember { mutableStateOf(false) }
 

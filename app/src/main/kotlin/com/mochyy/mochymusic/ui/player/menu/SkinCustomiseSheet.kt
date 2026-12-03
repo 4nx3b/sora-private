@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -46,19 +48,19 @@ fun SkinCustomiseSheet(onDismiss: () -> Unit) {
                 .padding(top = sheetHandleRoom())
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
-                .padding(top = 16.dp, bottom = 24.dp),
+                .padding(top = Space.l, bottom = Space.xl),
         ) {
             Text(
                 text = customise?.title ?: stringResource(R.string.skin_customise_title),
                 color = Color.White,
-                fontSize = 28.sp,
+                style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
             )
             Spacer(Modifier.height(6.dp))
             Text(
                 text = if (entry == null || fields.isEmpty()) stringResource(R.string.skin_customise_empty) else stringResource(R.string.skin_customise_body, name),
                 color = Color.White.copy(alpha = 0.6f),
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 lineHeight = 20.sp,
             )
             Spacer(Modifier.height(18.dp))

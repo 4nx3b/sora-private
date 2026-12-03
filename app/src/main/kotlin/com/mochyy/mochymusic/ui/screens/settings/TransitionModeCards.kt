@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -149,7 +150,7 @@ private fun CardHeader(title: String, selectedLabel: String, opened: State<Float
             text = title,
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.titleSmall,
             color = LabColors.Primary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

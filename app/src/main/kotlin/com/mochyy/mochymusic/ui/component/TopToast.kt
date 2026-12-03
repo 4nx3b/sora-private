@@ -8,6 +8,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
@@ -122,7 +124,7 @@ private val ToastError = Color(0xFFEE5A52)
 private val ToastEase = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
 private val ToastTitleCache = com.mochyy.mochymusic.ui.theme.subheadingTextStyle(
-    TextStyle(fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = (-0.6).sp, color = Color.White),
+    TextStyle(fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = (-0.6).sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
 )
 private val ToastTitle: TextStyle get() = ToastTitleCache.current()
 
@@ -150,7 +152,7 @@ fun TopToastHost(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
-                .padding(top = top + 8.dp, start = 14.dp, end = 14.dp),
+                .padding(top = top + Space.s, start = 14.dp, end = 14.dp),
             label = "topToast",
         ) { t ->
             if (t != null) ToastPill(t)
@@ -192,12 +194,12 @@ private fun ToastPill(toast: TopToast) {
                 ) { _, amount -> scope.launch { lift.snapTo((lift.value + amount).coerceAtMost(0f)) } }
             }
             .defaultMinSize(minHeight = 68.dp)
-            .padding(start = 12.dp, end = 18.dp, top = 11.dp, bottom = 11.dp),
+            .padding(start = Space.m, end = 18.dp, top = 11.dp, bottom = 11.dp),
     ) {
         if (toast.isError) {
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.padding(start = 4.dp).size(30.dp).clip(CircleShape).background(ToastError),
+                modifier = Modifier.padding(start = Space.xs).size(30.dp).clip(CircleShape).background(ToastError),
             ) {
                 Icon(painterResource(R.drawable.close), null, tint = Color.Black, modifier = Modifier.size(18.dp))
             }
@@ -231,8 +233,8 @@ private fun ToastPill(toast: TopToast) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
-                    .padding(start = 12.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .padding(start = Space.m)
+                    .clip(RoundedCornerShape(Radius.m))
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = RemoteFocus,
@@ -240,7 +242,7 @@ private fun ToastPill(toast: TopToast) {
                         TopToaster.dismiss(toast.id)
                         toast.onAction?.invoke()
                     }
-                    .padding(horizontal = 4.dp, vertical = 8.dp),
+                    .padding(horizontal = Space.xs, vertical = Space.s),
             ) {
                 Icon(painterResource(R.drawable.undo), null, tint = Color(0xFFE6E6E6), modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
@@ -253,7 +255,7 @@ private fun ToastPill(toast: TopToast) {
         } else if (!toast.isError) {
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.padding(start = 12.dp).size(26.dp).clip(CircleShape).background(ToastSquare),
+                modifier = Modifier.padding(start = Space.m).size(26.dp).clip(CircleShape).background(ToastSquare),
             ) {
                 Icon(painterResource(R.drawable.check), null, tint = Color(0xFF232323), modifier = Modifier.size(16.dp))
             }

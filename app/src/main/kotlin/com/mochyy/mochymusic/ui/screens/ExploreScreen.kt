@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.ui.utils.jumpTo
+import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -111,7 +113,7 @@ fun ExploreScreen(
 
     LaunchedEffect(scrollToTop) {
         if (scrollToTop) {
-            scrollState.animateScrollTo(0)
+            scrollState.jumpTo(0)
             backStackEntry?.savedStateHandle?.set("scrollToTop", false)
         }
     }
@@ -133,7 +135,7 @@ fun ExploreScreen(
                     TextPlaceholder(
                         height = 36.dp,
                         modifier = Modifier
-                            .padding(12.dp)
+                            .padding(Space.m)
                             .fillMaxWidth(0.5f),
                     )
                     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
@@ -147,11 +149,11 @@ fun ExploreScreen(
                                 .fillMaxWidth()
                                 .height(ListItemHeight * 4),
                         ) {
-                            items(4) {
+                            items(4, contentType = { "row" }) {
                                 Row(
                                     modifier = Modifier
                                         .width(horizontalLazyGridItemWidth)
-                                        .padding(8.dp),
+                                        .padding(Space.s),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Box(
@@ -187,7 +189,7 @@ fun ExploreScreen(
                     TextPlaceholder(
                         height = 36.dp,
                         modifier = Modifier
-                            .padding(vertical = 12.dp, horizontal = 12.dp)
+                            .padding(vertical = Space.m, horizontal = Space.m)
                             .width(250.dp),
                     )
                     Row {
@@ -199,7 +201,7 @@ fun ExploreScreen(
                     TextPlaceholder(
                         height = 36.dp,
                         modifier = Modifier
-                            .padding(vertical = 12.dp, horizontal = 12.dp)
+                            .padding(vertical = Space.m, horizontal = Space.m)
                             .width(250.dp),
                     )
                     Row {
@@ -211,7 +213,7 @@ fun ExploreScreen(
                     TextPlaceholder(
                         height = 36.dp,
                         modifier = Modifier
-                            .padding(vertical = 12.dp, horizontal = 12.dp)
+                            .padding(vertical = Space.m, horizontal = Space.m)
                             .width(250.dp),
                     )
                 }
@@ -255,7 +257,7 @@ fun ExploreScreen(
                         ) {
                             itemsIndexed(
                                 items = sectionSongs,
-                                key = { _, it -> it.id },
+                                key = { _, it -> it.id }, contentType = { _, _ -> "song" },
                             ) { index, song ->
                                 val active = song.id == mediaMetadata?.id
                                 YouTubeListItem(
@@ -328,7 +330,7 @@ fun ExploreScreen(
                     ) {
                         items(
                             items = distinctNewReleases,
-                            key = { it.id },
+                            key = { it.id }, contentType = { "album" },
                         ) { album ->
                             val active = mediaMetadata?.album?.id == album.id
                             YouTubeGridItem(
@@ -373,7 +375,7 @@ fun ExploreScreen(
                     ) {
                         items(
                             items = topVideos,
-                            key = { it.id },
+                            key = { it.id }, contentType = { "video" },
                         ) { video ->
                             val active = video.id == mediaMetadata?.id
                             YouTubeGridItem(

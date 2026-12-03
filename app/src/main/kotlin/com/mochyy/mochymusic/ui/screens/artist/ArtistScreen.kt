@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.utils.jumpTo
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -449,7 +452,7 @@ fun ArtistScreen(
                                 coroutineScope.launch {
                                     // the bio is the last thing before the bottom spacer
                                     val target = (lazyListState.layoutInfo.totalItemsCount - 2).coerceAtLeast(0)
-                                    lazyListState.animateScrollToItem(target)
+                                    lazyListState.jumpTo(target)
                                 }
                             },
                             modifier = Modifier.padding(top = 20.dp),
@@ -608,7 +611,7 @@ private fun LazyListScope.artistShelves(
                 onClick = section.moreEndpoint?.let { { onOpenMore(it) } },
                 menu = topSongsMenu,
                 modifier = Modifier
-                    .padding(top = 30.dp, bottom = 8.dp)
+                    .padding(top = 30.dp, bottom = Space.s)
                     .revealOnAppear(key = "top_songs_title", seenState = revealSeen),
             )
         }
@@ -631,7 +634,7 @@ private fun LazyListScope.artistShelves(
                     .height(homeRowHeight() * rows + 6.dp * (rows - 1).coerceAtLeast(0))
                     .revealOnAppear(key = "top_songs", seenState = revealSeen),
             ) {
-                itemsIndexed(items = songs, key = { _, song -> song.id }) { _, song ->
+                itemsIndexed(items = songs, key = { _, song -> song.id }, contentType = { _, _ -> "song" }) { _, song ->
                     Box(modifier = Modifier.width(columnWidth)) {
                         HomeTrackRow(
                             thumbnailUrl = song.thumbnail,
@@ -768,7 +771,7 @@ private fun LazyListScope.coverShelf(
             title = title,
             onClick = moreEndpoint?.let { { onOpenMore(it) } },
             modifier = Modifier
-                .padding(top = 30.dp, bottom = 8.dp)
+                .padding(top = 30.dp, bottom = Space.s)
                 .revealOnAppear(key = "${key}_title", seenState = revealSeen),
         )
     }
@@ -778,7 +781,7 @@ private fun LazyListScope.coverShelf(
             horizontalArrangement = Arrangement.spacedBy(HomeCardSpacing),
             modifier = Modifier.revealOnAppear(key = "${key}_row", seenState = revealSeen),
         ) {
-            items(items = distinct, key = { it.id }) { item ->
+            items(items = distinct, key = { it.id }, contentType = { "item" }) { item ->
                 HomeCoverCard(
                     title = item.title,
                     subtitle = when (item) {
@@ -825,7 +828,7 @@ private fun LazyListScope.videoShelf(
             title = title,
             onClick = moreEndpoint?.let { { onOpenMore(it) } },
             modifier = Modifier
-                .padding(top = 30.dp, bottom = 8.dp)
+                .padding(top = 30.dp, bottom = Space.s)
                 .revealOnAppear(key = "${key}_title", seenState = revealSeen),
         )
     }
@@ -836,7 +839,7 @@ private fun LazyListScope.videoShelf(
             horizontalArrangement = Arrangement.spacedBy(HomeCardSpacing),
             modifier = Modifier.revealOnAppear(key = "${key}_row", seenState = revealSeen),
         ) {
-            items(items = videos.distinctBy { it.id }, key = { it.id }) { video ->
+            items(items = videos.distinctBy { it.id }, key = { it.id }, contentType = { "video" }) { video ->
                 val tidy = remember(video.id, artistName) { ArtistVideos.homeVideo(video, artistName) }
                 HomeVideoCard(
                     title = tidy.title,
@@ -901,7 +904,7 @@ private fun LazyListScope.librarySection(
             ArtistShelfTitle(
                 title = stringResource(R.string.artist_saved_albums_of, artistName),
                 onClick = onAlbumsTitle,
-                modifier = Modifier.padding(top = 22.dp, bottom = 8.dp),
+                modifier = Modifier.padding(top = 22.dp, bottom = Space.s),
             )
         }
         item(key = "library_albums", contentType = "cover_row") {
@@ -909,7 +912,7 @@ private fun LazyListScope.librarySection(
                 contentPadding = PaddingValues(horizontal = PlaylistInset),
                 horizontalArrangement = Arrangement.spacedBy(HomeCardSpacing),
             ) {
-                items(items = albums, key = { it.id }) { album ->
+                items(items = albums, key = { it.id }, contentType = { "album" }) { album ->
                     HomeCoverCard(
                         title = album.album.title,
                         subtitle = album.album.year?.toString(),
@@ -940,7 +943,7 @@ private fun ArtistAbout(name: String, bio: String, modifier: Modifier = Modifier
         Text(
             text = stringResource(R.string.artist_about, name),
             style = AboutTitleStyle,
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -953,7 +956,7 @@ private fun ArtistAbout(name: String, bio: String, modifier: Modifier = Modifier
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .animateContentSize(spring(dampingRatio = 0.9f, stiffness = 420f))
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(Radius.s))
                 .clickable(interactionSource = null, indication = RemoteFocus) { expanded = !expanded },
         )
     }
@@ -974,7 +977,7 @@ private fun ArtistRetry(onRetry: () -> Unit) {
             modifier = Modifier
                 .clip(RoundedCornerShape(50))
                 .clickable(onClick = onRetry)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = Space.l, vertical = 10.dp),
         )
     }
 }

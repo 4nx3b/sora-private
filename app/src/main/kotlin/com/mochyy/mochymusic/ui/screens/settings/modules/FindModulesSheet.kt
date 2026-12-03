@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -113,7 +116,7 @@ private fun AddCheckedContent(ready: LinkCheck.Ready, viewModel: ModulesViewMode
         }
     }
 
-    Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+    Column(Modifier.fillMaxWidth().padding(bottom = Space.m)) {
         ConfirmAdd(
             ready = ready,
             adding = adding,
@@ -183,9 +186,9 @@ private fun FindModulesContent(viewModel: ModulesViewModel, onAdded: (String) ->
             .verticalScroll(rememberScrollState())
             .padding(top = sheetHandleRoom(), bottom = 12.dp),
     ) {
-        Text(stringResource(R.string.modules_find_more), color = SearchColors.Primary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.modules_find_more), color = SearchColors.Primary, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.modules_find_more_body), color = SearchColors.Secondary, fontSize = 14.sp, lineHeight = 20.sp)
+        Text(stringResource(R.string.modules_find_more_body), color = SearchColors.Secondary, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp)
         Spacer(Modifier.height(22.dp))
 
         val confirming = ready
@@ -242,7 +245,7 @@ private fun FindModulesContent(viewModel: ModulesViewModel, onAdded: (String) ->
         Spacer(Modifier.height(26.dp))
         SheetLabel(stringResource(R.string.modules_add_from_file))
         Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.modules_add_from_file_body), color = SearchColors.Secondary, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(stringResource(R.string.modules_add_from_file_body), color = SearchColors.Secondary, style = MaterialTheme.typography.bodyMedium, lineHeight = 18.sp, modifier = Modifier.padding(horizontal = Space.xs))
         Spacer(Modifier.height(12.dp))
         SheetPillButton(
             text = stringResource(R.string.modules_choose_zip),
@@ -274,7 +277,7 @@ internal fun linkProblem(context: android.content.Context, result: LinkCheck): S
 
 @Composable
 internal fun ProblemText(text: String) {
-    Text(text, color = ProblemColor, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 10.dp, start = 4.dp))
+    Text(text, color = ProblemColor, style = MaterialTheme.typography.bodyMedium, lineHeight = 18.sp, modifier = Modifier.padding(top = 10.dp, start = Space.xs))
 }
 
 @Composable
@@ -282,11 +285,11 @@ private fun CatalogList(catalog: Result<List<CatalogModule>>?, busy: Boolean, on
     val list = catalog?.getOrNull()
     when {
         catalog == null -> Box(Modifier.fillMaxWidth().padding(vertical = 18.dp), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
+            CircularProgressIndicator(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
         }
         list == null -> CatalogNote(stringResource(R.string.modules_catalog_failed))
         list.isEmpty() -> CatalogNote(stringResource(R.string.modules_catalog_empty))
-        else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        else -> Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
             list.forEach { item -> CatalogRow(item, enabled = !busy) { onPick(item) } }
         }
     }
@@ -294,7 +297,7 @@ private fun CatalogList(catalog: Result<List<CatalogModule>>?, busy: Boolean, on
 
 @Composable
 private fun CatalogNote(text: String) {
-    Text(text, color = SearchColors.Secondary, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(horizontal = 4.dp))
+    Text(text, color = SearchColors.Secondary, style = MaterialTheme.typography.bodyMedium, lineHeight = 18.sp, modifier = Modifier.padding(horizontal = Space.xs))
 }
 
 @Composable
@@ -311,9 +314,9 @@ private fun CatalogRow(item: CatalogModule, enabled: Boolean, onClick: () -> Uni
         ModuleLogo(item.url, item.name, size = 40, art = item.icon)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(item.name, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(item.name, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             if (item.description.isNotBlank()) {
-                Text(item.description, color = SearchColors.Secondary, fontSize = 12.sp, lineHeight = 16.sp)
+                Text(item.description, color = SearchColors.Secondary, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp)
             }
             if (item.adds.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))
@@ -331,14 +334,14 @@ private fun ConfirmAdd(ready: LinkCheck.Ready, adding: Boolean, onAdd: () -> Uni
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
             .background(LabColors.Card)
-            .padding(16.dp),
+            .padding(Space.l),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ModuleLogo(ready.from, ready.name, size = 46)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(ready.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                Text(ready.from, color = SearchColors.Secondary, fontSize = 12.sp)
+                Text(ready.name, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(ready.from, color = SearchColors.Secondary, style = MaterialTheme.typography.bodySmall)
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -347,7 +350,7 @@ private fun ConfirmAdd(ready: LinkCheck.Ready, adding: Boolean, onAdd: () -> Uni
         Text(
             stringResource(if (ready.alreadyAdded) R.string.modules_confirm_update else R.string.modules_confirm_add),
             color = SearchColors.Secondary,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             lineHeight = 18.sp,
         )
         if (ready.code != null) {
@@ -355,7 +358,7 @@ private fun ConfirmAdd(ready: LinkCheck.Ready, adding: Boolean, onAdd: () -> Uni
             Text(
                 stringResource(R.string.modules_confirm_code_note),
                 color = Color(0xFFFFB340),
-                fontSize = 12.5.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 lineHeight = 17.sp,
             )
         }
@@ -365,11 +368,11 @@ private fun ConfirmAdd(ready: LinkCheck.Ready, adding: Boolean, onAdd: () -> Uni
     Text(
         stringResource(R.string.modules_cancel),
         color = SearchColors.Secondary,
-        fontSize = 14.sp,
+        style = MaterialTheme.typography.bodyMedium,
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 6.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(Radius.m))
             .clickable(onClick = onCancel)
             .padding(vertical = 10.dp),
         textAlign = TextAlign.Center,

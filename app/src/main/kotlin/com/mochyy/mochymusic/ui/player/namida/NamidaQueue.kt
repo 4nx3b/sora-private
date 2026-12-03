@@ -7,6 +7,9 @@
 
 package com.mochyy.mochymusic.ui.player.namida
 
+import com.mochyy.mochymusic.ui.utils.jumpTo
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -107,7 +110,7 @@ fun NamidaQueue(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                        .padding(horizontal = Space.m, vertical = 6.dp),
                 ) {
                     QueueChip(text = stringResource(R.string.ported_queue), active = true)
                     Spacer(Modifier.weight(1f))
@@ -141,10 +144,10 @@ fun NamidaQueue(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 4.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .padding(horizontal = Space.m, vertical = Space.xs)
+                            .clip(RoundedCornerShape(Radius.m))
                             .background(palette.secondaryContainer.copy(alpha = 0.4f))
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                            .padding(horizontal = Space.m, vertical = Space.s),
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.namida_search_normal),
@@ -203,7 +206,7 @@ fun NamidaQueue(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 6.dp, bottom = 12.dp),
                 ) {
-                    items(shown.size, key = { i -> shown[i].uid }) { i ->
+                    items(shown.size, key = { i -> shown[i].uid }, contentType = { "i" }) { i ->
                         val item = shown[i]
                         val realIndex = queueItems.indexOf(item)
                         NamidaQueueTile(
@@ -229,14 +232,14 @@ fun NamidaQueue(
                     tint = palette.onSecondaryContainer,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(12.dp)
+                        .padding(Space.m)
                         .size(40.dp)
                         .shadow(6.dp, CircleShape, ambientColor = palette.playShadow, spotColor = palette.playShadow)
                         .clip(CircleShape)
                         .background(palette.scaffold)
                         .clickable(enabled = !preview) {
                             if (windowIndex in queueItems.indices) {
-                                jumpScope.launch { listState.animateScrollToItem(windowIndex) }
+                                jumpScope.launch { listState.jumpTo(windowIndex) }
                             }
                         }
                         .padding(10.dp),
@@ -249,11 +252,11 @@ fun NamidaQueue(
                 modifier = Modifier
                     .fillMaxWidth()
                     .graphicsLayer {
-                        shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
+                        shape = RoundedCornerShape(topStart = Radius.m, topEnd = Radius.m)
                         clip = true
                     }
                     .background(palette.scaffold)
-                    .padding(horizontal = 12.dp, vertical = 4.dp)
+                    .padding(horizontal = Space.m, vertical = Space.xs)
                     .height(NamidaQueueBottomRowHeight),
                 horizontalArrangement = Arrangement.End,
             ) {
@@ -280,9 +283,9 @@ private fun QueueChip(text: String, active: Boolean) {
         fontWeight = FontWeight.W600,
         fontFamily = NamidaFontFamily,
         modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(Radius.m))
             .background(if (active) palette.currentColor else palette.secondaryContainer)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = Space.m, vertical = 6.dp),
     )
 }
 
@@ -304,13 +307,13 @@ private fun NamidaQueueTile(
         modifier = modifier
             .height(NamidaQueueItemExtent)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 4.dp),
+            .padding(horizontal = Space.m, vertical = Space.xs),
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(NamidaQueueThumbnailSize)
-                .clip(RoundedCornerShape(8.dp)),
+                .clip(RoundedCornerShape(Radius.s)),
         ) {
             AsyncImage(
                 model = artwork,

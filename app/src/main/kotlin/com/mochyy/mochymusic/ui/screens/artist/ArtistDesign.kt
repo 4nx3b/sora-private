@@ -6,6 +6,7 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.theme.Space
 import android.graphics.Shader
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -373,7 +374,7 @@ internal fun ArtistName(
             Text(
                 text = name,
                 style = ArtistNameStyle,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -528,7 +529,7 @@ private fun ArtistCard(onClick: () -> Unit, content: @Composable BoxScope.() -> 
             .background(Color.White.copy(alpha = 0.08f))
             .border(1.dp, Color.White.copy(alpha = 0.13f), ArtistCardShape)
             .clickable(onClick = onClick)
-            .padding(start = 16.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
+            .padding(start = Space.l, end = 14.dp, top = Space.m, bottom = Space.m),
         content = content,
     )
 }
@@ -548,7 +549,7 @@ private fun ReleaseCard(
                 Text(
                     text = release.label,
                     style = CardLabelStyle,
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                     maxLines = 1,
                     modifier = Modifier.weight(1f),
                 )
@@ -590,7 +591,7 @@ private fun ReleaseCard(
                     Text(
                         text = release.title,
                         style = TrackTitleStyle.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold),
-                        color = Color.White,
+                        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -627,7 +628,7 @@ private fun BioCard(name: String, bio: String, onClick: () -> Unit) {
             Text(
                 text = stringResource(R.string.artist_about, name),
                 style = CardLabelStyle,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -655,19 +656,30 @@ internal fun ArtistShelfTitle(
     onClick: (() -> Unit)? = null,
     menu: (@Composable (dismiss: () -> Unit) -> Unit)? = null,
 ) {
+    if (onClick == null && menu == null) {
+        com.mochyy.mochymusic.ui.design.SectionHeader(
+            title = title,
+            modifier = modifier,
+            start = PlaylistInset,
+            end = PlaylistInset,
+            top = Space.xs,
+            bottom = Space.xs,
+        )
+        return
+    }
     var menuOpen by remember { mutableStateOf(false) }
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.padding(start = PlaylistInset - 4.dp, end = PlaylistInset),
+        modifier = modifier.padding(start = PlaylistInset - Space.xs, end = PlaylistInset),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .clip(RoundedCornerShape(10.dp))
                 .clickable(enabled = onClick != null) { onClick?.invoke() }
-                .padding(horizontal = 4.dp, vertical = 4.dp)
+                .padding(horizontal = Space.xs, vertical = Space.xs)
         ) {
-            Text(text = title, style = SectionTitleStyle, color = Color.White, maxLines = 1)
+            Text(text = title, style = SectionTitleStyle, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1)
             if (menu == null && onClick != null) {
                 Spacer(Modifier.width(6.dp))
                 Icon(
@@ -697,8 +709,8 @@ internal fun ArtistShelfTitle(
                 DropdownMenu(
                     expanded = menuOpen,
                     onDismissRequest = { menuOpen = false },
-                    shape = RoundedCornerShape(18.dp),
-                    containerColor = Color(0xFF1E1F23),
+                    shape = RoundedCornerShape(com.mochyy.mochymusic.ui.theme.Radius.m),
+                    containerColor = com.mochyy.mochymusic.ui.theme.ActivePalette.current.raised,
                 ) {
                     menu { menuOpen = false }
                 }
@@ -726,7 +738,7 @@ internal fun ArtistShelfTitle(
 @Composable
 internal fun ArtistMenuItem(text: String, icon: Int, onClick: () -> Unit) {
     DropdownMenuItem(
-        text = { Text(text = text, style = TrackTitleStyle, color = Color.White) },
+        text = { Text(text = text, style = TrackTitleStyle, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text) },
         leadingIcon = {
             Icon(
                 painter = painterResource(icon),
@@ -806,12 +818,12 @@ internal fun ArtistTopBar(
             Text(
                 text = title,
                 style = ArtistBarTitleStyle,
-                color = Color.White,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .weight(1f)
-                    .padding(start = 12.dp, end = 12.dp)
+                    .padding(start = Space.m, end = Space.m)
                     .graphicsLayer {
                         val m = morph()
                         alpha = m.coerceIn(0f, 1f)
@@ -828,7 +840,7 @@ internal fun ArtistTopBar(
 @Composable
 internal fun ArtistHeaderBones(modifier: Modifier = Modifier) {
     com.mochyy.mochymusic.ui.component.BonesHost(modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(start = PlaylistInset - 4.dp)) {
+        Column(modifier = Modifier.padding(start = PlaylistInset - Space.xs)) {
             com.mochyy.mochymusic.ui.component.Bone(width = ArtistAvatarSize, height = ArtistAvatarSize, shape = CircleShape)
             Spacer(Modifier.height(16.dp))
             com.mochyy.mochymusic.ui.component.Bone(width = 190.dp, height = 30.dp)

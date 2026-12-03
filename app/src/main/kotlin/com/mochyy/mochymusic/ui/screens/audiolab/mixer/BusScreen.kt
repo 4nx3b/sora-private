@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab.mixer
 
+import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -92,7 +94,7 @@ fun BusScreen(
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             if (maxWidth >= 720.dp && !current.isMaster) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.l)) {
                     Column(Modifier.width(300.dp)) {
                         BusSettingsCard(store, state, current, collapsible = false)
                     }
@@ -198,14 +200,14 @@ private fun ChannelEffectsChain(
 
     if (showChannelHeader) {
         LabCard(padding = 12.dp) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = Space.xs), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(12.dp).clip(CircleShape).background(accent))
                 Spacer(Modifier.width(10.dp))
                 Text(
                     label,
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.titleMedium,
                     color = LabColors.Primary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -242,7 +244,7 @@ private fun ChannelEffectsChain(
                 .background(LabColors.Card)
                 .border(1.dp, LabColors.StageLine, emptyShape)
                 .clickable(onClick = openAddSheet)
-                .padding(vertical = 22.dp, horizontal = 16.dp),
+                .padding(vertical = 22.dp, horizontal = Space.l),
         ) {
             Icon(painterResource(R.drawable.add), null, tint = accent, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
@@ -250,7 +252,7 @@ private fun ChannelEffectsChain(
                 stringResource(R.string.mixer_add_effect),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 color = LabColors.Primary,
             )
         }
@@ -302,14 +304,14 @@ private fun BusSettingsCard(
                     stringResource(R.string.mixer_bus_settings),
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 15.sp,
+                    style = MaterialTheme.typography.titleSmall,
                     color = LabColors.Primary,
                     modifier = Modifier.weight(1f),
                 )
                 Text(
                     focusText,
                     fontFamily = InterFontFamily,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = LabColors.Secondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

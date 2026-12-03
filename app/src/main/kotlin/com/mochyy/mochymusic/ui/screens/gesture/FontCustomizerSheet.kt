@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -96,12 +98,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
-private val RoleCardShape = RoundedCornerShape(20.dp)
+private val RoleCardShape = RoundedCornerShape(Radius.l)
 private val RoleCardBorder = Color.White.copy(alpha = 0.05f)
 private val DropdownShape = RoundedCornerShape(10.dp)
 private val DropdownFill = Color(0xFF232327)
 private val DropdownBorder = Color.White.copy(alpha = 0.07f)
-private val StyleChipShape = RoundedCornerShape(8.dp)
+private val StyleChipShape = RoundedCornerShape(Radius.s)
 private val StyleChipActiveFill = Color(0xFFE6E6E8)
 private val StyleChipActiveInk = Color(0xFF0B0B0C)
 private val StyleChipIdleFill = Color(0xFF232327)
@@ -115,7 +117,7 @@ private val PreviewHeadingBase = TextStyle(
     fontSize = 32.sp,
     lineHeight = 36.sp,
     letterSpacing = (-0.04).em,
-    color = Color.White,
+    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
 )
 
 private val PreviewSubheadingBase = TextStyle(
@@ -131,7 +133,7 @@ private val PreviewTrackTitleBase = TextStyle(
     fontSize = 13.sp,
     lineHeight = 16.sp,
     letterSpacing = (-0.02).em,
-    color = Color.White,
+    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
 )
 
 private val PreviewTrackArtistBase = TextStyle(
@@ -193,12 +195,12 @@ private fun FontCustomizerSheetBody(state: FontSectionState) {
                 Spacer(Modifier.height(16.dp))
                 FontStatusBanner(state = state, ready = fontState.ready)
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(Space.m),
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f, fill = false)
                         .verticalScroll(rememberScrollState())
-                        .padding(bottom = 8.dp),
+                        .padding(bottom = Space.s),
                 ) {
                     FontRoleCards(
                         fontState = fontState,
@@ -214,12 +216,12 @@ private fun FontCustomizerSheetBody(state: FontSectionState) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(bottom = 8.dp),
+                    .padding(bottom = Space.s),
             ) {
                 FontLivePreview(resolved = resolved, tracks = previewTracks)
                 Spacer(Modifier.height(16.dp))
                 FontStatusBanner(state = state, ready = fontState.ready)
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.m), modifier = Modifier.fillMaxWidth()) {
                     FontRoleCards(
                         fontState = fontState,
                         resolved = resolved,
@@ -254,7 +256,7 @@ private fun FontLivePreview(resolved: ResolvedFonts, tracks: List<PreviewTrack>)
         )
         Spacer(Modifier.height(14.dp))
         Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.m),
             modifier = Modifier
                 .bleedHorizontally(20.dp)
                 .horizontalScroll(rememberScrollState())
@@ -398,7 +400,7 @@ private fun RoleCustomizerCard(
             fontWeight = FontWeight.Bold,
             fontSize = titleSize,
             letterSpacing = (-0.03).em,
-            color = Color.White,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         )
     }
     val caps = resolved.capabilities
@@ -411,7 +413,7 @@ private fun RoleCustomizerCard(
             .clip(RoleCardShape)
             .background(MenuRowSurface)
             .border(1.dp, RoleCardBorder, RoleCardShape)
-            .padding(16.dp),
+            .padding(Space.l),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -466,7 +468,7 @@ private fun RoleCustomizerCard(
                     role = Role.Button,
                     onClick = onOpenPicker,
                 )
-                .padding(horizontal = 12.dp, vertical = 9.dp),
+                .padding(horizontal = Space.m, vertical = 9.dp),
         ) {
             Text(
                 text = dropdownLabel,
@@ -474,7 +476,7 @@ private fun RoleCustomizerCard(
                     fontFamily = resolved.family,
                     fontWeight = FontWeight.Medium,
                     fontSize = 13.sp,
-                    color = Color.White,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -495,7 +497,7 @@ private fun RoleCustomizerCard(
             exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
         ) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.s),
                 modifier = Modifier.padding(top = 10.dp),
             ) {
                 if (caps.supportsBold) {
@@ -600,7 +602,7 @@ private fun FontStatusBanner(state: FontSectionState, ready: Boolean) {
         LinearProgressIndicator(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 12.dp),
+                .padding(bottom = Space.m),
         )
     }
     val message = when (state.error) {
@@ -614,7 +616,7 @@ private fun FontStatusBanner(state: FontSectionState, ready: Boolean) {
         style = CaptionStyle.copy(fontSize = 12.sp),
         color = MaterialTheme.colorScheme.error,
         modifier = Modifier
-            .padding(bottom = 12.dp)
+            .padding(bottom = Space.m)
             .semantics { liveRegion = LiveRegionMode.Polite },
     )
 }
@@ -646,7 +648,7 @@ private fun RoleFontPickerContent(
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(bottom = 16.dp),
+            .padding(bottom = Space.l),
     ) {
         SheetHeader(
             icon = R.drawable.tune,
@@ -655,7 +657,7 @@ private fun RoleFontPickerContent(
         )
         Spacer(Modifier.height(SheetHeaderGap))
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
             SheetOptionRow(
                 title = stringResource(R.string.customise_font_import),
                 subtitle = stringResource(R.string.customise_font_file_help),
@@ -735,7 +737,7 @@ private fun FontOptionPickerRow(
                 indication = RemoteFocus,
                 onClick = onClick,
             )
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = Space.m),
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -746,7 +748,7 @@ private fun FontOptionPickerRow(
         ) {
             Text(
                 text = "Aa",
-                style = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White),
+                style = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
                 maxLines = 1,
             )
         }
@@ -754,7 +756,7 @@ private fun FontOptionPickerRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = name,
-                style = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White),
+                style = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

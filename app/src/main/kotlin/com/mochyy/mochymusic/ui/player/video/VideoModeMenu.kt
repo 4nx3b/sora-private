@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.player.video
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -121,7 +123,7 @@ internal fun VideoModeMenu(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(52.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(Radius.m))
                             .background(Color.White.copy(alpha = 0.08f)),
                     )
                     Spacer(modifier = Modifier.width(14.dp))
@@ -296,7 +298,7 @@ internal fun VideoQualitySheet(session: YouTubeVideoSession?, onDismiss: () -> U
                 .verticalScroll(rememberScrollState())
                 .padding(top = sheetHandleRoom())
                 .padding(horizontal = 18.dp)
-                .padding(top = 4.dp, bottom = 18.dp),
+                .padding(top = Space.xs, bottom = 18.dp),
         ) {
             Text(
                 text = stringResource(R.string.video_quality),
@@ -304,7 +306,7 @@ internal fun VideoQualitySheet(session: YouTubeVideoSession?, onDismiss: () -> U
                 fontFamily = InterFontFamily,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(start = 4.dp, bottom = 12.dp),
+                modifier = Modifier.padding(start = Space.xs, bottom = Space.m),
             )
             for (option in options) {
                 QualityRow(
@@ -332,7 +334,7 @@ internal fun VideoQualitySheet(session: YouTubeVideoSession?, onDismiss: () -> U
                     text = stringResource(R.string.video_quality_not_loaded),
                     color = Color.White.copy(alpha = 0.5f),
                     fontSize = 12.sp,
-                    modifier = Modifier.padding(start = 4.dp, top = 4.dp),
+                    modifier = Modifier.padding(start = Space.xs, top = Space.xs),
                 )
             }
         }

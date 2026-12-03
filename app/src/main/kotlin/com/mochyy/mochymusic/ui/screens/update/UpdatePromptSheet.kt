@@ -1,5 +1,8 @@
 package com.mochyy.mochymusic.ui.screens.update
 
+import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -105,8 +108,8 @@ fun UpdatePromptSheet(
                 .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(top = sheetHandleRoom())
-                .padding(horizontal = 24.dp)
-                .padding(top = 12.dp, bottom = 24.dp)
+                .padding(horizontal = Space.xl)
+                .padding(top = Space.m, bottom = Space.xl)
                 .animateContentSize()
         ) {
 
@@ -129,8 +132,8 @@ fun UpdatePromptSheet(
 
             Text(
                 text = if (userName.isBlank()) stringResource(R.string.update_available_title) else stringResource(R.string.supplemental_update_personal, userName),
-                color = Color.White,
-                fontSize = 17.sp,
+                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -143,12 +146,12 @@ fun UpdatePromptSheet(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(18.dp))
                     .background(CardSurface)
-                    .padding(16.dp)
+                    .padding(Space.l)
             ) {
                 Text(
                     text = stringResource(R.string.supplemental_update_changes, release.version),
-                    color = Color.White,
-                    fontSize = 20.sp,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -160,7 +163,7 @@ fun UpdatePromptSheet(
             Text(
                 text = stringResource(R.string.supplemental_update_install_target),
                 color = Color(0xFF8A8A8A),
-                fontSize = 11.sp,
+                style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -177,14 +180,14 @@ fun UpdatePromptSheet(
                 AppIconImage(
                     modifier = Modifier
                         .size(48.dp)
-                        .clip(RoundedCornerShape(12.dp)),
+                        .clip(RoundedCornerShape(Radius.m)),
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = release.apkName ?: "mochy.apk",
-                        color = Color.White,
-                        fontSize = 14.sp,
+                        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+                        style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -192,7 +195,7 @@ fun UpdatePromptSheet(
                     Text(
                         text = "${BuildConfig.APPLICATION_ID} · ${formatBytes(release.apkSizeBytes)}",
                         color = Color(0xFF9A9A9A),
-                        fontSize = 11.sp,
+                        style = MaterialTheme.typography.labelSmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -201,7 +204,7 @@ fun UpdatePromptSheet(
 
             error?.let {
                 Spacer(modifier = Modifier.height(10.dp))
-                Text(text = it, color = Color(0xFFE0736B), fontSize = 12.sp)
+                Text(text = it, color = Color(0xFFE0736B), style = MaterialTheme.typography.bodySmall)
             }
 
             Spacer(modifier = Modifier.height(22.dp))
@@ -300,7 +303,7 @@ private fun PromptButton(
         Text(
             text = label,
             color = Color.White.copy(alpha = if (dimmed) 0.5f else 1f),
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Bold,
         )
     }

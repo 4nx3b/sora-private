@@ -109,7 +109,7 @@ class App : Application(), SingletonImageLoader.Factory {
         PreferencesCache.start(this, applicationScope)
         com.mochyy.mochymusic.profiles.ProfileIdentity.start(this, applicationScope)
         if (!isTelevision() && isMainProcess(this)) AppFonts.start(this, applicationScope)
-        applicationScope.launch(Dispatchers.IO) { com.mochyy.mochymusic.utils.CrashReporter.exportPending(this@App) }
+        applicationScope.launch(Dispatchers.IO) { com.mochyy.mochymusic.ui.launch.LaunchGate.awaitIntro(); kotlinx.coroutines.delay(1500L); com.mochyy.mochymusic.utils.CrashReporter.exportPending(this@App) }
         applicationScope.launch(Dispatchers.IO) {
             var first = true
             var prev: String? = null
@@ -126,11 +126,14 @@ class App : Application(), SingletonImageLoader.Factory {
                 val prefs = dataStore.data.first()
                 val glassSurface = listOf(GlassNavBarKey, GlassMiniPlayerKey, GlassSlidersKey, GlassTogglesKey)
                     .any { prefs[it] == true }
-                if (prefs[GlassEnabledKey] == true && glassSurface) com.kyant.backdrop.prewarmBackdropShaders()
+                if (prefs[com.mochyy.mochymusic.constants.AcrylicBlurKey] == true || (prefs[GlassEnabledKey] == true && glassSurface)) com.kyant.backdrop.prewarmBackdropShaders()
+                if (prefs[GlassEnabledKey] == true && prefs[com.mochyy.mochymusic.constants.AcrylicBlurKey] == true) {
+                    dataStore.edit { it[GlassEnabledKey] = false }
+                }
             }
         }
         // tokens saved before the vault existed are sealed on the first start after the update
-        applicationScope.launch(kotlinx.coroutines.Dispatchers.IO) { (dataStore as? com.mochyy.mochymusic.utils.SecretPreferences)?.sealLeftovers() }
+        applicationScope.launch(kotlinx.coroutines.Dispatchers.IO) { com.mochyy.mochymusic.ui.launch.LaunchGate.awaitIntro(); kotlinx.coroutines.delay(1200L); (dataStore as? com.mochyy.mochymusic.utils.SecretPreferences)?.sealLeftovers() }
         applicationScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             val mirror = getSharedPreferences(com.mochyy.mochymusic.utils.ImageCacheMirrorPrefs, MODE_PRIVATE)
             dataStore.data.collect { prefs ->
@@ -150,6 +153,7 @@ class App : Application(), SingletonImageLoader.Factory {
         com.mochyy.mochymusic.ported.together.playback.PartyPersonalQueueStash.init(this)
 
         applicationScope.launch(Dispatchers.IO) {
+            com.mochyy.mochymusic.ui.launch.LaunchGate.awaitIntro(); kotlinx.coroutines.delay(2000L);
             try {
                 musicDatabase.query { purgeTimestampArtists() }
             } catch (e: Exception) {
@@ -172,6 +176,7 @@ class App : Application(), SingletonImageLoader.Factory {
         }
 
         applicationScope.launch(Dispatchers.IO) {
+            com.mochyy.mochymusic.ui.launch.LaunchGate.awaitIntro(); kotlinx.coroutines.delay(2500L);
             // lyrics saved by older versions are cleared once, the first time 7.1.0 runs, so every
             // song fetches them fresh. only the lyrics table is touched (songs, playlists, the
             // library and the profile stay), and lyrics someone typed in or edited by hand are kept.

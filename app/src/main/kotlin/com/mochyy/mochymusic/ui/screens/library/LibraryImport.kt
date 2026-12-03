@@ -6,6 +6,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.LinearEasing
@@ -167,7 +168,7 @@ private fun ImportPromoBanner(onClick: () -> Unit, onDismiss: (() -> Unit)? = nu
             Text(
                 text = stringResource(R.string.lib_import_banner_title),
                 color = SearchColors.Primary,
-                fontSize = 21.sp,
+                style = MaterialTheme.typography.titleLarge,
                 lineHeight = 25.sp,
                 letterSpacing = (-0.4).sp,
                 fontWeight = FontWeight.Bold,
@@ -266,7 +267,7 @@ private fun ImportProgressBanner(progress: ImportProgress, onClick: () -> Unit) 
                 .background(Color.White.copy(alpha = 0.14f))
                 .drawBehind {
                     drawRoundRect(
-                        color = Color.White,
+                        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                         size = Size(size.width * fraction.value.coerceAtLeast(0.02f), size.height),
                         cornerRadius = CornerRadius(size.height / 2f),
                     )
@@ -285,7 +286,7 @@ private fun ImportProgressBanner(progress: ImportProgress, onClick: () -> Unit) 
                 else -> stringResource(R.string.lib_import_adding, done, total)
             },
             color = SearchColors.Primary,
-            fontSize = 21.sp,
+            style = MaterialTheme.typography.titleLarge,
             lineHeight = 25.sp,
             letterSpacing = (-0.4).sp,
             fontWeight = FontWeight.Bold,
