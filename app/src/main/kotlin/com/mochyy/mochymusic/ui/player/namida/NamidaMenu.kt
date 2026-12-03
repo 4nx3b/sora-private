@@ -152,7 +152,7 @@ fun NamidaTrackMenu(
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
-                                .size(60.dp)
+                                .size(com.mochyy.mochymusic.constants.CoverM)
                                 .clip(RoundedCornerShape(Radius.s)),
                         )
                     } else {

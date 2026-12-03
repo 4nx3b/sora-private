@@ -191,7 +191,7 @@ internal fun SongHeader(song: MediaMetadata) {
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
-                .size(52.dp)
+                .size(com.mochyy.mochymusic.constants.CoverS)
                 .clip(RoundedCornerShape(Radius.m))
                 .background(Color.White.copy(alpha = 0.08f)),
         )

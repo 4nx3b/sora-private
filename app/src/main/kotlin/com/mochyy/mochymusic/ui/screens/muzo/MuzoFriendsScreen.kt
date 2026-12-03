@@ -214,7 +214,7 @@ private fun PersonRow(person: MuzoPerson, onClick: () -> Unit, trailing: @Compos
             .clickable(onClick = onClick)
             .padding(horizontal = MuzoGutter, vertical = Space.s),
     ) {
-        MuzoAvatar(person.avatarUrl, 56.dp)
+        MuzoAvatar(person.avatarUrl, com.mochyy.mochymusic.constants.AvatarM)
         Column(Modifier.weight(1f).padding(horizontal = Space.l)) {
             Text(person.name, color = MuzoColors.Text, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             MuzoPresence(person.online)

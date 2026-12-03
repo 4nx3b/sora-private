@@ -126,7 +126,7 @@ class App : Application(), SingletonImageLoader.Factory {
                 val prefs = dataStore.data.first()
                 val glassSurface = listOf(GlassNavBarKey, GlassMiniPlayerKey, GlassSlidersKey, GlassTogglesKey)
                     .any { prefs[it] == true }
-                if ((prefs[GlassEnabledKey] == true || prefs[com.mochyy.mochymusic.constants.AcrylicBlurKey] == true) && glassSurface) com.kyant.backdrop.prewarmBackdropShaders()
+                if (prefs[com.mochyy.mochymusic.constants.AcrylicBlurKey] == true || (prefs[GlassEnabledKey] == true && glassSurface)) com.kyant.backdrop.prewarmBackdropShaders()
                 if (prefs[GlassEnabledKey] == true && prefs[com.mochyy.mochymusic.constants.AcrylicBlurKey] == true) {
                     dataStore.edit { it[GlassEnabledKey] = false }
                 }

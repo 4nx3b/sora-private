@@ -1,6 +1,11 @@
 package com.mochyy.mochymusic.ui.screens.muzo
 
 import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.component.hazeSource
 import androidx.compose.foundation.clickable
@@ -180,7 +185,7 @@ private fun ProfileHeader(profile: MuzoProfile, self: Boolean, navController: Na
 
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(top = Space.xl)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = MuzoGutter)) {
-            MuzoAvatar(profile.avatarUrl, 72.dp)
+            MuzoAvatar(profile.avatarUrl, com.mochyy.mochymusic.constants.AvatarL)
             Spacer(Modifier.width(Space.l))
             Column(Modifier.weight(1f)) {
                 Text(profile.name, color = MuzoColors.Text, style = MaterialTheme.typography.displaySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -208,25 +213,18 @@ private fun ProfileHeader(profile: MuzoProfile, self: Boolean, navController: Na
         Spacer(Modifier.height(Space.l))
         androidx.compose.material3.HorizontalDivider(modifier = Modifier.padding(horizontal = MuzoGutter), thickness = com.mochyy.mochymusic.ui.theme.Size.hairline, color = MuzoColors.Divider)
         if (!self) {
-            Spacer(Modifier.height(24.dp))
-            MuzoPillButton(
-                stringResource(if (profile.isFollowing) R.string.muzo_following_button else R.string.muzo_follow),
-                primary = !profile.isFollowing,
-                onClick = { toggleFollow() },
-            )
-            profile.room?.let { code ->
-                Spacer(Modifier.height(12.dp))
-                MuzoPillButton(stringResource(R.string.muzo_join_room), false, {
-                    com.mochyy.mochymusic.ported.together.ListenTogetherInvite.offer(code)
-                    navController.navigate("listen_together")
-                })
-            }
-            Spacer(Modifier.height(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Spacer(Modifier.width(48.dp))
-                MuzoPillButton(stringResource(R.string.muzo_message), true, {
+            Spacer(Modifier.height(Space.xl))
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = MuzoGutter)) {
+                MuzoPillButton(
+                    stringResource(if (profile.isFollowing) R.string.muzo_following_button else R.string.muzo_follow),
+                    primary = !profile.isFollowing,
+                    onClick = { toggleFollow() },
+                )
+                Spacer(Modifier.width(Space.m))
+                MuzoPillButton(stringResource(R.string.muzo_message), false, {
                     navController.navigate(muzoChatRoute(profile.id, profile.name, profile.username, profile.avatarUrl))
                 })
+                Spacer(Modifier.weight(1f))
                 Box {
                     val more = stringResource(R.string.muzo_more)
                     Box(
@@ -236,6 +234,16 @@ private fun ProfileHeader(profile: MuzoProfile, self: Boolean, navController: Na
                         Icon(painterResource(R.drawable.more_horiz), contentDescription = more, tint = MuzoColors.Text)
                     }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        profile.room?.let { code ->
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.muzo_join_room)) },
+                                onClick = {
+                                    menu = false
+                                    com.mochyy.mochymusic.ported.together.ListenTogetherInvite.offer(code)
+                                    navController.navigate("listen_together")
+                                },
+                            )
+                        }
                         when (muzoRelationship(profile.relationship)) {
                             MuzoRelationship.Friends -> DropdownMenuItem(
                                 text = { Text(stringResource(R.string.muzo_remove_friend), color = MuzoColors.Danger) },
@@ -267,23 +275,37 @@ private fun androidx.compose.foundation.layout.RowScope.Stat(value: Int, label: 
 }
 
 @Composable
-private fun MediaRow(art: String?, title: String, subtitle: String, divider: Boolean, onClick: (() -> Unit)? = null) {
-    Column(Modifier.fillMaxWidth().let { if (onClick != null) it.clickable(onClick = onClick) else it }) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = MuzoGutter, vertical = Space.s)) {
-            MuzoArt(art, 76.dp)
-            Column(Modifier.weight(1f).padding(start = Space.l)) {
-                Text(title, color = MuzoColors.Text, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(subtitle, color = MuzoColors.Muted, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        if (divider) HorizontalDivider(color = MuzoColors.Divider, thickness = 0.5.dp, modifier = Modifier.padding(start = MuzoGutter + 76.dp + Space.l))
+private fun PlaylistCell(art: Any?, title: String, subtitle: String, modifier: Modifier) {
+    Column(modifier) {
+        coil3.compose.AsyncImage(
+            model = art,
+            contentDescription = title,
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(1f)
+                .clip(RoundedCornerShape(com.mochyy.mochymusic.constants.GridThumbnailCornerRadius))
+                .background(MuzoColors.Field),
+        )
+        Spacer(Modifier.height(Space.s))
+        Text(title, color = MuzoColors.Text, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(subtitle, color = MuzoColors.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
 private fun LazyListScope.playlistItems(p: MuzoProfile) {
     if (p.playlists.isEmpty()) item { MuzoNote(stringResource(R.string.muzo_no_playlists)) }
-    itemsIndexed(p.playlists, key = { _, it -> "p" + it.id }, contentType = { _, _ -> "it" }) { i, it ->
-        MediaRow(it.cover, it.name, pluralStringResource(R.plurals.muzo_song_count, it.songCount, it.songCount), i < p.playlists.lastIndex)
+    items(p.playlists.chunked(2), key = { "pr" + it.first().id }, contentType = { "playlistRow" }) { row ->
+        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = MuzoGutter, vertical = Space.s)) {
+            row.forEachIndexed { i, it ->
+                if (i > 0) Spacer(Modifier.width(Space.m))
+                PlaylistCell(it.cover, it.name, pluralStringResource(R.plurals.muzo_song_count, it.songCount, it.songCount), Modifier.weight(1f))
+            }
+            if (row.size == 1) {
+                Spacer(Modifier.width(Space.m))
+                Spacer(Modifier.weight(1f))
+            }
+        }
     }
 }
 
@@ -292,31 +314,37 @@ private fun LazyListScope.statItems(p: MuzoProfile) {
         item { MuzoNote(stringResource(R.string.muzo_stats_hidden)) }
         return
     }
-    item {
+    item(key = "totalPlays", contentType = "hero") {
         Text(
             pluralStringResource(R.plurals.muzo_play_count, p.totalPlays, p.totalPlays),
             color = MuzoColors.Text,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.displaySmall,
             modifier = Modifier.padding(horizontal = MuzoGutter, vertical = Space.s),
         )
     }
     if (p.topSongs.isNotEmpty()) {
-        item { StatHeading(stringResource(R.string.muzo_top_songs)) }
+        item(key = "topSongsHeader", contentType = "header") { StatHeading(stringResource(R.string.muzo_top_songs)) }
         itemsIndexed(p.topSongs, key = { _, it -> "s" + it.videoId }, contentType = { _, _ -> "s" }) { i, s ->
             val player = LocalPlayerConnection.current
-            MediaRow(
-                s.thumbnail,
-                s.title,
-                "${s.artist} · " + pluralStringResource(R.plurals.muzo_play_count, s.playCount, s.playCount),
-                i < p.topSongs.lastIndex,
-            ) { player?.playQueue(YouTubeQueue(WatchEndpoint(videoId = s.videoId))) }
+            com.mochyy.mochymusic.ui.design.TrackRow(
+                cover = s.thumbnail,
+                title = "${i + 1}. ${s.title}",
+                meta = "${s.artist} · " + pluralStringResource(R.plurals.muzo_play_count, s.playCount, s.playCount),
+                onClick = { player?.playQueue(YouTubeQueue(WatchEndpoint(videoId = s.videoId))) },
+                showDivider = i < p.topSongs.lastIndex,
+            )
         }
     }
     if (p.topArtists.isNotEmpty()) {
-        item { StatHeading(stringResource(R.string.muzo_top_artists)) }
+        item(key = "topArtistsHeader", contentType = "header") { StatHeading(stringResource(R.string.muzo_top_artists)) }
         itemsIndexed(p.topArtists, key = { _, it -> "a" + it.name }, contentType = { _, _ -> "a" }) { i, a ->
-            MediaRow(a.thumbnail, a.name, pluralStringResource(R.plurals.muzo_play_count, a.playCount, a.playCount), i < p.topArtists.lastIndex)
+            com.mochyy.mochymusic.ui.design.TrackRow(
+                cover = a.thumbnail,
+                title = "${i + 1}. ${a.name}",
+                meta = pluralStringResource(R.plurals.muzo_play_count, a.playCount, a.playCount),
+                onClick = {},
+                showDivider = i < p.topArtists.lastIndex,
+            )
         }
     }
 }

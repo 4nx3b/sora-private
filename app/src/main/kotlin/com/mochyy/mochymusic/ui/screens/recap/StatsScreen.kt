@@ -718,7 +718,7 @@ private fun ArtistCard(
                 model = top.thumbnailUrl?.resize(240, 240),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(80.dp).clip(CircleShape).background(Color(0xFF2A2A2A)),
+                modifier = Modifier.size(com.mochyy.mochymusic.constants.AvatarL).clip(CircleShape).background(Color(0xFF2A2A2A)),
             )
             Spacer(Modifier.width(16.dp))
             Column {
@@ -944,7 +944,7 @@ private fun NewFindsCard(
                     model = best.thumbnailUrl?.resize(160, 160),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(44.dp).clip(RoundedCornerShape(Radius.s)).background(Color(0xFF2A2A2A)),
+                    modifier = Modifier.size(com.mochyy.mochymusic.constants.CoverXs).clip(RoundedCornerShape(Radius.s)).background(Color(0xFF2A2A2A)),
                 )
                 Spacer(Modifier.width(12.dp))
                 Column {

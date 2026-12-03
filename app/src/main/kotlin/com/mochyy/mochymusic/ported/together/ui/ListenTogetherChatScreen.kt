@@ -1925,7 +1925,7 @@ internal fun SharedTrackCard(
                 contentScale = ContentScale.Crop,
                 modifier =
                     Modifier
-                        .size(52.dp)
+                        .size(com.mochyy.mochymusic.constants.CoverS)
                         .clip(RoundedCornerShape(8.dp)),
             )
             Spacer(modifier = Modifier.width(10.dp))
@@ -2480,7 +2480,7 @@ internal fun ShareSongPickerSheet(
                                     contentScale = ContentScale.Crop,
                                     modifier =
                                         Modifier
-                                            .size(44.dp)
+                                            .size(com.mochyy.mochymusic.constants.CoverXs)
                                             .clip(RoundedCornerShape(8.dp)),
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))

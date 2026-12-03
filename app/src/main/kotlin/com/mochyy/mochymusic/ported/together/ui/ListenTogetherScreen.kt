@@ -595,38 +595,18 @@ fun ListenTogetherScreen(
         }
 
         // Settings link
-        item(key = "settings_header", contentType = "header") {
-            com.mochyy.mochymusic.ui.design.SectionHeader(title = stringResource(R.string.settings))
-        }
-        item {
-            val settingsTitle = stringResource(R.string.settings)
-            TogetherCard(fill = MuzoColors.Field, onClick = onOpenSettings) {
-                androidx.compose.foundation.layout.Row(
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                ) {
-                    androidx.compose.foundation.layout.Box(
-                        contentAlignment = androidx.compose.ui.Alignment.Center,
-                        modifier = Modifier.size(44.dp).clip(CircleShape).background(MuzoColors.Raised),
-                    ) {
-                        androidx.compose.material3.Icon(
-                            imageVector = Icons.Rounded.Settings,
-                            contentDescription = null,
-                            tint = MuzoColors.Text,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(14.dp))
-                    androidx.compose.foundation.layout.Column {
-                        Text(settingsTitle, color = MuzoColors.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                        Text(
-                            text = stringResource(R.string.listen_together_settings_desc),
-                            color = MuzoColors.Muted,
-                            fontSize = 13.sp,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
+        item(key = "settings_group", contentType = "settingsGroup") {
+            com.mochyy.mochymusic.ui.design.SettingsGroup(
+                title = stringResource(R.string.settings),
+                horizontalPadding = 0.dp,
+            ) {
+                com.mochyy.mochymusic.ui.design.SettingsRow(
+                    icon = androidx.compose.ui.graphics.vector.rememberVectorPainter(Icons.Rounded.Settings),
+                    title = stringResource(R.string.settings),
+                    summary = stringResource(R.string.listen_together_settings_desc),
+                    onClick = onOpenSettings,
+                    showDivider = false,
+                )
             }
         }
     }
@@ -2021,7 +2001,7 @@ private fun SuggestSongDialog(
                                     model = thumb,
                                     contentDescription = null,
                                     modifier = Modifier
-                                        .size(44.dp)
+                                        .size(com.mochyy.mochymusic.constants.CoverXs)
                                         .clip(RoundedCornerShape(8.dp)),
                                     contentScale = ContentScale.Crop,
                                 )
