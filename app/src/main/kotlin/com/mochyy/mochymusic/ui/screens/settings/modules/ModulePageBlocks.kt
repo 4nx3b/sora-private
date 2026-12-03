@@ -129,7 +129,7 @@ private fun SongRow(index: Int, song: MediaMetadata, block: PageBlock.Songs, act
         if (block.covers) {
             AsyncImage(
                 model = song.thumbnailUrl, contentDescription = null, contentScale = ContentScale.Crop,
-                modifier = Modifier.size(44.dp).clip(RoundedCornerShape(block.corner)).background(LabColors.Row),
+                modifier = Modifier.size(com.mochyy.mochymusic.constants.CoverS).clip(RoundedCornerShape(block.corner)).background(LabColors.Row),
             )
             Spacer(Modifier.width(12.dp))
         }

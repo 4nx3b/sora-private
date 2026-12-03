@@ -391,7 +391,10 @@ private class DrawBackdropNode(
     }
 
     private fun observeEffects() {
-        observeReads { updateEffects() }
+        observeReads {
+            (backdrop as? com.kyant.backdrop.backdrops.LayerBackdrop)?.recordedLayerCoordinates
+            updateEffects()
+        }
     }
 
     private fun updateEffects() {

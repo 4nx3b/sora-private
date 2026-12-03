@@ -184,8 +184,8 @@ private fun ResultRow(song: TestSong, running: Boolean, enabled: Boolean, onTest
             .clickable(enabled = enabled, onClick = onTest)
             .padding(vertical = Space.s, horizontal = 2.dp),
     ) {
-        Box(Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.18f))) {
-            song.cover?.let { AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(44.dp)) }
+        Box(Modifier.size(com.mochyy.mochymusic.constants.CoverS).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.18f))) {
+            song.cover?.let { AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(com.mochyy.mochymusic.constants.CoverS)) }
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
