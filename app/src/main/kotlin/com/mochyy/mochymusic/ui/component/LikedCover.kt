@@ -55,6 +55,8 @@ object LikedCoverColors {
 
     private val cache = LruCache<String, Int>(64)
 
+    fun clearCache() = cache.evictAll()
+
     /** the last set worked out, so a second copy of the cover (the page it opens) starts on it */
     @Volatile
     var last: List<Color> = Default

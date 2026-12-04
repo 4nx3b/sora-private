@@ -29,6 +29,8 @@ import kotlinx.coroutines.withContext
 object CoverThemeColor {
     private val cache = LruCache<String, Int>(96)
 
+    fun clearCache() = cache.evictAll()
+
     fun cached(url: String?): Color? = url?.let { cache.get(it) }?.let { Color(it) }
 
     suspend fun extract(context: Context, url: String): Color? {

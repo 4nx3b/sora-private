@@ -43,6 +43,8 @@ private val CardTintDarkening = floatArrayOf(0.65f, 0.75f, 0.85f)
 // colours already read from a set of covers, so a card scrolling back in starts on them instead of tinting all over again
 private val readTints = LruCache<List<String>, List<Color>>(48)
 
+internal fun clearCoverTints() = readTints.evictAll()
+
 /** the dark gradient behind Home's big community and artist cards, tinted by their first covers once those are read */
 @Composable
 fun Modifier.coverTintBackground(

@@ -45,7 +45,7 @@ object AppMemory {
     // miui never sends the ui-hidden trim while music keeps the service in front, so the activity calls this when it stops; covers only drop to a quarter so coming back doesn't fade every picture in again
     fun onWindowHidden(context: Context, scope: CoroutineScope) {
         val imageCache = SingletonImageLoader.get(context).memoryCache
-        imageCache?.trimToSize(imageCache.size / 4)
+        imageCache?.trimToSize(imageCache.size / 8)
         releaseHiddenUi(scope)
         listeners.forEach { runCatching { it(ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) } }
     }
@@ -53,6 +53,11 @@ object AppMemory {
     // the engines and caches only the visible ui needs, freed once nothing is on screen
     private fun releaseHiddenUi(scope: CoroutineScope) {
         BlurEffectCache.clear()
+        com.mochyy.mochymusic.ui.theme.CoverThemeColor.clearCache()
+        com.mochyy.mochymusic.ui.component.LikedCoverColors.clearCache()
+        com.mochyy.mochymusic.ui.component.clearHomeGlowColors()
+        com.mochyy.mochymusic.ui.component.clearAlbumGradients()
+        com.mochyy.mochymusic.ui.component.clearCoverTints()
         YouTubeVideoSessions.releaseIdle()
         LyricsUtils.releaseKuromoji()
         ArtistPageCache.clear()

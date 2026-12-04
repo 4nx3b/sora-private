@@ -116,8 +116,12 @@ private suspend fun loadGlowPair(context: Context, urls: List<String>): Pair<Col
     glowPair(urls.getOrNull(0)?.let { HomeGlowColor.load(context, it) }, urls.getOrNull(1)?.let { HomeGlowColor.load(context, it) })
 
 // one dim colour per cover, sampled off the main thread from a tiny copy and kept so a cover is never sampled twice
+internal fun clearHomeGlowColors() = HomeGlowColor.clearCache()
+
 private object HomeGlowColor {
     private val cache = LruCache<String, Int>(48)
+
+    fun clearCache() = cache.evictAll()
 
     fun cached(url: String): Color? = cache.get(url)?.let { Color(it) }
 

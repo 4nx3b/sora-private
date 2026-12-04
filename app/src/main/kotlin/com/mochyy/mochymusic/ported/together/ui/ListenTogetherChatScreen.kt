@@ -720,7 +720,7 @@ fun ListenTogetherChatPopup(
     onOpenChat: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val manager = ListenTogether.manager ?: return
+    val manager = ListenTogether.existingManager ?: return
     val inAppNotifications by AppSettings.listenTogetherInAppNotifications.collectAsStateWithLifecycle()
     val messages by manager.chatMessages.collectAsStateWithLifecycle()
     val unread by manager.unreadMessageCount.collectAsStateWithLifecycle()

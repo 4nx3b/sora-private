@@ -1776,27 +1776,6 @@ fun HomeScreen(
                         )
                     }
 
-                    val progressiveBar = com.mochyy.mochymusic.ui.component.rememberProgressiveBlur()
-                    Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .drawWithCache {
-                                // every stop is black, so the fade is built once and only its alpha follows the scroll
-                                val fade = if (progressiveBar) {
-                                    Brush.verticalGradient(
-                                        0f to Color.Black.copy(alpha = 0.9f),
-                                        0.3f to Color.Black.copy(alpha = 0.6f),
-                                        0.6f to Color.Black.copy(alpha = 0.3f),
-                                        1f to Color.Transparent
-                                    )
-                                } else {
-                                    androidx.compose.ui.graphics.SolidColor(Color.Black.copy(alpha = com.mochyy.mochymusic.ui.component.FlatBarScrimAlpha))
-                                }
-                                onDrawBehind {
-                                    drawRect(brush = fade, alpha = heroScrollProgressProvider().coerceIn(0f, 1f))
-                                }
-                            }
-                    )
                 }
 
                 Row(

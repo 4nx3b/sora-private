@@ -86,6 +86,12 @@ object ListenTogether {
     @Volatile
     private var built: ListenTogetherManager? = null
 
+    private val builtState = androidx.compose.runtime.mutableStateOf<ListenTogetherManager?>(null)
+
+    /** The engine only if something already built it; never builds it, and recomposes readers once it exists. */
+    val existingManager: ListenTogetherManager?
+        get() = builtState.value
+
     /** The engine itself, built on first access once [init] has recorded the app context. */
     val manager: ListenTogetherManager?
         get() = built ?: appContext?.let { build(it) }
@@ -164,6 +170,7 @@ object ListenTogether {
         val engineClient = ListenTogetherClient(appContext)
         val engine = ListenTogetherManager(engineClient, appContext)
         built = engine
+        builtState.value = engine
 
         // The facade's own State is a projection of the engine's flows, pushed
         // rather than combined at read time: the object exists before the

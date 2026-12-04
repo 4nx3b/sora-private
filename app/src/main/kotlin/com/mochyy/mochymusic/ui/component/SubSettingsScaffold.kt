@@ -113,7 +113,6 @@ fun SubSettingsScaffold(
     val headerFoundationColor = com.mochyy.mochymusic.ui.theme.ActivePalette.current.page
     val headerText = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text
     val headerField = com.mochyy.mochymusic.ui.theme.ActivePalette.current.field
-    val headerDivider = com.mochyy.mochymusic.ui.theme.ActivePalette.current.divider
 
     // Latch-and-settle collapse, same as Library/Search: once the threshold is crossed the morph
     // always finishes smoothly, even after the user's finger lifts mid-scroll.
@@ -291,14 +290,6 @@ fun SubSettingsScaffold(
                     Box(Modifier.graphicsLayer { alpha = (1f - collapseProgress * 2.5f).coerceIn(0f, 1f) }) { titleBadge() }
                 }
             }
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .fillMaxWidth()
-                    .height(com.mochyy.mochymusic.ui.theme.Size.hairline)
-                    .graphicsLayer { alpha = collapseProgress.coerceIn(0f, 1f) }
-                    .background(headerDivider)
-            )
         }
 
         if (searchBar != null) {

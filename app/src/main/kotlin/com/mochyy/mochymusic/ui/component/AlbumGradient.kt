@@ -33,6 +33,8 @@ import kotlinx.coroutines.withContext
 // colours already read from a cover, so a card scrolling back in starts on them instead of decoding the cover again
 private val readGradients = LruCache<String, List<Color>>(96)
 
+internal fun clearAlbumGradients() = readGradients.evictAll()
+
 @Composable
 fun AlbumGradient(
     thumbnailUrl: String?,
