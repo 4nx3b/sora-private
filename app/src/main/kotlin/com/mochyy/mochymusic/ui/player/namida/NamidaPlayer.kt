@@ -11,6 +11,7 @@
 
 package com.mochyy.mochymusic.ui.player.namida
 
+import androidx.compose.ui.draw.drawWithCache
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -143,8 +144,9 @@ fun NamidaPlayerStyle(actions: StyleActions, modifier: Modifier, preview: Boolea
                 val top by androidx.compose.animation.animateColorAsState(palette.backdropTop, spec, label = "namidaBackdropTop")
                 val bottom by androidx.compose.animation.animateColorAsState(palette.panelGradientTop, spec, label = "namidaBackdropBottom")
                 Box(
-                    Modifier.fillMaxSize().drawBehind {
-                        drawRect(Brush.verticalGradient(0f to top, 1f to bottom))
+                    Modifier.fillMaxSize().drawWithCache {
+                        val brush = Brush.verticalGradient(0f to top, 1f to bottom)
+                        onDrawBehind { drawRect(brush) }
                     },
                 )
             },

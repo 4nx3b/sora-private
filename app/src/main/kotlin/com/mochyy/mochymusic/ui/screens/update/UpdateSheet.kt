@@ -416,7 +416,8 @@ private fun StatusRow(
     onAction: () -> Unit = {},
     pulsing: Boolean = false,
 ) {
-    val pulse = if (pulsing) {
+    val calm = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    val pulse = if (pulsing && !calm) {
         rememberInfiniteTransition(label = "statusPulse").animateFloat(
             initialValue = 0.35f,
             targetValue = 1f,

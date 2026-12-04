@@ -355,12 +355,17 @@ private fun IssueRow(
 
 @Composable
 private fun SkeletonRow() {
-    val pulse by rememberInfiniteTransition(label = "skeleton").animateFloat(
-        initialValue = 0.35f,
-        targetValue = 0.75f,
-        animationSpec = infiniteRepeatable(tween(800, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "pulse",
-    )
+    val calm = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    val pulse = if (calm) {
+        0.55f
+    } else {
+        rememberInfiniteTransition(label = "skeleton").animateFloat(
+            initialValue = 0.35f,
+            targetValue = 0.75f,
+            animationSpec = infiniteRepeatable(tween(800, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+            label = "pulse",
+        ).value
+    }
     Box(
         Modifier
             .padding(bottom = Space.s)

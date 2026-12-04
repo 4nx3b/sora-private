@@ -14,7 +14,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -162,7 +161,7 @@ private fun NavBarFooter(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
-        color = Color.White.copy(alpha = 0.6f),
+        color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.muted,
         modifier = Modifier.padding(horizontal = 28.dp, vertical = Space.xs),
     )
 }

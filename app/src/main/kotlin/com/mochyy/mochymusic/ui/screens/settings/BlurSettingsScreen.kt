@@ -99,12 +99,12 @@ fun GlassSettingsScreen(navController: NavController) {
                 modifier = Modifier.padding(horizontal = Space.l),
             )
             val on = supported && material != 0
-            Text("Apply to", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = Space.l, top = Space.l))
+            com.mochyy.mochymusic.ui.design.SectionHeader(title = "Apply to", start = Space.l, end = Space.l, top = Space.l, bottom = Space.xs)
             BoolRow("Navigation bar", GlassNavBarKey, false, on)
             BoolRow("Miniplayer", GlassMiniPlayerKey, false, on)
             BoolRow("Sliders", GlassSlidersKey, false, on)
             BoolRow("Toggles", GlassTogglesKey, false, on)
-            Text(if (material == 1) "Acrylic properties" else "Frosted properties", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = Space.l, top = Space.l))
+            com.mochyy.mochymusic.ui.design.SectionHeader(title = if (material == 1) "Acrylic properties" else "Frosted properties", start = Space.l, end = Space.l, top = Space.l, bottom = Space.xs)
             BlurTuning.forEach { (title, value) -> ValueRow(title, value, on) }
             BoolRow("Backdrop vibrancy", GlassVibrancyKey, true, on)
             BoolRow("Performance mode", GlassPerformanceKey, false, on)
@@ -138,10 +138,10 @@ private fun ValueRow(title: String, value: GlassValue, enabled: Boolean) {
         modifier = Modifier.fillMaxWidth().padding(start = Space.xl, end = Space.xl, top = Space.m),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
     ) {
-        Text(title, modifier = Modifier.weight(1f), color = androidx.compose.ui.graphics.Color.White.copy(alpha = if (enabled) 1f else 0.38f))
+        Text(title, modifier = Modifier.weight(1f), color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text.copy(alpha = if (enabled) 1f else 0.38f))
         Text(
             "%.2f".format(java.util.Locale.ROOT, shown),
-            color = androidx.compose.ui.graphics.Color.White.copy(alpha = if (enabled) 0.6f else 0.3f),
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.muted.copy(alpha = if (enabled) 1f else 0.5f),
             style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"),
         )
     }

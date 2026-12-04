@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.video
 
+import androidx.compose.ui.draw.drawWithCache
 import com.mochyy.mochymusic.ui.theme.Space
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -306,8 +307,9 @@ private fun VideoModeLayout(
         modifier = Modifier
             .fillMaxSize()
             // the picture's own edge colours light whatever it doesn't cover
-            .drawBehind {
-                drawRect(Brush.horizontalGradient(listOf(ambient.backLeft.value, ambient.backRight.value)))
+            .drawWithCache {
+                val brush = Brush.horizontalGradient(listOf(ambient.backLeft.value, ambient.backRight.value))
+                onDrawBehind { drawRect(brush) }
             },
     ) {
         val frame = remember(maxWidth, maxHeight) { VideoFrame(maxWidth, maxHeight) }

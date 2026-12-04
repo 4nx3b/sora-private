@@ -13,7 +13,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -51,7 +50,7 @@ fun FontSettingsScreen(navController: NavController) {
         highlightKey = stringResource(title),
         trailingContent = {
             if (font == value) {
-                Icon(painterResource(R.drawable.check), contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+                Icon(painterResource(R.drawable.check), contentDescription = null, tint = com.mochyy.mochymusic.ui.theme.ActivePalette.current.accent, modifier = Modifier.size(22.dp))
             }
         },
         onClick = onClick,
@@ -63,9 +62,9 @@ fun FontSettingsScreen(navController: NavController) {
         backLabel = stringResource(R.string.settings_customisation_category),
     ) {
         com.mochyy.mochymusic.ui.screens.gesture.PortedPreviewHeader { com.mochyy.mochymusic.ui.screens.gesture.FontPreview(com.mochyy.mochymusic.ui.screens.gesture.rememberFontName()) }
-        androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(16.dp))
+        com.mochyy.mochymusic.ui.design.SectionHeader(title = stringResource(R.string.font))
         SettingsSection(
-            stringResource(R.string.font),
+            null,
             listOf(
                 choice(AppFont.DEFAULT, R.string.font_sora_default, stringResource(R.string.font_sora_default_subtitle)),
                 choice(AppFont.SF_PRO, R.string.font_sf_pro, stringResource(R.string.font_sf_pro_subtitle)),

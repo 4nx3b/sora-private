@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.studio
 
+import androidx.compose.ui.draw.drawWithCache
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -50,7 +51,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
@@ -242,12 +242,9 @@ internal fun StudioTopBar(
                 .fillMaxWidth()
                 // a flat bar's tint stops at its hairline, the fade ran a little past it
                 .height(statusTop + if (progressiveBar) 112.dp else 92.dp)
-                .drawBehind {
-                    if (progressiveBar) {
-                        drawRect(Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.5f), 1f to Color.Transparent))
-                    } else {
-                        drawRect(Color.Black.copy(alpha = 0.3f))
-                    }
+                .drawWithCache {
+                    val fade = if (progressiveBar) Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.5f), 1f to Color.Transparent) else null
+                    onDrawBehind { if (fade != null) drawRect(fade) else drawRect(Color.Black.copy(alpha = 0.3f)) }
                 },
         )
         Row(

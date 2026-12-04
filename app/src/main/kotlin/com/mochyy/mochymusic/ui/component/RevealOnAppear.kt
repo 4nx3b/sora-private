@@ -175,13 +175,17 @@ fun BonesHost(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val wave = rememberInfiniteTransition(label = "bones")
-    val phase = wave.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(BonesWaveMs, easing = LinearEasing)),
-        label = "bonesPhase",
-    )
+    val calm = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    val phase = if (calm) {
+        null
+    } else {
+        rememberInfiniteTransition(label = "bones").animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(BonesWaveMs, easing = LinearEasing)),
+            label = "bonesPhase",
+        )
+    }
 
     Column(
         modifier = modifier
@@ -192,7 +196,8 @@ fun BonesHost(
                 drawContent()
                 val h = size.height
                 val band = h * 0.8f + 1f
-                val center = -band + phase.value * (h + band * 2f)
+                val wavePhase = phase ?: return@drawWithContent
+                val center = -band + wavePhase.value * (h + band * 2f)
                 drawRect(
                     brush = Brush.verticalGradient(
                         0f to Color.Black.copy(alpha = 0.45f),

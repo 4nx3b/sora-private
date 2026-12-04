@@ -61,7 +61,8 @@ fun VersionRing(
     val canBlur = rememberElementBlurAvailable()
     val latestProgress = rememberUpdatedState(scrollProgress)
     val spinning by remember { derivedStateOf { latestProgress.value() < 0.99f } }
-    val turn = if (spinning) {
+    val calm = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    val turn = if (spinning && !calm) {
         rememberInfiniteTransition(label = "versionRing").animateFloat(
             initialValue = 0f,
             targetValue = 360f,

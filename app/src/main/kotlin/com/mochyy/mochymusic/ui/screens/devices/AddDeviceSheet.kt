@@ -212,12 +212,17 @@ private fun barsFor(seed: String): List<Int> = buildList {
 // nothing in pairing mode yet: three dots taking turns while the phone listens
 @Composable
 private fun LookingRow() {
-    val phase by rememberInfiniteTransition(label = "devicesLooking").animateFloat(
-        initialValue = 0f,
-        targetValue = 3f,
-        animationSpec = infiniteRepeatable(tween(1200), RepeatMode.Restart),
-        label = "devicesLookingPhase",
-    )
+    val calm = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    val phase = if (calm) {
+        0f
+    } else {
+        rememberInfiniteTransition(label = "devicesLooking").animateFloat(
+            initialValue = 0f,
+            targetValue = 3f,
+            animationSpec = infiniteRepeatable(tween(1200), RepeatMode.Restart),
+            label = "devicesLookingPhase",
+        ).value
+    }
     Row(
         Modifier
             .fillMaxWidth()
