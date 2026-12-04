@@ -886,8 +886,9 @@ private fun VisualBeatMatchStage(
     summary: TempoMatchSummary,
     beatNudgeMs: Int,
 ) {
-    val pulse = rememberInfiniteTransition(label = "beatLockPulse")
-    val phase by pulse.animateFloat(
+    val calmBeat = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    val pulse = if (calmBeat) null else rememberInfiniteTransition(label = "beatLockPulse")
+    val phase = pulse?.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -895,7 +896,7 @@ private fun VisualBeatMatchStage(
             repeatMode = RepeatMode.Restart,
         ),
         label = "beatPhase",
-    )
+    )?.value ?: 0f
 
     val song1Adapts = summary.direction == TempoSyncDirection.SONG1_TO_SONG2
     val song2Adapts = summary.direction == TempoSyncDirection.SONG2_TO_SONG1

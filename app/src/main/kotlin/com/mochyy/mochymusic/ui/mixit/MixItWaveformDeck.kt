@@ -160,7 +160,8 @@ internal fun MixItWaveformDeck(
     )
 
     // Only run the infinite scan pulse while a track is actively decoding; never tick when idle.
-    val scanPhaseState = if (analyzingOut || analyzingIn) {
+    val calmScan = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    val scanPhaseState = if ((analyzingOut || analyzingIn) && !calmScan) {
         rememberInfiniteTransition(label = "waveScan").animateFloat(
             initialValue = 0f,
             targetValue = 1f,

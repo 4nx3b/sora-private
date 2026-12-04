@@ -491,8 +491,9 @@ private fun CoverEditor(
                     val radius = art.width * 0.2f
                     androidx.compose.ui.geometry.Rect(art.center.x - radius, art.center.y - radius, art.center.x + radius, art.center.y + radius)
                 }
-                val pulse = rememberInfiniteTransition(label = "discLabel")
-                val beat by pulse.animateFloat(0.6f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "discLabelBeat")
+                val calmDisc = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+                val pulse = if (calmDisc) null else rememberInfiniteTransition(label = "discLabel")
+                val beat = pulse?.animateFloat(0.6f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "discLabelBeat")?.value ?: 1f
                 Canvas(
                     modifier = Modifier
                         .fillMaxSize()
@@ -598,8 +599,9 @@ private fun CoverEditor(
         }
 
         // the way down to the backgrounds (and back up)
-        val bounce = rememberInfiniteTransition(label = "studioChevron")
-        val nudge by bounce.animateFloat(0f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "studioChevronNudge")
+        val calmChevron = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+        val bounce = if (calmChevron) null else rememberInfiniteTransition(label = "studioChevron")
+        val nudge = bounce?.animateFloat(0f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "studioChevronNudge")?.value ?: 0f
         Icon(
             painter = painterResource(R.drawable.expand_more),
             contentDescription = stringResource(if (inBackdrop) R.string.ps_studio_back_to_covers else R.string.ps_studio_backgrounds),

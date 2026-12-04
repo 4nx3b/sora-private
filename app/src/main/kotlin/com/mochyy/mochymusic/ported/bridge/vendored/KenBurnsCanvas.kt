@@ -35,9 +35,10 @@ fun KenBurnsCanvas(
     modifier: Modifier = Modifier,
     isPlaying: Boolean = true,
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "KenBurnsCanvasTransition")
+    val calm = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    val infiniteTransition = if (calm) null else rememberInfiniteTransition(label = "KenBurnsCanvasTransition")
 
-    val scale by infiniteTransition.animateFloat(
+    val scale = infiniteTransition?.animateFloat(
         initialValue = 1.0f,
         targetValue = 1.15f,
         animationSpec = infiniteRepeatable(
@@ -45,9 +46,9 @@ fun KenBurnsCanvas(
             repeatMode = RepeatMode.Reverse,
         ),
         label = "KenBurnsScale",
-    )
+    )?.value ?: 1.05f
 
-    val translationFractionX by infiniteTransition.animateFloat(
+    val translationFractionX = infiniteTransition?.animateFloat(
         initialValue = -0.03f,
         targetValue = 0.03f,
         animationSpec = infiniteRepeatable(
@@ -55,9 +56,9 @@ fun KenBurnsCanvas(
             repeatMode = RepeatMode.Reverse,
         ),
         label = "KenBurnsTranslateX",
-    )
+    )?.value ?: 0f
 
-    val translationFractionY by infiniteTransition.animateFloat(
+    val translationFractionY = infiniteTransition?.animateFloat(
         initialValue = 0.02f,
         targetValue = -0.02f,
         animationSpec = infiniteRepeatable(
@@ -65,7 +66,7 @@ fun KenBurnsCanvas(
             repeatMode = RepeatMode.Reverse,
         ),
         label = "KenBurnsTranslateY",
-    )
+    )?.value ?: 0f
 
     Box(
         modifier = modifier

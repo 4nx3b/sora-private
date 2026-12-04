@@ -163,7 +163,8 @@ internal fun ProgressBar(fraction: State<Float>, modifier: Modifier = Modifier, 
 internal fun TransferRing(state: TransferState, progress: Float, modifier: Modifier = Modifier) {
     val spinning = state == TransferState.Running && progress <= 0f
     // only a spinning ring runs a clock; the rest are still
-    val spin = if (spinning) {
+    val calm = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    val spin = if (spinning && !calm) {
         rememberInfiniteTransition(label = "transferRing").animateFloat(
             initialValue = 0f,
             targetValue = 360f,

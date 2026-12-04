@@ -155,10 +155,11 @@ private fun TvMascot(leave: () -> Float, modifier: Modifier = Modifier) {
         delay(120)
         arrive.animateTo(1f, spring(dampingRatio = 0.58f, stiffness = 110f))
     }
-    val idle = rememberInfiniteTransition(label = "mascotIdle")
-    val bob by idle.animateFloat(-1f, 1f, infiniteRepeatable(tween(2600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "bob")
-    val sway by idle.animateFloat(-1f, 1f, infiniteRepeatable(tween(3700, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "sway")
-    val glow by idle.animateFloat(0.55f, 1f, infiniteRepeatable(tween(1900, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "glow")
+    val calmMascot = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    val idle = if (calmMascot) null else rememberInfiniteTransition(label = "mascotIdle")
+    val bob = idle?.animateFloat(-1f, 1f, infiniteRepeatable(tween(2600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "bob")?.value ?: 0f
+    val sway = idle?.animateFloat(-1f, 1f, infiniteRepeatable(tween(3700, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "sway")?.value ?: 0f
+    val glow = idle?.animateFloat(0.55f, 1f, infiniteRepeatable(tween(1900, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "glow")?.value ?: 1f
     Image(
         painter = painter,
         contentDescription = null,
@@ -193,8 +194,9 @@ private fun TvMascot(leave: () -> Float, modifier: Modifier = Modifier) {
 private fun TvGreeting(seen: MutableSet<Any>, leave: () -> Float, modifier: Modifier = Modifier) {
     val mark = remember { Animatable(0f) }
     LaunchedEffect(Unit) { mark.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 200f)) }
-    val breathe = rememberInfiniteTransition(label = "hint")
-    val hint by breathe.animateFloat(0.4f, 1f, infiniteRepeatable(tween(1300, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "hintAlpha")
+    val calmHint = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    val breathe = if (calmHint) null else rememberInfiniteTransition(label = "hint")
+    val hint = breathe?.animateFloat(0.4f, 1f, infiniteRepeatable(tween(1300, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "hintAlpha")?.value ?: 1f
     Column(
         modifier.graphicsLayer {
             val gone = leave()

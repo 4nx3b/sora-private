@@ -1044,8 +1044,9 @@ private fun BoxScope.NextUp(next: TutorialSong) {
 /** a soft white dot that shows the gesture: pressing and holding, sliding sideways, up or down, or a quick tap; [scale] undoes the stage's shrink so it reads at its real size */
 @Composable
 internal fun HintDot(hint: GestureHint, scale: Float, modifier: Modifier = Modifier) {
-    val loop = rememberInfiniteTransition(label = "tutorialHint")
-    val t by loop.animateFloat(
+    val calmHint = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    val loop = if (calmHint) null else rememberInfiniteTransition(label = "tutorialHint")
+    val t = loop?.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -1057,7 +1058,7 @@ internal fun HintDot(hint: GestureHint, scale: Float, modifier: Modifier = Modif
             repeatMode = RepeatMode.Restart,
         ),
         label = "tutorialHintTime",
-    )
+    )?.value ?: 0.5f
     // takes no room of its own, so it can sit over any part without moving it
     Canvas(
         modifier = modifier.layout { measurable, _ ->

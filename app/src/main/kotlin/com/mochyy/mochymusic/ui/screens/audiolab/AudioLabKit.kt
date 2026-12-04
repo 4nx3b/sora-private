@@ -341,7 +341,8 @@ fun LabTextAction(text: String, iconRes: Int? = null, enabled: Boolean = true, b
     ) {
         if (iconRes != null) {
             // the turn is read in the layer, so spinning never recomposes the row
-            val turn = if (busy) rememberInfiniteTransition(label = "busy")
+            val calmTurn = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+            val turn = if (busy && !calmTurn) rememberInfiniteTransition(label = "busy")
                 .animateFloat(0f, 360f, infiniteRepeatable(tween(800, easing = LinearEasing)), label = "turn") else null
             Icon(
                 painterResource(iconRes), null, tint = if (enabled) Color.White else LabColors.Faint,

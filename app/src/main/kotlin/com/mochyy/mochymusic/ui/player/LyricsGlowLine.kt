@@ -589,10 +589,11 @@ private const val SubTextFadeMs = 350
 /** Three dots pulsing in sequence, sized to sit in the translation's place. */
 @Composable
 private fun TranslationLoadingDots(color: ColorProducer, modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition(label = "translating")
+    val calmphase = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    val transition = if (calmphase) null else rememberInfiniteTransition(label = "translating")
     Row(modifier = modifier) {
         repeat(3) { index ->
-            val phase by transition.animateFloat(
+            val phase = transition?.animateFloat(
                 initialValue = 0f,
                 targetValue = 1f,
                 animationSpec = infiniteRepeatable(
@@ -604,7 +605,7 @@ private fun TranslationLoadingDots(color: ColorProducer, modifier: Modifier = Mo
                     repeatMode = RepeatMode.Reverse,
                 ),
                 label = "translatingDot$index",
-            )
+            )?.value ?: 1f
             Box(
                 modifier = Modifier
                     .padding(end = 5.dp)
