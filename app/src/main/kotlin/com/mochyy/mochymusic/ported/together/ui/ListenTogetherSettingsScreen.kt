@@ -22,11 +22,6 @@
 package com.mochyy.mochymusic.ported.together.ui
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import com.mochyy.mochymusic.ui.component.hazeSource
 import android.graphics.BitmapFactory
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -239,14 +234,10 @@ fun ListenTogetherSettingsScreen(
             }
         }
 
-    val settingsScroll = rememberScrollState()
-    val haze = com.mochyy.mochymusic.ui.component.rememberColumnScrollHaze(settingsScroll)
-    Box(modifier.fillMaxSize()) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .hazeSource(haze)
-            .verticalScroll(settingsScroll)
+            .verticalScroll(rememberScrollState())
             .padding(contentPadding),
     ) {
         Box(Modifier.padding(horizontal = GROUP_INSET)) {
@@ -467,11 +458,6 @@ fun ListenTogetherSettingsScreen(
         }
 
         Spacer(modifier = Modifier.height(36.dp))
-    }
-    com.mochyy.mochymusic.ui.component.ScrollHazeBar(
-        haze,
-        Modifier.align(Alignment.TopCenter).fillMaxWidth().height(WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 24.dp),
-    )
     }
 }
 

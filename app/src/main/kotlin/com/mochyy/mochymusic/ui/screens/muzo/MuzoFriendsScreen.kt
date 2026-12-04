@@ -3,14 +3,11 @@ package com.mochyy.mochymusic.ui.screens.muzo
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.material3.MaterialTheme
-import com.mochyy.mochymusic.ui.component.hazeSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -104,81 +101,70 @@ fun MuzoFriendsScreen(navController: NavController) {
 
     val label = stringResource(R.string.muzo_add_friend_label)
     MuzoPage {
-        val friendsList = androidx.compose.foundation.lazy.rememberLazyListState()
-        val haze = com.mochyy.mochymusic.ui.component.rememberListScrollHaze(friendsList)
-        Box(Modifier.fillMaxSize()) {
-            LazyColumn(
-                    contentPadding = muzoBottomPadding(),
-                    state = friendsList,
-                    modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars).hazeSource(haze),
-                ) {
-                    item {
-                        Column(Modifier.padding(horizontal = MuzoGutter)) {
-                            Spacer(Modifier.height(8.dp))
-                            MuzoRoundIconButton(R.drawable.arrow_back_ios, stringResource(R.string.back_content_desc), { navController.navigateUp() })
-                            Spacer(Modifier.height(16.dp))
-                            Text(stringResource(R.string.muzo_friends_title), color = MuzoColors.Text, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.height(16.dp))
-                            Text(label, color = MuzoColors.Muted, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = Space.xs, bottom = Space.s))
-                            MuzoSearchField(query, { query = it }, stringResource(R.string.muzo_find_people), label)
-                            Spacer(Modifier.height(16.dp))
-                            if (results == null) {
-                                MuzoSegmented(
-                                    listOf(stringResource(R.string.muzo_tab_friends), stringResource(R.string.muzo_tab_requests)),
-                                    tab,
-                                    { tab = it },
-                                )
-                                Spacer(Modifier.height(16.dp))
-                            }
-                        }
+        LazyColumn(
+            contentPadding = muzoBottomPadding(),
+            modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars),
+        ) {
+            item {
+                Column(Modifier.padding(horizontal = MuzoGutter)) {
+                    Spacer(Modifier.height(8.dp))
+                    MuzoRoundIconButton(R.drawable.arrow_back_ios, stringResource(R.string.back_content_desc), { navController.navigateUp() })
+                    Spacer(Modifier.height(16.dp))
+                    Text(stringResource(R.string.muzo_friends_title), color = MuzoColors.Text, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(16.dp))
+                    Text(label, color = MuzoColors.Muted, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = Space.xs, bottom = Space.s))
+                    MuzoSearchField(query, { query = it }, stringResource(R.string.muzo_find_people), label)
+                    Spacer(Modifier.height(16.dp))
+                    if (results == null) {
+                        MuzoSegmented(
+                            listOf(stringResource(R.string.muzo_tab_friends), stringResource(R.string.muzo_tab_requests)),
+                            tab,
+                            { tab = it },
+                        )
+                        Spacer(Modifier.height(16.dp))
                     }
-                    val shown = results
-                    when {
-                        shown != null -> loadItems(shown, R.string.muzo_no_results) { people ->
-                            items(people, key = { "s" + it.id }, contentType = { "p" }) { p ->
-                                PersonRow(p, onClick = { openProfile(p) }) {
-                                    when {
-                                        p.id in friendIds -> MuzoPillButton(stringResource(R.string.muzo_message), false, { openChat(p) })
-                                        p.id in sent -> MuzoPillButton(stringResource(R.string.muzo_request_pending), false, {}, enabled = false)
-                                        else -> MuzoPillButton(stringResource(R.string.muzo_add), false, {
-                                            act({ MuzoSocialService.sendFriendRequest(context, p.id, p.username) }) {
-                                                sent = sent + p.id
-                                                TopToaster.show(context.getString(R.string.muzo_request_sent), iconRes = R.drawable.person)
-                                            }
-                                        })
+                }
+            }
+            val shown = results
+            when {
+                shown != null -> loadItems(shown, R.string.muzo_no_results) { people ->
+                    items(people, key = { "s" + it.id }, contentType = { "p" }) { p ->
+                        PersonRow(p, onClick = { openProfile(p) }) {
+                            when {
+                                p.id in friendIds -> MuzoPillButton(stringResource(R.string.muzo_message), false, { openChat(p) })
+                                p.id in sent -> MuzoPillButton(stringResource(R.string.muzo_request_pending), false, {}, enabled = false)
+                                else -> MuzoPillButton(stringResource(R.string.muzo_add), false, {
+                                    act({ MuzoSocialService.sendFriendRequest(context, p.id, p.username) }) {
+                                        sent = sent + p.id
+                                        TopToaster.show(context.getString(R.string.muzo_request_sent), iconRes = R.drawable.person)
                                     }
-                                }
-                            }
-                        }
-                        tab == 0 -> loadItems(friends, R.string.muzo_no_friends) { people ->
-                            items(people, key = { "f" + it.id }, contentType = { "p" }) { p ->
-                                PersonRow(p, onClick = { openProfile(p) }) {
-                                    MuzoPillButton(stringResource(R.string.muzo_message), false, { openChat(p) })
-                                }
-                            }
-                        }
-                        else -> loadItems(requests, R.string.muzo_no_requests) { list ->
-                            items(list, key = { "r" + it.id }, contentType = { "r" }) { r ->
-                                PersonRow(r.person, onClick = { openProfile(r.person) }) {
-                                    Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                                        MuzoPillButton(stringResource(R.string.muzo_accept), true, horizontalPadding = 16.dp, onClick = {
-                                            act({ MuzoSocialService.acceptRequest(context, r.id) }) { reload++ }
-                                        })
-                                        MuzoPillButton(stringResource(R.string.muzo_decline), false, horizontalPadding = 16.dp, onClick = {
-                                            act({ MuzoSocialService.declineRequest(context, r.id) }) { reload++ }
-                                        })
-                                    }
-                                }
+                                })
                             }
                         }
                     }
                 }
-            com.mochyy.mochymusic.ui.component.ScrollHazeBar(
-                haze,
-                Modifier.align(Alignment.TopCenter).fillMaxWidth().height(
-                    WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 24.dp,
-                ),
-            )
+                tab == 0 -> loadItems(friends, R.string.muzo_no_friends) { people ->
+                    items(people, key = { "f" + it.id }, contentType = { "p" }) { p ->
+                        PersonRow(p, onClick = { openProfile(p) }) {
+                            MuzoPillButton(stringResource(R.string.muzo_message), false, { openChat(p) })
+                        }
+                    }
+                }
+                else -> loadItems(requests, R.string.muzo_no_requests) { list ->
+                    items(list, key = { "r" + it.id }, contentType = { "r" }) { r ->
+                        PersonRow(r.person, onClick = { openProfile(r.person) }) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                                MuzoPillButton(stringResource(R.string.muzo_accept), true, horizontalPadding = 16.dp, onClick = {
+                                    act({ MuzoSocialService.acceptRequest(context, r.id) }) { reload++ }
+                                })
+                                MuzoPillButton(stringResource(R.string.muzo_decline), false, horizontalPadding = 16.dp, onClick = {
+                                    act({ MuzoSocialService.declineRequest(context, r.id) }) { reload++ }
+                                })
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
