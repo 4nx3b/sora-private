@@ -506,6 +506,13 @@ private fun rememberSettled(value: Boolean): State<Boolean> = produceState(initi
 /** "Loading" with its three dots lighting one after another. */
 @Composable
 private fun LoadingLabel(style: TextStyle, color: Color) {
+    if (com.mochyy.mochymusic.ui.design.rememberCalmMotion()) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(text = stringResource(R.string.pc_loading), style = style, color = color, maxLines = 1)
+            Text(text = "...", style = style, color = color, maxLines = 1)
+        }
+        return
+    }
     val transition = rememberInfiniteTransition(label = "loadingLabel")
     Row(verticalAlignment = Alignment.Bottom) {
         Text(text = stringResource(R.string.pc_loading), style = style, color = color, maxLines = 1)

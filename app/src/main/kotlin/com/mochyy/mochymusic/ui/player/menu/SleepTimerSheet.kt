@@ -257,7 +257,8 @@ private fun ClockDigits(value: Long) {
 // the pulse is read while drawing, so blinking never recomposes the clock
 @Composable
 private fun ClockColon(pulsing: Boolean) {
-    if (pulsing) {
+    val calm = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    if (pulsing && !calm) {
         val pulse = rememberInfiniteTransition(label = "sleepColon").animateFloat(
             initialValue = 1f,
             targetValue = 0.25f,
