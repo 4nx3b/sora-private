@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.animation.core.animateFloatAsState
@@ -88,8 +89,8 @@ fun GenreScreen(
     pureBlack: Boolean = false,
     viewModel: GenreViewModel = hiltViewModel(),
 ) {
-    val browseResult by viewModel.result.collectAsState()
-    val community by viewModel.communityPlaylists.collectAsState()
+    val browseResult by viewModel.result.collectAsStateWithLifecycle()
+    val community by viewModel.communityPlaylists.collectAsStateWithLifecycle()
     val playerConnection = LocalPlayerConnection.current
 
     val listState = rememberLazyListState()

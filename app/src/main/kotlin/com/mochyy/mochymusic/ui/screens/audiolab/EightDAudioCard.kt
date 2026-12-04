@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.EnterExitState
 import androidx.compose.foundation.Canvas
@@ -52,7 +53,7 @@ import kotlin.math.sin
 
 @Composable
 internal fun EightDAudioCard(viewModel: AudioLabViewModel) {
-    val settings by viewModel.eightD.collectAsState()
+    val settings by viewModel.eightD.collectAsStateWithLifecycle()
     val enabled = settings.enabled
     val space = when {
         settings.reverbLevel < 0.4f -> stringResource(R.string.eight_d_room_small)

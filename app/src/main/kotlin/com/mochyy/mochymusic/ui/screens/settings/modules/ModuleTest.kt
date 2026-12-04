@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.animateContentSize
@@ -65,12 +66,12 @@ private class TestSong(val id: String?, val track: TrackQuery, val cover: String
 
 @Composable
 internal fun ModuleTest(entry: ModuleEntry, viewModel: ModulesViewModel) {
-    val steps by viewModel.steps.collectAsState()
-    val testing by viewModel.testing.collectAsState()
-    val found by viewModel.found.collectAsState()
-    val searching by viewModel.searching.collectAsState()
+    val steps by viewModel.steps.collectAsStateWithLifecycle()
+    val testing by viewModel.testing.collectAsStateWithLifecycle()
+    val found by viewModel.found.collectAsStateWithLifecycle()
+    val searching by viewModel.searching.collectAsStateWithLifecycle()
     val connection = LocalPlayerConnection.current
-    val playing = connection?.mediaMetadata?.collectAsState()?.value
+    val playing = connection?.mediaMetadata?.collectAsStateWithLifecycle()?.value
     val signedIn = entry.account is AccountState.SignedIn
     var query by remember { mutableStateOf("") }
     var tested by remember { mutableStateOf<String?>(null) }

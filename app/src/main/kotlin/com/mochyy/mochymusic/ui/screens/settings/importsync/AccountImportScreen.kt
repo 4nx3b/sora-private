@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings.importsync
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.net.Uri
 import android.webkit.CookieManager
 import android.webkit.WebView
@@ -279,10 +280,10 @@ fun AccountImportScreen(
     importViewModel: ImportSyncViewModel = hiltViewModel(),
 ) {
     val service = viewModel.service
-    val state by viewModel.state.collectAsState()
-    val ready by viewModel.ready.collectAsState()
-    val notice by viewModel.notice.collectAsState()
-    val resyncStart by viewModel.resyncStart.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val ready by viewModel.ready.collectAsStateWithLifecycle()
+    val notice by viewModel.notice.collectAsStateWithLifecycle()
+    val resyncStart by viewModel.resyncStart.collectAsStateWithLifecycle()
     val signedInToYouTube = rememberYouTubeSignedIn()
     val context = LocalContext.current
     var askingForLink by remember { mutableStateOf(false) }

@@ -56,11 +56,25 @@ fun IntegrationsScreen(navController: NavController) {
         onBack = { navController.navigateUp() },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
+            com.mochyy.mochymusic.ui.design.SectionHeader(
+                title = stringResource(R.string.integrations_section_sharing),
+                start = 0.dp,
+                end = 0.dp,
+                top = Space.s,
+                bottom = 0.dp,
+            )
             PreviewCard(
                 category = stringResource(if (rpc) R.string.preview_status_sharing else R.string.preview_status_off),
                 title = "Discord",
                 onClick = { navController.navigate(DiscordRoute) },
             ) { DiscordPreview() }
+            com.mochyy.mochymusic.ui.design.SectionHeader(
+                title = stringResource(R.string.integrations_section_scrobbling),
+                start = 0.dp,
+                end = 0.dp,
+                top = Space.s,
+                bottom = 0.dp,
+            )
             PreviewCard(
                 category = status(lastFm),
                 title = ScrobbleSite.LASTFM.label,
@@ -87,6 +101,13 @@ fun IntegrationsScreen(navController: NavController) {
                 icon = R.drawable.music_note,
                 checked = workOutGenres,
                 onCheckedChange = { workOutGenres = it },
+            )
+            com.mochyy.mochymusic.ui.design.SectionHeader(
+                title = stringResource(R.string.integrations_section_sync),
+                start = 0.dp,
+                end = 0.dp,
+                top = Space.s,
+                bottom = 0.dp,
             )
             PreviewCard(
                 category = stringResource(R.string.preview_cat_sync),

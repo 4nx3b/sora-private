@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import android.content.Context
@@ -91,9 +92,9 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
     )
     // the tiers Monochrome used to serve from here belong to its module now
     val quality = if (stored.usesMonochrome) AudioQuality.HIGH else stored
-    val entries by modules.entries.collectAsState()
-    val order by modules.order.collectAsState()
-    val youTubeOn by modules.youTubeEnabled.collectAsState()
+    val entries by modules.entries.collectAsStateWithLifecycle()
+    val order by modules.order.collectAsStateWithLifecycle()
+    val youTubeOn by modules.youTubeEnabled.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val statusSignIn = stringResource(R.string.aq_status_sign_in)
     val statusSignInAgain = stringResource(R.string.aq_status_sign_in_again)

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.devices
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import android.os.Build
@@ -85,8 +86,8 @@ fun PopupSheetState.showAddDevice(link: DevicesLink) {
 @Composable
 private fun ColumnScope.AddDeviceContent(link: DevicesLink, sheets: PopupSheetState) {
     val context = LocalContext.current
-    val code by link.pairing.code.collectAsState()
-    val devices by link.host.devices.collectAsState()
+    val code by link.pairing.code.collectAsStateWithLifecycle()
+    val devices by link.host.devices.collectAsStateWithLifecycle()
     // devices only show up here while their own pairing screen is open, so the list is live
     val nearby by remember { discoverPeers(context, LinkWire.PairServiceType) }.collectAsState(initial = emptyList())
     val myId = remember { LinkIdentity.id(context) }

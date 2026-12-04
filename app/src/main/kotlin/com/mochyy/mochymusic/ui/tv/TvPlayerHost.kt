@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.tv
 
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -528,11 +529,14 @@ private fun TvSeekBar(player: PlayerConnection, modifier: Modifier = Modifier) {
     // read a few times a second only while the bar is up, and drawn without recomposing
     val position = remember { mutableLongStateOf(0L) }
     val duration = remember { mutableLongStateOf(0L) }
-    LaunchedEffect(player) {
-        while (true) {
-            position.longValue = player.player.currentPosition.coerceAtLeast(0L)
-            duration.longValue = player.player.duration.takeIf { it > 0 } ?: 0L
-            delay(250)
+    val seekLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(player, seekLifecycle) {
+        seekLifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            while (true) {
+                position.longValue = player.player.currentPosition.coerceAtLeast(0L)
+                duration.longValue = player.player.duration.takeIf { it > 0 } ?: 0L
+                delay(250)
+            }
         }
     }
     val thickness = animateFloatAsState(if (focused) 1f else 0f, tween(200), label = "seekThickness")

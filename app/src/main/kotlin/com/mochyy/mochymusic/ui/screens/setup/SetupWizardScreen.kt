@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.setup
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -191,8 +192,8 @@ fun SetupWizardScreen(
     // ---- a whole backup from a file: the export from the old app or another phone ----
     val context = LocalContext.current
     val transfer: TransferViewModel = hiltViewModel()
-    val importStep by transfer.import.collectAsState()
-    val transferManifest by transfer.manifest.collectAsState()
+    val importStep by transfer.import.collectAsStateWithLifecycle()
+    val transferManifest by transfer.manifest.collectAsStateWithLifecycle()
     var waitingForPermission by remember { mutableStateOf<Uri?>(null) }
     fun startRestoring(uri: Uri) {
         transfer.importFrom(uri)
@@ -245,9 +246,9 @@ fun SetupWizardScreen(
 
     val session = vm.session
     val stateFlow: StateFlow<AccountImportState?> = remember(session) { session?.state ?: MutableStateFlow(null) }
-    val sessionState by stateFlow.collectAsState()
+    val sessionState by stateFlow.collectAsStateWithLifecycle()
     val readyFlow = remember(session) { session?.ready ?: MutableStateFlow(null) }
-    val readyImport by readyFlow.collectAsState()
+    val readyImport by readyFlow.collectAsStateWithLifecycle()
     var syncChoices by remember { mutableStateOf(YouTubeSyncChoices()) }
 
     // ---- the browser sheet ----

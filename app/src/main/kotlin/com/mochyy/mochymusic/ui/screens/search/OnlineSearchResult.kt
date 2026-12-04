@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -137,10 +138,10 @@ fun OnlineSearchResult(
     val profilePicStr by rememberPreference(ProfilePicUriKey, defaultValue = "")
     var avatarRect by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
 
-    val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
-    val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+    val isPlaying by playerConnection.isEffectivelyPlaying.collectAsStateWithLifecycle()
+    val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
 
-    val searchFilter by viewModel.filter.collectAsState()
+    val searchFilter by viewModel.filter.collectAsStateWithLifecycle()
     val summary = viewModel.summaryPage
     val itemsPage by remember(searchFilter) {
         derivedStateOf { searchFilter?.value?.let { viewModel.viewStateMap[it] } }

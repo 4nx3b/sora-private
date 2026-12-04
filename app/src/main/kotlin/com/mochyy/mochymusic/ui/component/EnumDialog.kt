@@ -30,7 +30,7 @@ fun <T> EnumDialog(
     ListDialog(
         onDismiss = onDismiss,
     ) {
-        items(values) { value ->
+        items(values, contentType = { "enumValue" }) { value ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier =

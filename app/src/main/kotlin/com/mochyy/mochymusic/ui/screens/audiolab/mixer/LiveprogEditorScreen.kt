@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab.mixer
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import android.widget.Toast
@@ -67,7 +68,7 @@ fun LiveprogEditorScreen(
     viewModel: MixerViewModel = hiltViewModel(),
 ) {
     val store = viewModel.store
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val slot = state.slot(uid)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

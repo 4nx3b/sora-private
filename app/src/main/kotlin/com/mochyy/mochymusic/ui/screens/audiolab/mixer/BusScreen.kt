@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab.mixer
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import android.widget.Toast
@@ -82,7 +83,7 @@ fun BusScreen(
     viewModel: MixerViewModel = hiltViewModel(),
 ) {
     val store = viewModel.store
-    val state = viewModel.state.collectAsState()
+    val state = viewModel.state.collectAsStateWithLifecycle()
     val bus by remember(busId) { derivedStateOf { state.value.bus(busId) } }
     val current = bus ?: return
     val label = busLabel(current)

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import android.widget.Toast
@@ -103,10 +104,10 @@ private fun ModuleUpdatesContent(browser: ModuleBrowserViewModel, modules: Modul
     val context = LocalContext.current
     val overlay = LocalZoomOutOverlayState.current
     val scope = rememberCoroutineScope()
-    val page by browser.page.collectAsState()
-    val fetching by browser.fetching.collectAsState()
-    val entries by modules.entries.collectAsState()
-    val updating by modules.updating.collectAsState()
+    val page by browser.page.collectAsStateWithLifecycle()
+    val fetching by browser.fetching.collectAsStateWithLifecycle()
+    val entries by modules.entries.collectAsStateWithLifecycle()
+    val updating by modules.updating.collectAsStateWithLifecycle()
     val added = remember(entries) { addedModules(entries) }
     val pending = remember(page, entries, added) { pendingUpdates((page as? FeedResult.Modules)?.modules.orEmpty(), entries, added) }
     // rows stay put once shown, so a done one says so and a list that's empty mid-reload can't close the sheet

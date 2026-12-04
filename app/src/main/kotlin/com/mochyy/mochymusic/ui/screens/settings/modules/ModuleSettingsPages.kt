@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
@@ -41,7 +42,7 @@ private val SelectedBubbleColor = Color(0xFF3A3A3E)
 
 @Composable
 fun ModuleSettingsPages(open: (String) -> Unit, selected: String? = null, viewModel: ModulesViewModel = hiltViewModel()) {
-    val entries by viewModel.entries.collectAsState()
+    val entries by viewModel.entries.collectAsStateWithLifecycle()
     val rows = remember(entries) {
         entries.filter { it.active }.flatMap { entry ->
             val skin = viewModel.skinOf(entry.id)

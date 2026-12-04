@@ -21,6 +21,7 @@
 
 package com.mochyy.mochymusic.ported.together.ui
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateColorAsState
@@ -250,10 +251,10 @@ private fun ChatScreenContent(
         }
         return
     }
-    val messages by manager.chatMessages.collectAsState()
-    val userId by manager.userId.collectAsState()
-    val roomState by manager.roomState.collectAsState()
-    val typingUsers by manager.typingUsers.collectAsState()
+    val messages by manager.chatMessages.collectAsStateWithLifecycle()
+    val userId by manager.userId.collectAsStateWithLifecycle()
+    val roomState by manager.roomState.collectAsStateWithLifecycle()
+    val typingUsers by manager.typingUsers.collectAsStateWithLifecycle()
 
     var textInput by remember { mutableStateOf("") }
     var replyingTo by remember { mutableStateOf<ChatMessagePayload?>(null) }
@@ -269,7 +270,7 @@ private fun ChatScreenContent(
 
     // The protobuf server has no chat relay at all — its protocol carries no
     // chat message type — so the composer is replaced by an explanatory notice.
-    val serverUrl by AppSettings.listenTogetherServerUrl.collectAsState()
+    val serverUrl by AppSettings.listenTogetherServerUrl.collectAsStateWithLifecycle()
     val chatSupported by remember(serverUrl) {
         mutableStateOf(ListenTogetherServers.findByUrl(serverUrl)?.protocol != ListenTogetherProtocol.PROTOBUF)
     }
@@ -733,10 +734,10 @@ fun ListenTogetherChatPopup(
     modifier: Modifier = Modifier,
 ) {
     val manager = ListenTogether.manager ?: return
-    val inAppNotifications by AppSettings.listenTogetherInAppNotifications.collectAsState()
-    val messages by manager.chatMessages.collectAsState()
-    val unread by manager.unreadMessageCount.collectAsState()
-    val connectionState by manager.connectionState.collectAsState()
+    val inAppNotifications by AppSettings.listenTogetherInAppNotifications.collectAsStateWithLifecycle()
+    val messages by manager.chatMessages.collectAsStateWithLifecycle()
+    val unread by manager.unreadMessageCount.collectAsStateWithLifecycle()
+    val connectionState by manager.connectionState.collectAsStateWithLifecycle()
 
     var replyText by remember { mutableStateOf("") }
     // The popup drops again once the unread count clears, so a read room never
@@ -1029,15 +1030,15 @@ internal fun ChatAvatar(
     outlined: Boolean = false,
 ) {
     val manager = ListenTogether.manager
-    val roomState by (manager?.roomState ?: MutableStateFlow<RoomState?>(null)).collectAsState()
-    val currentUserId by (manager?.userId ?: MutableStateFlow<String?>(null)).collectAsState()
+    val roomState by (manager?.roomState ?: MutableStateFlow<RoomState?>(null)).collectAsStateWithLifecycle()
+    val currentUserId by (manager?.userId ?: MutableStateFlow<String?>(null)).collectAsStateWithLifecycle()
     val customAvatars by (manager?.customAvatars ?: MutableStateFlow<Map<String, ByteArray>>(emptyMap()))
-        .collectAsState()
+        .collectAsStateWithLifecycle()
 
     // The avatar preference participates in the key so picking a new custom
     // profile picture refreshes the self avatar live (and falling back from a
     // custom picture to an index asset does too).
-    val selfAvatarPref by AppSettings.listenTogetherAvatarIndex.collectAsState()
+    val selfAvatarPref by AppSettings.listenTogetherAvatarIndex.collectAsStateWithLifecycle()
 
     // Restored history from a previous session carries that session's user
     // ids, so identity falls back to the username: a message is "mine" when

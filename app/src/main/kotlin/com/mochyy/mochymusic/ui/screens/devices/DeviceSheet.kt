@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.devices
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -63,9 +64,9 @@ fun PopupSheetState.showDeviceSheet(link: DevicesLink, deviceId: String) {
 
 @Composable
 private fun ColumnScope.DeviceSheetContent(link: DevicesLink, deviceId: String, onClose: () -> Unit) {
-    val devices by link.host.devices.collectAsState()
-    val live by link.host.live.collectAsState()
-    val target by link.remote.target.collectAsState()
+    val devices by link.host.devices.collectAsStateWithLifecycle()
+    val live by link.host.live.collectAsStateWithLifecycle()
+    val target by link.remote.target.collectAsStateWithLifecycle()
     val device = devices.firstOrNull { it.id == deviceId }
     if (device == null) {
         // unlinked, here or from the other side: nothing left to show

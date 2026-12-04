@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -67,14 +68,14 @@ fun HistoryScreen(
     navController: NavController,
     historyViewModel: HistoryViewModel = hiltViewModel()
 ) {
-    val loadedEvents by historyViewModel.events.collectAsState()
+    val loadedEvents by historyViewModel.events.collectAsStateWithLifecycle()
     val eventsMap = loadedEvents.orEmpty()
     val playerConnection = LocalPlayerConnection.current ?: return
     val menuState = LocalMenuState.current
     val haptic = LocalHapticFeedback.current
-    val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
-    val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
-    val queueTitle by playerConnection.queueTitle.collectAsState()
+    val isPlaying by playerConnection.isEffectivelyPlaying.collectAsStateWithLifecycle()
+    val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+    val queueTitle by playerConnection.queueTitle.collectAsStateWithLifecycle()
 
     val title = stringResource(R.string.history)
     var query by remember { mutableStateOf(TextFieldValue()) }

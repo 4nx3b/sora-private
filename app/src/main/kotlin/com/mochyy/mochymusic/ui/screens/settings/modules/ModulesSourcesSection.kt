@@ -4,6 +4,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.foundation.layout.Arrangement
@@ -162,9 +163,9 @@ private fun SourcesTab(
     onOpenModule: (String) -> Unit,
     onOpenChecks: () -> Unit = {},
 ) {
-    val entries by modules.entries.collectAsState()
-    val order by modules.order.collectAsState()
-    val youTubeOn by modules.youTubeEnabled.collectAsState()
+    val entries by modules.entries.collectAsStateWithLifecycle()
+    val order by modules.order.collectAsStateWithLifecycle()
+    val youTubeOn by modules.youTubeEnabled.collectAsStateWithLifecycle()
 
     val statusSignIn = stringResource(R.string.aq_status_sign_in)
     val statusSignInAgain = stringResource(R.string.aq_status_sign_in_again)

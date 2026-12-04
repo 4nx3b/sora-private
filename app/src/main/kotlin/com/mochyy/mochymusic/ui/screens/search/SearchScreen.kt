@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -144,7 +145,7 @@ fun SearchScreen(
     var active by rememberSaveable { mutableStateOf(false) }
 
     val suggestionViewModel: OnlineSearchSuggestionViewModel = hiltViewModel()
-    val suggestionState by suggestionViewModel.viewState.collectAsState()
+    val suggestionState by suggestionViewModel.viewState.collectAsStateWithLifecycle()
 
     LaunchedEffect(active, query.text) {
         if (active) suggestionViewModel.query.value = query.text
@@ -217,7 +218,7 @@ fun SearchScreen(
         as? androidx.navigation.NavBackStackEntry
     val focusAsked = remember(backStackEntry) {
         backStackEntry?.savedStateHandle?.getStateFlow(SearchFocusKey, false)
-    }?.collectAsState()
+    }?.collectAsStateWithLifecycle()
     LaunchedEffect(focusAsked?.value) {
         if (focusAsked?.value != true) return@LaunchedEffect
         backStackEntry?.savedStateHandle?.set(SearchFocusKey, false)
@@ -359,7 +360,7 @@ private fun SearchBrowseContent(
     columns: Int = 2,
     topPadding: Dp = searchTopBarHeight(withTitle = true),
 ) {
-    val sections by viewModel.moodAndGenres.collectAsState()
+    val sections by viewModel.moodAndGenres.collectAsStateWithLifecycle()
     val dayPart = com.mochyy.mochymusic.ui.design.rememberDayPart()
     val offline = com.mochyy.mochymusic.ui.design.rememberOffline()
     val greeting = stringResource(

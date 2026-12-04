@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import android.graphics.Shader
@@ -118,9 +119,9 @@ private val StoreFootMask = Brush.verticalGradient(0f to Color.Transparent, 0.55
 /** [viewModel] is the browser's own, so the page shows the list already on screen instead of asking the feed again */
 @Composable
 fun ModuleStoreScreen(navController: NavController, post: String, viewModel: ModuleBrowserViewModel, modules: ModulesViewModel = hiltViewModel()) {
-    val page by viewModel.page.collectAsState()
-    val fetching by viewModel.fetching.collectAsState()
-    val entries by modules.entries.collectAsState()
+    val page by viewModel.page.collectAsStateWithLifecycle()
+    val fetching by viewModel.fetching.collectAsStateWithLifecycle()
+    val entries by modules.entries.collectAsStateWithLifecycle()
     val module = (page as? FeedResult.Modules)?.modules?.firstOrNull { it.id == post }
     val added = remember(entries) { addedModules(entries) }
     val act = rememberStoreAdd(viewModel, modules, navController)

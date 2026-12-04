@@ -10,6 +10,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
@@ -101,14 +102,14 @@ private fun LibraryImportFlow(onClose: () -> Unit) {
 
     val session = vm.session
     val stateFlow: StateFlow<AccountImportState?> = remember(session) { session?.state ?: MutableStateFlow(null) }
-    val sessionState by stateFlow.collectAsState()
+    val sessionState by stateFlow.collectAsStateWithLifecycle()
     val readyFlow = remember(session) { session?.ready ?: MutableStateFlow(null) }
-    val readyImport by readyFlow.collectAsState()
+    val readyImport by readyFlow.collectAsStateWithLifecycle()
     var syncChoices by remember { mutableStateOf(YouTubeSyncChoices()) }
 
     // a pasted playlist link reads through the same loader the settings' link import uses
     val linkVm: ImportSyncViewModel = hiltViewModel()
-    val linkPending by linkVm.pending.collectAsState()
+    val linkPending by linkVm.pending.collectAsStateWithLifecycle()
     var link by remember { mutableStateOf("") }
     val stillRunning = stringResource(R.string.lib_import_still_running)
 

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -17,9 +18,9 @@ fun ArtistSimilarScreen(
     navController: NavController,
     viewModel: ArtistSimilarViewModel = hiltViewModel(),
 ) {
-    val page by viewModel.page.collectAsState()
-    val groups by viewModel.groups.collectAsState()
-    val deepLoading by viewModel.deepLoading.collectAsState()
+    val page by viewModel.page.collectAsStateWithLifecycle()
+    val groups by viewModel.groups.collectAsStateWithLifecycle()
+    val deepLoading by viewModel.deepLoading.collectAsStateWithLifecycle()
     val header = ArtistPageCache.header(viewModel.artistId)
 
     SimilarPage(

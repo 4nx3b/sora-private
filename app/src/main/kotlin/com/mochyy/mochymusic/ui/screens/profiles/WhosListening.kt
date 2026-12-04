@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.profiles
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import android.app.Activity
@@ -146,8 +147,8 @@ fun WhosListening(onDone: () -> Unit) {
     val scope = rememberCoroutineScope()
     val player = LocalPlayerConnection.current?.service
     val launchIntro = LocalLaunchIntro.current
-    val profiles by Profiles.profiles.collectAsState()
-    val activeId by Profiles.activeId.collectAsState()
+    val profiles by Profiles.profiles.collectAsStateWithLifecycle()
+    val activeId by Profiles.activeId.collectAsStateWithLifecycle()
     var page by remember { mutableStateOf<WhoPage>(WhoPage.Pick) }
     var opening by remember { mutableStateOf<String?>(null) }
     var creating by remember { mutableStateOf(false) }

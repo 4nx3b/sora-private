@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings.integrations
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.theme.Radius
 import android.content.Context
@@ -157,7 +158,7 @@ class SourceChecksViewModel @Inject constructor(
 
 @Composable
 fun SourceChecksScreen(navController: NavController, viewModel: SourceChecksViewModel = hiltViewModel()) {
-    val groups by viewModel.groups.collectAsState()
+    val groups by viewModel.groups.collectAsStateWithLifecycle()
     androidx.compose.runtime.LaunchedEffect(Unit) { if (groups.isEmpty()) viewModel.runAll() }
     val summary = summarize(groups.flatMap { it.rows })
     SubSettingsScaffold(

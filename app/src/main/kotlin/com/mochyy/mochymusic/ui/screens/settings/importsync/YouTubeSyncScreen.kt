@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings.importsync
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -66,7 +67,7 @@ fun YouTubeSyncScreen(
     val (reportPlays, onReportPlaysChange) = rememberPreference(YtReportPlaysKey, true)
     val (pullHistory, onPullHistoryChange) = rememberPreference(YtPullHistoryKey, false)
     val (excludeImports, onExcludeImportsChange) = rememberPreference(YtExcludeImportsKey, false)
-    val state by viewModel.youTubeState.collectAsState()
+    val state by viewModel.youTubeState.collectAsStateWithLifecycle()
 
     // the Muzo account rides under the YouTube Music one: one row that expands into its options
     val (_, muzoLabel) = rememberMuzoRowStatus()

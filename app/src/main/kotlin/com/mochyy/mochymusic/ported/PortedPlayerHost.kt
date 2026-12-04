@@ -4,6 +4,7 @@
 
 package com.mochyy.mochymusic.ported
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.content.res.Configuration
 import android.media.AudioManager
 import androidx.compose.foundation.background
@@ -73,7 +74,7 @@ fun PortedPlayerHost(style: PlayerStyle, actions: StyleActions, modifier: Modifi
     MaterialTheme(colorScheme = MaterialTheme.colorScheme, typography = PortedTypography) {
         val connection = LocalPlayerConnection.current
         val sheet = LocalPlayerBottomSheetState.current
-        val metadata = connection?.mediaMetadata?.collectAsState()?.value
+        val metadata = connection?.mediaMetadata?.collectAsStateWithLifecycle()?.value
         val context0 = LocalContext.current
         val stillPreview = preview && (!com.mochyy.mochymusic.ui.utils.AppMotion.enabled ||
             remember(context0) { context0.getSystemService(android.os.PowerManager::class.java)?.isPowerSaveMode == true })
@@ -83,10 +84,10 @@ fun PortedPlayerHost(style: PlayerStyle, actions: StyleActions, modifier: Modifi
         }
 
         val context = LocalContext.current
-        val playbackState by connection.playbackState.collectAsState()
-        val isPlaying by connection.isPlaying.collectAsState()
-        val canSkipPrevious by connection.canSkipPrevious.collectAsState()
-        val canSkipNext by connection.canSkipNext.collectAsState()
+        val playbackState by connection.playbackState.collectAsStateWithLifecycle()
+        val isPlaying by connection.isPlaying.collectAsStateWithLifecycle()
+        val canSkipPrevious by connection.canSkipPrevious.collectAsStateWithLifecycle()
+        val canSkipNext by connection.canSkipNext.collectAsStateWithLifecycle()
         val currentSong by connection.currentSong.collectAsState(null)
         val currentFormat by connection.currentFormat.collectAsState(null)
         val isLoading = playbackState == Player.STATE_BUFFERING

@@ -5,6 +5,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -67,8 +68,8 @@ fun <T> LibraryEntityListScreen(
     val playerConnection = LocalPlayerConnection.current
     val idle = remember { MutableStateFlow<com.mochyy.mochymusic.models.MediaMetadata?>(null) }
     val metadataFlow = if (playingIdOf != null) playerConnection?.mediaMetadata ?: idle else idle
-    val nowPlaying by metadataFlow.collectAsState()
-    val isPlaying by (playerConnection?.isEffectivelyPlaying ?: remember { MutableStateFlow(false) }).collectAsState()
+    val nowPlaying by metadataFlow.collectAsStateWithLifecycle()
+    val isPlaying by (playerConnection?.isEffectivelyPlaying ?: remember { MutableStateFlow(false) }).collectAsStateWithLifecycle()
 
     // Sectioned here rather than trusting the caller: an index rail against an unsorted list is
     // meaningless, and every caller wants it in index order anyway.

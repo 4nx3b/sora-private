@@ -21,6 +21,7 @@
 
 package com.mochyy.mochymusic.ported.together.ui
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.WindowInsets
@@ -129,21 +130,21 @@ fun ListenTogetherSettingsScreen(
     val context = androidx.compose.ui.platform.LocalContext.current
     val manager = ListenTogether.manager
 
-    val roomState by (manager?.roomState ?: MutableStateFlow<RoomState?>(null)).collectAsState()
-    val role by (manager?.role ?: MutableStateFlow(RoomRole.NONE)).collectAsState()
-    val logs by (manager?.logs ?: MutableStateFlow<List<LogEntry>>(emptyList())).collectAsState()
+    val roomState by (manager?.roomState ?: MutableStateFlow<RoomState?>(null)).collectAsStateWithLifecycle()
+    val role by (manager?.role ?: MutableStateFlow(RoomRole.NONE)).collectAsStateWithLifecycle()
+    val logs by (manager?.logs ?: MutableStateFlow<List<LogEntry>>(emptyList())).collectAsStateWithLifecycle()
     val blockedUsernames by (manager?.blockedUsernames ?: MutableStateFlow<Set<String>>(emptySet()))
-        .collectAsState()
+        .collectAsStateWithLifecycle()
 
-    val username by AppSettings.listenTogetherUsername.collectAsState()
-    val serverUrl by AppSettings.listenTogetherServerUrl.collectAsState()
-    val avatarIndex by AppSettings.listenTogetherAvatarIndex.collectAsState()
-    val autoApproval by AppSettings.listenTogetherAutoApproval.collectAsState()
-    val suggestionAutoApprove by AppSettings.listenTogetherSuggestionAutoApprove.collectAsState()
-    val chatNotifications by AppSettings.listenTogetherChatNotifications.collectAsState()
-    val inAppNotifications by AppSettings.listenTogetherInAppNotifications.collectAsState()
-    val syncHostVolume by AppSettings.listenTogetherSyncHostVolume.collectAsState()
-    val smartResync by AppSettings.listenTogetherSmartResync.collectAsState()
+    val username by AppSettings.listenTogetherUsername.collectAsStateWithLifecycle()
+    val serverUrl by AppSettings.listenTogetherServerUrl.collectAsStateWithLifecycle()
+    val avatarIndex by AppSettings.listenTogetherAvatarIndex.collectAsStateWithLifecycle()
+    val autoApproval by AppSettings.listenTogetherAutoApproval.collectAsStateWithLifecycle()
+    val suggestionAutoApprove by AppSettings.listenTogetherSuggestionAutoApprove.collectAsStateWithLifecycle()
+    val chatNotifications by AppSettings.listenTogetherChatNotifications.collectAsStateWithLifecycle()
+    val inAppNotifications by AppSettings.listenTogetherInAppNotifications.collectAsStateWithLifecycle()
+    val syncHostVolume by AppSettings.listenTogetherSyncHostVolume.collectAsStateWithLifecycle()
+    val smartResync by AppSettings.listenTogetherSmartResync.collectAsStateWithLifecycle()
 
     var showServerUrlDialog by rememberSaveable { mutableStateOf(false) }
     var showUsernameDialog by rememberSaveable { mutableStateOf(false) }

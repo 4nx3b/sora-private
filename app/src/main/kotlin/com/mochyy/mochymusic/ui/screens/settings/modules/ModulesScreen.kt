@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.screens.settings.previews.ModulesPreview
@@ -69,7 +70,7 @@ private val CardShape = RoundedCornerShape(26.dp)
 
 @Composable
 fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hiltViewModel()) {
-    val entries by viewModel.entries.collectAsState()
+    val entries by viewModel.entries.collectAsStateWithLifecycle()
     val overlay = LocalZoomOutOverlayState.current
     val context = LocalContext.current
     var removing by remember { mutableStateOf<ModuleEntry?>(null) }
@@ -81,7 +82,7 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
     val sources = entries.filter { !it.isLookOnly && !it.isEffectsOnly }
     val open: (ModuleEntry) -> Unit = { navController.navigate(moduleRoute(it.id)) }
     val findMore = { overlay.showFindModulesSheet(viewModel) { id -> navController.navigate(moduleRoute(id)) } }
-    val updating by viewModel.updating.collectAsState()
+    val updating by viewModel.updating.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val update: (ModuleEntry) -> Unit = { entry -> scope.launch { context.updateModule(viewModel, entry) } }
 

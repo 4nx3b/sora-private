@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.update
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.material3.MaterialTheme
@@ -201,9 +202,9 @@ private fun WhatChangesCard(version: Int) {
 // back up, get the new app, import there; the download waits for a backup so nothing gets left behind
 @Composable
 private fun MoveSteps(version: Int, vm: MoveToNewMochyViewModel, onExport: () -> Unit) {
-    val export by vm.export.collectAsState()
-    val app by vm.app.collectAsState()
-    val installed by vm.newMochyInstalled.collectAsState()
+    val export by vm.export.collectAsStateWithLifecycle()
+    val app by vm.app.collectAsStateWithLifecycle()
+    val installed by vm.newMochyInstalled.collectAsStateWithLifecycle()
     var exportFirstHint by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {

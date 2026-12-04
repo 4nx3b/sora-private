@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.devices
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedVisibility
@@ -56,8 +57,8 @@ private val PillSurface = Color(0xFF1C1C1F)
 @Composable
 fun ControllingPill(modifier: Modifier = Modifier) {
     val link = rememberDevicesLink()
-    val target by link.remote.target.collectAsState()
-    val reachable by link.remote.reachable.collectAsState()
+    val target by link.remote.target.collectAsStateWithLifecycle()
+    val reachable by link.remote.reachable.collectAsStateWithLifecycle()
     // only the play state matters here, so the pill doesn't recompose on every position the device reports
     val playing by remember { link.remote.now.map { it?.playing == true }.distinctUntilChanged() }.collectAsState(initial = false)
     val menu = LocalMenuState.current

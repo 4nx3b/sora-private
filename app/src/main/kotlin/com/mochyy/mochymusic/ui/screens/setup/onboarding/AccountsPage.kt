@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.material3.MaterialTheme
@@ -104,7 +105,7 @@ internal fun AccountsPage(
     var lbDraft by rememberSaveable { mutableStateOf("") }
 
     val discord: DiscordViewModel = hiltViewModel()
-    val discordSignedIn by discord.signedIn.collectAsState()
+    val discordSignedIn by discord.signedIn.collectAsStateWithLifecycle()
     fun openDiscord() {
         scope.launch {
             val uri = discord.loginUri()

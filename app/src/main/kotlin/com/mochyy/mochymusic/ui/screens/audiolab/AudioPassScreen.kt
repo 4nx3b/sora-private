@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import android.Manifest
@@ -93,12 +94,12 @@ fun AudioPassScreen(navController: NavController) {
     val context = LocalContext.current
     val service = LocalPlayerConnection.current?.service
     val outputs = service?.audioOutputs
-    val devices by remember(outputs) { outputs?.devices ?: MutableStateFlow(emptyList()) }.collectAsState()
-    val blockers by remember(service) { service?.passBlockers ?: MutableStateFlow(emptySet()) }.collectAsState()
+    val devices by remember(outputs) { outputs?.devices ?: MutableStateFlow(emptyList()) }.collectAsStateWithLifecycle()
+    val blockers by remember(service) { service?.passBlockers ?: MutableStateFlow(emptySet()) }.collectAsStateWithLifecycle()
     val pass = service?.audioPass
-    val status by remember(pass) { pass?.status ?: MutableStateFlow(AudioPass.Status.Off) }.collectAsState()
-    val dacVolume by remember(pass) { pass?.dacVolume ?: MutableStateFlow(null) }.collectAsState()
-    val usbPermitted by remember(pass) { pass?.usbPermitted ?: MutableStateFlow(null) }.collectAsState()
+    val status by remember(pass) { pass?.status ?: MutableStateFlow(AudioPass.Status.Off) }.collectAsStateWithLifecycle()
+    val dacVolume by remember(pass) { pass?.dacVolume ?: MutableStateFlow(null) }.collectAsStateWithLifecycle()
+    val usbPermitted by remember(pass) { pass?.usbPermitted ?: MutableStateFlow(null) }.collectAsStateWithLifecycle()
     val canRestore by remember(service) { service?.canRestorePassBlockers ?: MutableStateFlow(false) }.collectAsState(initial = false)
 
     // the dac's details come from binder calls, so they're read off the main thread whenever the outputs change
@@ -110,7 +111,7 @@ fun AudioPassScreen(navController: NavController) {
         mixerRate = rate
     }
     val bluetooth = rememberBluetoothCodec()
-    val codecState by bluetooth.state.collectAsState()
+    val codecState by bluetooth.state.collectAsStateWithLifecycle()
 
     val activeKind = devices.firstOrNull { it.isActive }?.kind
     val plugged = dac

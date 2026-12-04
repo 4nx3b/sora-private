@@ -5,6 +5,7 @@
 
 package com.mochyy.mochymusic.ui.screens.profile
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import android.net.Uri
@@ -80,8 +81,8 @@ fun PopupSheetState.showEditProfileSheet(currentName: String, currentPhoto: Any?
 private fun EditProfileContent(currentName: String, currentPhoto: Any?, profileId: String?, popup: PopupSheetState, onSaved: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val profiles by Profiles.profiles.collectAsState()
-    val activeId by Profiles.activeId.collectAsState()
+    val profiles by Profiles.profiles.collectAsStateWithLifecycle()
+    val activeId by Profiles.activeId.collectAsStateWithLifecycle()
     val profile = profiles.firstOrNull { it.id == (profileId ?: activeId) }
     var name by rememberSaveable { mutableStateOf(currentName) }
     // a picked picture goes through the cropper first; only the cropped copy is kept

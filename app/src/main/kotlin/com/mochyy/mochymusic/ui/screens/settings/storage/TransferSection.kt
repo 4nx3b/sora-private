@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.storage
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,8 +34,8 @@ private val ZipTypes = arrayOf("application/zip", "application/x-zip-compressed"
 // export your user data to one zip for a new phone, or bring such a zip back in
 @Composable
 internal fun TransferSection(viewModel: TransferViewModel = hiltViewModel()) {
-    val export by viewModel.export.collectAsState()
-    val import by viewModel.import.collectAsState()
+    val export by viewModel.export.collectAsStateWithLifecycle()
+    val import by viewModel.import.collectAsStateWithLifecycle()
     val menuState = LocalMenuState.current
     val scope = rememberCoroutineScope()
     var checkError by remember { mutableStateOf<String?>(null) }

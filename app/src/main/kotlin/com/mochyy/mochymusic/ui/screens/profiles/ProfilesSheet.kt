@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.profiles
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material3.MaterialTheme
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -101,8 +102,8 @@ internal fun ProfilesSheetContent(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val player = LocalPlayerConnection.current?.service
-    val profiles by Profiles.profiles.collectAsState()
-    val activeId by Profiles.activeId.collectAsState()
+    val profiles by Profiles.profiles.collectAsStateWithLifecycle()
+    val activeId by Profiles.activeId.collectAsStateWithLifecycle()
     var busy by remember { mutableStateOf<String?>(null) }
 
     fun switchTo(profile: MochyProfile) {
@@ -148,7 +149,7 @@ internal fun ProfilesSheetContent(
     fun openDelete(profile: MochyProfile) {
         var sheet: PopupSheetHandle? = null
         sheet = popup.showWithHandle(fullBleed = true, surface = Onb.Page) {
-            val currentProfiles by Profiles.profiles.collectAsState()
+            val currentProfiles by Profiles.profiles.collectAsStateWithLifecycle()
             val live = currentProfiles.firstOrNull { it.id == profile.id } ?: return@showWithHandle
             var deleting by remember { mutableStateOf(false) }
             Column(
@@ -267,7 +268,7 @@ private fun UnlockSheetContent(
     onUnlocked: (MochyProfile) -> Unit,
     onCancel: () -> Unit,
 ) {
-    val profiles by Profiles.profiles.collectAsState()
+    val profiles by Profiles.profiles.collectAsStateWithLifecycle()
     val profile = profiles.firstOrNull { it.id == profileId } ?: return
     var forgot by remember { mutableStateOf(false) }
 
@@ -424,7 +425,7 @@ private fun IconPill(@DrawableRes icon: Int, label: String, tint: Color = Color.
 @Composable
 private fun ExportPill(profile: MochyProfile, enabled: Boolean) {
     val transfer: TransferViewModel = hiltViewModel()
-    val step by transfer.export.collectAsState()
+    val step by transfer.export.collectAsStateWithLifecycle()
     val doneText = stringResource(R.string.profiles_exported)
     // only an export started from this pill says how it went, an older one from settings stays quiet
     var started by remember { mutableStateOf(false) }

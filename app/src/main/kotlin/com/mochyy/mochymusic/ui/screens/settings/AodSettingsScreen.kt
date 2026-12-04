@@ -84,19 +84,6 @@ fun AodSettingsScreen(navController: NavController) {
             ),
         )
         SettingsSection(
-            stringResource(R.string.aod_section_show),
-            listOf(
-                toggle(AodShowThumbnailKey, true, R.string.aod_show_thumbnail),
-                toggle(AodShowArtistKey, true, R.string.aod_show_artist),
-                toggle(AodShowAlbumKey, false, R.string.aod_show_album),
-                toggle(AodShowProgressKey, true, R.string.aod_show_progress),
-                toggle(AodShowTimeLabelsKey, true, R.string.aod_show_time_labels),
-                toggle(AodShowControlsKey, true, R.string.aod_show_controls),
-                toggle(AodShowClockKey, true, R.string.aod_show_clock),
-                toggle(AodShowBatteryKey, true, R.string.aod_show_battery),
-            ),
-        )
-        SettingsSection(
             stringResource(R.string.aod_section_screen),
             listOf(
                 SettingsItem(
@@ -132,6 +119,19 @@ fun AodSettingsScreen(navController: NavController) {
                 ),
                 toggle(AodTouchLockKey, false, R.string.aod_touch_lock, R.string.aod_touch_lock_desc),
                 toggle(AodPixelShiftKey, true, R.string.aod_pixel_shift, R.string.aod_pixel_shift_desc),
+            ),
+        )
+        SettingsSection(
+            stringResource(R.string.aod_section_show),
+            listOf(
+                toggle(AodShowThumbnailKey, true, R.string.aod_show_thumbnail),
+                toggle(AodShowArtistKey, true, R.string.aod_show_artist),
+                toggle(AodShowAlbumKey, false, R.string.aod_show_album),
+                toggle(AodShowProgressKey, true, R.string.aod_show_progress),
+                toggle(AodShowTimeLabelsKey, true, R.string.aod_show_time_labels),
+                toggle(AodShowControlsKey, true, R.string.aod_show_controls),
+                toggle(AodShowClockKey, true, R.string.aod_show_clock),
+                toggle(AodShowBatteryKey, true, R.string.aod_show_battery),
             ),
         )
     }

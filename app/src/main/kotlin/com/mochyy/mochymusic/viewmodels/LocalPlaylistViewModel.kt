@@ -45,6 +45,14 @@ constructor(
     private val syncUtils: SyncUtils,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
+    private val collatorPerThread = ThreadLocal<Pair<Locale, Collator>>()
+
+    private fun primaryCollator(): Collator {
+        val locale = Locale.getDefault()
+        collatorPerThread.get()?.let { (l, c) -> if (l == locale) return c }
+        return Collator.getInstance(locale).apply { strength = Collator.PRIMARY }.also { collatorPerThread.set(locale to it) }
+    }
+
     val playlistId = savedStateHandle.get<String>("playlistId")!!
     val startInMixIt: Boolean = savedStateHandle.get<Boolean>("mixIt") ?: false
     val playlist =
@@ -98,13 +106,11 @@ constructor(
                 PlaylistSongSortType.CUSTOM -> filteredSongs
                 PlaylistSongSortType.CREATE_DATE -> filteredSongs.sortedBy { it.map.id }
                 PlaylistSongSortType.NAME -> {
-                    val collator = Collator.getInstance(Locale.getDefault())
-                    collator.strength = Collator.PRIMARY
+                    val collator = primaryCollator()
                     filteredSongs.sortedWith(compareBy(collator) { it.song.song.title })
                 }
                 PlaylistSongSortType.ARTIST -> {
-                    val collator = Collator.getInstance(Locale.getDefault())
-                    collator.strength = Collator.PRIMARY
+                    val collator = primaryCollator()
                     filteredSongs
                         .sortedWith(compareBy(collator) { song -> song.song.artists.joinToString("") { it.name } })
                         .groupBy { it.song.album?.title }

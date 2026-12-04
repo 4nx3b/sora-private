@@ -22,6 +22,7 @@
 
 package com.mochyy.mochymusic.ported.together.ui
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -297,15 +298,15 @@ fun ListenTogetherScreen(
         return
     }
 
-    val connectionState by manager.connectionState.collectAsState()
-    val roomState by manager.roomState.collectAsState()
-    val userId by manager.userId.collectAsState()
-    val pendingJoinRequests by manager.pendingJoinRequests.collectAsState()
-    val pendingSuggestions by manager.pendingSuggestions.collectAsState()
-    val unreadMessageCount by manager.unreadMessageCount.collectAsState()
+    val connectionState by manager.connectionState.collectAsStateWithLifecycle()
+    val roomState by manager.roomState.collectAsStateWithLifecycle()
+    val userId by manager.userId.collectAsStateWithLifecycle()
+    val pendingJoinRequests by manager.pendingJoinRequests.collectAsStateWithLifecycle()
+    val pendingSuggestions by manager.pendingSuggestions.collectAsStateWithLifecycle()
+    val unreadMessageCount by manager.unreadMessageCount.collectAsStateWithLifecycle()
 
-    val savedUsername by AppSettings.listenTogetherUsername.collectAsState()
-    val pendingInviteCode by ListenTogetherInvite.pending.collectAsState()
+    val savedUsername by AppSettings.listenTogetherUsername.collectAsStateWithLifecycle()
+    val pendingInviteCode by ListenTogetherInvite.pending.collectAsStateWithLifecycle()
 
     val model = remember(manager) { ListenTogetherScreenModel(manager) }
     val scope = rememberCoroutineScope()
@@ -419,7 +420,7 @@ fun ListenTogetherScreen(
                 subtitle = stringResource(R.string.listen_together_description),
                 onBack = onBack,
                 actions = {
-                    val headerAvatarIndex by AppSettings.listenTogetherAvatarIndex.collectAsState()
+                    val headerAvatarIndex by AppSettings.listenTogetherAvatarIndex.collectAsStateWithLifecycle()
                     val avatarLabel = stringResource(R.string.username)
                     Box(
                         contentAlignment = Alignment.Center,
@@ -826,7 +827,7 @@ private fun RoomStatusCard(
             .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        val serverUrl by AppSettings.listenTogetherServerUrl.collectAsState()
+        val serverUrl by AppSettings.listenTogetherServerUrl.collectAsStateWithLifecycle()
 
         // The invite link must point at the server the room actually lives on —
         // only the JSON (vivi) servers serve a web client at /listen. The
@@ -919,9 +920,9 @@ private fun AvatarFace(
     fontSize: androidx.compose.ui.unit.TextUnit,
 ) {
     val manager = ListenTogether.manager
-    val currentUserId by (manager?.userId ?: MutableStateFlow<String?>(null)).collectAsState()
+    val currentUserId by (manager?.userId ?: MutableStateFlow<String?>(null)).collectAsStateWithLifecycle()
     val customAvatars by (manager?.customAvatars ?: MutableStateFlow<Map<String, ByteArray>>(emptyMap()))
-        .collectAsState()
+        .collectAsStateWithLifecycle()
     val selfBytes = remember(manager, currentUserId) { manager?.customAvatarFor(currentUserId) }
     val bytes = if (userId == null || userId == currentUserId) selfBytes else customAvatars[userId]
     val bitmap: Bitmap? = produceState<Bitmap?>(initialValue = null, bytes) {

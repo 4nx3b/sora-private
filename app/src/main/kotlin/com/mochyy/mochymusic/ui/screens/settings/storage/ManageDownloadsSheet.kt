@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.storage
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.annotation.StringRes
@@ -135,7 +136,7 @@ fun PopupSheetState.showManageDownloadsSheet(viewModel: StorageViewModel) {
         showWithHandle(
             buttonBar = {
                 val context = LocalContext.current
-                val downloads by viewModel.downloads.collectAsState()
+                val downloads by viewModel.downloads.collectAsStateWithLifecycle()
                 val chosen = downloads.orEmpty().filter { it.song.id in picks.ids }
                 AnimatedContent(
                     targetState = chosen.isEmpty(),
@@ -188,7 +189,7 @@ private fun ManageDownloadsContent(
     viewModel: StorageViewModel,
     picks: DownloadPicks,
 ) {
-    val downloads by viewModel.downloads.collectAsState()
+    val downloads by viewModel.downloads.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
     var sort by rememberSaveable { mutableStateOf(DownloadSort.Size) }
     val needle = query.trim()

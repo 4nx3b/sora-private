@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -38,8 +39,8 @@ import com.mochyy.mochymusic.viewmodels.AudioLabViewModel
 
 @Composable
 internal fun FxPresetsSection(viewModel: AudioLabViewModel) {
-    val presets by viewModel.fxPresets.collectAsState()
-    val pickedId by viewModel.fxPresetId.collectAsState()
+    val presets by viewModel.fxPresets.collectAsStateWithLifecycle()
+    val pickedId by viewModel.fxPresetId.collectAsStateWithLifecycle()
     val sheets = LocalZoomOutOverlayState.current
 
     fun edit(id: String) {

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.utils.jumpTo
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.theme.Radius
@@ -611,23 +612,23 @@ fun HomeScreen(
     // read only where they're used - inside each card, track row and the hero - never out here: a
     // play/pause or a new song used to recompose the whole of Home, every row and card on screen,
     // which landed as a hitch whenever the track changed mid-scroll
-    val isPlayingState = playerConnection.isEffectivelyPlaying.collectAsState()
-    val mediaMetadataState = playerConnection.mediaMetadata.collectAsState()
+    val isPlayingState = playerConnection.isEffectivelyPlaying.collectAsStateWithLifecycle()
+    val mediaMetadataState = playerConnection.mediaMetadata.collectAsStateWithLifecycle()
     // handed to the cards as a lambda so only the active cover's indicator reads it
     val isPlayingNow: () -> Boolean = remember(isPlayingState) { { isPlayingState.value } }
 
-    val forgottenFavorites by viewModel.forgottenFavorites.collectAsState()
-    val keepListening by viewModel.keepListening.collectAsState()
+    val forgottenFavorites by viewModel.forgottenFavorites.collectAsStateWithLifecycle()
+    val keepListening by viewModel.keepListening.collectAsStateWithLifecycle()
     val drawnActivity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
     androidx.compose.runtime.LaunchedEffect(keepListening != null || forgottenFavorites != null) {
         if (keepListening != null || forgottenFavorites != null) runCatching { drawnActivity?.reportFullyDrawn() }
     }
-    val accountPlaylists by viewModel.accountPlaylists.collectAsState()
-    val localPlaylists by viewModel.localPlaylists.collectAsState()
-    val libraryArtists by viewModel.libraryArtists.collectAsState()
+    val accountPlaylists by viewModel.accountPlaylists.collectAsStateWithLifecycle()
+    val localPlaylists by viewModel.localPlaylists.collectAsStateWithLifecycle()
+    val libraryArtists by viewModel.libraryArtists.collectAsStateWithLifecycle()
     // a new install's hero: a song from each artist picked in onboarding (the artists themselves
     // if their songs couldn't be fetched); the listener's own playlists never go in the hero
-    val starterSongs by viewModel.starterSongs.collectAsState()
+    val starterSongs by viewModel.starterSongs.collectAsStateWithLifecycle()
     val starterItems = remember(libraryArtists, starterSongs) {
         val songs = starterSongs
         when {
@@ -647,27 +648,27 @@ fun HomeScreen(
             }
         }
     }
-    val homePage by viewModel.homePage.collectAsState()
-    val dailyDiscover by viewModel.dailyDiscover.collectAsState()
-    val similarRecommendations by viewModel.similarRecommendations.collectAsState()
-    val communityPlaylists by viewModel.communityPlaylists.collectAsState()
-    val recentlyPlayed by viewModel.recentlyPlayed.collectAsState()
-    val mostPlayedSongsForHome by viewModel.mostPlayedSongsForHome.collectAsState()
-    val recentHistorySongs by viewModel.recentHistorySongs.collectAsState()
-    val artistListItems by viewModel.artistListItems.collectAsState()
-    val allTimeHits by viewModel.allTimeHits.collectAsState()
-    val liveRow by viewModel.liveRow.collectAsState()
-    val musicVideoRow by viewModel.musicVideoRow.collectAsState()
-    val feedVideoKinds by viewModel.feedVideoKinds.collectAsState()
-    val feedVideoRows by viewModel.feedVideoRows.collectAsState()
-    val homeCategories by viewModel.homeCategories.collectAsState()
+    val homePage by viewModel.homePage.collectAsStateWithLifecycle()
+    val dailyDiscover by viewModel.dailyDiscover.collectAsStateWithLifecycle()
+    val similarRecommendations by viewModel.similarRecommendations.collectAsStateWithLifecycle()
+    val communityPlaylists by viewModel.communityPlaylists.collectAsStateWithLifecycle()
+    val recentlyPlayed by viewModel.recentlyPlayed.collectAsStateWithLifecycle()
+    val mostPlayedSongsForHome by viewModel.mostPlayedSongsForHome.collectAsStateWithLifecycle()
+    val recentHistorySongs by viewModel.recentHistorySongs.collectAsStateWithLifecycle()
+    val artistListItems by viewModel.artistListItems.collectAsStateWithLifecycle()
+    val allTimeHits by viewModel.allTimeHits.collectAsStateWithLifecycle()
+    val liveRow by viewModel.liveRow.collectAsStateWithLifecycle()
+    val musicVideoRow by viewModel.musicVideoRow.collectAsStateWithLifecycle()
+    val feedVideoKinds by viewModel.feedVideoKinds.collectAsStateWithLifecycle()
+    val feedVideoRows by viewModel.feedVideoRows.collectAsStateWithLifecycle()
+    val homeCategories by viewModel.homeCategories.collectAsStateWithLifecycle()
 
-    val speedDialItems by viewModel.speedDialItems.collectAsState()
-    val pinnedItems by viewModel.pinnedItems.collectAsState()
-    val lastPlayedSong by viewModel.lastPlayedSong.collectAsState()
+    val speedDialItems by viewModel.speedDialItems.collectAsStateWithLifecycle()
+    val pinnedItems by viewModel.pinnedItems.collectAsStateWithLifecycle()
+    val lastPlayedSong by viewModel.lastPlayedSong.collectAsStateWithLifecycle()
 
-    val isLoading: Boolean by viewModel.isLoading.collectAsState()
-    val isLoadingMore by viewModel.isLoadingMore.collectAsState()
+    val isLoading: Boolean by viewModel.isLoading.collectAsStateWithLifecycle()
+    val isLoadingMore by viewModel.isLoadingMore.collectAsStateWithLifecycle()
     // keepListening stays null until the first local load lands, which also covers the moment
     // before load() has flipped isLoading on
     // right after a launch Home shows its bones through the intro and reveals its content after
@@ -717,8 +718,8 @@ fun HomeScreen(
             .take(6)
     }
 
-    val accountName by viewModel.accountName.collectAsState()
-    val accountImageUrl by viewModel.accountImageUrl.collectAsState()
+    val accountName by viewModel.accountName.collectAsStateWithLifecycle()
+    val accountImageUrl by viewModel.accountImageUrl.collectAsStateWithLifecycle()
     val profilePicUri by rememberPreference(ProfilePicUriKey, "")
 
     val localProfileImageUrl = profilePicUri
@@ -774,7 +775,7 @@ fun HomeScreen(
         as? androidx.navigation.NavBackStackEntry
     val scrollToTop = remember(backStackEntry) {
         backStackEntry?.savedStateHandle?.getStateFlow("scrollToTop", false)
-    }?.collectAsState()
+    }?.collectAsStateWithLifecycle()
 
     LaunchedEffect(scrollToTop?.value) {
         if (scrollToTop?.value == true) {

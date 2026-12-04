@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.equalizer
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.material3.MaterialTheme
@@ -103,9 +104,9 @@ private val TargetColor = Color(0xFF9A9AA0)
 @Composable
 fun AutoEqTab(viewModel: AudioLabViewModel, eq: EqSettings) {
     LaunchedEffect(Unit) { viewModel.openAutoEq() }
-    val measurement by viewModel.measurement.collectAsState()
-    val busy by viewModel.busy.collectAsState()
-    val error by viewModel.error.collectAsState()
+    val measurement by viewModel.measurement.collectAsStateWithLifecycle()
+    val busy by viewModel.busy.collectAsStateWithLifecycle()
+    val error by viewModel.error.collectAsStateWithLifecycle()
     val correction = eq.correction
 
     LabSectionLabel(stringResource(R.string.eqx_hp_correction))
@@ -311,9 +312,9 @@ private fun FormGlyph(form: HeadphoneForm) {
 
 @Composable
 private fun Database(viewModel: AudioLabViewModel, selectedPath: String?, loadingPath: String?) {
-    val index by viewModel.index.collectAsState()
-    val results by viewModel.results.collectAsState()
-    val query by viewModel.query.collectAsState()
+    val index by viewModel.index.collectAsStateWithLifecycle()
+    val results by viewModel.results.collectAsStateWithLifecycle()
+    val query by viewModel.query.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var expanded by remember { mutableStateOf<String?>(null) }

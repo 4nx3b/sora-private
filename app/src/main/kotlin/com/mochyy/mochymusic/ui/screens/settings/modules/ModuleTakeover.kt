@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
@@ -98,7 +99,7 @@ private fun TakeoverPage(
     val context = LocalContext.current
     // the registry straight from hilt, since the modules screen's view model starts update checks this page has no need for
     val registry = remember(context) { EntryPointAccessors.fromApplication(context.applicationContext, ModulesEntryPoint::class.java).moduleRegistry() }
-    val entries by registry.entries.collectAsState()
+    val entries by registry.entries.collectAsStateWithLifecycle()
     val module = entries.firstOrNull { it.id == takeover.skin.moduleId }
     if (module == null) {
         original()

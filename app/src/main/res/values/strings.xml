@@ -909,4 +909,7 @@
     <string name="gatefold_greeting_evening">Good evening</string>
     <string name="gatefold_greeting_late">Late night listening</string>
     <string name="gatefold_saved_on_phone">Saved on this phone</string>
+    <string name="integrations_section_sharing">Sharing</string>
+    <string name="integrations_section_scrobbling">Scrobbling</string>
+    <string name="integrations_section_sync">Sync and devices</string>
 </resources>

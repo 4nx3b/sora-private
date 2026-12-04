@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.devices
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import android.text.format.DateUtils
@@ -88,11 +89,11 @@ fun DeviceIntegrationOpener(requests: Int) {
 @Composable
 private fun ColumnScope.DeviceIntegrationContent(link: DevicesLink) {
     val sheets = LocalZoomOutOverlayState.current
-    val devices by link.host.devices.collectAsState()
-    val live by link.host.live.collectAsState()
-    val target by link.remote.target.collectAsState()
-    val notify by link.host.notifyShown.collectAsState()
-    val menuShown by link.host.menuShown.collectAsState()
+    val devices by link.host.devices.collectAsStateWithLifecycle()
+    val live by link.host.live.collectAsStateWithLifecycle()
+    val target by link.remote.target.collectAsStateWithLifecycle()
+    val notify by link.host.notifyShown.collectAsStateWithLifecycle()
+    val menuShown by link.host.menuShown.collectAsStateWithLifecycle()
     var stays by remember { mutableStateOf(link.host.staysReachable) }
     // pairing and finding devices both need the wi-fi, which android 17 asks about first
     com.mochyy.mochymusic.link.AskForLocalNetwork(onGranted = { link.host.advertiseAgain() })

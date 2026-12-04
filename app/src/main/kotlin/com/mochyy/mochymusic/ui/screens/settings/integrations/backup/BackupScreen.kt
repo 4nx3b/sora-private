@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations.backup
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.screens.settings.previews.BackupPreview
 import android.content.ActivityNotFoundException
@@ -62,9 +63,9 @@ fun BackupScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val overlay = LocalZoomOutOverlayState.current
-    val account by viewModel.account.collectAsState()
-    val login by viewModel.login.collectAsState()
-    val step by viewModel.step.collectAsState()
+    val account by viewModel.account.collectAsStateWithLifecycle()
+    val login by viewModel.login.collectAsStateWithLifecycle()
+    val step by viewModel.step.collectAsStateWithLifecycle()
 
     LaunchedEffect(login) {
         (login as? CloudLogin.Failed)?.let {

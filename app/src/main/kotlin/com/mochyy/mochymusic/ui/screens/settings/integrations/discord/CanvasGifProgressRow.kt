@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations.discord
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Column
@@ -24,7 +25,7 @@ import kotlin.math.roundToInt
 // progress of the gif that is being made right now, shown under the canvas options on the discord page
 @Composable
 fun CanvasGifProgressRow() {
-    val now by CanvasGifProgress.state.collectAsState()
+    val now by CanvasGifProgress.state.collectAsStateWithLifecycle()
     val s = now
     Column(Modifier.fillMaxWidth().padding(start = Space.xs, top = Space.m)) {
         if (s == null) {

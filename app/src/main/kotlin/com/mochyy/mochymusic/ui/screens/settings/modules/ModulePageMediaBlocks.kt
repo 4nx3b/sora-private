@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.theme.Radius
 import android.net.Uri
@@ -139,8 +140,8 @@ internal fun PageArtistBannerBlock(block: PageBlock.ArtistBanner, page: PageCont
     val connection = LocalPlayerConnection.current
     val obscured = LocalAppContentObscured.current
     val disableBlur by rememberPreference(DisableBlurKey, false)
-    val isPlaying by (connection?.isPlaying ?: FalseFlow).collectAsState()
-    val playingMeta by (connection?.mediaMetadata ?: NullMetaFlow).collectAsState()
+    val isPlaying by (connection?.isPlaying ?: FalseFlow).collectAsStateWithLifecycle()
+    val playingMeta by (connection?.mediaMetadata ?: NullMetaFlow).collectAsStateWithLifecycle()
 
     val subjectArtist = page.subject.artist
     val explicitId = block.artistId?.takeIf { it.isNotBlank() }
@@ -327,7 +328,7 @@ internal fun PageSongsBlock(block: PageBlock.Songs, page: PageContext, glass: Gl
     val database = LocalDatabase.current
     val menuState = LocalMenuState.current
     val scope = rememberCoroutineScope()
-    val playing by (connection?.mediaMetadata ?: NullMetaFlow).collectAsState()
+    val playing by (connection?.mediaMetadata ?: NullMetaFlow).collectAsStateWithLifecycle()
 
     val sourceSongs: List<MediaMetadata> = when (block.source) {
         SongSource.Subject -> page.subject.songs
@@ -352,7 +353,7 @@ internal fun PageSongsBlock(block: PageBlock.Songs, page: PageContext, glass: Gl
             remember(rows) { rows.map { it.toMediaMetadata() } }
         }
         SongSource.Queue -> {
-            val windows by (connection?.queueWindows ?: EmptyQueueFlow).collectAsState()
+            val windows by (connection?.queueWindows ?: EmptyQueueFlow).collectAsStateWithLifecycle()
             remember(windows, block.limit) { windows.mapNotNull { it.mediaItem.metadata }.take(block.limit) }
         }
     }.take(block.limit)
@@ -1012,8 +1013,8 @@ internal fun PageNowPlayingBlock(block: PageBlock.NowPlaying, glass: GlassState?
     val connection = LocalPlayerConnection.current
     val playerSheet = LocalPlayerBottomSheetState.current
     val database = LocalDatabase.current
-    val song by (connection?.mediaMetadata ?: NullMetaFlow).collectAsState()
-    val playing by (connection?.isPlaying ?: FalseFlow).collectAsState()
+    val song by (connection?.mediaMetadata ?: NullMetaFlow).collectAsStateWithLifecycle()
+    val playing by (connection?.isPlaying ?: FalseFlow).collectAsStateWithLifecycle()
     val currentSong by (connection?.currentSong ?: NullDbSongFlow).collectAsState(initial = null)
 
     val lyricsRow by remember(database, song?.id) {
@@ -1103,7 +1104,7 @@ internal fun PageNowPlayingBlock(block: PageBlock.NowPlaying, glass: GlassState?
 internal fun PageLyricsBlock(block: PageBlock.Lyrics, page: PageContext) {
     val connection = LocalPlayerConnection.current
     val database = LocalDatabase.current
-    val song by (connection?.mediaMetadata ?: NullMetaFlow).collectAsState()
+    val song by (connection?.mediaMetadata ?: NullMetaFlow).collectAsStateWithLifecycle()
     val lyricsRow by remember(database, song?.id) {
         song?.id?.let { database.lyrics(it) } ?: flowOf(null)
     }.collectAsState(initial = null)

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.storage
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import kotlinx.coroutines.launch
 import androidx.compose.animation.AnimatedVisibility
@@ -80,8 +81,8 @@ fun StorageScreen(
     viewModel: StorageViewModel = hiltViewModel(),
     modules: ModulesViewModel = hiltViewModel(),
 ) {
-    val usage by viewModel.usage.collectAsState()
-    val downloads by viewModel.downloads.collectAsState()
+    val usage by viewModel.usage.collectAsStateWithLifecycle()
+    val downloads by viewModel.downloads.collectAsStateWithLifecycle()
     val (cacheLimit, setCacheLimit) = rememberPreference(MaxSongCacheSizeKey, 1024)
     // the player picked its limit when the app started; a new one only applies from the next start
     val startingLimit = remember { cacheLimit }
@@ -159,9 +160,9 @@ private fun SectionText(text: String) {
 // the download order card, as it stood on the audio quality page: youtube always there for downloads
 @Composable
 private fun DownloadOrderCard(modules: ModulesViewModel, navController: NavController) {
-    val entries by modules.entries.collectAsState()
-    val downloadOrder by modules.downloadOrder.collectAsState()
-    val youTubeOn by modules.youTubeEnabled.collectAsState()
+    val entries by modules.entries.collectAsStateWithLifecycle()
+    val downloadOrder by modules.downloadOrder.collectAsStateWithLifecycle()
+    val youTubeOn by modules.youTubeEnabled.collectAsStateWithLifecycle()
 
     val statusSignIn = stringResource(R.string.aq_status_sign_in)
     val statusSignInAgain = stringResource(R.string.aq_status_sign_in_again)
@@ -353,7 +354,7 @@ private fun cacheLimitLabel(megabytes: Int): String = when {
 
 @Composable
 private fun ClearButtons(viewModel: StorageViewModel, downloadCount: Int, usage: StorageUsage?) {
-    val busy by viewModel.busy.collectAsState()
+    val busy by viewModel.busy.collectAsStateWithLifecycle()
     val menuState = LocalMenuState.current
     val removeTitle = stringResource(R.string.storage_remove_downloads_title)
     val removeMessage = stringResource(R.string.storage_remove_downloads_message)
@@ -598,8 +599,8 @@ private fun CanvasCacheCard() {
 // where downloads and the cache are saved, and copying the songs out; each button only speaks up while its job runs
 @Composable
 private fun PlaceButtons(viewModel: StorageViewModel, downloadCount: Int) {
-    val move by viewModel.moveStep.collectAsState()
-    val export by viewModel.exportStep.collectAsState()
+    val move by viewModel.moveStep.collectAsStateWithLifecycle()
+    val export by viewModel.exportStep.collectAsStateWithLifecycle()
     val menuState = LocalMenuState.current
     val moving = move as? MoveStep.Working
     val downloadsPlace by androidx.compose.runtime.produceState<String?>(null) {

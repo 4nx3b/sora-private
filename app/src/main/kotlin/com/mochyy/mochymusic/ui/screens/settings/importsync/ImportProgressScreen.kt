@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings.importsync
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -38,7 +39,7 @@ fun ImportProgressScreen(
     navController: NavController,
     viewModel: ImportSyncViewModel = hiltViewModel(),
 ) {
-    val progress by viewModel.importProgress.collectAsState()
+    val progress by viewModel.importProgress.collectAsStateWithLifecycle()
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
 

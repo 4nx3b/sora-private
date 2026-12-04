@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.muzo
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.material3.MaterialTheme
@@ -93,7 +94,7 @@ fun MuzoChatScreen(navController: NavController, userId: String, name: String, u
     val scope = rememberCoroutineScope()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val player = LocalPlayerConnection.current
-    val playing = player?.mediaMetadata?.collectAsState()?.value
+    val playing = player?.mediaMetadata?.collectAsStateWithLifecycle()?.value
     var messages by remember(userId) { mutableStateOf<MuzoLoad<List<MuzoMessage>>>(MuzoLoad.Loading) }
     var pending by remember(userId) { mutableStateOf(emptyList<MuzoMessage>()) }
     var online by remember { mutableStateOf<Boolean?>(null) }

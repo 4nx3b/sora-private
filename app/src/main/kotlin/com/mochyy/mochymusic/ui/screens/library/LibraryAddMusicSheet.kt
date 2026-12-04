@@ -7,6 +7,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import androidx.annotation.StringRes
@@ -95,7 +96,7 @@ fun PopupSheetState.showAddLocalMusicSheet(viewModel: LibraryImportViewModel, on
     var sheet: PopupSheetHandle? = null
     sheet = showWithHandle(
         buttonBar = {
-            val scan by viewModel.scan.collectAsState()
+            val scan by viewModel.scan.collectAsStateWithLifecycle()
             val count = selection.keys.size
             val stillRunning = stringResource(R.string.lib_import_still_running)
             SheetPillButton(
@@ -117,7 +118,7 @@ fun PopupSheetState.showAddLocalMusicSheet(viewModel: LibraryImportViewModel, on
             )
         },
     ) {
-        val scan by viewModel.scan.collectAsState()
+        val scan by viewModel.scan.collectAsStateWithLifecycle()
         val cardLabel = stringResource(R.string.storage_place_card)
         val songs = remember(scan, cardLabel) {
             (scan as? DeviceScan.Found)?.songs?.map { song ->

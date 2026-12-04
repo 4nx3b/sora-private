@@ -5,6 +5,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.mochyy.mochymusic.R
@@ -34,7 +35,7 @@ fun LibraryImportedScreen(
     pureBlack: Boolean = false,
 ) {
     val viewModel: LibraryImportedViewModel = hiltViewModel()
-    val songs by viewModel.songs.collectAsState()
+    val songs by viewModel.songs.collectAsStateWithLifecycle()
     val playerConnection = LocalPlayerConnection.current ?: return
     val menuState = LocalMenuState.current
     val source = viewModel.source

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab.mixer
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.material3.MaterialTheme
@@ -88,7 +89,7 @@ fun SlotCard(
     // only this slot's own changes recompose it, not a knob turned on the card above
     val slot by remember(uid) { derivedStateOf { state.value.slot(uid) } }
     androidx.compose.runtime.LaunchedEffect(store) { store.ensureLoaded() }
-    val builtins by store.builtins.collectAsState()
+    val builtins by store.builtins.collectAsStateWithLifecycle()
     val current = slot ?: return
     val kind = remember(current.kind, current.script, builtins) { store.kindFor(current) }
     val problem = rememberSlotProblem(uid)

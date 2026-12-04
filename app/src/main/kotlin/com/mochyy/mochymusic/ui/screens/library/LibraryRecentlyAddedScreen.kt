@@ -139,9 +139,9 @@ fun LibraryRecentlyAddedScreen(
     val resources = LocalContext.current.resources
     val title = stringResource(R.string.library_recently_added)
     val queueTitle = shelf?.label ?: title
-    val nowPlaying = playerConnection.mediaMetadata.collectAsState()
-    val isPlaying = playerConnection.isEffectivelyPlaying.collectAsState()
-    val currentQueue by playerConnection.queueTitle.collectAsState()
+    val nowPlaying = playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+    val isPlaying = playerConnection.isEffectivelyPlaying.collectAsStateWithLifecycle()
+    val currentQueue by playerConnection.queueTitle.collectAsStateWithLifecycle()
 
     var query by remember { mutableStateOf(TextFieldValue()) }
     val listState = rememberLazyListState()

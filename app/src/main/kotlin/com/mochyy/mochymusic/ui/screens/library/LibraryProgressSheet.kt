@@ -6,6 +6,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import androidx.annotation.StringRes
@@ -87,7 +88,7 @@ fun PopupSheetState.showTransferSheet(kind: TransferKind, viewModel: LibraryImpo
         // a finished import has been seen through; the next one starts with a clean sheet
         onClosed = { if (kind == TransferKind.LocalImport) viewModel.clearLocalImport() },
     ) {
-        val batch by viewModel.batchOf(kind).collectAsState()
+        val batch by viewModel.batchOf(kind).collectAsStateWithLifecycle()
         TransferSheetContent(kind, batch)
     }
 }
@@ -174,7 +175,7 @@ private fun TransferRow(item: TransferItem) {
 /** Stops the downloads still going. Greyed out once nothing is left to stop. */
 @Composable
 private fun CancelDownloadsButton(batchFlow: StateFlow<TransferBatch>, onCancel: () -> Unit) {
-    val batch by batchFlow.collectAsState()
+    val batch by batchFlow.collectAsStateWithLifecycle()
     SheetPillButton(
         text = stringResource(R.string.lib_transfer_cancel_all),
         enabled = batch.isRunning,
@@ -191,7 +192,7 @@ private fun CreatePlaylistButton(
     batchFlow: StateFlow<TransferBatch>,
     onCreated: (playlistId: String, songIds: List<String>) -> Unit,
 ) {
-    val batch by batchFlow.collectAsState()
+    val batch by batchFlow.collectAsStateWithLifecycle()
     var creating by remember { mutableStateOf(false) }
     val songIds = batch.finishedSongIds
 

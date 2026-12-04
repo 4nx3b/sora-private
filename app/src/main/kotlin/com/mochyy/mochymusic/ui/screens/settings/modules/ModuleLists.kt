@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.material3.MaterialTheme
@@ -49,7 +50,7 @@ import com.mochyy.mochymusic.viewmodels.ModulesViewModel
 /** the servers the module plays from, the ones people added first, and adding another */
 @Composable
 internal fun ModuleServers(id: String, viewModel: ModulesViewModel) {
-    val servers by viewModel.servers.collectAsState()
+    val servers by viewModel.servers.collectAsStateWithLifecycle()
     val overlay = LocalZoomOutOverlayState.current
     LaunchedEffect(id) { viewModel.loadServers(id) }
 
@@ -81,7 +82,7 @@ private fun ServerRow(server: ModuleServer, onRemove: () -> Unit) {
 /** what people added to the module (scripts, links), each with whether it worked last time, swiped away to remove */
 @Composable
 internal fun ModuleItems(id: String, module: ItemListModule, viewModel: ModulesViewModel) {
-    val items by viewModel.items.collectAsState()
+    val items by viewModel.items.collectAsStateWithLifecycle()
     val overlay = LocalZoomOutOverlayState.current
     LaunchedEffect(id) { viewModel.loadItems(id) }
 

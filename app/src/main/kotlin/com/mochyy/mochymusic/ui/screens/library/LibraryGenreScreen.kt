@@ -5,6 +5,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -51,14 +52,14 @@ import com.mochyy.mochymusic.viewmodels.LocalGenreViewModel
 @Composable
 fun LibraryGenreScreen(navController: NavController) {
     val viewModel: LocalGenreViewModel = hiltViewModel()
-    val loaded by viewModel.songs.collectAsState()
+    val loaded by viewModel.songs.collectAsStateWithLifecycle()
     val songs = loaded.orEmpty()
     val playerConnection = LocalPlayerConnection.current ?: return
     val menuState = LocalMenuState.current
     // states, read in the rows only, so a play or pause doesn't recompose the page
-    val nowPlaying = playerConnection.mediaMetadata.collectAsState()
-    val isPlaying = playerConnection.isEffectivelyPlaying.collectAsState()
-    val currentQueue by playerConnection.queueTitle.collectAsState()
+    val nowPlaying = playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+    val isPlaying = playerConnection.isEffectivelyPlaying.collectAsStateWithLifecycle()
+    val currentQueue by playerConnection.queueTitle.collectAsStateWithLifecycle()
 
     val title = viewModel.name
     var query by remember { mutableStateOf(TextFieldValue()) }

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations.discord
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import android.content.Context
@@ -75,12 +76,12 @@ fun DiscordScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val settings by viewModel.settings.collectAsState()
-    val profile by viewModel.profile.collectAsState()
-    val signedIn by viewModel.signedIn.collectAsState()
-    val login by viewModel.login.collectAsState()
-    val connection by viewModel.connection.collectAsState()
-    val playing by viewModel.nowPlaying.collectAsState()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
+    val signedIn by viewModel.signedIn.collectAsStateWithLifecycle()
+    val login by viewModel.login.collectAsStateWithLifecycle()
+    val connection by viewModel.connection.collectAsStateWithLifecycle()
+    val playing by viewModel.nowPlaying.collectAsStateWithLifecycle()
     // nothing playing: show a made-up song so the preview still means something
     val sample = remember { NowPlaying.sample(System.currentTimeMillis()) }
     val track = playing ?: sample

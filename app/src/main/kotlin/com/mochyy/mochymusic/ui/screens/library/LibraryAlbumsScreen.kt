@@ -54,7 +54,7 @@ private fun ImportedAlbumsScreen(
     pureBlack: Boolean,
 ) {
     val viewModel: LibraryImportedViewModel = hiltViewModel()
-    val albums by viewModel.albums.collectAsState()
+    val albums by viewModel.albums.collectAsStateWithLifecycle()
     val entries = remember(albums) { albums.toGridEntries() }
 
     LibraryGridScreen(

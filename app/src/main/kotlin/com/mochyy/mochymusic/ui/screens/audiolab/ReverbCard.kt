@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.animateFloatAsState
@@ -43,7 +44,7 @@ import kotlin.math.roundToInt
 
 @Composable
 internal fun ReverbCard(viewModel: AudioLabViewModel) {
-    val reverb by viewModel.reverb.collectAsState()
+    val reverb by viewModel.reverb.collectAsStateWithLifecycle()
     EffectCard(
         picture = { ReverbPicture(reverb) },
         header = {

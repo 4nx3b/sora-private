@@ -119,7 +119,7 @@ fun <T> ListPreference(
         ListDialog(
             onDismiss = { showDialog = false },
         ) {
-            items(values) { value ->
+            items(values, contentType = { "preferenceValue" }) { value ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier =

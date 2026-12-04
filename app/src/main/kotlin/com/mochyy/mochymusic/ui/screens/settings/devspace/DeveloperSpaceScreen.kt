@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.devspace
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.spring
@@ -64,8 +65,8 @@ private const val PickerOpenMs = 2600L
 
 @Composable
 fun DeveloperSpaceScreen(navController: NavController, initialPage: Int = 0) {
-    val stats by DevSpaceRepository.current.collectAsState()
-    val loading by DevSpaceRepository.loading.collectAsState()
+    val stats by DevSpaceRepository.current.collectAsStateWithLifecycle()
+    val loading by DevSpaceRepository.loading.collectAsStateWithLifecycle()
 
     // every open asks GitHub again; the playground page reuses what this fetched
     LaunchedEffect(Unit) { DevSpaceRepository.refresh(BuildConfig.BUILD_TIME_MILLIS, force = true) }

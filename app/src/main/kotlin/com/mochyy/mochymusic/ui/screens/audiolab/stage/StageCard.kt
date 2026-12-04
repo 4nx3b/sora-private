@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab.stage
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -28,7 +29,7 @@ import kotlin.math.sin
 
 @Composable
 internal fun StageCard(viewModel: AudioLabViewModel, onOpen: () -> Unit) {
-    val stage by viewModel.stage.collectAsState()
+    val stage by viewModel.stage.collectAsStateWithLifecycle()
     EffectCard(
         picture = { Box(Modifier.fillMaxSize().clickable(onClick = onOpen)) { StagePicture(stage) } },
         header = {

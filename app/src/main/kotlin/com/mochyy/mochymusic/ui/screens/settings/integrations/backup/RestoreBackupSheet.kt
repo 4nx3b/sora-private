@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations.backup
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import android.text.format.DateUtils
@@ -50,8 +51,8 @@ private val RowShape = RoundedCornerShape(14.dp)
 
 @Composable
 internal fun RestoreBackupContent(viewModel: CloudBackupViewModel) {
-    val list by viewModel.backups.collectAsState()
-    val step by viewModel.step.collectAsState()
+    val list by viewModel.backups.collectAsStateWithLifecycle()
+    val step by viewModel.step.collectAsStateWithLifecycle()
     var picked by remember { mutableStateOf<CloudBackupFile?>(null) }
     val progress = stepText(step)
 

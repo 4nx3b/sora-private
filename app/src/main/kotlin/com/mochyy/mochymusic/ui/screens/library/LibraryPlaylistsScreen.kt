@@ -38,7 +38,7 @@ fun LibraryPlaylistsScreen(
     }
     val viewModel: LibraryHomeViewModel = hiltViewModel()
     val all by (shelf?.let(viewModel::shelf)?.playlists ?: viewModel.playlists).collectAsStateWithLifecycle()
-    val playlistSources by viewModel.playlistSources.collectAsState()
+    val playlistSources by viewModel.playlistSources.collectAsStateWithLifecycle()
     val playlists = remember(all, playlistSources, source) {
         if (source == null) all else all.filter { playlistSources[it.id] == source }
     }

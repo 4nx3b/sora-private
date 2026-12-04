@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab.mixer
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Canvas
@@ -37,7 +38,7 @@ import com.mochyy.mochymusic.viewmodels.MixerViewModel
 
 @Composable
 internal fun MixerCard(onOpen: () -> Unit, viewModel: MixerViewModel = hiltViewModel()) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val meters = rememberMixerMeters(active = state.enabled)
     val effects = (state.buses + state.master).sumOf { it.slots.size }
     EffectCard(

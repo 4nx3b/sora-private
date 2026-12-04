@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -114,7 +115,7 @@ internal fun PageBackgroundLayer(
         }
         is PageBackground.PlayingCover -> {
             val connection = LocalPlayerConnection.current
-            val playing by (connection?.mediaMetadata ?: EmptySongFlow).collectAsState()
+            val playing by (connection?.mediaMetadata ?: EmptySongFlow).collectAsStateWithLifecycle()
             val url = playing?.thumbnailUrl ?: subjectCover
             if (url != null) {
                 val wantBlur = !disableBlur && background.blur > 0.5f

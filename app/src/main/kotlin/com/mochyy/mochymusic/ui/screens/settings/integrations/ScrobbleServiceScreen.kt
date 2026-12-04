@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.widget.Toast
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -50,9 +51,9 @@ fun ScrobbleServiceScreen(
 ) {
     val context = LocalContext.current
     val overlay = LocalZoomOutOverlayState.current
-    val accounts by viewModel.accounts.collectAsState()
-    val pending by viewModel.pending.collectAsState()
-    val sendResult by viewModel.sendResult.collectAsState()
+    val accounts by viewModel.accounts.collectAsStateWithLifecycle()
+    val pending by viewModel.pending.collectAsStateWithLifecycle()
+    val sendResult by viewModel.sendResult.collectAsStateWithLifecycle()
     val (nowPlaying, onNowPlayingChange) = rememberPreference(LastFMUseNowPlaying, defaultValue = true)
     val (sendLikes, onSendLikesChange) = rememberPreference(LastFMUseSendLikes, defaultValue = false)
     val (minDuration, onMinDurationChange) = rememberPreference(ScrobbleMinSongDurationKey, defaultValue = ScrobbleTimer.DEFAULT_MIN_SONG_SECONDS)

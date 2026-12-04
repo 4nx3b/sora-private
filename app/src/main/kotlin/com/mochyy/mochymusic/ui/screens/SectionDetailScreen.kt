@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -74,25 +75,25 @@ fun SectionDetailScreen(
     sectionId: String,
     homeViewModel: HomeViewModel
 ) {
-    val speedDialItems by homeViewModel.speedDialItems.collectAsState()
-    val quickPicks by homeViewModel.quickPicks.collectAsState()
-    val forgottenFavorites by homeViewModel.forgottenFavorites.collectAsState()
-    val keepListening by homeViewModel.keepListening.collectAsState()
-    val accountName by homeViewModel.accountName.collectAsState()
-    val recentlyPlayed by homeViewModel.recentlyPlayed.collectAsState()
-    val mostPlayedSongsForHome by homeViewModel.mostPlayedSongsForHome.collectAsState()
-    val communityPlaylists by homeViewModel.communityPlaylists.collectAsState()
-    val allTimeHits by homeViewModel.allTimeHits.collectAsState()
-    val liveShows by homeViewModel.liveRow.collectAsState()
-    val musicVideos by homeViewModel.musicVideoRow.collectAsState()
+    val speedDialItems by homeViewModel.speedDialItems.collectAsStateWithLifecycle()
+    val quickPicks by homeViewModel.quickPicks.collectAsStateWithLifecycle()
+    val forgottenFavorites by homeViewModel.forgottenFavorites.collectAsStateWithLifecycle()
+    val keepListening by homeViewModel.keepListening.collectAsStateWithLifecycle()
+    val accountName by homeViewModel.accountName.collectAsStateWithLifecycle()
+    val recentlyPlayed by homeViewModel.recentlyPlayed.collectAsStateWithLifecycle()
+    val mostPlayedSongsForHome by homeViewModel.mostPlayedSongsForHome.collectAsStateWithLifecycle()
+    val communityPlaylists by homeViewModel.communityPlaylists.collectAsStateWithLifecycle()
+    val allTimeHits by homeViewModel.allTimeHits.collectAsStateWithLifecycle()
+    val liveShows by homeViewModel.liveRow.collectAsStateWithLifecycle()
+    val musicVideos by homeViewModel.musicVideoRow.collectAsStateWithLifecycle()
 
     val playerConnection = LocalPlayerConnection.current ?: return
     val menuState = LocalMenuState.current
     val haptic = LocalHapticFeedback.current
     val coroutineScope = rememberCoroutineScope()
-    val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
-    val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
-    val queueTitle by playerConnection.queueTitle.collectAsState()
+    val isPlaying by playerConnection.isEffectivelyPlaying.collectAsStateWithLifecycle()
+    val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+    val queueTitle by playerConnection.queueTitle.collectAsStateWithLifecycle()
 
     val title = when (sectionId) {
         "speed_dial" -> stringResource(R.string.speed_dial)

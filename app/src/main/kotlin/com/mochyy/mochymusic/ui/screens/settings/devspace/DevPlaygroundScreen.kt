@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.devspace
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,9 +28,9 @@ const val DevPlaygroundRoute = "developer_playground"
 
 @Composable
 fun DevPlaygroundScreen(navController: NavController) {
-    val stats by DevSpaceRepository.current.collectAsState()
-    val loading by DevSpaceRepository.loading.collectAsState()
-    val error by DevSpaceRepository.error.collectAsState()
+    val stats by DevSpaceRepository.current.collectAsStateWithLifecycle()
+    val loading by DevSpaceRepository.loading.collectAsStateWithLifecycle()
+    val error by DevSpaceRepository.error.collectAsStateWithLifecycle()
     var reload by remember { mutableIntStateOf(0) }
     LaunchedEffect(reload) { DevSpaceRepository.refresh(BuildConfig.BUILD_TIME_MILLIS, force = reload > 0) }
     val settled = stats != null || !loading

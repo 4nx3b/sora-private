@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.storage
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.theme.Radius
 import android.content.Intent
@@ -82,7 +83,7 @@ fun PopupSheetState.showStoragePlaceSheet(viewModel: StorageViewModel, kind: Sto
     viewModel.clearMoveFailure()
     show(
         buttonBar = {
-            val step by viewModel.moveStep.collectAsState()
+            val step by viewModel.moveStep.collectAsStateWithLifecycle()
             val choice = pick.choice
             val target = pick.picked
             val moving = step as? MoveStep.Working
@@ -117,7 +118,7 @@ fun PopupSheetState.showStoragePlaceSheet(viewModel: StorageViewModel, kind: Sto
 @Composable
 private fun PlaceSheetContent(viewModel: StorageViewModel, kind: StoredKind, pick: PlacePick) {
     LaunchedEffect(kind) { if (pick.choice == null) pick.choice = viewModel.placeChoice(kind) }
-    val step by viewModel.moveStep.collectAsState()
+    val step by viewModel.moveStep.collectAsStateWithLifecycle()
     val choice = pick.choice
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

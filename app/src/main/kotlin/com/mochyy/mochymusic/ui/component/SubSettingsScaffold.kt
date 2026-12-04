@@ -110,7 +110,10 @@ fun SubSettingsScaffold(
     // the haze is off at the top and comes in over the first 48 dp of scroll
     val hazeRangePx = with(androidx.compose.ui.platform.LocalDensity.current) { 48.dp.toPx() }
 
-    val headerFoundationColor = Color.Black
+    val headerFoundationColor = com.mochyy.mochymusic.ui.theme.ActivePalette.current.page
+    val headerText = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text
+    val headerField = com.mochyy.mochymusic.ui.theme.ActivePalette.current.field
+    val headerDivider = com.mochyy.mochymusic.ui.theme.ActivePalette.current.divider
 
     // Latch-and-settle collapse, same as Library/Search: once the threshold is crossed the morph
     // always finishes smoothly, even after the user's finger lifts mid-scroll.
@@ -190,13 +193,13 @@ fun SubSettingsScaffold(
                     .drawWithCache {
                         val gradient = if (progressive) {
                             Brush.verticalGradient(
-                                0f to Color.Black.copy(alpha = 0.90f),
-                                0.20f to Color.Black.copy(alpha = 0.50f),
-                                0.45f to Color.Black.copy(alpha = 0.18f),
+                                0f to headerFoundationColor.copy(alpha = 0.90f),
+                                0.20f to headerFoundationColor.copy(alpha = 0.50f),
+                                0.45f to headerFoundationColor.copy(alpha = 0.18f),
                                 0.75f to Color.Transparent,
                             )
                         } else {
-                            SolidColor(Color.Black.copy(alpha = FlatBarScrimAlpha))
+                            SolidColor(headerFoundationColor.copy(alpha = FlatBarScrimAlpha))
                         }
                         onDrawBehind { drawRect(brush = gradient) }
                     }
@@ -215,14 +218,14 @@ fun SubSettingsScaffold(
                     .padding(top = HeaderTopPadding)
                     .size(BackButtonSize)
                     .clip(CircleShape)
-                    .background(com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2C2C2E), Color(0xFF262930)))
+                    .background(headerField)
                     .clickable(onClick = onBack),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(R.drawable.arrow_back_ios),
                     contentDescription = stringResource(R.string.back_content_desc),
-                    tint = Color.White,
+                    tint = headerText,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -278,6 +281,7 @@ fun SubSettingsScaffold(
                     text = title,
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Bold,
+                    color = headerText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
@@ -287,6 +291,14 @@ fun SubSettingsScaffold(
                     Box(Modifier.graphicsLayer { alpha = (1f - collapseProgress * 2.5f).coerceIn(0f, 1f) }) { titleBadge() }
                 }
             }
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth()
+                    .height(com.mochyy.mochymusic.ui.theme.Size.hairline)
+                    .graphicsLayer { alpha = collapseProgress.coerceIn(0f, 1f) }
+                    .background(headerDivider)
+            )
         }
 
         if (searchBar != null) {

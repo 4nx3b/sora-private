@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings.importsync
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Spacer
@@ -37,8 +38,8 @@ fun ImportSyncScreen(
     navController: NavController,
     viewModel: ImportSyncViewModel = hiltViewModel(),
 ) {
-    val progress by viewModel.importProgress.collectAsState()
-    val exportMessage by viewModel.exportMessage.collectAsState()
+    val progress by viewModel.importProgress.collectAsStateWithLifecycle()
+    val exportMessage by viewModel.exportMessage.collectAsStateWithLifecycle()
     val signedIn = rememberYouTubeSignedIn()
     val sheets = LocalZoomOutOverlayState.current
     val devices = rememberDevicesLink()

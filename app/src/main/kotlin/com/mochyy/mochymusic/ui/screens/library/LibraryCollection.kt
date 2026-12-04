@@ -6,6 +6,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.utils.jumpTo
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.activity.compose.BackHandler
@@ -186,9 +187,9 @@ fun <T> LibraryCollectionPage(
     val playerConnection = LocalPlayerConnection.current
     val idle = remember { MutableStateFlow<MediaMetadata?>(null) }
     // states, read inside the rows and the header only, so a play or pause never recomposes the page
-    val nowPlaying = (playerConnection?.mediaMetadata ?: idle).collectAsState()
-    val isPlaying = (playerConnection?.isEffectivelyPlaying ?: remember { MutableStateFlow(false) }).collectAsState()
-    val queueTitle = (playerConnection?.queueTitle ?: remember { MutableStateFlow<String?>(null) }).collectAsState()
+    val nowPlaying = (playerConnection?.mediaMetadata ?: idle).collectAsStateWithLifecycle()
+    val isPlaying = (playerConnection?.isEffectivelyPlaying ?: remember { MutableStateFlow(false) }).collectAsStateWithLifecycle()
+    val queueTitle = (playerConnection?.queueTitle ?: remember { MutableStateFlow<String?>(null) }).collectAsStateWithLifecycle()
 
     var grid by rememberPreference(booleanPreferencesKey("libraryGrid_$pageKey"), defaultValue = false)
     var searching by rememberSaveable { mutableStateOf(false) }

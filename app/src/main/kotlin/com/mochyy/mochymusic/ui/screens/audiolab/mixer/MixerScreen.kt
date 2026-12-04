@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab.mixer
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Canvas
@@ -61,9 +62,9 @@ fun MixerScreen(
 ) {
     val store = viewModel.store
     androidx.compose.runtime.LaunchedEffect(store) { store.ensureLoaded() }
-    val stateHolder = viewModel.state.collectAsState()
+    val stateHolder = viewModel.state.collectAsStateWithLifecycle()
     val state = stateHolder.value
-    val presets by viewModel.presets.collectAsState()
+    val presets by viewModel.presets.collectAsStateWithLifecycle()
     val meters = rememberMixerMeters(active = state.enabled)
     var saving by rememberSaveable { mutableStateOf(false) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }

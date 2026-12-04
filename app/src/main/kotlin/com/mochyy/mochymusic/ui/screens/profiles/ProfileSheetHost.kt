@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.profiles
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -195,8 +196,8 @@ private class OriginHolder {
 @Composable
 private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder) {
     val look = controller.look ?: return
-    val profiles by Profiles.profiles.collectAsState()
-    val activeId by Profiles.activeId.collectAsState()
+    val profiles by Profiles.profiles.collectAsStateWithLifecycle()
+    val activeId by Profiles.activeId.collectAsStateWithLifecycle()
     val active = profiles.firstOrNull { it.id == activeId } ?: Profiles.active()
 
     val density = LocalDensity.current

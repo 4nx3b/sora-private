@@ -5,6 +5,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.screens.settings.previews.InternetPreview
 import android.content.Context
@@ -84,7 +85,7 @@ fun InternetSettingsScreen(navController: NavController) {
     val (region, setRegion) = rememberPreference(ContentCountryKey, SYSTEM_DEFAULT)
     val (wifiQuality, setWifiQuality) = rememberPreference(AudioQualityWifiKey, AudioQuality.AUTO.name)
     val (cellularQuality, setCellularQuality) = rememberPreference(AudioQualityCellularKey, AudioQuality.AUTO.name)
-    val metered by NetMetered.metered.collectAsState()
+    val metered by NetMetered.metered.collectAsStateWithLifecycle()
     val (dohEnabled, setDohEnabled) = rememberPreference(DnsOverHttpsEnabledKey, defaultValue = false)
     val (dohProvider, setDohProvider) = rememberPreference(DnsOverHttpsProviderKey, defaultValue = "Cloudflare")
     val (dohCustomUrl, setDohCustomUrl) = rememberPreference(DnsOverHttpsCustomUrlKey, defaultValue = "https://")

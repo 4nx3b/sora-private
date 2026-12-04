@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.storage
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -74,7 +75,7 @@ fun PopupSheetState.showExportDownloadsSheet(viewModel: StorageViewModel) {
     viewModel.clearExport()
     show(
         buttonBar = {
-            val step by viewModel.exportStep.collectAsState()
+            val step by viewModel.exportStep.collectAsStateWithLifecycle()
             val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
                 if (tree != null) viewModel.export(tree, options.choice())
             }
@@ -105,7 +106,7 @@ fun PopupSheetState.showExportDownloadsSheet(viewModel: StorageViewModel) {
 @Composable
 private fun ExportSheetContent(viewModel: StorageViewModel, options: ExportOptions) {
     LaunchedEffect(Unit) { options.sdCards = viewModel.sdCards() }
-    val step by viewModel.exportStep.collectAsState()
+    val step by viewModel.exportStep.collectAsStateWithLifecycle()
     val locked = step is ExportStep.Working
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = Space.s)) {
         SheetLabel(stringResource(R.string.storage_export_sheet_title))

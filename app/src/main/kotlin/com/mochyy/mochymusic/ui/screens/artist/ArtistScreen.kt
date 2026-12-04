@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.utils.jumpTo
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.theme.Radius
@@ -180,23 +181,23 @@ fun ArtistScreen(
 
     // kept as State and read inside the rows that show them: read up here, every track change or
     // play/pause recomposed the whole page
-    val isPlayingState = playerConnection.isEffectivelyPlaying.collectAsState()
-    val mediaMetadataState = playerConnection.mediaMetadata.collectAsState()
-    val queueTitleState = playerConnection.queueTitle.collectAsState()
+    val isPlayingState = playerConnection.isEffectivelyPlaying.collectAsStateWithLifecycle()
+    val mediaMetadataState = playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+    val queueTitleState = playerConnection.queueTitle.collectAsStateWithLifecycle()
     val isPlayingNow: () -> Boolean = remember(isPlayingState) { { isPlayingState.value } }
     val playingSongId: () -> String? = remember(mediaMetadataState) { { mediaMetadataState.value?.id } }
     val playingAlbumId: () -> String? = remember(mediaMetadataState) { { mediaMetadataState.value?.album?.id } }
 
-    val page by viewModel.page.collectAsState()
-    val header by viewModel.header.collectAsState()
-    val apple by viewModel.apple.collectAsState()
-    val release by viewModel.release.collectAsState()
-    val releaseSaved by viewModel.releaseSaved.collectAsState()
-    val subscribed by viewModel.subscribed.collectAsState()
-    val loadFailed by viewModel.loadFailed.collectAsState()
-    val libraryArtist by viewModel.libraryArtist.collectAsState()
-    val librarySongs by viewModel.librarySongs.collectAsState()
-    val libraryAlbums by viewModel.libraryAlbums.collectAsState()
+    val page by viewModel.page.collectAsStateWithLifecycle()
+    val header by viewModel.header.collectAsStateWithLifecycle()
+    val apple by viewModel.apple.collectAsStateWithLifecycle()
+    val release by viewModel.release.collectAsStateWithLifecycle()
+    val releaseSaved by viewModel.releaseSaved.collectAsStateWithLifecycle()
+    val subscribed by viewModel.subscribed.collectAsStateWithLifecycle()
+    val loadFailed by viewModel.loadFailed.collectAsStateWithLifecycle()
+    val libraryArtist by viewModel.libraryArtist.collectAsStateWithLifecycle()
+    val librarySongs by viewModel.librarySongs.collectAsStateWithLifecycle()
+    val libraryAlbums by viewModel.libraryAlbums.collectAsStateWithLifecycle()
 
     val hideExplicit by rememberPreference(key = HideExplicitKey, defaultValue = false)
     val showArtistDescription by rememberPreference(key = ShowArtistDescriptionKey, defaultValue = true)
@@ -270,7 +271,7 @@ fun ArtistScreen(
     val edgeBlur = rememberCoverBlurAvailable()
 
     // with no apple still and no video playing over it, the banner is the very photo the circle shows, so the circle would only repeat it
-    val bannerLook by viewModel.bannerLook.collectAsState()
+    val bannerLook by viewModel.bannerLook.collectAsStateWithLifecycle()
     val avatarRepeatsBanner = bannerLook?.let { look -> !look.hasStill && (!look.hasMotion || !showBackgroundVideo) } == true
     // a page opened again already knows, so the circle starts gone instead of fading out
     val avatarAlpha = animateFloatAsState(

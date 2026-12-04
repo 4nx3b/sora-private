@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.equalizer
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -56,8 +57,8 @@ fun EqualizerScreen(
     viewModel: AudioLabViewModel = hiltViewModel(),
 ) {
     val tabs = listOf(stringResource(R.string.eqx_tab_graph), stringResource(R.string.eqx_tab_bands), stringResource(R.string.eqx_tab_autoeq))
-    val eq by viewModel.eq.collectAsState()
-    val presets by viewModel.presets.collectAsState()
+    val eq by viewModel.eq.collectAsStateWithLifecycle()
+    val presets by viewModel.presets.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var selectedNode by rememberSaveable { mutableIntStateOf(0) }
     val sheets = LocalZoomOutOverlayState.current

@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings.importsync
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -138,7 +139,7 @@ fun PendingImportHost(
     viewModel: ImportSyncViewModel,
     navController: NavController,
 ) {
-    val pending by viewModel.pending.collectAsState()
+    val pending by viewModel.pending.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val signedIn = rememberYouTubeSignedIn()
 

@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.search
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.background
@@ -84,7 +85,7 @@ fun SearchSidePane(
     var avatarRect by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
 
     val suggestionViewModel: OnlineSearchSuggestionViewModel = hiltViewModel()
-    val suggestionState by suggestionViewModel.viewState.collectAsState()
+    val suggestionState by suggestionViewModel.viewState.collectAsStateWithLifecycle()
     LaunchedEffect(query.text) { suggestionViewModel.query.value = query.text }
 
     val listState = rememberLazyListState()
@@ -123,7 +124,7 @@ fun SearchSidePane(
     }
     val focusAsked = remember(searchEntry) {
         searchEntry?.savedStateHandle?.getStateFlow(SearchFocusKey, false)
-    }?.collectAsState()
+    }?.collectAsStateWithLifecycle()
     LaunchedEffect(focusAsked?.value) {
         if (focusAsked?.value != true) return@LaunchedEffect
         searchEntry?.savedStateHandle?.set(SearchFocusKey, false)

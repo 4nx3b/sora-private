@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.compose.runtime.Composable
@@ -44,9 +45,9 @@ internal fun rememberOnboardingCloud(onRestored: () -> Unit): OnboardingCloud {
     val scope = rememberCoroutineScope()
     val overlay = LocalZoomOutOverlayState.current
     val cloud: CloudBackupViewModel = hiltViewModel()
-    val account by cloud.account.collectAsState()
-    val login by cloud.login.collectAsState()
-    val step by cloud.step.collectAsState()
+    val account by cloud.account.collectAsStateWithLifecycle()
+    val login by cloud.login.collectAsStateWithLifecycle()
+    val step by cloud.step.collectAsStateWithLifecycle()
     val restored by rememberUpdatedState(onRestored)
     // the cloud picked here and sent to the browser, so its account showing up opens its backups
     var wanted by remember { mutableStateOf<CloudKind?>(null) }

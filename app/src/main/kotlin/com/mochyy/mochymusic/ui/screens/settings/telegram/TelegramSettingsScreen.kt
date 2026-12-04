@@ -6,6 +6,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.telegram
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -69,8 +70,8 @@ fun TelegramSettingsScreen(navController: NavController) {
     val database = LocalDatabase.current
     val scope = rememberCoroutineScope()
     val haptics = rememberSettingsHaptics()
-    val auth by TelegramClient.authState.collectAsState()
-    val download by TelegramClient.nativeDownloadProgress.collectAsState()
+    val auth by TelegramClient.authState.collectAsStateWithLifecycle()
+    val download by TelegramClient.nativeDownloadProgress.collectAsStateWithLifecycle()
     var starting by remember { mutableStateOf(true) }
     var problem by remember { mutableStateOf<String?>(null) }
     var attempt by remember { mutableStateOf(0) }
