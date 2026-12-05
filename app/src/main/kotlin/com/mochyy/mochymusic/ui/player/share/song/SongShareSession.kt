@@ -232,6 +232,8 @@ internal class SongShareSession(val song: MediaMetadata) {
 
     var lyricsOffsetMs by mutableLongStateOf(0L)
     var lyricsLook by mutableStateOf(ShareLyricsLook())
+    // the share's own lyrics animation was picked, so the lyrics page's setting no longer seeds it
+    var lyricsLookPicked by mutableStateOf(false)
     var musicVideo by mutableStateOf<Fetched<ShareMusicVideo>>(Fetched.Looking)
     var pickedYouTubeVideo by mutableStateOf<Fetched<ShareMusicVideo>>(Fetched.Missing)
     var pickedYouTubeTitle by mutableStateOf<String?>(null)
@@ -272,9 +274,10 @@ internal class SongShareSession(val song: MediaMetadata) {
             is SongBackground.Video -> Color.White
         }
 
-    // the part of the song, kept inside the song and between 2 and 40 seconds long
-    fun setWindow(startMs: Long, lengthMs: Long) {
-        val longest = if (durationMs > 0L) minOf(LongestWindowMs, durationMs) else LongestWindowMs
+    // the part of the song, kept inside the song and between 2 seconds and [longestMs] (40 s unless a
+    // lyrics video asks for its picked lines' whole stretch)
+    fun setWindow(startMs: Long, lengthMs: Long, longestMs: Long = LongestWindowMs) {
+        val longest = if (durationMs > 0L) minOf(longestMs, durationMs) else minOf(longestMs, LongestWindowMs)
         val length = lengthMs.coerceIn(minOf(ShortestWindowMs, longest), longest)
         val lastStart = if (durationMs > 0L) (durationMs - length).coerceAtLeast(0L) else Long.MAX_VALUE
         windowLengthMs = length
@@ -302,7 +305,7 @@ internal class SongShareSession(val song: MediaMetadata) {
             ?: pick.entries.getOrNull(range.last + 1)?.time?.takeIf { it > last.time }
             ?: (last.time + 4_000L)
         // the lyrics run ahead of the song by the lyrics offset
-        setWindow(firstStart - lyricsOffsetMs - LeadInMs, end - firstStart + LeadInMs + LeadOutMs)
+        setWindow(firstStart - lyricsOffsetMs - LeadInMs, end - firstStart + LeadInMs + LeadOutMs, longestMs = if (durationMs > 0L) durationMs else LongestWindowMs)
     }
 
     // pan and zoom kept so the background always covers the whole picture

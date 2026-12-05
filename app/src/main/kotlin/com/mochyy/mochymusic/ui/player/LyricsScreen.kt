@@ -354,13 +354,23 @@ fun LyricsScreen(
         defaultValue = com.mochyy.mochymusic.constants.LyricsMotionStyle.MOTION,
     )
     val cascade = motionStyle.risesWords
-    // the Accompanist style: built once per song off the main thread; null (normal list) when unsynced or empty
-    val accompanistLyrics by androidx.compose.runtime.produceState<com.mocharealm.accompanist.lyrics.core.model.SyncedLyrics?>(null, lines, motionStyle, unsynced) {
-        // the accompanist library targets API 29+; older phones keep the normal list (manifest overrideLibrary)
-        value = if (android.os.Build.VERSION.SDK_INT >= 29 && motionStyle == com.mochyy.mochymusic.constants.LyricsMotionStyle.ACCOMPANIST && !unsynced) {
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                com.mochyy.mochymusic.lyrics.AccompanistLyrics.build(lines).takeIf { it.lines.isNotEmpty() }
-            }
+    // the Accompanist style: the cached model on the first frame (no build while the page opens), else built
+    // once per song off the main thread; null (normal list) when unsynced or empty.
+    // the accompanist library targets API 29+; older phones keep the normal list (manifest overrideLibrary)
+    val accompanistWanted = android.os.Build.VERSION.SDK_INT >= 29 &&
+        motionStyle == com.mochyy.mochymusic.constants.LyricsMotionStyle.ACCOMPANIST && !unsynced
+    // the lines' translations as observed state: a translation arriving later changes this, so the cache
+    // lookup and the build below rerun (reading translatedTextFlow.value alone is not observed)
+    val translationKey by remember(lines) {
+        if (lines.isEmpty()) kotlinx.coroutines.flow.flowOf(0)
+        else kotlinx.coroutines.flow.combine(lines.map { it.translatedTextFlow }) { all -> all.contentHashCode() }
+    }.collectAsState(initial = 0)
+    val cachedAccompanist = remember(lines, accompanistWanted, translationKey) {
+        if (accompanistWanted) com.mochyy.mochymusic.lyrics.AccompanistLyricsCache.peek(lines)?.takeIf { it.lines.isNotEmpty() } else null
+    }
+    val accompanistLyrics by androidx.compose.runtime.produceState(cachedAccompanist, lines, motionStyle, unsynced, translationKey) {
+        value = if (accompanistWanted) {
+            cachedAccompanist ?: com.mochyy.mochymusic.lyrics.AccompanistLyricsCache.get(lines).takeIf { it.lines.isNotEmpty() }
         } else {
             null
         }
@@ -372,13 +382,20 @@ fun LyricsScreen(
     // moves (a seek). The effect is keyed on the built lyrics, so it starts with this view and ends with it
     val accompanistPositionMs = remember { androidx.compose.runtime.mutableLongStateOf(0L) }
     val accompanistPosition: () -> Int = remember { { accompanistPositionMs.longValue.toInt() } }
+    // while a player's open transition is still moving the page, no frames are requested; the loop restarts
+    // as soon as this reads false (it defaults to false, so screens that never set it keep ticking)
+    val pageMoving = com.mochyy.mochymusic.ui.player.LocalLyricsPageMoving.current
     androidx.compose.runtime.LaunchedEffect(accompanistLyrics) {
         if (accompanistLyrics == null) return@LaunchedEffect
         accompanistPositionMs.longValue = positionProvider()
         playerConnection.isPlaying.collectLatest { playing ->
             if (playing) {
-                while (true) {
-                    androidx.compose.runtime.withFrameMillis { accompanistPositionMs.longValue = positionProvider() }
+                androidx.compose.runtime.snapshotFlow { pageMoving.value }.collectLatest { moving ->
+                    if (!moving) {
+                        while (true) {
+                            androidx.compose.runtime.withFrameMillis { accompanistPositionMs.longValue = positionProvider() }
+                        }
+                    }
                 }
             } else {
                 // paused: no frame work, only follow seeks

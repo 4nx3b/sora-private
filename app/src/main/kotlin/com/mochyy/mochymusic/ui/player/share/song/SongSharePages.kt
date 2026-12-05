@@ -142,7 +142,8 @@ internal fun PopupSheetState.showStylePage(session: SongShareSession) {
         ShareTitle(stringResource(R.string.song_share_style_title), stringResource(R.string.song_share_style_subtitle))
         Column(verticalArrangement = Arrangement.spacedBy(Space.m), modifier = Modifier.padding(bottom = 20.dp)) {
             ShareStyle.entries.forEach { style ->
-                val fits = pick.fits(style)
+                // a video scrolls a window of lines, so Cinematic holds any length there; cards still warn
+                val fits = pick.fits(style) || (style == ShareStyle.Cinematic && session.isVideo)
                 ChoiceTile(
                     title = stringResource(if (style == ShareStyle.Card) R.string.song_share_style_card else R.string.song_share_style_cinematic),
                     subtitle = if (fits) stringResource(R.string.song_share_style_fits, style.maxWords) else stringResource(R.string.song_share_style_too_many),
@@ -156,6 +157,43 @@ internal fun PopupSheetState.showStylePage(session: SongShareSession) {
             }
         }
         ReadingSwitches(session)
+        if (session.isVideo) LyricsAnimationChoice(session)
+    }
+}
+
+// the video's own lyrics animation: starts at the lyrics page's style, and a pick here is never written back.
+// Accompanist is its own lyrics view, which the share's karaoke renderer can't draw, so it isn't offered
+@Composable
+private fun LyricsAnimationChoice(session: SongShareSession) {
+    val current = session.lyricsLook.motionStyle
+    val shape = RoundedCornerShape(16.dp)
+    Column(verticalArrangement = Arrangement.spacedBy(Space.s), modifier = Modifier.padding(bottom = 20.dp)) {
+        Text(
+            stringResource(R.string.song_share_lyrics_animation),
+            color = Color.White,
+            style = MaterialTheme.typography.titleSmall,
+        )
+        com.mochyy.mochymusic.constants.LyricsMotionStyle.entries
+            .filter { it != com.mochyy.mochymusic.constants.LyricsMotionStyle.ACCOMPANIST }
+            .forEach { style ->
+                val selected = style == current
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .clip(shape)
+                        .background(MenuRowSurface)
+                        .border(if (selected) 2.dp else 0.dp, if (selected) Color.White.copy(alpha = 0.7f) else Color.Transparent, shape)
+                        .clickable {
+                            session.lyricsLook = session.lyricsLook.copy(motionStyle = style)
+                            session.lyricsLookPicked = true
+                        }
+                        .padding(horizontal = 16.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    Text(stringResource(com.mochyy.mochymusic.ui.screens.gesture.lyricStyleNameRes(style)), color = Color.White)
+                }
+            }
     }
 }
 

@@ -200,7 +200,12 @@ private fun ReadLyricsLook(session: SongShareSession) {
     val (highBloom) = rememberPreference(LyricsHighBloomKey, defaultValue = true)
     val (lineBlur) = rememberPreference(ElementBlurKey, defaultValue = true)
     LaunchedEffect(motionStyle, highBloom, lineBlur) {
-        session.lyricsLook = ShareLyricsLook(motionStyle, highBloom, lineBlur)
+        // seeds the share's look; once a style is picked in the share, that choice stays (and is never written back)
+        if (!session.lyricsLookPicked) {
+            session.lyricsLook = ShareLyricsLook(motionStyle, highBloom, lineBlur)
+        } else {
+            session.lyricsLook = session.lyricsLook.copy(highBloom = highBloom, lineBlur = lineBlur)
+        }
     }
 }
 

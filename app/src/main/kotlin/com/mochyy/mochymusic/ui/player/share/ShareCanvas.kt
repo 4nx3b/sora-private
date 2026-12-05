@@ -156,13 +156,24 @@ internal fun CinematicLayout(
     // the reading and the translation under each picked line, as the share's switches want them
     readings: List<List<String>> = emptyList(),
 ) {
-    val textSize = rememberCinematicTextSize(session, readings)
+    // a video with many lines shows a window of them around the sung one, instead of shrinking every line
+    val windowed = positionMs != null && session.chosen.size > CinematicWindowLines
+    val textSize = rememberCinematicTextSize(session, readings, if (windowed) CinematicWindowLines else null)
     val below = animateFloatAsState(
         if (session.headerBelow) 1f else 0f,
         spring(dampingRatio = 0.8f, stiffness = 240f),
         label = "cinematicHeader",
     )
     val chosen = session.chosen
+    // the sung line's place among the picked ones; changes once per line, not per frame
+    val activeAt by remember(chosen, positionMs) {
+        androidx.compose.runtime.derivedStateOf {
+            val now = positionMs?.invoke() ?: return@derivedStateOf 0
+            chosen.indexOfLast { (line, _) -> (session.entries.getOrNull(line)?.time ?: 0L) <= now }.coerceAtLeast(0)
+        }
+    }
+    val windowStart = if (windowed) (activeAt - CinematicWindowLines / 2).coerceIn(0, chosen.size - CinematicWindowLines) else 0
+    val windowEnd = if (windowed) windowStart + CinematicWindowLines else chosen.size
     val looksSnapshot = session.looks.toMap()
     val karaoke = if (positionMs != null) {
         val specs = remember(chosen, looksSnapshot) {
@@ -196,6 +207,8 @@ internal fun CinematicLayout(
                 ) {
                     val waitingInk = waitingInkOf(ink)
                     chosen.forEachIndexed { i, (line, text) ->
+                        // a long video draws only the window around the sung line
+                        if (i < windowStart || i >= windowEnd) return@forEachIndexed
                         val style = shareText(textSize, color = ink, tracking = -1f)
                         val karaokeLine = karaoke?.lines?.getOrNull(i)
                         if (karaokeLine == null) {
@@ -273,23 +286,29 @@ internal fun CinematicLayout(
  * to 40 words with big ones mixed in can't all sit at full size.
  */
 @Composable
-private fun rememberCinematicTextSize(session: LyricsShareSession, readings: List<List<String>>): Float {
+private fun rememberCinematicTextSize(session: LyricsShareSession, readings: List<List<String>>, window: Int? = null): Float {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val chosen = session.chosen
     val looks = session.looks.toMap()
-    return remember(chosen, looks, readings, density) {
+    return remember(chosen, looks, readings, density, window) {
         val width = with(density) { (ShareWidth - CinematicSide * 2).roundToPx() }
         val room = with(density) { CinematicWordsRoom.toPx() }
         val lineGap = with(density) { CinematicLineGap.toPx() }
-        fun heightAt(size: Float): Float = chosen.mapIndexed { i, (line, text) ->
-            measurer.measure(
-                cinematicLine(session, line, text, Color.White, size),
-                style = shareText(size, color = Color.White, tracking = -1f),
-                constraints = Constraints(maxWidth = width),
-            ).size.height +
-                readings.getOrNull(i).orEmpty().sumOf { measurer.measure(it, readingText(size, Color.White), constraints = Constraints(maxWidth = width)).size.height }
-        }.sum() + lineGap * (chosen.size - 1).coerceAtLeast(0)
+        fun heightAt(size: Float): Float {
+            val heights = chosen.mapIndexed { i, (line, text) ->
+                measurer.measure(
+                    cinematicLine(session, line, text, Color.White, size),
+                    style = shareText(size, color = Color.White, tracking = -1f),
+                    constraints = Constraints(maxWidth = width),
+                ).size.height +
+                    readings.getOrNull(i).orEmpty().sumOf { measurer.measure(it, readingText(size, Color.White), constraints = Constraints(maxWidth = width)).size.height }
+            }
+            // windowed (a long video): the tallest run of [window] lines, so the size holds while the window moves
+            val n = window?.coerceAtMost(heights.size) ?: heights.size
+            val tallest = if (n >= heights.size) heights.sum() else (0..heights.size - n).maxOf { s -> (s until s + n).sumOf { heights[it] } }
+            return tallest + lineGap * (n - 1).coerceAtLeast(0)
+        }
 
         val full = heightAt(CinematicTextSize)
         if (full <= room) return@remember CinematicTextSize
@@ -303,6 +322,9 @@ private fun rememberCinematicTextSize(session: LyricsShareSession, readings: Lis
 // a reading or a translation under a cinematic line: half the size, softer, no bold
 private fun readingText(base: Float, ink: Color) =
     shareText(base * CinematicReadingShare, weight = FontWeight.Medium, color = ink.copy(alpha = ink.alpha * CinematicReadingAlpha), tracking = -0.3f)
+
+/** lines a long video shows at once around the sung one */
+internal const val CinematicWindowLines = 5
 
 private const val CinematicReadingShare = 0.5f
 private const val CinematicReadingAlpha = 0.72f

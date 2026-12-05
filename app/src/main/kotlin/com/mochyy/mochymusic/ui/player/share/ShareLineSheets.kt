@@ -179,9 +179,10 @@ private fun limitText(session: LyricsShareSession): String {
     val card = ShareStyle.Card.maxWords
     return when {
         words == 0 -> stringResource(R.string.ps_share_tap_lines)
-        session.atLimit -> stringResource(R.string.ps_share_words_max, words)
         words <= card -> stringResource(R.string.ps_share_words_fit_all, words, card)
-        else -> stringResource(R.string.ps_share_words_cinematic, words, ShareWordLimit)
+        words <= ShareWordLimit -> stringResource(R.string.ps_share_words_cinematic, words, ShareWordLimit)
+        // no cap on picking: past the picture styles, the video scrolls through the lines
+        else -> stringResource(R.string.ps_share_words_video, words)
     }
 }
 

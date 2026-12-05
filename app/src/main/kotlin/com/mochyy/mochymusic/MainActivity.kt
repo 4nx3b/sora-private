@@ -210,10 +210,10 @@ import com.mochyy.mochymusic.ui.utils.appBarScrollBehavior
 import com.mochyy.mochymusic.ui.utils.resetHeightOffset
 import com.mochyy.mochymusic.ui.utils.handOffToLaunchIntro
 import com.mochyy.mochymusic.ui.launch.LaunchGate
+import com.mochyy.mochymusic.ui.launch.launchRise
 import com.mochyy.mochymusic.ui.launch.LaunchIntroOverlay
 import com.mochyy.mochymusic.ui.launch.LaunchIntroState
 import com.mochyy.mochymusic.ui.launch.LocalLaunchIntro
-import com.mochyy.mochymusic.ui.launch.launchRise
 import com.mochyy.mochymusic.LocalDatabase
 import com.mochyy.mochymusic.LocalDownloadUtil
 import com.mochyy.mochymusic.utils.SyncUtils
@@ -1155,7 +1155,8 @@ class MainActivity : ComponentActivity() {
                                         // the bar slides away as the player opens, every piece of it together
                                         val barMotion = Modifier
                                             .align(Alignment.BottomCenter)
-                                            .launchRise(order = 3)
+                                            // the acrylic bars take the first slot of the launch rise (order 0), both with the same modifier, so they load first and together
+                                            .launchRise(order = 0)
                                             .height(bottomInset + navPadding)
                                             .graphicsLayer {
                                                 val progress = playerBottomSheetState.progress.coerceIn(0f, 1f)
@@ -1194,7 +1195,8 @@ class MainActivity : ComponentActivity() {
                                                 navController = navController,
                                                 pureBlack = pureBlack,
                                                 modifier = Modifier
-                                                    .launchRise(order = 3)
+                                                    // the acrylic bars take the first slot of the launch rise (order 0), both with the same modifier, so they load first and together
+                                                    .launchRise(order = 0)
                                                     .graphicsLayer {
                                                         translationY = miniAway * (MiniPlayerHeight + bottomInset + 16.dp).toPx()
                                                         alpha = 1f - miniAway

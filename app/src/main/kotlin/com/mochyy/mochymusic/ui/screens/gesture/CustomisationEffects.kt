@@ -291,7 +291,7 @@ private fun LyricsReadingToggles(modifier: Modifier = Modifier) {
 }
 
 // a lyric style's name in the app's language
-private fun lyricStyleNameRes(style: LyricsMotionStyle): Int = when (style) {
+internal fun lyricStyleNameRes(style: LyricsMotionStyle): Int = when (style) {
     LyricsMotionStyle.MOTION -> R.string.appearance_style_1
     LyricsMotionStyle.LEGACY -> R.string.appearance_style_2
     LyricsMotionStyle.BORING -> R.string.customise_style_boring

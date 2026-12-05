@@ -30,7 +30,7 @@ internal enum class ShareStyle(val maxWords: Int) {
     Cinematic(40),
 }
 
-/** The most any style holds; lines that would go past it can't be picked at all. */
+/** The most any picture style holds; only a guide for the word meter now, picking has no cap. */
 internal val ShareWordLimit = ShareStyle.entries.maxOf { it.maxWords }
 
 internal sealed interface ShareBackground {
@@ -140,15 +140,11 @@ internal class LyricsShareSession(
     }
 
     /**
-     * Whether tapping this line would work. Picking a line away from the run picks every line in
-     * between too, so the whole stretch has to fit.
+     * Whether tapping this line would work: any line of the song can be picked, with no length cap
+     * (picking a line away from the run still fills the gap). Picture cards warn through [fits];
+     * the video scrolls a window of lines, so it holds any length.
      */
-    fun canPick(line: Int): Boolean {
-        if (line !in lines.indices) return false
-        val r = range ?: return true
-        if (line in r) return true
-        return wordsIn(minOf(r.first, line)..maxOf(r.last, line)) <= ShareWordLimit
-    }
+    fun canPick(line: Int): Boolean = line in lines.indices
 
     /**
      * Picks or unpicks a line and hands back whether anything changed. A line past a gap fills the

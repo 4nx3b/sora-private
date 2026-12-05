@@ -1179,6 +1179,8 @@
     <string name="song_share_style_cinematic">Cinematic styles</string>
     <string name="song_share_style_fits">Up to %1$d words</string>
     <string name="song_share_style_too_many">Too many words for this one</string>
+    <string name="song_share_lyrics_animation">Lyrics animation</string>
+    <string name="ps_share_words_video">%1$d words: the video scrolls through them</string>
     <string name="song_share_as_video">Share as video</string>
     <string name="song_share_as_video_hint">The song plays and the lyrics flow</string>
     <string name="song_share_romanisation_hint">How the words are read, under each line</string>
