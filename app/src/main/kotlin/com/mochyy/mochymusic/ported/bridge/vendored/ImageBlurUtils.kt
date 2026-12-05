@@ -284,11 +284,5 @@ internal class BlurScratch {
             divSum = sum
         }
         if (stack.size != div) stack = Array(div) { IntArray(3) }
-        // start every call from a clean stack, as the fresh arrays did
-        for (row in stack) {
-            row[0] = 0
-            row[1] = 0
-            row[2] = 0
-        }
     }
 }

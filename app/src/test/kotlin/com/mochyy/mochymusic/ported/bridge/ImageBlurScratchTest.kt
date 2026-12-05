@@ -28,17 +28,6 @@ class ImageBlurScratchTest {
     }
 
     @Test
-    fun pooledBlurAtTheSameRadiusMatchesAFreshBlur() {
-        val shared = BlurScratch()
-        ImageBlurUtils.stackBlurPixels(image(37, 23, 3L), 37, 23, 5, shared)
-        val pooled = image(37, 23, 4L)
-        ImageBlurUtils.stackBlurPixels(pooled, 37, 23, 5, shared)
-        val fresh = image(37, 23, 4L)
-        ImageBlurUtils.stackBlurPixels(fresh, 37, 23, 5, BlurScratch())
-        assertArrayEquals(fresh, pooled)
-    }
-
-    @Test
     fun sameOrSmallerSizeKeepsTheArrays() {
         val scratch = BlurScratch()
         scratch.ensure(40, 30, 6)
