@@ -263,8 +263,13 @@ fun Modifier.glassChrome(
     val backdrop = LocalAppBackdrop.current
     val exportedBackdrop = LocalGlassExport.current
     val density = LocalDensity.current
-    val resolutionScale = ((if (glassPerformance) FROST_RESOLUTION_SCALE else GLASS_RESOLUTION_SCALE) * tuning.qualityFactor).coerceIn(0.1f, 1f)
     val acrylic = LocalGlass.current.acrylic
+    // acrylic: one fixed sampling scale for every chrome surface (nav bar, mini player),
+    // independent of the performance toggle, so both always get the same blur
+    val resolutionScale = (
+        (if (acrylic) GLASS_RESOLUTION_SCALE else if (glassPerformance) FROST_RESOLUTION_SCALE else GLASS_RESOLUTION_SCALE) *
+            tuning.qualityFactor
+        ).coerceIn(0.1f, 1f)
     val blurRadiusDp = if (acrylic) {
         ACRYLIC_BLUR_DP * tuning.blurFactor
     } else {
@@ -279,7 +284,11 @@ fun Modifier.glassChrome(
     val surfaceTintColor = surfaceTint
         ?: themeTint.copy(alpha = (SURFACE_OPACITY * tuning.tintFactor * tuning.clarityTintFactor * tuning.adaptiveLuminanceFactor).coerceIn(0f, 1f))
     val acrylicTint = MaterialTheme.colorScheme.surface.copy(alpha = (ACRYLIC_TINT_ALPHA * tuning.tintFactor).coerceIn(0.3f, 0.95f))
-    val glassShape = remember(shape, tuning.cornerFactor) { scaledCorners(shape, tuning.cornerFactor) }
+    // acrylic follows its host's clip exactly (barShape, the pill): a re-rounded glass
+    // inside the rounded clip left dark corners in the haze
+    val glassShape = remember(shape, tuning.cornerFactor, acrylic) {
+        if (acrylic) shape else scaledCorners(shape, tuning.cornerFactor)
+    }
     // the surface's luminance decides the lens and veil weights; read here in the
     // composable, the draw lambdas below are not composable scopes
     val dark = MaterialTheme.colorScheme.surface.luminance() <= 0.5f
@@ -296,10 +305,17 @@ fun Modifier.glassChrome(
             if (tuning.vibrancyFactor > 0f || tuning.saturation != 1f) {
                 colorControls(saturation = (1f + 0.5f * VIBRANCY * tuning.vibrancyFactor) * tuning.saturation)
             }
-            blur(blurPx)
+            // acrylic: the radius comes from this scope, whose density already carries the
+            // render scale the backdrop is recorded at, so it is resolved at draw time and is
+            // identical on every surface (the composition-time value could go stale)
+            blur(if (acrylic) (ACRYLIC_BLUR_DP * tuning.blurFactor).dp.toPx() else blurPx)
         },
         highlight = highlightSpec?.let { spec -> { spec } },
-        shadow = { Shadow.Default.copy(radius = Shadow.Default.radius * tuning.shadowFactor) },
+        // acrylic draws no kyant shadow: inside the host's rounded clip it showed as dark
+        // corners, and the host already lifts the bar with its own ChromeShadow
+        shadow = if (acrylic) null else {
+            { Shadow.Default.copy(radius = Shadow.Default.radius * tuning.shadowFactor) }
+        },
         onDrawSurface = {
             if (acrylic) {
                 drawRect(color = surfaceTintColor, size = size)
