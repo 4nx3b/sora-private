@@ -1137,7 +1137,10 @@ enum class LyricsMotionStyle(
     BORING("Boring", "Style 1's rise, without the glow", risesWords = true, shaded = false),
 
     // style 2 without the shader, just the colour sweeping along
-    PLAIN("Plain", "Style 2's sweep, without the glow or the wave", risesWords = false, shaded = false);
+    PLAIN("Plain", "Style 2's sweep, without the glow or the wave", risesWords = false, shaded = false),
+
+    // accompanist-lyrics: syllables fill as they are sung, drawn by its KaraokeLyricsView
+    ACCOMPANIST("Accompanist", "Syllables fill as they are sung (Accompanist)", risesWords = false, shaded = false);
 
     // the same motion with the shader switched off, used when moving people off the old shader switch
     val withoutShader: LyricsMotionStyle get() = if (risesWords) BORING else PLAIN

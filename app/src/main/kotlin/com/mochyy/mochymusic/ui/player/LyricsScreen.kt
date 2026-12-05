@@ -354,6 +354,17 @@ fun LyricsScreen(
         defaultValue = com.mochyy.mochymusic.constants.LyricsMotionStyle.MOTION,
     )
     val cascade = motionStyle.risesWords
+    // the Accompanist style: built once per song off the main thread; null (normal list) when unsynced or empty
+    val accompanistLyrics by androidx.compose.runtime.produceState<com.mocharealm.accompanist.lyrics.core.model.SyncedLyrics?>(null, lines, motionStyle, unsynced) {
+        value = if (motionStyle == com.mochyy.mochymusic.constants.LyricsMotionStyle.ACCOMPANIST && !unsynced) {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                com.mochyy.mochymusic.lyrics.AccompanistLyrics.build(lines).takeIf { it.lines.isNotEmpty() }
+            }
+        } else {
+            null
+        }
+    }
+    val accompanistListState = rememberLazyListState()
 
     // Opens already on the playing line. Starting at the top and scrolling down to it fought the
     // open transition - the line the card grows into would still be moving.
@@ -666,6 +677,24 @@ fun LyricsScreen(
                             .padding(horizontal = LyricsHeaderArtX)
                     )
                 }
+            } else if (accompanistLyrics != null) {
+                // only the view reads the position each frame; line blur off so it stays smooth
+                com.mocharealm.accompanist.lyrics.ui.composable.lyrics.KaraokeLyricsView(
+                    listState = accompanistListState,
+                    lyrics = accompanistLyrics!!,
+                    // the frame-accurate clock the other styles use (it already adds the lyrics offset)
+                    currentPosition = { positionProvider().toInt() },
+                    onLineClicked = { line -> if (line.start >= 0) playerConnection.player.seekTo(line.start.toLong()) },
+                    onLinePressed = { },
+                    textColor = Color.White,
+                    blendMode = BlendMode.SrcOver,
+                    useBlurEffect = false,
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .widthIn(max = com.mochyy.mochymusic.ui.theme.Size.contentMaxWidth)
+                        .fillMaxWidth()
+                        .align(Alignment.TopCenter),
+                )
             } else {
                 LazyColumn(
                     state = listState,

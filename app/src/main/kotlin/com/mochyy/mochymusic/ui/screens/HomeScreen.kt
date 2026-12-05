@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.ui.component.haze.hazeSourceCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.utils.jumpTo
 import com.mochyy.mochymusic.ui.theme.Space
@@ -1224,7 +1225,10 @@ fun HomeScreen(
         shapes = MaterialTheme.shapes,
         typography = homeTypography,
     ) {
-    Box(modifier = Modifier.fillMaxSize().background(com.mochyy.mochymusic.ui.theme.ActivePalette.current.page)) {
+    val homeHazeState = com.mochyy.mochymusic.ui.component.haze.LocalHomeHazeState.current
+    Box(modifier = Modifier.fillMaxSize().background(com.mochyy.mochymusic.ui.theme.ActivePalette.current.page)
+        // ArchiveTune's top-fade haze samples the page from here
+        .let { m -> if (homeHazeState != null) m.then(Modifier.hazeSourceCompat(homeHazeState)) else m }) {
         BoxWithConstraints(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.TopStart

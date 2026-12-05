@@ -457,7 +457,7 @@ class App : Application(), SingletonImageLoader.Factory {
 
             memoryCache {
                 MemoryCache.Builder()
-                    // a quarter of the app's memory: covers of everything on screen and more stay
+                    // a tenth of the app's memory (a cap, filled as covers load): covers of everything on screen and more stay
                     // decoded, so scrolling back through a list shows them the same frame
                     .maxSizePercent(context, 0.10)
                     .build()

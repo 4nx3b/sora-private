@@ -264,4 +264,5 @@
     <string name="settings_island_lyrics_permission">Turn on live updates for Mochy so the lyrics can show on the island</string>
     <string name="island_lyrics_channel">Lyrics on the island</string>
     <string name="island_lyrics_song">%1$s · %2$s</string>
+    <string name="customise_style_accompanist">Accompanist</string>
 </resources>

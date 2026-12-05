@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic
 
+import androidx.compose.foundation.layout.statusBars
 import com.kyant.backdrop.backdrops.layerBackdrop
 import android.Manifest
 import android.annotation.SuppressLint
@@ -508,6 +509,18 @@ class MainActivity : ComponentActivity() {
             dataStore[PureBlackKey] == true -> com.mochyy.mochymusic.ui.theme.AppPalettes.PureBlack
             dataStore[com.mochyy.mochymusic.constants.SoftDarkModeKey] == true -> com.mochyy.mochymusic.ui.theme.AppPalettes.SoftDark
             else -> com.mochyy.mochymusic.ui.theme.AppPalettes.Dark
+        }
+        // debug only: memory once, just before the first frame, so cold-start RAM can be compared between builds
+        if (com.mochyy.mochymusic.BuildConfig.DEBUG) {
+            androidx.core.view.OneShotPreDrawListener.add(window.decorView) {
+                lifecycleScope.launch(kotlinx.coroutines.Dispatchers.Default) {
+                    val rt = Runtime.getRuntime()
+                    android.util.Log.i(
+                        "SoraStartup",
+                        "first frame: pss=${android.os.Debug.getPss() / 1024} MB heap=${(rt.totalMemory() - rt.freeMemory()) / 1048576} MB of ${rt.maxMemory() / 1048576} MB",
+                    )
+                }
+            }
         }
         setContent(parent = motionRecomposer) {
             mochyApp(
@@ -1301,10 +1314,17 @@ class MainActivity : ComponentActivity() {
                                     val appContentObscured = remember(playerBottomSheetState) {
                                         derivedStateOf { playerBottomSheetState.progress > 0.001f }
                                     }
+                                    // haze sources for ArchiveTune's top-fade blur (one per tab, as ArchiveTune keeps them)
+                                    val homeHazeState = remember { dev.chrisbanes.haze.HazeState() }
+                                    val searchHazeState = remember { dev.chrisbanes.haze.HazeState() }
+                                    val libraryHazeState = remember { dev.chrisbanes.haze.HazeState() }
                                     SharedTransitionLayout {
                                     CompositionLocalProvider(
                                         LocalSharedTransitionScope provides this,
                                         LocalAppContentObscured provides appContentObscured,
+                                        com.mochyy.mochymusic.ui.component.haze.LocalHomeHazeState provides homeHazeState,
+                                        com.mochyy.mochymusic.ui.component.haze.LocalSearchHazeState provides searchHazeState,
+                                        com.mochyy.mochymusic.ui.component.haze.LocalLibraryHazeState provides libraryHazeState,
                                         // a module page standing in for one of mochy's opens things the way the page it replaces would
                                         com.mochyy.mochymusic.ui.screens.settings.modules.LocalModuleNavController provides navController,
                                     ) {
@@ -1413,6 +1433,25 @@ class MainActivity : ComponentActivity() {
                                         )
                                     }
                                     }
+                                    }
+                                    // ArchiveTune's top-fade haze over Home, Search and Library. It sits after the recorded
+                                    // content (not inside it), so it never samples its own layer
+                                    val hazeRoute = currentRoute
+                                    val topHaze = when (hazeRoute) {
+                                        Screens.Home.route -> homeHazeState
+                                        Screens.Search.route -> searchHazeState
+                                        "library" -> libraryHazeState
+                                        else -> null
+                                    }
+                                    if (topHaze != null &&
+                                        android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S &&
+                                        !appContentObscured.value
+                                    ) {
+                                        com.mochyy.mochymusic.ui.component.haze.HomeTopFadeBlur(
+                                            hazeState = topHaze,
+                                            pageColor = MaterialTheme.colorScheme.surface,
+                                            barHeight = AppBarHeight + WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
+                                        )
                                     }
                                     }
                                     }

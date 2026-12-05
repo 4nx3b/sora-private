@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.ui.component.haze.hazeSourceCompat
 import android.app.Activity
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -311,11 +312,18 @@ fun NavGraphBuilder.navigationBuilder(
     ) {
         val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
         val useDarkTheme = ForceDarkTheme
+        val libraryHazeState = com.mochyy.mochymusic.ui.component.haze.LocalLibraryHazeState.current
         CompositionLocalProvider(LocalNavAnimatedContentScope provides this) {
-            com.mochyy.mochymusic.ui.screens.library.LibraryHomeScreen(
-                navController = navController,
-                pureBlack = remember(pureBlackEnabled, useDarkTheme) { pureBlackEnabled && useDarkTheme },
-            )
+            // ArchiveTune's top-fade haze samples the Library from here
+            androidx.compose.foundation.layout.Box(
+                Modifier.fillMaxSize()
+                    .let { m -> if (libraryHazeState != null) m.then(Modifier.hazeSourceCompat(libraryHazeState)) else m }
+            ) {
+                com.mochyy.mochymusic.ui.screens.library.LibraryHomeScreen(
+                    navController = navController,
+                    pureBlack = remember(pureBlackEnabled, useDarkTheme) { pureBlackEnabled && useDarkTheme },
+                )
+            }
         }
     }
 

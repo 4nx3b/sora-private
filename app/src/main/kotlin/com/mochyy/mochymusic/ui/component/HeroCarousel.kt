@@ -884,11 +884,15 @@ private fun HeroPager(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .height(HeroSeamHeight)
-                .drawBehind {
+                // the gradient is built once per size/palette, not on every draw of the hero
+                .drawWithCache {
                     val solid = 4.dp.toPx()
                     val page = com.mochyy.mochymusic.ui.theme.ActivePalette.current.page
-                    drawRect(Brush.verticalGradient(0f to Color.Transparent, 1f to page, endY = size.height - solid))
-                    drawRect(page, topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - solid), size = androidx.compose.ui.geometry.Size(size.width, solid))
+                    val fade = Brush.verticalGradient(0f to Color.Transparent, 1f to page, endY = size.height - solid)
+                    onDrawBehind {
+                        drawRect(fade)
+                        drawRect(page, topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - solid), size = androidx.compose.ui.geometry.Size(size.width, solid))
+                    }
                 },
         )
     }

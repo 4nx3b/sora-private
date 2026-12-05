@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.component.haze.hazeSourceCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.activity.compose.BackHandler
@@ -235,6 +236,7 @@ fun SearchScreen(
         onDispose { focusManager.clearFocus() }
     }
 
+    val searchHazeState = com.mochyy.mochymusic.ui.component.haze.LocalSearchHazeState.current
     val showBrowse by remember { derivedStateOf { activeProgress.value < 0.995f } }
     val showActive by remember { derivedStateOf { activeProgress.value > 0.005f } }
 
@@ -242,6 +244,8 @@ fun SearchScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(SearchColors.page(pureBlack))
+            // ArchiveTune's top-fade haze samples the page from here
+            .let { m -> if (searchHazeState != null) m.then(Modifier.hazeSourceCompat(searchHazeState)) else m }
     ) {
 
         Box(
