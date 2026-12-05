@@ -4521,8 +4521,9 @@ private fun FlamingoTrack(
 
 @Composable
 private fun FlamingoMixSheen(height: Dp, color: Color) {
-    val transition = rememberInfiniteTransition(label = "flamingoMixSheen")
-    val phase by transition.animateFloat(
+    val calmSheen = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    val transition = if (calmSheen) null else rememberInfiniteTransition(label = "flamingoMixSheen")
+    val phase = transition?.animateFloat(
         initialValue = -FlamingoSheenBandFraction,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -4530,7 +4531,7 @@ private fun FlamingoMixSheen(height: Dp, color: Color) {
             repeatMode = RepeatMode.Reverse,
         ),
         label = "flamingoMixSheenPhase",
-    )
+    )?.value ?: (-FlamingoSheenBandFraction)
     Canvas(
         Modifier
             .fillMaxWidth()

@@ -885,14 +885,15 @@ fun SearchArtwork(
 
 @Composable
 fun SearchLoadingDots(modifier: Modifier = Modifier) {
-    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "searchLoading")
+    val calm = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    val transition = if (calm) null else androidx.compose.animation.core.rememberInfiniteTransition(label = "searchLoading")
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         repeat(3) { index ->
-            val phase by transition.animateFloat(
+            val phase = transition?.animateFloat(
                 initialValue = 0f,
                 targetValue = 1f,
                 animationSpec = androidx.compose.animation.core.infiniteRepeatable(
@@ -904,7 +905,7 @@ fun SearchLoadingDots(modifier: Modifier = Modifier) {
                     repeatMode = androidx.compose.animation.core.RepeatMode.Reverse,
                 ),
                 label = "searchLoadingDot$index",
-            )
+            )?.value ?: 1f
             Box(
                 modifier = Modifier
                     .size(7.dp)

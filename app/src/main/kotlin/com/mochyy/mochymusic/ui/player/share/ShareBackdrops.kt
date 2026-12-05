@@ -114,7 +114,8 @@ internal fun MusicBackdrop(thumbnailUrl: String?, palette: List<Color>, animate:
             .transformations(SoftBlurTransformation())
             .build()
     }
-    val drift = if (animate) {
+    val calmDrift = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    val drift = if (animate && !calmDrift) {
         rememberInfiniteTransition(label = "shareDrift").animateFloat(
             initialValue = 0f,
             targetValue = (2 * Math.PI).toFloat(),

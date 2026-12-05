@@ -5567,30 +5567,34 @@ class MusicService :
         // data saver keeps it to the next one, the extra songs are only worth it on a connection that doesn't count
         val wanted = maxOf(if (skipBlend) blendAhead else 0, preloadAhead)
         val metered = runCatching { getSystemService(android.net.ConnectivityManager::class.java)?.isActiveNetworkMetered == true }.getOrDefault(true)
-        val ahead = if (com.mochyy.mochymusic.utils.DataSaver.isActive(this) || metered) minOf(wanted, 1) else wanted
-        val upcoming = upcomingIndices(ahead)
-        // the next one first, then back (only for blend skips), then the rest coming up
-        val back = if (skipBlend) listOf(player.previousMediaItemIndex) else emptyList()
-        val ids = (upcoming.take(1) + back + upcoming.drop(1))
+        val ahead = PreloadPlanner.aheadCount(wanted, metered, com.mochyy.mochymusic.utils.DataSaver.isActive(this))
+        fun idsAt(indices: List<Int>) = indices
             .filter { it != C.INDEX_UNSET && it < player.mediaItemCount }
             .map { player.getMediaItemAt(it).mediaId }
-            .distinct()
+        // the next one first, then back (only for blend skips), then the rest coming up
+        val back = if (skipBlend) idsAt(listOf(player.previousMediaItemIndex)) else emptyList()
+        val ids = PreloadPlanner.idsToWarm(idsAt(upcomingIndices(ahead)), back) { false }
         if (ids.isEmpty()) return
         prefetchJob = scope.launch(Dispatchers.IO) {
             // the playing song's own start gets the network first
             delay(PrefetchDelayMs)
             for (id in ids) {
                 if (!isActive) break
-                if (onThePhone(id)) continue
-                runCatching { warmStart(id) }.onFailure { Timber.tag(TAG).d(it, "Couldn't fetch the start of $id ahead") }
+                if (onThePhone(id)) {
+                    Timber.tag("Preload").d("$id skipped: already on the phone")
+                    continue
+                }
+                runCatching { warmStart(id) }.onFailure { Timber.tag("Preload").d(it, "Couldn't fetch the start of $id ahead") }
             }
         }
     }
 
-    // only songs youtube plays get their start fetched ahead: a source module's stream is found and cached its own way
+    // any song gets its start fetched ahead, from whichever source the user's order picks for it
     private fun canFetchAhead(): Boolean =
-        !com.mochyy.mochymusic.utils.OfflineMode.isOn &&
-            sourceModules.order.value.firstOrNull { sourceModules.isUsable(it) } == com.mochyy.mochymusic.modules.SourceModules.YouTubeId
+        PreloadPlanner.canFetchAhead(
+            com.mochyy.mochymusic.utils.OfflineMode.isOn,
+            sourceModules.order.value,
+        ) { sourceModules.isUsable(it) }
 
     // an imported file, a download or a song on the linked phone: it starts at once with nothing to fetch
     private fun onThePhone(mediaId: String): Boolean =
@@ -5601,7 +5605,7 @@ class MusicService :
         if (!canFetchAhead()) return
         scope.async(Dispatchers.IO) {
             if (!onThePhone(mediaId)) {
-                runCatching { warmStart(mediaId) }.onFailure { Timber.tag(TAG).d(it, "Couldn't fetch the start of picked $mediaId") }
+                runCatching { warmStart(mediaId) }.onFailure { Timber.tag("Preload").d(it, "Couldn't fetch the start of picked $mediaId") }
             }
         }.await()
     }
@@ -5622,15 +5626,60 @@ class MusicService :
         return found
     }
 
-    // reads a song's first bytes through the player's own data source, which keeps them in the player's cache
-    private fun warmStart(mediaId: String) {
-        if (playerCache.isCached(mediaId, 0, PrefetchBytes)) return
+    // reads a song's first bytes from the source the user's order picks for it, under the key playback later reads
+    private suspend fun warmStart(mediaId: String) {
+        var uri = mediaId
+        var key = mediaId
+        var from = "YouTube Music"
+        if (mediaId.startsWith("telegram://")) {
+            from = "Telegram"
+        } else if (cachedModuleKey(mediaId) != null) {
+            Timber.tag("Preload").d("$mediaId skipped: already cached")
+            return
+        } else {
+            val youTube = com.mochyy.mochymusic.modules.SourceModules.YouTubeId
+            val skip = recentFailures(mediaId)
+            val first = PreloadPlanner.firstSource(sourceModules.order.value, skip) { sourceModules.isUsable(it) }
+            if (first == null) {
+                Timber.tag("Preload").d("$mediaId skipped: no usable source")
+                return
+            }
+            if (first != youTube) {
+                when (val route = sourceModules.route(trackQueryOf(mediaId), skip)) {
+                    is com.mochyy.mochymusic.modules.SourceModules.Route.Module -> {
+                        val stream = route.stream
+                        if (stream.format == com.mochyy.mochymusic.module.StreamFormat.Hls ||
+                            stream.format == com.mochyy.mochymusic.module.StreamFormat.Dash
+                        ) {
+                            Timber.tag("Preload").d("$mediaId skipped: ${route.module.info.name} gives a segmented stream")
+                            return
+                        }
+                        key = "$ModuleCacheKeyPrefix${route.module.info.id}|$mediaId"
+                        moduleStreamHeaders[key] = stream.headers
+                        uri = stream.url
+                        from = route.module.info.name
+                    }
+                    com.mochyy.mochymusic.modules.SourceModules.Route.YouTube -> Unit
+                    com.mochyy.mochymusic.modules.SourceModules.Route.Exhausted -> {
+                        if (youTube in skip || !sourceModules.isUsable(youTube)) {
+                            Timber.tag("Preload").d("$mediaId skipped: no provider has it")
+                            return
+                        }
+                    }
+                }
+            }
+        }
+        if (playerCache.isCached(key, 0, PrefetchBytes)) {
+            Timber.tag("Preload").d("$mediaId skipped: start already cached")
+            return
+        }
+        Timber.tag("Preload").d("warming $mediaId from $from")
         val source = createDataSourceFactory().createDataSource()
         try {
             source.open(
                 androidx.media3.datasource.DataSpec.Builder()
-                    .setUri(mediaId.toUri())
-                    .setKey(mediaId)
+                    .setUri(uri.toUri())
+                    .setKey(key)
                     .setLength(PrefetchBytes)
                     .build(),
             )

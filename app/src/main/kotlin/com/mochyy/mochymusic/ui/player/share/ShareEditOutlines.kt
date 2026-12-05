@@ -106,7 +106,8 @@ internal fun BoxScope.EditOutlines(
     val wordsTouch = remember { MutableInteractionSource() }
     val headerSquish = rememberSquish(headerTouch)
     val wordsSquish = rememberSquish(wordsTouch)
-    val breathe = rememberInfiniteTransition(label = "outlines").animateFloat(
+    val calmOutlines = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    val breathe = if (calmOutlines) null else rememberInfiniteTransition(label = "outlines").animateFloat(
         initialValue = 0.3f,
         targetValue = 0.55f,
         animationSpec = infiniteRepeatable(tween(1100), RepeatMode.Reverse),
@@ -121,7 +122,7 @@ internal fun BoxScope.EditOutlines(
                     if (!box.placed) return@forEach
                     val r = box.rect.value.inflate(pad).scaledAboutCenter(squish.value)
                     drawRoundRect(
-                        Color.White.copy(alpha = breathe.value),
+                        Color.White.copy(alpha = (breathe?.value ?: 0.45f)),
                         topLeft = r.topLeft,
                         size = r.size,
                         cornerRadius = CornerRadius(16.dp.toPx()),

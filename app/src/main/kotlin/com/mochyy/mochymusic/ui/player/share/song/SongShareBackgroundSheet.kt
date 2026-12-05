@@ -227,7 +227,8 @@ private fun SongBackgroundContent(session: SongShareSession, popup: PopupSheetSt
                 val current = pager.settledPage == page
                 when (pages[page]) {
                     BackgroundPage.LiquidCover -> {
-                        val clock = if (current) {
+                        val calmPreview = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+                        val clock = if (current && !calmPreview) {
                             rememberInfiniteTransition(label = "liquidPreview").animateFloat(
                                 initialValue = 0f,
                                 targetValue = 24f,

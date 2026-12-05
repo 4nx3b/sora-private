@@ -484,13 +484,14 @@ private fun SpinningPicture(
     secondsPerTurn: Int,
     modifier: Modifier,
 ) {
-    val turn = rememberInfiniteTransition(label = "spin")
-    val degrees by turn.animateFloat(
+    val calmdegrees = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    val turn = if (calmdegrees) null else rememberInfiniteTransition(label = "spin")
+    val degrees = turn?.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(tween(secondsPerTurn * 1_000, easing = LinearEasing), RepeatMode.Restart),
         label = "spin",
-    )
+    )?.value ?: 0f
     AsyncImage(
         model = url,
         contentDescription = null,

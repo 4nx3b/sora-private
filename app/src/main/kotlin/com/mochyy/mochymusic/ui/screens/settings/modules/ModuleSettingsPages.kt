@@ -68,7 +68,7 @@ fun ModuleSettingsPages(open: (String) -> Unit, selected: String? = null, viewMo
                 if (row.icon != null) {
                     SubcomposeAsyncImage(
                         model = artModel(row.icon), contentDescription = null, contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(40.dp), error = { ModuleLogo(row.moduleId, row.moduleName, size = 40, corner = 0.5f) },
+                        modifier = Modifier.size(com.mochyy.mochymusic.ui.design.CoverSize.Xs), error = { ModuleLogo(row.moduleId, row.moduleName, size = 40, corner = 0.5f) },
                     )
                 } else {
                     ModuleLogo(row.moduleId, row.moduleName, size = 40, corner = 0.5f)

@@ -212,7 +212,8 @@ private fun ProviderMarquee(modifier: Modifier = Modifier) {
     val setWidth = (tile + gap) * BannerServices.size
     val setPx = with(LocalDensity.current) { setWidth.toPx() }
 
-    val travel = rememberInfiniteTransition(label = "providerMarquee").animateFloat(
+    val calm = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    val travel = if (calm) null else rememberInfiniteTransition(label = "providerMarquee").animateFloat(
         initialValue = 0f,
         targetValue = setPx,
         animationSpec = infiniteRepeatable(tween(MarqueeMsPerIcon * BannerServices.size, easing = LinearEasing)),
@@ -227,7 +228,7 @@ private fun ProviderMarquee(modifier: Modifier = Modifier) {
         Row(
             modifier = Modifier
                 .wrapContentWidth(align = Alignment.Start, unbounded = true)
-                .graphicsLayer { translationX = -travel.value },
+                .graphicsLayer { translationX = -(travel?.value ?: 0f) },
             horizontalArrangement = Arrangement.spacedBy(gap),
         ) {
             repeat(sets) {

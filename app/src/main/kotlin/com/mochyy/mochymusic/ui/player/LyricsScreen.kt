@@ -1061,7 +1061,8 @@ internal fun LyricsLoadingDots(
     /** Start-aligned with a little air between the dots for the bottom card; centred on the page. */
     alignStart: Boolean = false,
 ) {
-    val transition = rememberInfiniteTransition(label = "lyricsLoading")
+    val calm = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    val transition = if (calm) null else rememberInfiniteTransition(label = "lyricsLoading")
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = if (alignStart) Arrangement.spacedBy(5.dp) else Arrangement.Center,
@@ -1069,7 +1070,7 @@ internal fun LyricsLoadingDots(
     ) {
         repeat(3) { index ->
 
-            val phase by transition.animateFloat(
+            val phase = transition?.animateFloat(
                 initialValue = 0f,
                 targetValue = 1f,
                 animationSpec = infiniteRepeatable(
@@ -1081,7 +1082,7 @@ internal fun LyricsLoadingDots(
                     repeatMode = RepeatMode.Reverse,
                 ),
                 label = "lyricsLoadingDot$index",
-            )
+            )?.value ?: 1f
             Box(
                 modifier = Modifier
                     .size(6.dp)
