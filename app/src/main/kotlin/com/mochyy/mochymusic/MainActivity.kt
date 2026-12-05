@@ -1442,9 +1442,6 @@ class MainActivity : ComponentActivity() {
                     // the always-on screen the player menu opens, over everything with its own hand-off
                     com.mochyy.mochymusic.aod.AodOverlayHost()
 
-                    // the always-on screen the player menu opens, over everything with its own hand-off
-                    com.mochyy.mochymusic.aod.AodOverlayHost()
-
                     // the Listen Together port's invite door: an invite link reveals the
                     // room page, which joins on its own once it is on screen
                     val pendingListenInvite by com.mochyy.mochymusic.ported.together.ListenTogetherInvite.pending.collectAsState()

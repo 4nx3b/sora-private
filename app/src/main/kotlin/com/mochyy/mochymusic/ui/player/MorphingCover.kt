@@ -1917,7 +1917,8 @@ private fun SheetPillGlass(
             pureBlack = pureBlack,
             accentWash = accentWash,
             modifier = if (liquidPill) {
-                Modifier.fillMaxSize().graphicsLayer { alpha = (progressProvider() / MiniGlassOutBy).coerceIn(0f, 1f) }
+                // 0 at rest: the collapsed pill is pure acrylic, never a blend of two blurs
+                Modifier.fillMaxSize().graphicsLayer { alpha = 1f - miniGlassAcrylicAlpha(progressProvider()) }
             } else {
                 Modifier.fillMaxSize()
             },
@@ -1927,7 +1928,7 @@ private fun SheetPillGlass(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .graphicsLayer { alpha = 1f - (progressProvider() / MiniGlassOutBy).coerceIn(0f, 1f) }
+                    .graphicsLayer { alpha = miniGlassAcrylicAlpha(progressProvider()) }
                     .glassChromeSurface(androidx.compose.foundation.shape.RoundedCornerShape(50)),
             )
         }
@@ -1935,7 +1936,22 @@ private fun SheetPillGlass(
 }
 
 /** the liquid glass pill hands over to the frosted backdrop by this much open, so it never shows on the open player */
-private const val MiniGlassOutBy = 0.02f
+internal const val MiniGlassOutBy = 0.02f
+
+/** sheet progress up to which the collapsed pill counts as at rest (spring settle) */
+internal const val MiniGlassRestBelow = 0.01f
+
+/**
+ * The acrylic pill's opacity for a sheet progress: exactly 1 at rest (up to [MiniGlassRestBelow]),
+ * so a sheet that settles a hair above 0 still shows the same full acrylic as the nav bar, then
+ * fading to 0 by [MiniGlassOutBy]. The frosted layer under it uses 1 minus this.
+ */
+internal fun miniGlassAcrylicAlpha(progress: Float): Float =
+    if (progress <= MiniGlassRestBelow) {
+        1f
+    } else {
+        (1f - (progress - MiniGlassRestBelow) / (MiniGlassOutBy - MiniGlassRestBelow).coerceAtLeast(0.001f)).coerceIn(0f, 1f)
+    }
 
 /**
  * The open player's backdrop, growing with the sheet. Solid by [BackdropSolidAt], over the pill's

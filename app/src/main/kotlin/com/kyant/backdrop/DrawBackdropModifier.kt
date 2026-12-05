@@ -340,8 +340,13 @@ private class DrawBackdropNode(
         }
     }
 
+    /** set on attach and when the element changes, so the first draw always applies the effects */
+    private var effectsDirty = true
+
     override fun ContentDrawScope.draw() {
-        if (effectScope.update(this, samplingScale)) {
+        val scopeChanged = effectScope.update(this, samplingScale)
+        if (scopeChanged || effectsDirty || graphicsLayer?.renderEffect !== effectScope.renderEffect) {
+            effectsDirty = false
             updateEffects()
         }
 
@@ -386,6 +391,7 @@ private class DrawBackdropNode(
     }
 
     fun invalidateDrawCache() {
+        effectsDirty = true
         observeEffects()
         invalidateDraw()
     }
@@ -408,6 +414,7 @@ private class DrawBackdropNode(
     override fun onAttach() {
         val graphicsContext = requireGraphicsContext()
         graphicsLayer = graphicsContext.createGraphicsLayer()
+        effectsDirty = true
 
         observeEffects()
     }

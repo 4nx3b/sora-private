@@ -543,7 +543,8 @@ private fun ChatScreenContent(
 
         // The composer half: floating over the messages now — the list scrolls behind
         // it and the mini player instead of stopping above them, and the field itself
-        // carries the app's glass material (acrylic when acrylic is on, liquid otherwise)
+        // carries the app's glass: real liquid blur when liquid is on; under acrylic a tinted,
+        // backdrop-free fill, since only the acrylic path must not sample the app backdrop here
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -874,10 +875,11 @@ private fun ChatInputArea(
             decorationBox = { field ->
                 val liquid = LocalGlass.current
                 val glassShape = RoundedCornerShape(24.dp)
-                // the input bar carries the app's own glass material: liquid when liquid is
-                // on, acrylic when acrylic is on (glassChrome switches internally), a flat
-                // raised field only when glass is off entirely
-                val fieldGlass = (liquid.enabled || liquid.acrylic) && isGlassSupported()
+                // the liquid material keeps its real backdrop blur (glassChrome). Under acrylic the
+                // composer must not sample the app backdrop: it sits inside the routed screen
+                // content MainActivity records, and sampling it from here draws the layer into
+                // itself and crashes, so acrylic (and glass off) get the tinted lightweightGlass fill
+                val fieldGlass = liquid.enabled && !liquid.acrylic && isGlassSupported()
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
