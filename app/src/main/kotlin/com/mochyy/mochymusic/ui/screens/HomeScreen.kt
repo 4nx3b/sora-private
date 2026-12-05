@@ -742,6 +742,7 @@ fun HomeScreen(
     val scope = rememberCoroutineScope()
 
     val lazylistState = rememberLazyListState()
+    com.mochyy.mochymusic.ui.component.haze.TrackTopHaze(lazylistState)
 
     val carouselHeightDp = com.mochyy.mochymusic.ui.component.heroHeight()
     val collapseDistancePx = with(LocalDensity.current) {

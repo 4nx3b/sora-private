@@ -90,8 +90,10 @@ private val PillTextStyle: TextStyle get() = PillTextStyleCache.current()
 
 // glass blur: on or off, progressive or flat bars, low or high quality, and how strong, with the app's own glass as the preview
 @Composable
-internal fun BlurSection(modifier: Modifier = Modifier) {
-    val (disableBlur, onDisableBlur) = rememberPreference(DisableBlurKey, defaultValue = false)
+internal fun BlurSection(modifier: Modifier = Modifier, onOpen: () -> Unit = {}) {
+    // one Acrylic blur setting: the switch writes the blur and the acrylic chrome together
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val (disableBlur, _) = rememberPreference(DisableBlurKey, defaultValue = false)
     val (progressive, onProgressive) = rememberPreference(EnableProgressiveBlurKey, defaultValue = true)
     val (quality, onQuality) = rememberEnumPreference(BlurQualityKey, com.mochyy.mochymusic.ui.component.DefaultBlurQuality)
     val (strength, onStrength) = rememberPreference(BlurStrengthPxKey, defaultValue = DefaultBlurStrength)
@@ -105,10 +107,10 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
         EffectCard(
             title = stringResource(R.string.appearance_blur),
             checked = blurOn,
-            onCheckedChange = { onDisableBlur(!it) },
+            onCheckedChange = { com.mochyy.mochymusic.ui.component.liquid.setAcrylicBlur(context, it) },
             canReset = changed,
             onReset = {
-                onDisableBlur(false)
+                com.mochyy.mochymusic.ui.component.liquid.setAcrylicBlur(context, true)
                 onProgressive(true)
                 onQuality(defaultQuality)
                 onStrength(DefaultBlurStrength)
@@ -116,6 +118,8 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
             },
             preview = { BlurPreview() },
             previewWidth = BlurPreviewWidth,
+            // the card body opens the Acrylic blur page (where it applies: bars, mini player, sliders, toggles)
+            onClick = onOpen,
         ) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(Space.s),

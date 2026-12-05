@@ -1,4 +1,4 @@
-// The Blur page: Off, Acrylic or Frosted for the app chrome, where it applies (bars, mini player, sliders, toggles) and the material's properties, with reset.
+// The Acrylic blur page: Off or Acrylic blur for the app chrome (frosted folded into acrylic), where it applies (bars, mini player, sliders, toggles) and the material's properties, with reset.
 
 package com.mochyy.mochymusic.ui.screens.settings
 
@@ -62,13 +62,11 @@ fun GlassSettingsScreen(navController: NavController) {
     val frosted by rememberPreference(GlassEnabledKey, false)
     val acrylic by rememberPreference(AcrylicBlurKey, false)
     val supported = isGlassSupported()
-    val material = when {
-        acrylic -> 1
-        frosted -> 2
-        else -> 0
-    }
+    // one Acrylic blur setting: frosted folded into acrylic (see setAcrylicBlur / migrateAcrylicBlur)
+    val blurOff by rememberPreference(com.mochyy.mochymusic.constants.DisableBlurKey, false)
+    val material = if ((acrylic || frosted) && !blurOff) 1 else 0
     SubSettingsScaffold(
-        title = "Blur",
+        title = "Acrylic blur",
         onBack = { navController.navigateUp() },
         backLabel = "Customisation",
     ) {
@@ -77,21 +75,16 @@ fun GlassSettingsScreen(navController: NavController) {
         Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
             if (!supported) Text("Blur needs Android 12 or newer.", modifier = Modifier.padding(horizontal = Space.l))
             com.mochyy.mochymusic.ui.screens.muzo.MuzoSegmented(
-                options = listOf("Off", "Acrylic", "Frosted"),
+                options = listOf("Off", "Acrylic blur"),
                 selected = material,
                 onSelect = { picked ->
-                    if (supported) when (picked) {
-                        0 -> setGlassMaterial(context, liquid = false, acrylic = false)
-                        1 -> setGlassMaterial(context, acrylic = true)
-                        else -> setGlassMaterial(context, liquid = true)
-                    }
+                    if (supported) com.mochyy.mochymusic.ui.component.liquid.setAcrylicBlur(context, picked == 1)
                 },
                 modifier = Modifier.padding(horizontal = Space.l, vertical = Space.s),
             )
             Text(
                 when (material) {
-                    1 -> "Acrylic: a dark tint with a fine grain over the blur."
-                    2 -> "Frosted: a lighter, brighter blur with a hairline edge."
+                    1 -> "Acrylic blur: a dark tint with a fine grain over the blur."
                     else -> "No blur behind the bars and pills."
                 },
                 style = MaterialTheme.typography.bodySmall,
@@ -104,7 +97,7 @@ fun GlassSettingsScreen(navController: NavController) {
             BoolRow("Miniplayer", GlassMiniPlayerKey, false, on)
             BoolRow("Sliders", GlassSlidersKey, false, on)
             BoolRow("Toggles", GlassTogglesKey, false, on)
-            com.mochyy.mochymusic.ui.design.SectionHeader(title = if (material == 1) "Acrylic properties" else "Frosted properties", start = Space.l, end = Space.l, top = Space.l, bottom = Space.xs)
+            com.mochyy.mochymusic.ui.design.SectionHeader(title = "Acrylic properties", start = Space.l, end = Space.l, top = Space.l, bottom = Space.xs)
             BlurTuning.forEach { (title, value) -> ValueRow(title, value, on) }
             BoolRow("Backdrop vibrancy", GlassVibrancyKey, true, on)
             BoolRow("Performance mode", GlassPerformanceKey, false, on)

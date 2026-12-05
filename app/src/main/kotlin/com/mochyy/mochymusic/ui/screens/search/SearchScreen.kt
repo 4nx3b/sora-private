@@ -153,6 +153,7 @@ fun SearchScreen(
     }
 
     val browseListState = rememberLazyListState()
+    com.mochyy.mochymusic.ui.component.haze.TrackTopHaze(browseListState)
     val activeListState = rememberLazyListState()
     val glassState = remember { GlassState() }
 

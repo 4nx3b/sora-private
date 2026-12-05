@@ -366,6 +366,27 @@ fun LyricsScreen(
         }
     }
     val accompanistListState = rememberLazyListState()
+    // KaraokeLyricsView keeps the first position lambda it is given and reads it from its own
+    // animations, which only advance when a state they read changes. A frame ticker writes the
+    // position into a snapshot state: every frame while playing; while paused only when the position
+    // moves (a seek). The effect is keyed on the built lyrics, so it starts with this view and ends with it
+    val accompanistPositionMs = remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+    val accompanistPosition: () -> Int = remember { { accompanistPositionMs.longValue.toInt() } }
+    androidx.compose.runtime.LaunchedEffect(accompanistLyrics) {
+        if (accompanistLyrics == null) return@LaunchedEffect
+        accompanistPositionMs.longValue = positionProvider()
+        playerConnection.isPlaying.collectLatest { playing ->
+            if (playing) {
+                while (true) {
+                    androidx.compose.runtime.withFrameMillis { accompanistPositionMs.longValue = positionProvider() }
+                }
+            } else {
+                // paused: no frame work, only follow seeks
+                androidx.compose.runtime.snapshotFlow { progress.value.position }
+                    .collect { accompanistPositionMs.longValue = positionProvider() }
+            }
+        }
+    }
 
     // Opens already on the playing line. Starting at the top and scrolling down to it fought the
     // open transition - the line the card grows into would still be moving.
@@ -683,8 +704,8 @@ fun LyricsScreen(
                 com.mocharealm.accompanist.lyrics.ui.composable.lyrics.KaraokeLyricsView(
                     listState = accompanistListState,
                     lyrics = accompanistLyrics!!,
-                    // the frame-accurate clock the other styles use (it already adds the lyrics offset)
-                    currentPosition = { positionProvider().toInt() },
+                    // one stable lambda over the ticked state (see accompanistPositionMs above)
+                    currentPosition = accompanistPosition,
                     onLineClicked = { line -> if (line.start >= 0) playerConnection.player.seekTo(line.start.toLong()) },
                     onLinePressed = { },
                     textColor = Color.White,

@@ -510,6 +510,8 @@ class MainActivity : ComponentActivity() {
             dataStore[com.mochyy.mochymusic.constants.SoftDarkModeKey] == true -> com.mochyy.mochymusic.ui.theme.AppPalettes.SoftDark
             else -> com.mochyy.mochymusic.ui.theme.AppPalettes.Dark
         }
+        // the old Blur and Acrylic/Frosted settings are one Acrylic blur setting now; carry saved choices over once
+        com.mochyy.mochymusic.ui.component.liquid.migrateAcrylicBlur(this)
         // debug only: memory once, just before the first frame, so cold-start RAM can be compared between builds
         if (com.mochyy.mochymusic.BuildConfig.DEBUG) {
             androidx.core.view.OneShotPreDrawListener.add(window.decorView) {
@@ -1144,43 +1146,10 @@ class MainActivity : ComponentActivity() {
 
                                 if (currentRoute != "wrapped" && currentRoute != "update") {
 
-                                    val detailAccent = LocalDetailAccentColor.current.value
-                                    val navScrimTint by androidx.compose.animation.animateColorAsState(
-                                        targetValue = detailAccent ?: Color.Black,
-                                        animationSpec = tween(500),
-                                        label = "navScrimTint"
-                                    )
 
                                     Box {
 
-                                        if (!hideAppChrome.value && !chatHidesNav) {
-                                        Box(
-                                            modifier = Modifier
-                                                .align(Alignment.BottomCenter)
-                                                .launchRise(order = 3)
-                                                .fillMaxWidth()
-                                                .height(bottomInset + navPadding + 40.dp)
-                                                // the tint fades over 500 ms, read it while drawing so the bar doesn't recompose
-                                                .drawBehind {
-                                                    val tint = navScrimTint
-                                                    drawRect(
-                                                        androidx.compose.ui.graphics.Brush.verticalGradient(
-                                                            colors = listOf(
-                                                                Color.Transparent,
-                                                                tint.copy(alpha = 0.5f),
-                                                                tint.copy(alpha = 0.9f),
-                                                                tint
-                                                            )
-                                                        )
-                                                    )
-                                                }
-                                                .graphicsLayer {
-                                                    val progress = playerBottomSheetState.progress.coerceIn(0f, 1f)
-                                                    translationY = navBarTotalHeight.toPx() * progress
-                                                }
-                                        )
-
-                                        }
+                                        // no scrim under the bar: the bottom of the screen stays clear (user request); the bar and mini player keep their acrylic
 
                                         if (!hideAppChrome.value) {
                                         // the bar slides away as the player opens, every piece of it together
@@ -1318,6 +1287,8 @@ class MainActivity : ComponentActivity() {
                                     val homeHazeState = remember { dev.chrisbanes.haze.HazeState() }
                                     val searchHazeState = remember { dev.chrisbanes.haze.HazeState() }
                                     val libraryHazeState = remember { dev.chrisbanes.haze.HazeState() }
+                                    // sora: the tab's scroll drives the fade, so it is off at rest and the title stays sharp
+                                    val topHazeProgress = remember { com.mochyy.mochymusic.ui.component.haze.TopHazeProgress() }
                                     SharedTransitionLayout {
                                     CompositionLocalProvider(
                                         LocalSharedTransitionScope provides this,
@@ -1325,6 +1296,7 @@ class MainActivity : ComponentActivity() {
                                         com.mochyy.mochymusic.ui.component.haze.LocalHomeHazeState provides homeHazeState,
                                         com.mochyy.mochymusic.ui.component.haze.LocalSearchHazeState provides searchHazeState,
                                         com.mochyy.mochymusic.ui.component.haze.LocalLibraryHazeState provides libraryHazeState,
+                                        com.mochyy.mochymusic.ui.component.haze.LocalTopHazeProgress provides topHazeProgress,
                                         // a module page standing in for one of mochy's opens things the way the page it replaces would
                                         com.mochyy.mochymusic.ui.screens.settings.modules.LocalModuleNavController provides navController,
                                     ) {
@@ -1447,7 +1419,8 @@ class MainActivity : ComponentActivity() {
                                         android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S &&
                                         !appContentObscured.value
                                     ) {
-                                        com.mochyy.mochymusic.ui.component.haze.HomeTopFadeBlur(
+                                        com.mochyy.mochymusic.ui.component.haze.TopFadeHaze(
+                                            progress = topHazeProgress,
                                             hazeState = topHaze,
                                             pageColor = MaterialTheme.colorScheme.surface,
                                             barHeight = AppBarHeight + WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),

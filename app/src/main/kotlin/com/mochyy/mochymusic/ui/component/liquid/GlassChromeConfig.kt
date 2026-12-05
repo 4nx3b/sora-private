@@ -116,6 +116,30 @@ fun setGlassMaterial(context: Context, liquid: Boolean? = null, acrylic: Boolean
     }
 }
 
+/** the one "Acrylic blur" switch: on is the blur plus the acrylic chrome, off is no blur at all (frosted folds into acrylic) */
+fun setAcrylicBlur(context: Context, on: Boolean) {
+    PreferencesCache.edit(context.applicationContext.dataStore) {
+        it[DisableBlurKey] = !on
+        it[AcrylicBlurKey] = on
+        it[GlassEnabledKey] = false
+    }
+}
+
+private val AcrylicBlurMergedKey = androidx.datastore.preferences.core.booleanPreferencesKey("acrylicBlurMerged")
+
+/** once: the old Blur switch and the Acrylic/Frosted choice become the one Acrylic blur setting, keeping blur for anyone who had it */
+fun migrateAcrylicBlur(context: Context) {
+    PreferencesCache.edit(context.applicationContext.dataStore) {
+        if (it[AcrylicBlurMergedKey] != true) {
+            val on = it[DisableBlurKey] != true || it[AcrylicBlurKey] == true || it[GlassEnabledKey] == true
+            it[DisableBlurKey] = !on
+            it[AcrylicBlurKey] = on
+            it[GlassEnabledKey] = false
+            it[AcrylicBlurMergedKey] = true
+        }
+    }
+}
+
 /** a tuning value while its slider is held, so the glass follows the finger before the value is saved on release */
 object GlassLiveValues {
     val dragging = androidx.compose.runtime.mutableStateMapOf<Preferences.Key<Float>, Float>()

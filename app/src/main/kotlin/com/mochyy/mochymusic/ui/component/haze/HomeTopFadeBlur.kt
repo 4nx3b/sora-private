@@ -15,6 +15,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -104,3 +111,31 @@ fun rememberScreenHeaderHaze(): HazeState = remember { HazeState() }
 
 /** sora helper (not from ArchiveTune): the plain hazeSource, named so call sites need no extra import */
 fun Modifier.hazeSourceCompat(state: HazeState): Modifier = this.hazeSource(state)
+
+/** sora (not from ArchiveTune): how far the current tab has scrolled under the bar, 0 at rest */
+class TopHazeProgress {
+    var value by mutableFloatStateOf(0f)
+}
+
+val LocalTopHazeProgress = compositionLocalOf<TopHazeProgress?> { null }
+
+private val TopHazeFadeIn = 96.dp
+
+/** sora: the top fade at the tab's scroll intensity, so at rest nothing blurs the title. Its own scope, so scrolling recomposes only this */
+@Composable
+fun TopFadeHaze(hazeState: HazeState, progress: TopHazeProgress, pageColor: Color, barHeight: Dp) {
+    HomeTopFadeBlur(hazeState = hazeState, pageColor = pageColor, barHeight = barHeight, intensityFraction = progress.value)
+}
+
+/** sora: reports a tab's list scroll to the top fade (0 at the top, 1 after the fade-in run) */
+@Composable
+fun TrackTopHaze(listState: LazyListState) {
+    val progress = LocalTopHazeProgress.current ?: return
+    val runPx = with(LocalDensity.current) { TopHazeFadeIn.toPx() }
+    LaunchedEffect(listState, progress, runPx) {
+        snapshotFlow {
+            if (listState.firstVisibleItemIndex > 0) 1f
+            else (listState.firstVisibleItemScrollOffset / runPx).coerceIn(0f, 1f)
+        }.collect { progress.value = it }
+    }
+}

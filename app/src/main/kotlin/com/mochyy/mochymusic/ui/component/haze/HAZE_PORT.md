@@ -20,3 +20,11 @@ Rule: `hazeEffect` is never placed inside a `hazeSource` subtree or inside the r
 MainActivity records as the app backdrop.
 
 (This note lives here rather than in docs/, which .gitignore excludes.)
+
+## Deviations (at the user's request)
+
+- The dark gradient scrim that sora drew under the navigation bar (MainActivity, bottom of the screen) is
+  removed, so the bottom of the screen has no haze. The bar and mini player keep only their acrylic.
+- The top fade is drawn at the current tab's scroll intensity (`TopFadeHaze`/`TrackTopHaze`, after the
+  copied block): 0 at rest, full after 96 dp, so it never blurs the page title while the list is at the top.
+  The copied ArchiveTune block itself is unchanged.
