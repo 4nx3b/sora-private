@@ -356,7 +356,8 @@ fun LyricsScreen(
     val cascade = motionStyle.risesWords
     // the Accompanist style: built once per song off the main thread; null (normal list) when unsynced or empty
     val accompanistLyrics by androidx.compose.runtime.produceState<com.mocharealm.accompanist.lyrics.core.model.SyncedLyrics?>(null, lines, motionStyle, unsynced) {
-        value = if (motionStyle == com.mochyy.mochymusic.constants.LyricsMotionStyle.ACCOMPANIST && !unsynced) {
+        // the accompanist library targets API 29+; older phones keep the normal list (manifest overrideLibrary)
+        value = if (android.os.Build.VERSION.SDK_INT >= 29 && motionStyle == com.mochyy.mochymusic.constants.LyricsMotionStyle.ACCOMPANIST && !unsynced) {
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                 com.mochyy.mochymusic.lyrics.AccompanistLyrics.build(lines).takeIf { it.lines.isNotEmpty() }
             }
