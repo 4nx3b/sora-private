@@ -165,6 +165,7 @@ fun LibraryHomeScreen(
                 )
             },
             bottomInset = bottomInset,
+            topHaze = com.mochyy.mochymusic.ui.component.haze.LocalLibraryHazeState.current,
         ) {
             item(key = "tabs") {
                 LibraryTabChips(

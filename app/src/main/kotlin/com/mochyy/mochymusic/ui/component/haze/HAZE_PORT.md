@@ -28,3 +28,5 @@ MainActivity records as the app backdrop.
 - The top fade is drawn at the current tab's scroll intensity (`TopFadeHaze`/`TrackTopHaze`, after the
   copied block): 0 at rest, full after 96 dp, so it never blurs the page title while the list is at the top.
   The copied ArchiveTune block itself is unchanged.
+
+Sora deviation: each tab (HomeScreen, SearchScreen, LibraryScaffold) draws the fade itself, between its scrolling list (the only hazeSource) and its header, so titles are never under the blur. MainActivity draws no fade.

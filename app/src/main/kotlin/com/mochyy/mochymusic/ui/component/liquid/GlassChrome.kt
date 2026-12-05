@@ -284,6 +284,8 @@ fun Modifier.glassChrome(
     val surfaceTintColor = surfaceTint
         ?: themeTint.copy(alpha = (SURFACE_OPACITY * tuning.tintFactor * tuning.clarityTintFactor * tuning.adaptiveLuminanceFactor).coerceIn(0f, 1f))
     val acrylicTint = MaterialTheme.colorScheme.surface.copy(alpha = (ACRYLIC_TINT_ALPHA * tuning.tintFactor).coerceIn(0.3f, 0.95f))
+    // what the blurred page looks like on the app's own surface, drawn only while nothing is recorded yet
+    val acrylicPageStandIn = MaterialTheme.colorScheme.surface
     // acrylic follows its host's clip exactly (barShape, the pill): a re-rounded glass
     // inside the rounded clip left dark corners in the haze
     val glassShape = remember(shape, tuning.cornerFactor, acrylic) {
@@ -318,6 +320,14 @@ fun Modifier.glassChrome(
         },
         onDrawSurface = {
             if (acrylic) {
+                // until the recorded app content is placed (cold start, a fresh window) the blur draws
+                // nothing and the page showed through almost clear; the opaque page colour stands in for
+                // the blurred page meanwhile. Read here, in the draw, so the bar redraws once it is placed
+                if ((backdrop as? com.kyant.backdrop.backdrops.LayerBackdrop)?.recordedLayerCoordinates == null &&
+                    backdrop is com.kyant.backdrop.backdrops.LayerBackdrop
+                ) {
+                    drawRect(color = acrylicPageStandIn, size = size)
+                }
                 drawRect(color = surfaceTintColor, size = size)
                 drawRect(color = acrylicTint, size = size)
                 drawRect(brush = acrylicGrainBrush(), size = size, alpha = ACRYLIC_NOISE)

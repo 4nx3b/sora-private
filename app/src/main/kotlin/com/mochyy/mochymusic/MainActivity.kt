@@ -1406,26 +1406,7 @@ class MainActivity : ComponentActivity() {
                                     }
                                     }
                                     }
-                                    // ArchiveTune's top-fade haze over Home, Search and Library. It sits after the recorded
-                                    // content (not inside it), so it never samples its own layer
-                                    val hazeRoute = currentRoute
-                                    val topHaze = when (hazeRoute) {
-                                        Screens.Home.route -> homeHazeState
-                                        Screens.Search.route -> searchHazeState
-                                        "library" -> libraryHazeState
-                                        else -> null
-                                    }
-                                    if (topHaze != null &&
-                                        android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S &&
-                                        !appContentObscured.value
-                                    ) {
-                                        com.mochyy.mochymusic.ui.component.haze.TopFadeHaze(
-                                            progress = topHazeProgress,
-                                            hazeState = topHaze,
-                                            pageColor = MaterialTheme.colorScheme.surface,
-                                            barHeight = AppBarHeight + WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
-                                        )
-                                    }
+                                    // the top fade is drawn by each tab under its own header (HomeScreen, SearchScreen, LibraryScaffold)
                                     }
                                     }
                                 }
@@ -1453,6 +1434,9 @@ class MainActivity : ComponentActivity() {
 
                     // the always-on screen the player menu opens, over everything with its own hand-off
                     com.mochyy.mochymusic.aod.AodOverlayHost()
+
+                    // a lyrics share opened from a player style (TikTok, Apple Music, Namida), kept outside the style's menu
+                    com.mochyy.mochymusic.ui.player.share.LyricsShareHost()
 
                     // the Listen Together port's invite door: an invite link reveals the
                     // room page, which joins on its own once it is on screen

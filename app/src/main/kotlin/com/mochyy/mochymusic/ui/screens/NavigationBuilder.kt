@@ -312,12 +312,10 @@ fun NavGraphBuilder.navigationBuilder(
     ) {
         val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
         val useDarkTheme = ForceDarkTheme
-        val libraryHazeState = com.mochyy.mochymusic.ui.component.haze.LocalLibraryHazeState.current
         CompositionLocalProvider(LocalNavAnimatedContentScope provides this) {
-            // ArchiveTune's top-fade haze samples the Library from here
+            // the Library's top-fade haze lives in LibraryScaffold: only its list is the source, the fade sits under the header
             androidx.compose.foundation.layout.Box(
                 Modifier.fillMaxSize()
-                    .let { m -> if (libraryHazeState != null) m.then(Modifier.hazeSourceCompat(libraryHazeState)) else m }
             ) {
                 com.mochyy.mochymusic.ui.screens.library.LibraryHomeScreen(
                     navController = navController,
