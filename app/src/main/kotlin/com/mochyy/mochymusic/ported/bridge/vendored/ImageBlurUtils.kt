@@ -8,11 +8,18 @@
 package com.mochyy.mochymusic.ported.bridge
 
 import android.graphics.Bitmap
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
 
 object ImageBlurUtils {
+    // Mochy: one reusable set of working arrays, so a blur on a timer (the Flamingo canvas
+    // backdrop bakes every 50 ms) stops allocating four width*height IntArrays plus the
+    // divide table per call. At most one set is kept; a call that finds it in use allocates its own
+    private val scratchPool = AtomicReference<BlurScratch?>(null)
+    private const val MaxPooledPixels = 1_048_576
+
     fun blur(
         source: Bitmap,
         radius: Float,
@@ -40,19 +47,38 @@ object ImageBlurUtils {
         val bitmap = source.copy(Bitmap.Config.ARGB_8888, true) ?: source
         val width = bitmap.width
         val height = bitmap.height
-        val pixels = IntArray(width * height)
-        bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
+        val scratch = scratchPool.getAndSet(null) ?: BlurScratch()
+        try {
+            scratch.ensure(width, height, radius)
+            val pixels = scratch.pixels
+            bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
+            stackBlurPixels(pixels, width, height, radius, scratch)
+            bitmap.setPixels(pixels, 0, width, 0, 0, width, height)
+        } finally {
+            // a one-off huge image is not kept alive between calls
+            if (width * height <= MaxPooledPixels) scratchPool.set(scratch)
+        }
+        return bitmap
+    }
 
+    // the vendored stack blur, unchanged except that its working arrays come from [scratch]
+    internal fun stackBlurPixels(
+        pixels: IntArray,
+        width: Int,
+        height: Int,
+        radius: Int,
+        scratch: BlurScratch,
+    ) {
+        scratch.ensure(width, height, radius)
         val wm = width - 1
         val hm = height - 1
         val div = radius + radius + 1
-        val red = IntArray(width * height)
-        val green = IntArray(width * height)
-        val blue = IntArray(width * height)
-        val vMin = IntArray(max(width, height))
-        val divSum = ((div + 1) shr 1).let { it * it }
-        val divTable = IntArray(256 * divSum) { it / divSum }
-        val stack = Array(div) { IntArray(3) }
+        val red = scratch.red
+        val green = scratch.green
+        val blue = scratch.blue
+        val vMin = scratch.vMin
+        val divTable = scratch.divTable
+        val stack = scratch.stack
 
         var yi = 0
         var yw = 0
@@ -220,8 +246,49 @@ object ImageBlurUtils {
                 yiIndex += width
             }
         }
+    }
+}
 
-        bitmap.setPixels(pixels, 0, width, 0, 0, width, height)
-        return bitmap
+/** working arrays for [ImageBlurUtils.stackBlurPixels], grown when a larger image needs them and reused otherwise */
+internal class BlurScratch {
+    var pixels = IntArray(0)
+        private set
+    var red = IntArray(0)
+        private set
+    var green = IntArray(0)
+        private set
+    var blue = IntArray(0)
+        private set
+    var vMin = IntArray(0)
+        private set
+    var divTable = IntArray(0)
+        private set
+    var stack: Array<IntArray> = emptyArray()
+        private set
+    private var divSum = -1
+
+    fun ensure(width: Int, height: Int, radius: Int) {
+        val size = width * height
+        if (pixels.size < size) pixels = IntArray(size)
+        if (red.size < size) {
+            red = IntArray(size)
+            green = IntArray(size)
+            blue = IntArray(size)
+        }
+        val side = max(width, height)
+        if (vMin.size < side) vMin = IntArray(side)
+        val div = radius + radius + 1
+        val sum = ((div + 1) shr 1).let { it * it }
+        if (sum != divSum) {
+            divTable = IntArray(256 * sum) { it / sum }
+            divSum = sum
+        }
+        if (stack.size != div) stack = Array(div) { IntArray(3) }
+        // start every call from a clean stack, as the fresh arrays did
+        for (row in stack) {
+            row[0] = 0
+            row[1] = 0
+            row[2] = 0
+        }
     }
 }

@@ -28,3 +28,10 @@ the order of effects.
    which upstream keeps internal; `LayerBackdrop` gains a read-only
    `recordedLayerCoordinates` returning the same value. Nothing can write it
    from outside the module.
+5. **Deterministic effect application** — `DrawBackdropNode` keeps an
+   `effectsDirty` flag, set in `onAttach` and `invalidateDrawCache`. `draw()`
+   re-applies the effects when the scope changed, when the flag is set, or when
+   the layer's `renderEffect` is not the scope's, so a node that is detached and
+   re-attached (the mini player pill) never shows a stale blur on its first
+   frame. `BackdropEffectScopeImpl.reset()` also resets `renderScale` to 1.
+   Effects are still not re-applied on every frame.

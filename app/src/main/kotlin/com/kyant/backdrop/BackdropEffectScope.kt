@@ -93,6 +93,7 @@ internal abstract class BackdropEffectScopeImpl : BackdropEffectScope, RuntimeSh
         size = Size.Unspecified
         layoutDirection = LayoutDirection.Ltr
         padding = 0f
+        renderScale = 1f
         renderEffect = null
         runtimeShaderCache.clear()
     }
