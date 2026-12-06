@@ -52,10 +52,20 @@ internal object ShareEncoders {
     fun frameRateFor(quality: ShareQuality): Int = if (canEncode(quality, 60)) 60 else 30
 
     fun bitrateFor(quality: ShareQuality, fps: Int): Int = when (quality) {
-        ShareQuality.UltraHd -> if (fps >= 60) 60_000_000 else 45_000_000
-        ShareQuality.FullHd -> if (fps >= 60) 20_000_000 else 14_000_000
+        ShareQuality.UltraHd -> if (fps >= 120) 90_000_000 else if (fps >= 60) 60_000_000 else 45_000_000
+        ShareQuality.FullHd -> if (fps >= 120) 30_000_000 else if (fps >= 60) 20_000_000 else 14_000_000
     }
 }
+
+/** the frame rates the send page offers */
+internal val ShareFrameRates = listOf(24, 30, 60, 120)
+
+/** how many frames a window of [lengthMs] needs at [fps]; rounds up so the window's last moment gets a frame */
+internal fun exportFrameCount(lengthMs: Long, fps: Int): Long =
+    ((lengthMs.coerceAtLeast(0L) * fps + 999L) / 1000L).coerceAtLeast(1L)
+
+/** when frame [index] is shown at [fps], in microseconds */
+internal fun exportFrameTimeUs(index: Long, fps: Int): Long = index * 1_000_000L / fps
 
 // the song through the app's own stream lookup and cache, every video through plain http
 internal class ShareMediaSources(

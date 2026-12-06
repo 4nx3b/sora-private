@@ -251,24 +251,16 @@ internal fun buildShareTimedRanges(
         }
     }
 
-    // Fallback for line-synced lyrics: spread across visual words weighted by syllable/letter count
-    val words = WordRun.findAll(text).map { it.range }.toList()
-    if (words.isEmpty()) return emptyList()
+    // line-synced lyrics (no usable word timing): the whole line lights at its start, the way the player shows it.
+    // No word timings are invented, so a line-synced song never sweeps word by word in a share
+    return shareLineRange(text, entry)
+}
+
+/** one range for the whole line, lit at the line's start: how a line-synced line is sung */
+internal fun shareLineRange(text: String, entry: LyricsEntry): List<TimedRange> {
+    if (text.isEmpty()) return emptyList()
     val startSec = entry.time / 1000.0
-    val rawEndSec = pieces.lastOrNull()?.endTime?.takeIf { it > startSec }
-        ?: nextLineMs?.let { it / 1000.0 }?.takeIf { it > startSec }
-        ?: (startSec + 3.0)
-    // Cap untimed lines so a short line before a long instrumental break doesn't crawl for 15 seconds
-    val maxNaturalSpan = maxOf(3.8, words.size * 0.55)
-    val spanSec = (rawEndSec - startSec).coerceIn(0.4, maxNaturalSpan)
-    val weights = IntArray(words.size) { i -> sungLength(text, words[i].first, words[i].last + 1) }
-    val totalWeight = weights.sum().coerceAtLeast(1)
-    var at = startSec
-    return words.mapIndexed { i, range ->
-        val dur = maxOf(0.05, spanSec * weights[i] / totalWeight.toDouble())
-        val end = at + dur
-        TimedRange(range.first, range.last + 1, at, end, weights[i]).also { at = end }
-    }
+    return listOf(TimedRange(0, text.length, startSec, startSec + 0.05, sungLength(text, 0, text.length)))
 }
 
 /**

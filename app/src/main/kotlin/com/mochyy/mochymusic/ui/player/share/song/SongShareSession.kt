@@ -115,8 +115,8 @@ internal data class ShareLyricsLook(
     val customStyle: com.mochyy.mochymusic.lyrics.CustomLyricsStyle? = null,
 ) {
     /**
-     * What the share's karaoke engine animates with. ACCOMPANIST is its own lyrics view (a scrolling list of the
-     * whole song) that the share cannot embed, so it is approximated here by the rise-plus-glow built-in; a
+     * What the share animates with. ACCOMPANIST stays ACCOMPANIST on Android 10+: the share draws the library's own
+     * view (ShareAccompanistLyrics). Below 10 (the library's floor) it falls back to the rise-plus-glow built-in; a
      * custom style picks the built-in whose flags match it.
      */
     val effectiveMotionStyle: LyricsMotionStyle
@@ -124,7 +124,8 @@ internal data class ShareLyricsLook(
             val custom = customStyle
             val wanted: Pair<Boolean, Boolean> = when {
                 custom != null -> custom.risesWords to custom.shaded
-                motionStyle == LyricsMotionStyle.ACCOMPANIST -> true to true
+                motionStyle == LyricsMotionStyle.ACCOMPANIST ->
+                    if (android.os.Build.VERSION.SDK_INT >= 29) return motionStyle else true to true
                 else -> return motionStyle
             }
             return LyricsMotionStyle.entries.firstOrNull {
@@ -276,6 +277,8 @@ internal class SongShareSession(val song: MediaMetadata) {
     var lyricsLook by mutableStateOf(ShareLyricsLook())
     // the share's own lyrics animation was picked, so the lyrics page's setting no longer seeds it
     var lyricsLookPicked by mutableStateOf(false)
+    // the video's frame rate picked on the send page; 0 lets the export choose (60 when the encoder can, else 30)
+    var exportFps by mutableStateOf(0)
     var musicVideo by mutableStateOf<Fetched<ShareMusicVideo>>(Fetched.Looking)
     var pickedYouTubeVideo by mutableStateOf<Fetched<ShareMusicVideo>>(Fetched.Missing)
     var pickedYouTubeTitle by mutableStateOf<String?>(null)

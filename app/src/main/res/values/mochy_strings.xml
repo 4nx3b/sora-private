@@ -1180,6 +1180,9 @@
     <string name="song_share_style_fits">Up to %1$d words</string>
     <string name="song_share_style_too_many">Too many words for this one</string>
     <string name="song_share_whole_song">Whole song</string>
+    <string name="song_share_frame_rate">Frame rate</string>
+    <string name="song_share_fps">%1$d fps</string>
+    <string name="song_share_fps_unsupported">Greyed out: not supported at this quality on this phone</string>
     <string name="song_share_style_fits_all">Fits the whole selection</string>
     <string name="ps_share_words_over_card">%1$d words: too many for a card, Cinematic holds them all</string>
     <string name="song_share_lyrics_animation_name">Name</string>

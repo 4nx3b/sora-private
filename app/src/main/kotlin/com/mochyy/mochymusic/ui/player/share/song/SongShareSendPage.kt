@@ -86,6 +86,7 @@ import java.io.FileNotFoundException
 import java.io.IOException
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
+import androidx.compose.foundation.horizontalScroll
 
 // "Share to": the finished picture, the three apps, and export and share for everything else
 internal fun PopupSheetState.showSendPage(session: SongShareSession) {
@@ -236,6 +237,7 @@ private fun SendContent(send: SendState, live: Boolean) {
         }
         Spacer(Modifier.height(16.dp))
         QualityPicker(send, canUltraHd, video)
+        if (video) FrameRatePicker(send)
         Divider()
         when {
             send.working -> ExportProgress(send.progress, video)
@@ -356,6 +358,46 @@ private fun QualityPicker(send: SendState, canUltraHd: Boolean, video: Boolean) 
                     .padding(horizontal = 14.dp, vertical = 6.dp),
             )
         }
+    }
+}
+
+// the video's frame rate: every frame is drawn fresh at that rate (word sync, scroll, everything), so 120 really is 120.
+// A rate this phone's encoder can't take at the chosen quality is greyed out, with a note why
+@Composable
+private fun FrameRatePicker(send: SendState) {
+    val session = send.session
+    val quality = send.quality ?: ShareQuality.FullHd
+    val supported = remember(quality) { ShareFrameRates.associateWith { ShareEncoders.canEncode(quality, it) } }
+    LaunchedEffect(quality) {
+        if (session.exportFps == 0 || supported[session.exportFps] != true) session.exportFps = ShareEncoders.frameRateFor(quality)
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = Space.s)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+        ) {
+            Caption(stringResource(R.string.song_share_frame_rate))
+            ShareFrameRates.forEach { fps ->
+                val on = session.exportFps == fps
+                val enabled = !send.working && supported[fps] == true
+                Text(
+                    stringResource(R.string.song_share_fps, fps),
+                    fontFamily = InterFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color.White,
+                    modifier = Modifier
+                        .graphicsLayer { alpha = if (enabled) 1f else 0.35f }
+                        .clip(CircleShape)
+                        .background(if (on) MenuRowSurface else Color.Transparent)
+                        .border(1.dp, Color.White.copy(alpha = if (on) 0.5f else 0.15f), CircleShape)
+                        .clickable(remember { MutableInteractionSource() }, indication = RemoteFocus, enabled = enabled) { session.exportFps = fps }
+                        .padding(horizontal = 14.dp, vertical = 6.dp),
+                )
+            }
+        }
+        if (supported.values.any { !it }) Caption(stringResource(R.string.song_share_fps_unsupported))
     }
 }
 

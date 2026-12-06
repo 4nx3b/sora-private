@@ -247,8 +247,12 @@ internal fun CinematicLayout(
                 } else {
                     Modifier
                 }
+                // Accompanist: the library's own view fills the fixed room and scrolls itself (no Sora offset on top)
+                val accompanist = video && positionMs != null && motionStyle == LyricsMotionStyle.ACCOMPANIST &&
+                    android.os.Build.VERSION.SDK_INT >= 29
+                val accompanistEntries = remember(chosen) { chosen.mapNotNull { (line, _) -> session.entries.getOrNull(line) } }
                 Box(viewport) {
-                Column(
+                if (accompanist) ShareAccompanistLyrics(accompanistEntries, positionMs ?: { 0L }, ink, CinematicWordsRoom) else Column(
                     verticalArrangement = Arrangement.spacedBy(CinematicLineGap),
                     modifier = (if (regions != null) Modifier.onGloballyPositioned { regions.words = it.boundsInParent() } else Modifier)
                         .then(

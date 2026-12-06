@@ -219,7 +219,9 @@ internal suspend fun exportVideo(
     job: ShareExportJob,
 ): File {
     val host = checkNotNull(session.offscreenHost) { "The share isn't on screen" }
-    val fps = ShareEncoders.frameRateFor(quality)
+    // the picked frame rate drives the carrier, the frame count, every drawn frame and the bitrate; a rate the encoder
+    // can't take at this size (the page greys those out) falls back to the automatic one
+    val fps = session.exportFps.takeIf { it > 0 && ShareEncoders.canEncode(quality, it) } ?: ShareEncoders.frameRateFor(quality)
     val cardOnly = session.isCardOnly
     val activeSource = session.activeVideoSource?.takeIf { layers.background && it.isTextureVideo }
     val video = activeSource?.let { src ->
@@ -246,7 +248,7 @@ internal suspend fun exportVideo(
             }
         }
     }
-    val totalFrames = (session.windowLengthMs * fps / 1000L).coerceAtLeast(1L)
+    val totalFrames = exportFrameCount(session.windowLengthMs, fps)
     val source = frames?.let { ExportFrames(it, playhead, session.windowStartMs, job, totalFrames) }
     var finalWidth = exportWidth
     var finalHeight = quality.height

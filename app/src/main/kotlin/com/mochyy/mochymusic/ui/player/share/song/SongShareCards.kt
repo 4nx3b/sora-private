@@ -200,6 +200,14 @@ private fun CardLyrics(session: SongShareSession, ink: Color, sung: Boolean, pos
     } else {
         null
     }
+    // Accompanist: the library's own view over the card's lines, on the share clock (Android 10+)
+    if (sung && look.effectiveMotionStyle == com.mochyy.mochymusic.constants.LyricsMotionStyle.ACCOMPANIST &&
+        android.os.Build.VERSION.SDK_INT >= 29
+    ) {
+        val entries = remember(shown) { shown.map { it.first.entry } }
+        com.mochyy.mochymusic.ui.player.share.ShareAccompanistLyrics(entries, lyricsPosition, ink, CardAccompanistHeight)
+        return
+    }
     val waitingInk = waitingInkOf(ink)
     Column(verticalArrangement = Arrangement.spacedBy(CardLineGap)) {
         shown.forEachIndexed { index, (line, _) ->
@@ -283,3 +291,6 @@ internal fun linesInWindow(lines: List<LyricsEntry>, startMs: Long, endMs: Long)
     val picked = sung.drop(first).takeWhile { it.time < endMs }.take(StillLines)
     return picked.ifEmpty { listOf(sung[first]) }
 }
+
+/** how tall the Accompanist view stands on a card */
+private val CardAccompanistHeight = 240.dp
