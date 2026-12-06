@@ -174,10 +174,16 @@ private fun SongTimeline(session: SongShareSession, live: Boolean) {
     val full = session.fullLengthMs
     // the handles reach the song's end; 40 s is only the limit while its length is unknown
     val reach = (if (full > 0L) full else LongestWindowMs).coerceAtLeast(session.windowLengthMs)
-    // a cinematic share starts on the whole song, until the window is moved by hand
+    // the audio follows the picked lines (the whole song only when every line is picked); a drag or Whole song
+    // holds until the selection changes. Keyed on the selection and the song length only, so nothing else refits
     val cinematic = session.pick?.style == com.mochyy.mochymusic.ui.player.share.ShareStyle.Cinematic
-    LaunchedEffect(cinematic, full) {
-        if (cinematic && !session.windowTouched && full > 0L) session.fitWholeSong()
+    val pickedRange = session.pick?.range
+    LaunchedEffect(pickedRange, full) {
+        when {
+            pickedRange != null && pickedRange != session.fittedRange -> session.onPickChanged()
+            pickedRange != null -> if (!session.windowTouched) session.fitWindowToPick()
+            cinematic && !session.windowTouched && full > 0L -> session.fitWholeSong()
+        }
     }
     Column {
         ShareTimeline(

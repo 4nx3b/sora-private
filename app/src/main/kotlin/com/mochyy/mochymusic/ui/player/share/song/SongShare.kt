@@ -284,7 +284,8 @@ private fun pickStartingMoment(session: SongShareSession, playingAtMs: Long?) {
 
 // lines picked: the window moves to them, and the styles come next
 internal fun SongShareSession.choseLines(popup: PopupSheetState) {
-    fitWindowToPick()
+    // a confirmed selection always moves the audio to it, even after an earlier drag
+    onPickChanged()
     popup.showStylePage(this)
 }
 

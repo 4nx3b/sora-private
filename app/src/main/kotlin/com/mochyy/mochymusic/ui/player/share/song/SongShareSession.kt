@@ -156,6 +156,26 @@ internal fun clampWindow(startMs: Long, lengthMs: Long, durationMs: Long, minMs:
     return startMs.coerceIn(0L, lastStart) to length
 }
 
+/**
+ * The audio window for the picked lines: the whole song when every line is picked (and its length is known),
+ * otherwise the picked span from [firstStartMs] to [lastEndMs] plus a short lead-in and lead-out, shifted by the
+ * lyrics offset and kept inside the song.
+ */
+internal fun selectionWindow(
+    firstStartMs: Long,
+    lastEndMs: Long,
+    allPicked: Boolean,
+    durationMs: Long,
+    offsetMs: Long,
+    leadInMs: Long = LeadInMs,
+    leadOutMs: Long = LeadOutMs,
+): Pair<Long, Long> {
+    if (allPicked && durationMs > 0L) return 0L to durationMs
+    val start = firstStartMs - offsetMs - leadInMs
+    val length = lastEndMs - firstStartMs + leadInMs + leadOutMs
+    return clampWindow(start, length, durationMs)
+}
+
 @Stable
 internal class SongShareSession(val song: MediaMetadata) {
     val share = ShareSong(song.title, song.artists.joinToString { it.name }, song.thumbnailUrl)
@@ -359,8 +379,20 @@ internal class SongShareSession(val song: MediaMetadata) {
             ?.takeIf { it > last.time }
             ?: pick.entries.getOrNull(range.last + 1)?.time?.takeIf { it > last.time }
             ?: (last.time + 4_000L)
-        // the lyrics run ahead of the song by the lyrics offset
-        setWindow(firstStart - lyricsOffsetMs - LeadInMs, end - firstStart + LeadInMs + LeadOutMs)
+        // every sung line picked: the whole song; otherwise just the picked lines (lyrics run ahead by the offset)
+        val allPicked = range.first <= 0 && range.last >= pick.entries.lastIndex
+        val (start, length) = selectionWindow(firstStart, end, allPicked, fullLengthMs, lyricsOffsetMs)
+        setWindow(start, length)
+    }
+
+    // the selection the window was last fitted to, so re-opening the editor on the same lines keeps a drag
+    var fittedRange: IntRange? = null
+
+    // a new selection always moves the audio to it; a drag or Whole song holds only until the next one
+    fun onPickChanged() {
+        windowTouched = false
+        fittedRange = pick?.range
+        fitWindowToPick()
     }
 
     // pan and zoom kept so the background always covers the whole picture
