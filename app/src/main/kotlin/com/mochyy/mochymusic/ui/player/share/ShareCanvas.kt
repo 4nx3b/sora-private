@@ -322,13 +322,15 @@ internal fun CinematicLayout(
             val gap = CinematicHeaderGap.roundToPx()
             val areaTop = CinematicTop.roundToPx()
             val areaBottom = markTop - CinematicMarkGap.roundToPx()
-            val block = header.height + gap + words.height
-            // a video: the title sits in a fixed slot (the lyric room has a fixed height), so it never moves
+            // a video: the lyric room is a constant, never the measured lyrics, so nothing here moves with the scroll
+            val wordsH = if (video) CinematicWordsRoom.roundToPx() else words.height
+            val block = header.height + gap + wordsH
+            // a video: the title sits in a fixed slot, so it never moves
             val top = if (video) cinematicHeaderY(areaTop) else areaTop + ((areaBottom - areaTop - block) / 2).coerceAtLeast(0)
-            // read here, so the slide only places things again and never recomposes
+            // read here, so the user's 'title below' slide only places things again and never recomposes
             val p = below.value
             words.place(side, lerp(top + header.height + gap, top, p))
-            header.placeWithLayer(side, lerp(top, top + words.height + gap, p)) {
+            header.placeWithLayer(side, lerp(top, top + wordsH + gap, p)) {
                 // dips back a little as it passes the words, so it reads as going round them
                 val dip = 4f * p * (1f - p)
                 alpha = 1f - 0.45f * dip
