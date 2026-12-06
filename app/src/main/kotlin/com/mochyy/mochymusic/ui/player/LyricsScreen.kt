@@ -188,6 +188,10 @@ internal val LyricsSmoothRecenterEasing = CubicBezierEasing(0.42f, 0f, 0.16f, 1f
 internal fun recenterEasingFor(style: com.mochyy.mochymusic.constants.LyricsMotionStyle) =
     if (style.risesWords) LyricsSmoothRecenterEasing else LyricsRecenterEasing
 
+/** the lyrics page recenter timing and curve for a style, shared with the share cinematic scroll so they cannot drift */
+internal fun lyricsScrollSpec(style: com.mochyy.mochymusic.constants.LyricsMotionStyle): Pair<Int, androidx.compose.animation.core.Easing> =
+    RecenterDurationMs to recenterEasingFor(style)
+
 private const val ScrollDirectionThresholdPx = 6L
 
 private const val IdleRecenterDelayMs = 3_500L
@@ -575,7 +579,8 @@ fun LyricsScreen(
                 androidx.compose.animation.core.animate(
                     initialValue = 0f,
                     targetValue = distance,
-                    animationSpec = tween(durationMillis = RecenterDurationMs, easing = recenterEasingFor(motionStyle)),
+                    // the same spec the share cinematic scroll reads, so both glide alike
+                    animationSpec = lyricsScrollSpec(motionStyle).let { (ms, ease) -> tween(durationMillis = ms, easing = ease) },
                 ) { value, _ ->
                     val consumed = scrollBy(value - previous)
                     previous += consumed

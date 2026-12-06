@@ -62,6 +62,15 @@ import com.mochyy.mochymusic.ui.player.MotionBleed
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.utils.resize
 import kotlin.math.sqrt
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CompositingStrategy
 
 internal val ShareWidth = 360.dp
 internal val ShareHeight = 640.dp
@@ -83,6 +92,7 @@ private val CinematicMarkBottom = 44.dp
 private val CinematicMarkGap = 28.dp
 private val CinematicHeaderGap = 22.dp
 private val CinematicLineGap = 2.dp
+private val CinematicTopFade = 48.dp
 private const val CinematicTextSize = 23f
 private const val CinematicSmallestText = 12f
 
@@ -161,38 +171,38 @@ internal fun CinematicLayout(
     // the reading and the translation under each picked line, as the share's switches want them
     readings: List<List<String>> = emptyList(),
 ) {
-    // a video with many lines shows a window of them around the sung one, instead of shrinking every line
-    val windowed = positionMs != null && session.chosen.size > CinematicWindowLines
-    val textSize = rememberCinematicTextSize(session, readings, if (windowed) CinematicWindowLines else null)
+    // a video: every picked line laid out once in a fixed, clipped room; only the draw phase moves it
+    val video = positionMs != null
+    val textSize = rememberCinematicTextSize(session, readings, if (video && session.chosen.size > CinematicWindowLines) CinematicWindowLines else null)
     val below = animateFloatAsState(
         if (session.headerBelow) 1f else 0f,
         spring(dampingRatio = 0.8f, stiffness = 240f),
         label = "cinematicHeader",
     )
     val chosen = session.chosen
-    // the sung line's place among the picked ones; changes once per line, not per frame
-    val activeAt by remember(chosen, positionMs) {
-        androidx.compose.runtime.derivedStateOf {
-            val now = positionMs?.invoke() ?: return@derivedStateOf 0
-            chosen.indexOfLast { (line, _) -> (session.entries.getOrNull(line)?.time ?: 0L) <= now }.coerceAtLeast(0)
+    // the share clock as one state, written once per frame (an export steps this same clock), read only in draw
+    val clockMs = remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+    if (positionMs != null) {
+        androidx.compose.runtime.LaunchedEffect(positionMs) {
+            while (true) androidx.compose.runtime.withFrameNanos { clockMs.longValue = positionMs() }
         }
     }
-    val windowStart = if (windowed) (activeAt - CinematicWindowLines / 2).coerceIn(0, chosen.size - CinematicWindowLines) else 0
-    val windowEnd = if (windowed) windowStart + CinematicWindowLines else chosen.size
-    // the window glides to its next line instead of snapping: the new set starts one step lower (or higher) and eases
-    // into place on the share's frame clock, so an export (which steps that clock frame by frame) gets the same motion
-    val windowDensity = androidx.compose.ui.platform.LocalDensity.current
-    val windowStepPx = textSize * 1.25f * windowDensity.fontScale * windowDensity.density +
-        with(windowDensity) { CinematicLineGap.toPx() }
-    val windowShift = remember { androidx.compose.animation.core.Animatable(0f) }
-    val windowSpec = remember(motionStyle) { shareWindowScrollSpec(motionStyle) }
-    val lastWindowStart = remember { intArrayOf(windowStart) }
-    androidx.compose.runtime.LaunchedEffect(windowStart, windowed) {
-        val prev = lastWindowStart[0]
-        lastWindowStart[0] = windowStart
-        if (!windowed || prev == windowStart) return@LaunchedEffect
-        windowShift.snapTo((windowStart - prev).coerceIn(-2, 2) * windowStepPx)
-        windowShift.animateTo(0f, windowSpec)
+    val starts = remember(chosen) { LongArray(chosen.size) { i -> session.entries.getOrNull(chosen[i].first)?.time ?: 0L } }
+    val lineTops = remember(chosen) { FloatArray(chosen.size) }
+    val calm = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    // the player's own recenter timing and curve (LyricsScreen), so the share glides the same way
+    val scrollSpec = remember(motionStyle) { com.mochyy.mochymusic.ui.player.lyricsScrollSpec(motionStyle) }
+    val scrollDensity = LocalDensity.current
+    val roomPx = with(scrollDensity) { CinematicWordsRoom.toPx() }
+    val fadePx = with(scrollDensity) { CinematicTopFade.toPx() }
+    val scrollOffset: () -> Float = {
+        val now = clockMs.longValue
+        var active = 0
+        for (k in starts.indices) if (starts[k] <= now) active = k
+        shareScrollOffset(
+            lineTops, active, (active - 1).coerceAtLeast(0), now, starts.getOrElse(active) { 0L },
+            if (calm) 0 else scrollSpec.first, roomPx * 0.3f,
+        ) { t -> scrollSpec.second.transform(t) }
     }
     val looksSnapshot = session.looks.toMap()
     val karaoke = if (positionMs != null) {
@@ -221,15 +231,37 @@ internal fun CinematicLayout(
                 )
             },
             {
+                val viewport = if (video) {
+                    Modifier
+                        .height(CinematicWordsRoom)
+                        .clipToBounds()
+                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                        .drawWithCache {
+                            // a constant mask, cached per size: transparent at the top edge, opaque from 48 dp down (DstIn keeps the opaque part)
+                            val fade = Brush.verticalGradient(0f to Color.Transparent, (fadePx / size.height).coerceIn(0f, 1f) to Color.Black)
+                            onDrawWithContent {
+                                drawContent()
+                                if (scrollOffset() > 0f) drawRect(fade, blendMode = BlendMode.DstIn)
+                            }
+                        }
+                } else {
+                    Modifier
+                }
+                Box(viewport) {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(CinematicLineGap),
                     modifier = (if (regions != null) Modifier.onGloballyPositioned { regions.words = it.boundsInParent() } else Modifier)
-                        .graphicsLayer { translationY = windowShift.value },
+                        .then(
+                            if (video) Modifier.wrapContentHeight(Alignment.Top, unbounded = true).graphicsLayer { translationY = -scrollOffset() }
+                            else Modifier,
+                        ),
                 ) {
                     val waitingInk = waitingInkOf(ink)
                     chosen.forEachIndexed { i, (line, text) ->
-                        // a long video draws only the window around the sung line
-                        if (i < windowStart || i >= windowEnd) return@forEachIndexed
+                      Column(
+                        verticalArrangement = Arrangement.spacedBy(CinematicLineGap),
+                        modifier = if (video) Modifier.onPlaced { lineTops[i] = it.positionInParent().y } else Modifier,
+                      ) {
                         val style = shareText(textSize, color = ink, tracking = -1f)
                         val karaokeLine = karaoke?.lines?.getOrNull(i)
                         if (karaokeLine == null) {
@@ -271,10 +303,12 @@ internal fun CinematicLayout(
                                 },
                             )
                         }
-                    }
-                }
-            },
-            { MochyMark(ink) },
+                          }
+                        }
+                        }
+                        }
+                        },
+                        { MochyMark(ink) },
         ),
         modifier = Modifier.fillMaxSize(),
     ) { (headerPart, wordsPart, markPart), constraints ->
@@ -289,7 +323,8 @@ internal fun CinematicLayout(
             val areaTop = CinematicTop.roundToPx()
             val areaBottom = markTop - CinematicMarkGap.roundToPx()
             val block = header.height + gap + words.height
-            val top = areaTop + ((areaBottom - areaTop - block) / 2).coerceAtLeast(0)
+            // a video: the title sits in a fixed slot (the lyric room has a fixed height), so it never moves
+            val top = if (video) cinematicHeaderY(areaTop) else areaTop + ((areaBottom - areaTop - block) / 2).coerceAtLeast(0)
             // read here, so the slide only places things again and never recomposes
             val p = below.value
             words.place(side, lerp(top + header.height + gap, top, p))
@@ -351,14 +386,6 @@ private fun readingText(base: Float, ink: Color) =
 /** lines a long video shows at once around the sung one */
 internal const val CinematicWindowLines = 5
 
-/** how long and how softly the line window glides to its next line, per lyrics animation style */
-internal fun shareWindowScrollSpec(style: LyricsMotionStyle): androidx.compose.animation.core.AnimationSpec<Float> = when (style) {
-    LyricsMotionStyle.MOTION -> androidx.compose.animation.core.tween(520, easing = androidx.compose.animation.core.FastOutSlowInEasing)
-    LyricsMotionStyle.LEGACY -> androidx.compose.animation.core.tween(420, easing = androidx.compose.animation.core.FastOutSlowInEasing)
-    LyricsMotionStyle.BORING -> androidx.compose.animation.core.tween(320, easing = androidx.compose.animation.core.LinearOutSlowInEasing)
-    LyricsMotionStyle.PLAIN -> androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.LinearEasing)
-    LyricsMotionStyle.ACCOMPANIST -> androidx.compose.animation.core.tween(600, easing = androidx.compose.animation.core.FastOutSlowInEasing)
-}
 
 private const val CinematicReadingShare = 0.5f
 private const val CinematicReadingAlpha = 0.72f
