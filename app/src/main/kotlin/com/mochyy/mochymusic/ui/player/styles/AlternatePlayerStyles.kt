@@ -46,6 +46,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
@@ -360,8 +361,6 @@ private fun PosterPlayerStyle(actions: StyleActions, modifier: Modifier, preview
                         ),
                 ) {
                     StyleSongs(carousel, track, lyrics) { song, slotModifier ->
-                        // holding the words opens the lyrics share at the line being sung
-                        val expressiveShare = com.mochyy.mochymusic.ui.player.share.rememberLyricsShareLauncher()
                         Column(Modifier.fillMaxSize().then(slotModifier)) {
                             PosterText(
                                 song.lines, position, song.track, tones, r, baseSize = r.sp(0.12f, 34f, 56f), gap = 12.dp,
@@ -504,20 +503,22 @@ private fun androidx.compose.foundation.layout.ColumnScope.PosterText(
                         if (f < 0.999f) alpha = ((f - 0.25f) / 0.75f).coerceIn(0f, 1f)
                     },
             ) {
+                // holding the words opens the lyrics share at the line being sung; the launcher and the
+                // offset clock are made here in the composable body, the gesture only reads them
+                val expressiveShare = com.mochyy.mochymusic.ui.player.share.rememberLyricsShareLauncher()
+                val lyricOffset = position.withLyricsOffset()
                 ExpressiveLyrics(
                     lines = lines,
                     position = position.withLyricsOffset(),
                     color = tones.ink,
                     baseSize = baseSize,
-                    modifier = Modifier.fillMaxSize().then(
-                        androidx.compose.ui.Modifier.pointerInput(song.lines) {
-                            androidx.compose.foundation.gestures.detectTapGestures(onLongPress = {
-                                val t = position.withLyricsOffset().positionMs()
-                                val i = song.lines.indexOfLast { it.time <= t }
-                                if (i >= 0 && song.lines[i].text.isNotBlank()) expressiveShare(song.lines, i)
-                            })
-                        },
-                    ),
+                    modifier = Modifier.fillMaxSize().pointerInput(lines, lyricOffset) {
+                        detectTapGestures(onLongPress = {
+                            val t = lyricOffset.positionMs()
+                            val i = lines.indexOfLast { it.time <= t }
+                            if (i >= 0 && lines[i].text.isNotBlank()) expressiveShare(lines, i)
+                        })
+                    },
                 )
             }
         }

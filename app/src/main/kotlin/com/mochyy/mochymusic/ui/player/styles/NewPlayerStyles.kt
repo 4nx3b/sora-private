@@ -197,7 +197,7 @@ private fun LyricLine(tones: StyleTones, position: LivePosition, preview: Boolea
         label = "lyric-line",
         // holding the line opens the lyrics share at it
         modifier = Modifier.fillMaxWidth().pointerInput(lines) {
-            androidx.compose.foundation.gestures.detectTapGestures(onLongPress = {
+            detectTapGestures(onLongPress = {
                 val i = index
                 if (i in lines.indices && lines[i].text.isNotBlank()) lineShare(lines, i)
             })
