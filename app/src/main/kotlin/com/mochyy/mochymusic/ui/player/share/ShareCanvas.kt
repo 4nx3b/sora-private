@@ -157,6 +157,7 @@ internal fun CinematicLayout(
     wordRise: Float = 1f,
     glow: Float = 1f,
     inactiveAlpha: Float = 1f,
+    activeScale: Float = 1f,
     // the reading and the translation under each picked line, as the share's switches want them
     readings: List<List<String>> = emptyList(),
 ) {
@@ -239,6 +240,7 @@ internal fun CinematicLayout(
                                 wordRise = wordRise,
                                 glow = glow,
                                 inactiveAlpha = inactiveAlpha,
+                                activeScale = activeScale,
                                 bleed = if (hasGlow) 18.dp else MotionBleed,
                             )
                         }

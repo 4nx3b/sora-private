@@ -230,11 +230,15 @@ private fun LyricsAnimationChoice(session: SongShareSession) {
                 session.lyricsLookPicked = true
             },
         )
-        // the picked style of your own opens here: every change saves and the preview above redraws
+        // the picked style of your own opens here: edits only change a draft and the preview above; Save writes once
         look.customStyle?.let { editing ->
             CustomStyleEditor(
-                style = editing,
-                onChange = { next ->
+                initial = editing,
+                onPreview = { next ->
+                    session.lyricsLook = session.lyricsLook.copy(customStyle = next)
+                    session.lyricsLookPicked = true
+                },
+                onSave = { next ->
                     com.mochyy.mochymusic.lyrics.CustomLyricsStyles.save(context, next)
                     custom = com.mochyy.mochymusic.lyrics.CustomLyricsStyles.all(context)
                     session.lyricsLook = session.lyricsLook.copy(customStyle = next)
@@ -251,13 +255,21 @@ private fun LyricsAnimationChoice(session: SongShareSession) {
     }
 }
 
-// the sliders and switches of one style of your own; each change is saved straight away
+// the sliders and switches of one style of your own. Edits change a local draft (and the live preview) only;
+// nothing touches DataStore until Save, so a slider drag makes no disk writes
 @Composable
 private fun CustomStyleEditor(
-    style: com.mochyy.mochymusic.lyrics.CustomLyricsStyle,
-    onChange: (com.mochyy.mochymusic.lyrics.CustomLyricsStyle) -> Unit,
+    initial: com.mochyy.mochymusic.lyrics.CustomLyricsStyle,
+    onPreview: (com.mochyy.mochymusic.lyrics.CustomLyricsStyle) -> Unit,
+    onSave: (com.mochyy.mochymusic.lyrics.CustomLyricsStyle) -> Unit,
     onDelete: () -> Unit,
 ) {
+    var draft by remember(initial.id) { mutableStateOf(initial) }
+    val style = draft
+    val onChange: (com.mochyy.mochymusic.lyrics.CustomLyricsStyle) -> Unit = { next ->
+        draft = next
+        onPreview(next)
+    }
     com.mochyy.mochymusic.ui.screens.audiolab.LabCard(padding = 10.dp) {
         Text(
             stringResource(R.string.song_share_lyrics_animation_name),
@@ -320,6 +332,15 @@ private fun CustomStyleEditor(
             onValueChange = { v -> onChange(style.copy(inactiveAlpha = v)) },
             valueRange = 0.2f..1f,
             modifier = Modifier.padding(horizontal = 6.dp, vertical = Space.xs),
+        )
+        Text(
+            stringResource(R.string.song_share_lyrics_animation_save),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.White,
+            modifier = Modifier
+                .padding(top = 6.dp)
+                .clickable { onSave(draft) }
+                .padding(horizontal = 6.dp, vertical = Space.s),
         )
         Text(
             stringResource(R.string.song_share_lyrics_animation_delete),

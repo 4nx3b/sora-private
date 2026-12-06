@@ -1187,6 +1187,7 @@
     <string name="song_share_lyrics_animation_scale">Sung line size</string>
     <string name="song_share_lyrics_animation_fade">Unsung line fade</string>
     <string name="song_share_lyrics_animation_delete">Delete this style</string>
+    <string name="song_share_lyrics_animation_save">Save this style</string>
     <string name="song_share_lyrics_animation_new">New custom style</string>
     <string name="song_share_lyrics_animation">Lyrics animation</string>
     <string name="ps_share_words_video">%1$d words: the video scrolls through them</string>

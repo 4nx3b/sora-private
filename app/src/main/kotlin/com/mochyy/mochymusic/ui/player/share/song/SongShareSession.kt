@@ -141,6 +141,7 @@ internal data class ShareLyricsLook(
     val effectiveWordRise: Float get() = customStyle?.wordRise ?: 1f
     val effectiveGlow: Float get() = customStyle?.glow ?: 1f
     val effectiveInactiveAlpha: Float get() = customStyle?.inactiveAlpha ?: 1f
+    val effectiveActiveScale: Float get() = customStyle?.activeScale ?: 1f
 }
 
 @Stable

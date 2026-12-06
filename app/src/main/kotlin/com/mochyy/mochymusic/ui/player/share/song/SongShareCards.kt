@@ -226,6 +226,7 @@ private fun CardLyrics(session: SongShareSession, ink: Color, sung: Boolean, pos
                             wordRise = look.effectiveWordRise,
                             glow = look.effectiveGlow,
                             inactiveAlpha = look.effectiveInactiveAlpha,
+                            activeScale = look.effectiveActiveScale,
                         )
                     } else {
                         Text(text, style = stillText(size, ink))

@@ -295,11 +295,17 @@ internal fun ShareKaraokeText(
     wordRise: Float = 1f,
     glow: Float = 1f,
     inactiveAlpha: Float = 1f,
+    activeScale: Float = 1f,
     modifier: Modifier = Modifier,
 ) {
     val wordMotion = motionStyle.risesWords
     val effectiveStyle = remember(style, wordMotion) { style.withLetterMotionFeatures(wordMotion) }
-    val waitingStyle = remember(effectiveStyle, waitingColor) { effectiveStyle.copy(color = waitingColor) }
+    // a user-made style's unsung-line fade; at exactly 1f the colour is untouched, so built-ins stay byte-identical
+    val waitingStyle = remember(effectiveStyle, waitingColor, inactiveAlpha) {
+        effectiveStyle.copy(
+            color = if (inactiveAlpha == 1f) waitingColor else waitingColor.copy(alpha = waitingColor.alpha * inactiveAlpha),
+        )
+    }
     val layoutHolder = remember(line) { arrayOfNulls<TextLayoutResult>(1) }
     val sungPath = remember(line) { Path() }
     val head = line.head
@@ -365,7 +371,7 @@ internal fun ShareKaraokeText(
             .graphicsLayer {
                 val z = line.activeZoom.floatValue
                 if (z > 0.001f) {
-                    val s = 1f + ActiveLineZoom * z
+                    val s = if (activeScale == 1f) 1f + ActiveLineZoom * z else 1f + ActiveLineZoom * activeScale * z
                     scaleX = s
                     scaleY = s
                     val layout = layoutHolder[0]

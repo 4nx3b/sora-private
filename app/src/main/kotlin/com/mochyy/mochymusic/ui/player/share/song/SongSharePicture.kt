@@ -257,6 +257,7 @@ private fun CinematicWords(
         wordRise = look.effectiveWordRise,
         glow = look.effectiveGlow,
         inactiveAlpha = look.effectiveInactiveAlpha,
+        activeScale = look.effectiveActiveScale,
         readings = readings,
     )
 }
