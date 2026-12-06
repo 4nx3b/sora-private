@@ -66,6 +66,7 @@ import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
 import com.mochyy.mochymusic.ui.player.share.ShareMuted
 import com.mochyy.mochymusic.ui.player.share.song.export.ShareApp
 import com.mochyy.mochymusic.ui.player.share.song.export.ShareEncoders
+import com.mochyy.mochymusic.ui.player.share.song.export.ShareFrameRates
 import com.mochyy.mochymusic.ui.player.share.song.export.ShareExportJob
 import com.mochyy.mochymusic.ui.player.share.song.export.ShareQuality
 import com.mochyy.mochymusic.ui.player.share.song.export.ShareRequest
