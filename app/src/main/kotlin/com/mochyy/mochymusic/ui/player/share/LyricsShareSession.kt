@@ -131,7 +131,8 @@ internal class LyricsShareSession(
 
     fun isPicked(line: Int): Boolean = range?.contains(line) == true
 
-    fun fits(style: ShareStyle): Boolean = wordCount <= style.maxWords
+    /** Cinematic holds any selection (a video scrolls a window of lines, a picture shrinks the words); cards keep their cap. */
+    fun fits(style: ShareStyle): Boolean = style == ShareStyle.Cinematic || wordCount <= style.maxWords
 
     /** Picked, but past what a card holds: only Cinematic can show this line. */
     fun pastCard(line: Int): Boolean {

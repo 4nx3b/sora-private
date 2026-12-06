@@ -146,11 +146,15 @@ internal fun PopupSheetState.showStylePage(session: SongShareSession) {
         ShareTitle(stringResource(R.string.song_share_style_title), stringResource(R.string.song_share_style_subtitle))
         Column(verticalArrangement = Arrangement.spacedBy(Space.m), modifier = Modifier.padding(bottom = 20.dp)) {
             ShareStyle.entries.forEach { style ->
-                // a video scrolls a window of lines, so Cinematic holds any length there; cards still warn
-                val fits = pick.fits(style) || (style == ShareStyle.Cinematic && session.isVideo)
+                // Cinematic holds any length (a video scrolls a window of lines, a picture shrinks the words); cards still warn
+                val fits = pick.fits(style)
                 ChoiceTile(
                     title = stringResource(if (style == ShareStyle.Card) R.string.song_share_style_card else R.string.song_share_style_cinematic),
-                    subtitle = if (fits) stringResource(R.string.song_share_style_fits, style.maxWords) else stringResource(R.string.song_share_style_too_many),
+                    subtitle = when {
+                        style == ShareStyle.Cinematic -> stringResource(R.string.song_share_style_fits_all)
+                        fits -> stringResource(R.string.song_share_style_fits, style.maxWords)
+                        else -> stringResource(R.string.song_share_style_too_many)
+                    },
                     enabled = fits,
                     selected = pick.style == style,
                     onClick = {
@@ -161,7 +165,8 @@ internal fun PopupSheetState.showStylePage(session: SongShareSession) {
             }
         }
         ReadingSwitches(session)
-        if (session.isVideo) LyricsAnimationChoice(session)
+        // always here: the video switch comes later (send page), so gating on isVideo hid the picker on this page
+        LyricsAnimationChoice(session)
     }
 }
 

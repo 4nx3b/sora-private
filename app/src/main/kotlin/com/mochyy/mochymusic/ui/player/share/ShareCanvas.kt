@@ -179,6 +179,21 @@ internal fun CinematicLayout(
     }
     val windowStart = if (windowed) (activeAt - CinematicWindowLines / 2).coerceIn(0, chosen.size - CinematicWindowLines) else 0
     val windowEnd = if (windowed) windowStart + CinematicWindowLines else chosen.size
+    // the window glides to its next line instead of snapping: the new set starts one step lower (or higher) and eases
+    // into place on the share's frame clock, so an export (which steps that clock frame by frame) gets the same motion
+    val windowDensity = androidx.compose.ui.platform.LocalDensity.current
+    val windowStepPx = textSize * 1.25f * windowDensity.fontScale * windowDensity.density +
+        with(windowDensity) { CinematicLineGap.toPx() }
+    val windowShift = remember { androidx.compose.animation.core.Animatable(0f) }
+    val windowSpec = remember(motionStyle) { shareWindowScrollSpec(motionStyle) }
+    val lastWindowStart = remember { intArrayOf(windowStart) }
+    androidx.compose.runtime.LaunchedEffect(windowStart, windowed) {
+        val prev = lastWindowStart[0]
+        lastWindowStart[0] = windowStart
+        if (!windowed || prev == windowStart) return@LaunchedEffect
+        windowShift.snapTo((windowStart - prev).coerceIn(-2, 2) * windowStepPx)
+        windowShift.animateTo(0f, windowSpec)
+    }
     val looksSnapshot = session.looks.toMap()
     val karaoke = if (positionMs != null) {
         val specs = remember(chosen, looksSnapshot) {
@@ -208,7 +223,8 @@ internal fun CinematicLayout(
             {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(CinematicLineGap),
-                    modifier = if (regions != null) Modifier.onGloballyPositioned { regions.words = it.boundsInParent() } else Modifier,
+                    modifier = (if (regions != null) Modifier.onGloballyPositioned { regions.words = it.boundsInParent() } else Modifier)
+                        .graphicsLayer { translationY = windowShift.value },
                 ) {
                     val waitingInk = waitingInkOf(ink)
                     chosen.forEachIndexed { i, (line, text) ->
@@ -334,6 +350,15 @@ private fun readingText(base: Float, ink: Color) =
 
 /** lines a long video shows at once around the sung one */
 internal const val CinematicWindowLines = 5
+
+/** how long and how softly the line window glides to its next line, per lyrics animation style */
+internal fun shareWindowScrollSpec(style: LyricsMotionStyle): androidx.compose.animation.core.AnimationSpec<Float> = when (style) {
+    LyricsMotionStyle.MOTION -> androidx.compose.animation.core.tween(520, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+    LyricsMotionStyle.LEGACY -> androidx.compose.animation.core.tween(420, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+    LyricsMotionStyle.BORING -> androidx.compose.animation.core.tween(320, easing = androidx.compose.animation.core.LinearOutSlowInEasing)
+    LyricsMotionStyle.PLAIN -> androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.LinearEasing)
+    LyricsMotionStyle.ACCOMPANIST -> androidx.compose.animation.core.tween(600, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+}
 
 private const val CinematicReadingShare = 0.5f
 private const val CinematicReadingAlpha = 0.72f

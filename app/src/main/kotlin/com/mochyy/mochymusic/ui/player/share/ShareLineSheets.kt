@@ -180,9 +180,8 @@ private fun limitText(session: LyricsShareSession): String {
     return when {
         words == 0 -> stringResource(R.string.ps_share_tap_lines)
         words <= card -> stringResource(R.string.ps_share_words_fit_all, words, card)
-        words <= ShareWordLimit -> stringResource(R.string.ps_share_words_cinematic, words, ShareWordLimit)
-        // no cap on picking: past the picture styles, the video scrolls through the lines
-        else -> stringResource(R.string.ps_share_words_video, words)
+        // no cap on picking: past a card, Cinematic holds them all (no "of 40")
+        else -> stringResource(R.string.ps_share_words_over_card, words)
     }
 }
 
