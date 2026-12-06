@@ -103,6 +103,8 @@ private fun ColumnScope.EditorContent(session: SongShareSession, popup: PopupShe
             },
         ),
     )
+    // the lyrics animation, right above the preview it changes (Cinematic and Card both preview here)
+    LyricsAnimationPicker(session, Modifier.padding(bottom = 12.dp))
     val regions = remember { ShareRegions() }
     val heightFactor = when {
         hasCard && timeline -> 0.39f
@@ -207,6 +209,8 @@ internal fun PopupSheetState.showCardStyle(session: SongShareSession) {
         val live = popup.rememberIsFront()
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = sheetHandleRoom())) {
             ShareTitle(stringResource(R.string.song_share_card_title))
+            // the same picker above the card's close-up preview
+            LyricsAnimationPicker(session, Modifier.padding(bottom = 12.dp))
             CardCloseUp(session, live)
             Spacer(Modifier.height(20.dp))
             if (session.isCardOnly) {
