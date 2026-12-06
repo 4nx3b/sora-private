@@ -70,7 +70,8 @@ object GlassValues {
     val RefractionHeight = GlassValue(GlassRefractionHeightKey, GlassRefractionHeightEnabledKey, 0.30f, 0f..1f)
     val RefractionAmount = GlassValue(GlassRefractionAmountKey, GlassRefractionAmountEnabledKey, 0.75f, 0f..1f)
     val RefractionWidth = GlassValue(GlassRefractionWidthKey, GlassRefractionWidthEnabledKey, GlassUpstream.REFRACTION_WIDTH_DEFAULT, 0f..1f)
-    val BlurRadius = GlassValue(GlassBlurRadiusKey, GlassBlurRadiusEnabledKey, 0.65f, 0f..1f)
+    // up to 2x the old strongest blur; the default (0.65) is unchanged
+    val BlurRadius = GlassValue(GlassBlurRadiusKey, GlassBlurRadiusEnabledKey, 0.65f, 0f..2f)
     val TintOpacity = GlassValue(GlassTintOpacityKey, GlassTintOpacityEnabledKey, 1.40f, 0f..2f)
     val ShadowDepth = GlassValue(GlassShadowDepthKey, GlassShadowDepthEnabledKey, 0.45f, 0f..1f)
     val CornerRadius = GlassValue(GlassCornerRadiusKey, GlassCornerRadiusEnabledKey, GlassUpstream.CORNER_RADIUS_DEFAULT, 0f..1f)
@@ -80,7 +81,27 @@ object GlassValues {
     val Rainbow = GlassValue(GlassRainbowKey, GlassRainbowEnabledKey, GlassUpstream.RAINBOW_DEFAULT, 0f..1f)
     val Rim = GlassValue(GlassRimKey, GlassRimEnabledKey, GlassUpstream.RIM_DEFAULT, 0f..1f)
     val Quality = GlassValue(GlassQualityKey, GlassQualityEnabledKey, GlassUpstream.QUALITY_DEFAULT, 0.2f..1f)
+    // acrylic grain: the defaults are the original fixed grain (ACRYLIC_NOISE at its original size)
+    val GrainAmount = GlassValue(com.mochyy.mochymusic.constants.GlassGrainAmountKey, com.mochyy.mochymusic.constants.GlassGrainAmountEnabledKey, ACRYLIC_NOISE, 0f..(ACRYLIC_NOISE * 3f))
+    val GrainSize = GlassValue(com.mochyy.mochymusic.constants.GlassGrainSizeKey, com.mochyy.mochymusic.constants.GlassGrainSizeEnabledKey, 1f, 0.5f..3f)
+    // frosted glass: blur(18px) saturate(1.2) and the bars' 10% tint from Wessam Lauf's frosted glass themes (MIT)
+    val FrostBlur = GlassValue(com.mochyy.mochymusic.constants.FrostBlurKey, com.mochyy.mochymusic.constants.FrostBlurValueEnabledKey, 18f, 4f..48f)
+    val FrostSaturation = GlassValue(com.mochyy.mochymusic.constants.FrostSaturationKey, com.mochyy.mochymusic.constants.FrostSaturationValueEnabledKey, 1.2f, 0.5f..2f)
+    val FrostBrightness = GlassValue(com.mochyy.mochymusic.constants.FrostBrightnessKey, com.mochyy.mochymusic.constants.FrostBrightnessValueEnabledKey, 0.02f, -0.1f..0.2f)
+    val FrostTint = GlassValue(com.mochyy.mochymusic.constants.FrostTintKey, com.mochyy.mochymusic.constants.FrostTintValueEnabledKey, 0.10f, 0.08f..0.35f)
+    val FrostEdge = GlassValue(com.mochyy.mochymusic.constants.FrostEdgeKey, com.mochyy.mochymusic.constants.FrostEdgeValueEnabledKey, 0.25f, 0.05f..0.5f)
 }
+
+/** frosted glass, drawn by the acrylic path in place of its tint and grain (after wessamlauf/homeassistant-frosted-glass-themes, MIT) */
+@Immutable
+data class FrostSpec(
+    val blurDp: Float = 18f,
+    val saturation: Float = 1.2f,
+    val brightness: Float = 0.02f,
+    val tint: Float = 0.10f,
+    val edge: Float = 0.25f,
+    val highlight: Boolean = true,
+)
 
 @Immutable
 data class GlassConfig(
@@ -94,6 +115,8 @@ data class GlassConfig(
     val reduceBlur: Boolean = false,
     val reduceMotion: Boolean = false,
     val tuning: GlassTuning = GlassTuning(),
+    // frosted glass on top of acrylic; null = plain acrylic
+    val frost: FrostSpec? = null,
 ) {
     fun surface(on: Boolean): Boolean = on && (enabled || acrylic) && isGlassSupported()
 
@@ -122,6 +145,20 @@ fun setAcrylicBlur(context: Context, on: Boolean) {
         it[DisableBlurKey] = !on
         it[AcrylicBlurKey] = on
         it[GlassEnabledKey] = false
+        // picking Acrylic blur (or Off) always returns to plain acrylic
+        it[com.mochyy.mochymusic.constants.FrostedGlassKey] = false
+    }
+}
+
+/** Frosted glass: the acrylic chrome turned on with the frosted look over it */
+fun setFrostedGlass(context: Context, on: Boolean) {
+    PreferencesCache.edit(context.applicationContext.dataStore) {
+        if (on) {
+            it[DisableBlurKey] = false
+            it[AcrylicBlurKey] = true
+            it[GlassEnabledKey] = false
+        }
+        it[com.mochyy.mochymusic.constants.FrostedGlassKey] = on
     }
 }
 
@@ -170,6 +207,7 @@ fun rememberGlassConfig(): GlassConfig {
     val adaptive by rememberPreference(GlassAdaptiveLuminanceKey, true)
     val intensityOn by rememberPreference(GlassIntensityEnabledKey, false)
     val intensity by rememberEnumPreference(GlassIntensityKey, GlassIntensity.STANDARD)
+    val grainOn by rememberPreference(com.mochyy.mochymusic.constants.AcrylicGrainEnabledKey, true)
     val tuning = GlassTuning(
         intensity = if (intensityOn) intensity else GlassIntensity.STANDARD,
         refractionHeightFraction = tuningValue(GlassValues.RefractionHeight),
@@ -189,10 +227,24 @@ fun rememberGlassConfig(): GlassConfig {
         rainbow = tuningValue(GlassValues.Rainbow),
         rim = tuningValue(GlassValues.Rim),
         quality = tuningValue(GlassValues.Quality),
+        grainEnabled = grainOn,
+        grainAmount = tuningValue(GlassValues.GrainAmount),
+        grainSize = tuningValue(GlassValues.GrainSize),
     )
+    val frostedOn by rememberPreference(com.mochyy.mochymusic.constants.FrostedGlassKey, false)
+    val frostEdgeOn by rememberPreference(com.mochyy.mochymusic.constants.FrostEdgeEnabledKey, true)
+    val frostHighlightOn by rememberPreference(com.mochyy.mochymusic.constants.FrostHighlightEnabledKey, true)
+    val frostBlur = tuningValue(GlassValues.FrostBlur)
+    val frostSaturation = tuningValue(GlassValues.FrostSaturation)
+    val frostBrightness = tuningValue(GlassValues.FrostBrightness)
+    val frostTint = tuningValue(GlassValues.FrostTint)
+    val frostEdge = tuningValue(GlassValues.FrostEdge)
     val (liquidOn, acrylicOn) = resolveMaterial(enabled, acrylic)
-    return remember(liquidOn, acrylicOn, navBar, miniPlayer, sliders, toggles, performance, reduceBlur, speed, tuning) {
-        GlassConfig(liquidOn, acrylicOn, navBar, miniPlayer, sliders, toggles, performance, reduceBlur, speed == 0f, tuning)
+    val frost = if (frostedOn && acrylicOn) {
+        FrostSpec(frostBlur, frostSaturation, frostBrightness, frostTint, if (frostEdgeOn) frostEdge else 0f, frostHighlightOn)
+    } else null
+    return remember(liquidOn, acrylicOn, navBar, miniPlayer, sliders, toggles, performance, reduceBlur, speed, tuning, frost) {
+        GlassConfig(liquidOn, acrylicOn, navBar, miniPlayer, sliders, toggles, performance, reduceBlur, speed == 0f, tuning, frost)
     }
 }
 

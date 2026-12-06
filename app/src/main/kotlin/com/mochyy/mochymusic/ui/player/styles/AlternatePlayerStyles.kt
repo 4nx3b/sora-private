@@ -360,6 +360,8 @@ private fun PosterPlayerStyle(actions: StyleActions, modifier: Modifier, preview
                         ),
                 ) {
                     StyleSongs(carousel, track, lyrics) { song, slotModifier ->
+                        // holding the words opens the lyrics share at the line being sung
+                        val expressiveShare = com.mochyy.mochymusic.ui.player.share.rememberLyricsShareLauncher()
                         Column(Modifier.fillMaxSize().then(slotModifier)) {
                             PosterText(
                                 song.lines, position, song.track, tones, r, baseSize = r.sp(0.12f, 34f, 56f), gap = 12.dp,
@@ -507,7 +509,15 @@ private fun androidx.compose.foundation.layout.ColumnScope.PosterText(
                     position = position.withLyricsOffset(),
                     color = tones.ink,
                     baseSize = baseSize,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().then(
+                        androidx.compose.ui.Modifier.pointerInput(song.lines) {
+                            androidx.compose.foundation.gestures.detectTapGestures(onLongPress = {
+                                val t = position.withLyricsOffset().positionMs()
+                                val i = song.lines.indexOfLast { it.time <= t }
+                                if (i >= 0 && song.lines[i].text.isNotBlank()) expressiveShare(song.lines, i)
+                            })
+                        },
+                    ),
                 )
             }
         }

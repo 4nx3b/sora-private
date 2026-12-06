@@ -64,7 +64,9 @@ fun GlassSettingsScreen(navController: NavController) {
     val supported = isGlassSupported()
     // one Acrylic blur setting: frosted folded into acrylic (see setAcrylicBlur / migrateAcrylicBlur)
     val blurOff by rememberPreference(com.mochyy.mochymusic.constants.DisableBlurKey, false)
-    val material = if ((acrylic || frosted) && !blurOff) 1 else 0
+    val frostOn by rememberPreference(com.mochyy.mochymusic.constants.FrostedGlassKey, false)
+    // 0 off, 1 acrylic blur, 2 frosted glass (on top of acrylic)
+    val material = if (!((acrylic || frosted) && !blurOff)) 0 else if (frostOn) 2 else 1
     SubSettingsScaffold(
         title = "Acrylic blur",
         onBack = { navController.navigateUp() },
@@ -75,16 +77,20 @@ fun GlassSettingsScreen(navController: NavController) {
         Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
             if (!supported) Text("Blur needs Android 12 or newer.", modifier = Modifier.padding(horizontal = Space.l))
             com.mochyy.mochymusic.ui.screens.muzo.MuzoSegmented(
-                options = listOf("Off", "Acrylic blur"),
+                options = listOf("Off", "Acrylic blur", "Frosted glass"),
                 selected = material,
                 onSelect = { picked ->
-                    if (supported) com.mochyy.mochymusic.ui.component.liquid.setAcrylicBlur(context, picked == 1)
+                    if (supported) when (picked) {
+                        2 -> com.mochyy.mochymusic.ui.component.liquid.setFrostedGlass(context, true)
+                        else -> com.mochyy.mochymusic.ui.component.liquid.setAcrylicBlur(context, picked == 1)
+                    }
                 },
                 modifier = Modifier.padding(horizontal = Space.l, vertical = Space.s),
             )
             Text(
                 when (material) {
                     1 -> "Acrylic blur: a dark tint with a fine grain over the blur."
+                    2 -> "Frosted glass: a bright, saturated blur with a light edge and a soft top highlight."
                     else -> "No blur behind the bars and pills."
                 },
                 style = MaterialTheme.typography.bodySmall,
@@ -99,12 +105,39 @@ fun GlassSettingsScreen(navController: NavController) {
             BoolRow("Toggles", GlassTogglesKey, false, on)
             com.mochyy.mochymusic.ui.design.SectionHeader(title = "Acrylic properties", start = Space.l, end = Space.l, top = Space.l, bottom = Space.xs)
             BlurTuning.forEach { (title, value) -> ValueRow(title, value, on) }
+            // the acrylic grain: on/off, how strong and how coarse (defaults: the original grain)
+            com.mochyy.mochymusic.ui.design.SectionHeader(title = "Grain", start = Space.l, end = Space.l, top = Space.l, bottom = Space.xs)
+            val grainOn by rememberPreference(com.mochyy.mochymusic.constants.AcrylicGrainEnabledKey, true)
+            BoolRow("Grain", com.mochyy.mochymusic.constants.AcrylicGrainEnabledKey, true, on)
+            ValueRow("Grain amount", com.mochyy.mochymusic.ui.component.liquid.GlassValues.GrainAmount, on && grainOn && material != 2)
+            ValueRow("Grain size", com.mochyy.mochymusic.ui.component.liquid.GlassValues.GrainSize, on && grainOn && material != 2)
             BoolRow("Backdrop vibrancy", GlassVibrancyKey, true, on)
             BoolRow("Performance mode", GlassPerformanceKey, false, on)
+            if (material == 2) {
+                com.mochyy.mochymusic.ui.design.SectionHeader(title = "Frosted glass", start = Space.l, end = Space.l, top = Space.l, bottom = Space.xs)
+                ValueRow("Frost blur", com.mochyy.mochymusic.ui.component.liquid.GlassValues.FrostBlur, on)
+                ValueRow("Saturation boost", com.mochyy.mochymusic.ui.component.liquid.GlassValues.FrostSaturation, on)
+                ValueRow("Brightness", com.mochyy.mochymusic.ui.component.liquid.GlassValues.FrostBrightness, on)
+                ValueRow("Frost tint", com.mochyy.mochymusic.ui.component.liquid.GlassValues.FrostTint, on)
+                BoolRow("Light edge", com.mochyy.mochymusic.constants.FrostEdgeEnabledKey, true, on)
+                val frostEdgeOn by rememberPreference(com.mochyy.mochymusic.constants.FrostEdgeEnabledKey, true)
+                ValueRow("Edge strength", com.mochyy.mochymusic.ui.component.liquid.GlassValues.FrostEdge, on && frostEdgeOn)
+                BoolRow("Top highlight", com.mochyy.mochymusic.constants.FrostHighlightEnabledKey, true, on)
+            }
             androidx.compose.material3.TextButton(
                 onClick = {
                     com.mochyy.mochymusic.utils.PreferencesCache.edit(context.applicationContext.dataStore) { prefs ->
                         BlurTuning.forEach { (_, value) -> prefs[value.key] = value.default }
+                        prefs[com.mochyy.mochymusic.ui.component.liquid.GlassValues.GrainAmount.key] = com.mochyy.mochymusic.ui.component.liquid.GlassValues.GrainAmount.default
+                        prefs[com.mochyy.mochymusic.ui.component.liquid.GlassValues.GrainSize.key] = com.mochyy.mochymusic.ui.component.liquid.GlassValues.GrainSize.default
+                        prefs[com.mochyy.mochymusic.constants.AcrylicGrainEnabledKey] = true
+                        prefs[com.mochyy.mochymusic.ui.component.liquid.GlassValues.FrostBlur.key] = com.mochyy.mochymusic.ui.component.liquid.GlassValues.FrostBlur.default
+                        prefs[com.mochyy.mochymusic.ui.component.liquid.GlassValues.FrostSaturation.key] = com.mochyy.mochymusic.ui.component.liquid.GlassValues.FrostSaturation.default
+                        prefs[com.mochyy.mochymusic.ui.component.liquid.GlassValues.FrostBrightness.key] = com.mochyy.mochymusic.ui.component.liquid.GlassValues.FrostBrightness.default
+                        prefs[com.mochyy.mochymusic.ui.component.liquid.GlassValues.FrostTint.key] = com.mochyy.mochymusic.ui.component.liquid.GlassValues.FrostTint.default
+                        prefs[com.mochyy.mochymusic.ui.component.liquid.GlassValues.FrostEdge.key] = com.mochyy.mochymusic.ui.component.liquid.GlassValues.FrostEdge.default
+                        prefs[com.mochyy.mochymusic.constants.FrostEdgeEnabledKey] = true
+                        prefs[com.mochyy.mochymusic.constants.FrostHighlightEnabledKey] = true
                     }
                 },
                 enabled = on,

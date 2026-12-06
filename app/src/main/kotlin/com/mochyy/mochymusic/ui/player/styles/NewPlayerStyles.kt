@@ -187,6 +187,7 @@ private fun LyricLine(tones: StyleTones, position: LivePosition, preview: Boolea
         derivedStateOf { if (lines.isEmpty()) -1 else lines.indexOfLast { it.time <= offset.positionMs() } }
     }
     val text = lines.getOrNull(index)?.text?.takeIf { it.isNotBlank() } ?: "♪"
+    val lineShare = com.mochyy.mochymusic.ui.player.share.rememberLyricsShareLauncher()
     AnimatedContent(
         targetState = text,
         transitionSpec = {
@@ -194,7 +195,13 @@ private fun LyricLine(tones: StyleTones, position: LivePosition, preview: Boolea
                 fadeOut(tween(SwapMs / 2))
         },
         label = "lyric-line",
-        modifier = Modifier.fillMaxWidth(),
+        // holding the line opens the lyrics share at it
+        modifier = Modifier.fillMaxWidth().pointerInput(lines) {
+            androidx.compose.foundation.gestures.detectTapGestures(onLongPress = {
+                val i = index
+                if (i in lines.indices && lines[i].text.isNotBlank()) lineShare(lines, i)
+            })
+        },
     ) { line ->
         Text(
             line,

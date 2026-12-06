@@ -78,6 +78,10 @@ data class GlassTuning(
     val rainbow: Float = GlassUpstream.RAINBOW_DEFAULT,
     val rim: Float = GlassUpstream.RIM_DEFAULT,
     val quality: Float = GlassUpstream.QUALITY_DEFAULT,
+    // acrylic grain (defaults: the original fixed grain)
+    val grainEnabled: Boolean = true,
+    val grainAmount: Float = ACRYLIC_NOISE,
+    val grainSize: Float = 1f,
 ) {
     private val presetRefraction: Float =
         when (intensity) {
@@ -137,6 +141,9 @@ internal fun rememberGlassTuning(): GlassTuning {
     val rainbow = LocalGlass.current.tuning.rainbow
     val rim = LocalGlass.current.tuning.rim
     val quality = LocalGlass.current.tuning.quality
+    val grainEnabled = LocalGlass.current.tuning.grainEnabled
+    val grainAmount = LocalGlass.current.tuning.grainAmount
+    val grainSize = LocalGlass.current.tuning.grainSize
     return remember(
         intensity,
         refractionHeight,
@@ -156,6 +163,9 @@ internal fun rememberGlassTuning(): GlassTuning {
         rainbow,
         rim,
         quality,
+        grainEnabled,
+        grainAmount,
+        grainSize,
     ) {
         GlassTuning(
             intensity = intensity,
@@ -176,6 +186,9 @@ internal fun rememberGlassTuning(): GlassTuning {
             rainbow = rainbow,
             rim = rim,
             quality = quality,
+            grainEnabled = grainEnabled,
+            grainAmount = grainAmount,
+            grainSize = grainSize,
         )
     }
 }
@@ -264,6 +277,8 @@ fun Modifier.glassChrome(
     val exportedBackdrop = LocalGlassExport.current
     val density = LocalDensity.current
     val acrylic = LocalGlass.current.acrylic
+    // frosted glass rides on the acrylic path: same shape, alpha and stand-in on both bars
+    val frost = LocalGlass.current.frost?.takeIf { acrylic }
     // acrylic: one fixed sampling scale for every chrome surface (nav bar, mini player),
     // independent of the performance toggle, so both always get the same blur
     val resolutionScale = (
@@ -304,13 +319,20 @@ fun Modifier.glassChrome(
         backdrop = backdrop,
         shape = { glassShape },
         effects = {
+            if (frost != null) {
+                // frosted glass (wessamlauf/homeassistant-frosted-glass-themes, MIT): saturate and brighten, then a draw-time blur
+                colorControls(brightness = frost.brightness, saturation = frost.saturation)
+                blur(frost.blurDp.dp.toPx().coerceAtMost(ACRYLIC_MAX_BLUR_PX))
+            } else {
             if (tuning.vibrancyFactor > 0f || tuning.saturation != 1f) {
                 colorControls(saturation = (1f + 0.5f * VIBRANCY * tuning.vibrancyFactor) * tuning.saturation)
             }
             // acrylic: the radius comes from this scope, whose density already carries the
             // render scale the backdrop is recorded at, so it is resolved at draw time and is
             // identical on every surface (the composition-time value could go stale)
-            blur(if (acrylic) (ACRYLIC_BLUR_DP * tuning.blurFactor).dp.toPx() else blurPx)
+            // capped so the doubled range stays a safe, smooth blur
+            blur(if (acrylic) (ACRYLIC_BLUR_DP * tuning.blurFactor).dp.toPx().coerceAtMost(ACRYLIC_MAX_BLUR_PX) else blurPx)
+            }
         },
         highlight = highlightSpec?.let { spec -> { spec } },
         // acrylic draws no kyant shadow: inside the host's rounded clip it showed as dark
@@ -328,9 +350,22 @@ fun Modifier.glassChrome(
                 ) {
                     drawRect(color = acrylicPageStandIn, size = size)
                 }
+                if (frost != null) {
+                    // a light veil, a soft top highlight and a 1 dp light edge in the bar's own shape; no grain
+                    drawRect(color = Color.White.copy(alpha = frost.tint.coerceIn(0f, 1f)), size = size)
+                    if (frost.highlight) {
+                        drawRect(brush = Brush.verticalGradient(0f to Color.White.copy(alpha = 0.16f), 0.45f to Color.Transparent), size = size)
+                    }
+                    if (frost.edge > 0f) {
+                        drawOutline(glassShape.createOutline(size, layoutDirection, this), color = Color.White.copy(alpha = frost.edge.coerceIn(0f, 1f)), style = Stroke(width = 1.dp.toPx()))
+                    }
+                } else {
                 drawRect(color = surfaceTintColor, size = size)
                 drawRect(color = acrylicTint, size = size)
-                drawRect(brush = acrylicGrainBrush(), size = size, alpha = ACRYLIC_NOISE)
+                if (tuning.grainEnabled && tuning.grainAmount > 0f) {
+                    drawRect(brush = acrylicGrainBrush(tuning.grainSize), size = size, alpha = tuning.grainAmount.coerceIn(0f, 1f))
+                }
+                }
             } else {
                 drawRect(color = Color.White.copy(alpha = (FROSTED_TINT_ALPHA * tuning.tintFactor * tuning.clarityTintFactor).coerceIn(0.04f, 0.3f)), size = size)
             }
@@ -411,4 +446,5 @@ internal object GlassSettingsDefaults {
 
 internal const val ACRYLIC_BLUR_DP = 32f
 internal const val ACRYLIC_NOISE = 0.12f
+internal const val ACRYLIC_MAX_BLUR_PX = 150f
 internal const val ACRYLIC_TINT_ALPHA = 0.72f

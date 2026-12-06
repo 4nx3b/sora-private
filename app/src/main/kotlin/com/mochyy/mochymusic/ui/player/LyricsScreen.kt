@@ -376,6 +376,7 @@ fun LyricsScreen(
         }
     }
     val accompanistListState = rememberLazyListState()
+    val accompanistShare = com.mochyy.mochymusic.ui.player.share.rememberLyricsShareLauncher()
     // KaraokeLyricsView keeps the first position lambda it is given and reads it from its own
     // animations, which only advance when a state they read changes. A frame ticker writes the
     // position into a snapshot state: every frame while playing; while paused only when the position
@@ -392,8 +393,37 @@ fun LyricsScreen(
             if (playing) {
                 androidx.compose.runtime.snapshotFlow { pageMoving.value }.collectLatest { moving ->
                     if (!moving) {
+                        // ArchiveTune's feed (LyricsEnhanced.kt L592-675): anchor the position to a frame
+                        // timestamp and project it per frame, so a long word's glow advances smoothly between the
+                        // player's coarse position updates; re-anchor on a seek or big drift, and publish only
+                        // after a 10 ms step forward or any step back
+                        var anchorPositionMs = positionProvider()
+                        var anchorFrameNanos = 0L
+                        var lastPublished = accompanistPositionMs.longValue
                         while (true) {
-                            androidx.compose.runtime.withFrameMillis { accompanistPositionMs.longValue = positionProvider() }
+                            androidx.compose.runtime.withFrameNanos { frameNanos ->
+                                val raw = positionProvider()
+                                if (anchorFrameNanos == 0L) {
+                                    anchorFrameNanos = frameNanos
+                                    anchorPositionMs = raw
+                                }
+                                val projected = anchorPositionMs + (frameNanos - anchorFrameNanos) / 1_000_000L
+                                val drift = raw - projected
+                                val next = when {
+                                    drift > AccompanistMaxDriftMs || drift < -AccompanistMaxDriftMs -> {
+                                        anchorFrameNanos = frameNanos
+                                        anchorPositionMs = raw
+                                        raw
+                                    }
+                                    drift != 0L -> projected + (drift * AccompanistDriftCorrection).toLong()
+                                    else -> projected
+                                }.coerceAtLeast(0L)
+                                val delta = next - lastPublished
+                                if (delta >= AccompanistPublishMinDeltaMs || delta < 0) {
+                                    lastPublished = next
+                                    accompanistPositionMs.longValue = next
+                                }
+                            }
                         }
                     }
                 }
@@ -724,7 +754,11 @@ fun LyricsScreen(
                     // one stable lambda over the ticked state (see accompanistPositionMs above)
                     currentPosition = accompanistPosition,
                     onLineClicked = { line -> if (line.start >= 0) playerConnection.player.seekTo(line.start.toLong()) },
-                    onLinePressed = { },
+                    // holding a line opens the lyrics share at that line, as in the other styles
+                    onLinePressed = { line ->
+                        val i = lines.indexOfFirst { it.time == line.start.toLong() }
+                        if (i >= 0 && lines[i].text.isNotBlank()) accompanistShare(lines, i)
+                    },
                     textColor = Color.White,
                     blendMode = BlendMode.SrcOver,
                     useBlurEffect = false,
@@ -1166,3 +1200,10 @@ internal fun LyricsLoadingDots(
         }
     }
 }
+
+/** ArchiveTune LyricsEnhanced.kt LYRICS_POSITION_PUBLISH_MIN_DELTA_MS */
+private const val AccompanistPublishMinDeltaMs = 10L
+
+/** ArchiveTune SMOOTH_PLAYBACK drift guards (LyricsEnhanced.kt) */
+private const val AccompanistMaxDriftMs = 250L
+private const val AccompanistDriftCorrection = 0.1f

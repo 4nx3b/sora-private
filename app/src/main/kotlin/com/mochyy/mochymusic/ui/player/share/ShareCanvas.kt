@@ -153,6 +153,10 @@ internal fun CinematicLayout(
     positionMs: (() -> Long)? = null,
     motionStyle: LyricsMotionStyle = LyricsMotionStyle.MOTION,
     highBloom: Boolean = true,
+    // a user-made style's numbers; 1f keeps every built-in look byte for byte
+    wordRise: Float = 1f,
+    glow: Float = 1f,
+    inactiveAlpha: Float = 1f,
     // the reading and the translation under each picked line, as the share's switches want them
     readings: List<List<String>> = emptyList(),
 ) {
@@ -232,6 +236,9 @@ internal fun CinematicLayout(
                                 baseTextSizeSp = textSize,
                                 motionStyle = motionStyle,
                                 highBloom = highBloom,
+                                wordRise = wordRise,
+                                glow = glow,
+                                inactiveAlpha = inactiveAlpha,
                                 bleed = if (hasGlow) 18.dp else MotionBleed,
                             )
                         }

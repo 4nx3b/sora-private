@@ -1156,7 +1156,7 @@ class MainActivity : ComponentActivity() {
                                         val barMotion = Modifier
                                             .align(Alignment.BottomCenter)
                                             // the acrylic bars take the first slot of the launch rise (order 0), both with the same modifier, so they load first and together
-                                            .launchRise(order = 0)
+                                            .launchRise(order = 0, fade = false)
                                             .height(bottomInset + navPadding)
                                             .graphicsLayer {
                                                 val progress = playerBottomSheetState.progress.coerceIn(0f, 1f)
@@ -1196,7 +1196,7 @@ class MainActivity : ComponentActivity() {
                                                 pureBlack = pureBlack,
                                                 modifier = Modifier
                                                     // the acrylic bars take the first slot of the launch rise (order 0), both with the same modifier, so they load first and together
-                                                    .launchRise(order = 0)
+                                                    .launchRise(order = 0, fade = false)
                                                     .graphicsLayer {
                                                         translationY = miniAway * (MiniPlayerHeight + bottomInset + 16.dp).toPx()
                                                         alpha = 1f - miniAway

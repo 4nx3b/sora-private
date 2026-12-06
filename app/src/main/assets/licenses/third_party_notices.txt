@@ -235,3 +235,6 @@ Top-fade blur ported from ArchiveTune (https://github.com/4nx3b/ArchiveTune), GP
 
 Accompanist lyrics (https://github.com/6xingyv/accompanist-lyrics-core) lyrics-core 0.4.6 / lyrics-ui 1.0.19
 Copyright 6xingyv (Mocha Realm). Licensed under the Apache License, Version 2.0.
+
+Frosted glass look after Home Assistant Frosted Glass Themes (https://github.com/wessamlauf/homeassistant-frosted-glass-themes)
+Copyright (c) 2025 Wessam Lauf. Licensed under the MIT License; values reused, rebuilt natively.

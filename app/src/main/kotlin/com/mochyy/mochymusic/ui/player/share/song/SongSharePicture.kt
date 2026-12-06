@@ -252,8 +252,11 @@ private fun CinematicWords(
         ink = session.wordsInk,
         cover = session.art.cover,
         positionMs = if (moving && session.lyricsSynced) lyricsPosition else null,
-        motionStyle = look.motionStyle,
-        highBloom = look.highBloom,
+        motionStyle = look.effectiveMotionStyle,
+        highBloom = look.effectiveHighBloom,
+        wordRise = look.effectiveWordRise,
+        glow = look.effectiveGlow,
+        inactiveAlpha = look.effectiveInactiveAlpha,
         readings = readings,
     )
 }

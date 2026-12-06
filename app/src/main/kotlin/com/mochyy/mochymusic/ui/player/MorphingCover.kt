@@ -1918,7 +1918,7 @@ private fun SheetPillGlass(
             accentWash = accentWash,
             modifier = if (liquidPill) {
                 // 0 at rest: the collapsed pill is pure acrylic, never a blend of two blurs
-                Modifier.fillMaxSize().graphicsLayer { alpha = 1f - miniGlassAcrylicAlpha(progressProvider()) }
+                Modifier.fillMaxSize().graphicsLayer { alpha = 1f - com.mochyy.mochymusic.ui.component.liquid.chromeGlassLayerAlpha(com.mochyy.mochymusic.ui.component.ChromeSurface.MiniPlayer, sheetProgress = progressProvider()) }
             } else {
                 Modifier.fillMaxSize()
             },
@@ -1928,7 +1928,7 @@ private fun SheetPillGlass(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .graphicsLayer { alpha = miniGlassAcrylicAlpha(progressProvider()) }
+                    .graphicsLayer { alpha = com.mochyy.mochymusic.ui.component.liquid.chromeGlassLayerAlpha(com.mochyy.mochymusic.ui.component.ChromeSurface.MiniPlayer, sheetProgress = progressProvider()) }
                     .glassChromeSurface(androidx.compose.foundation.shape.RoundedCornerShape(50)),
             )
         }

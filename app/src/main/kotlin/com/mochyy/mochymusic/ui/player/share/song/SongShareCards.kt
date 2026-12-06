@@ -196,7 +196,7 @@ private fun CardLyrics(session: SongShareSession, ink: Color, sung: Boolean, pos
                 ShareKaraokeLineSpec(line.entry.text.trim(), line.entry, nextMs ?: end)
             }
         }
-        rememberShareKaraokeState(specs, lyricsPosition, look.motionStyle.risesWords)
+        rememberShareKaraokeState(specs, lyricsPosition, look.effectiveMotionStyle.risesWords)
     } else {
         null
     }
@@ -221,8 +221,11 @@ private fun CardLyrics(session: SongShareSession, ink: Color, sung: Boolean, pos
                             waitingColor = waitingInk,
                             style = stillText(size, ink),
                             baseTextSizeSp = size,
-                            motionStyle = look.motionStyle,
-                            highBloom = look.highBloom,
+                            motionStyle = look.effectiveMotionStyle,
+                            highBloom = look.effectiveHighBloom,
+                            wordRise = look.effectiveWordRise,
+                            glow = look.effectiveGlow,
+                            inactiveAlpha = look.effectiveInactiveAlpha,
                         )
                     } else {
                         Text(text, style = stillText(size, ink))

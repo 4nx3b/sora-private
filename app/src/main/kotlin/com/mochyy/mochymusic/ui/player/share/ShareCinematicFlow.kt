@@ -291,6 +291,10 @@ internal fun ShareKaraokeText(
     motionStyle: LyricsMotionStyle,
     highBloom: Boolean,
     bleed: Dp = MotionBleed,
+    // a user-made style's numbers; 1f everywhere keeps every built-in style's look byte for byte
+    wordRise: Float = 1f,
+    glow: Float = 1f,
+    inactiveAlpha: Float = 1f,
     modifier: Modifier = Modifier,
 ) {
     val wordMotion = motionStyle.risesWords
@@ -322,7 +326,7 @@ internal fun ShareKaraokeText(
                 layoutHolder = layoutHolder,
                 head = head,
                 textLength = textLength,
-                amplitudeProvider = { line.waveAmp.floatValue },
+                amplitudeProvider = { line.waveAmp.floatValue * glow },
                 highBloom = highBloom,
                 bleed = bleed,
                 pixelScale = pixelScale,
@@ -334,7 +338,7 @@ internal fun ShareKaraokeText(
         motion = rememberWordMotionModifier(
             layoutHolder = layoutHolder,
             head = head,
-            riseAmplitudeProvider = { 1f },
+            riseAmplitudeProvider = { wordRise },
             fakeGlowProvider = { if (fakeGlow) line.waveAmp.floatValue else 0f },
             motionScale = motionScale,
             bleed = bleed,
@@ -345,7 +349,7 @@ internal fun ShareKaraokeText(
                 layoutHolder = layoutHolder,
                 head = head,
                 textLength = textLength,
-                amplitudeProvider = { line.waveAmp.floatValue },
+                amplitudeProvider = { line.waveAmp.floatValue * glow },
                 highBloom = highBloom,
                 bleed = bleed,
                 pixelScale = pixelScale,

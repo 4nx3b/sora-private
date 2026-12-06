@@ -111,7 +111,37 @@ internal data class ShareLyricsLook(
     val motionStyle: LyricsMotionStyle = LyricsMotionStyle.MOTION,
     val highBloom: Boolean = true,
     val lineBlur: Boolean = true,
-)
+    /** a style the user built; null keeps the built-in look exactly as it was */
+    val customStyle: com.mochyy.mochymusic.lyrics.CustomLyricsStyle? = null,
+) {
+    /**
+     * What the share's karaoke engine animates with. ACCOMPANIST is its own lyrics view (a scrolling list of the
+     * whole song) that the share cannot embed, so it is approximated here by the rise-plus-glow built-in; a
+     * custom style picks the built-in whose flags match it.
+     */
+    val effectiveMotionStyle: LyricsMotionStyle
+        get() {
+            val custom = customStyle
+            val wanted: Pair<Boolean, Boolean> = when {
+                custom != null -> custom.risesWords to custom.shaded
+                motionStyle == LyricsMotionStyle.ACCOMPANIST -> true to true
+                else -> return motionStyle
+            }
+            return LyricsMotionStyle.entries.firstOrNull {
+                it.risesWords == wanted.first && it.shaded == wanted.second
+            } ?: custom?.base ?: LyricsMotionStyle.MOTION
+        }
+
+    /** a custom style's glow above 1 asks for the stronger bloom; Accompanist glows by nature */
+    val effectiveHighBloom: Boolean
+        get() = customStyle?.let { it.glow > 1f }
+            ?: (motionStyle == LyricsMotionStyle.ACCOMPANIST || highBloom)
+
+    /** how far words rise and how dim unsung lines sit: 1f keeps the built-in look */
+    val effectiveWordRise: Float get() = customStyle?.wordRise ?: 1f
+    val effectiveGlow: Float get() = customStyle?.glow ?: 1f
+    val effectiveInactiveAlpha: Float get() = customStyle?.inactiveAlpha ?: 1f
+}
 
 @Stable
 internal class SongShareSession(val song: MediaMetadata) {

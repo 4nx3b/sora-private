@@ -137,7 +137,7 @@ private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List
     PLAYER(R.string.customise_player_styles, listOf("Player styles"), "player styles flagship turntable ipod poster timeline lyrics editor customize"),
     HOME(R.string.customise_home_styles, listOf("Home styles"), "home styles mochyy listen now hop in hero"),
     // one Acrylic blur card: the old Blur card and the glass card merged (its keys and words kept so search still finds it)
-    BLUR(R.string.appearance_blur, listOf("Blur", "Progressive blur", "Blur quality", "Blur strength", "Acrylic blur", "Frosted blur"), "blur acrylic glass frosted progressive flat quality low high strength px grain tint saturation nav bar miniplayer slider toggle switch liquid glass"),
+    BLUR(R.string.appearance_blur, listOf("Blur", "Progressive blur", "Blur quality", "Blur strength", "Acrylic blur", "Frosted blur", "Frosted glass", "Grain amount", "Grain size"), "blur acrylic glass frosted progressive flat quality low high strength px grain tint saturation nav bar miniplayer slider toggle switch liquid glass"),
     NAVIGATION_BAR(R.string.navigation_bar_settings_title, listOf("Navigation bar"), "navigation bar nav tabs labels glow width height opacity transparency corner radius spacing dimensions"),
     AOD(R.string.aod_title, listOf("AOD custom"), "aod always on display screen saver dream bedside clock battery dim brightness pixel shift"),
     ELEMENT_BLUR(R.string.customise_element_blur, listOf("Element blur"), "element blur lyrics lines cover zoom titles menus page swipes"),

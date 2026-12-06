@@ -296,7 +296,7 @@ fun AppNavigationBar(
                         .fillMaxSize()
                         // under acrylic never faded: the same intensity as the mini player's pill
                         .then(
-                            com.mochyy.mochymusic.ui.component.liquid.navGlassLayerAlpha(liquid.acrylic, style.surfaceAlpha)
+                            com.mochyy.mochymusic.ui.component.liquid.chromeGlassLayerAlpha(com.mochyy.mochymusic.ui.component.ChromeSurface.NavBar, liquid.acrylic, style.surfaceAlpha)
                                 .let { a -> if (a < 1f) Modifier.graphicsLayer { alpha = a } else Modifier }
                         )
                         .glassChromeSurface(barShape),

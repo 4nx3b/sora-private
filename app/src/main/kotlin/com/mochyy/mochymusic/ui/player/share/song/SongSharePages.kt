@@ -8,6 +8,10 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -162,38 +166,193 @@ internal fun PopupSheetState.showStylePage(session: SongShareSession) {
 }
 
 // the video's own lyrics animation: starts at the lyrics page's style, and a pick here is never written back.
-// Accompanist is its own lyrics view, which the share's karaoke renderer can't draw, so it isn't offered
+// Accompanist is offered too: the share draws it with its own karaoke engine (word rise plus glow), since the
+// library's view is a scrolling list of the whole song and would not fit the share's picked lines
 @Composable
 private fun LyricsAnimationChoice(session: SongShareSession) {
-    val current = session.lyricsLook.motionStyle
+    val context = LocalContext.current
+    val look = session.lyricsLook
     val shape = RoundedCornerShape(16.dp)
+    var custom by remember { mutableStateOf(com.mochyy.mochymusic.lyrics.CustomLyricsStyles.all(context)) }
+    val pickStyle: (com.mochyy.mochymusic.constants.LyricsMotionStyle) -> Unit = { style ->
+        session.lyricsLook = session.lyricsLook.copy(motionStyle = style, customStyle = null)
+        session.lyricsLookPicked = true
+    }
     Column(verticalArrangement = Arrangement.spacedBy(Space.s), modifier = Modifier.padding(bottom = 20.dp)) {
         Text(
             stringResource(R.string.song_share_lyrics_animation),
             color = Color.White,
             style = MaterialTheme.typography.titleSmall,
         )
-        com.mochyy.mochymusic.constants.LyricsMotionStyle.entries
-            .filter { it != com.mochyy.mochymusic.constants.LyricsMotionStyle.ACCOMPANIST }
-            .forEach { style ->
-                val selected = style == current
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .clip(shape)
-                        .background(MenuRowSurface)
-                        .border(if (selected) 2.dp else 0.dp, if (selected) Color.White.copy(alpha = 0.7f) else Color.Transparent, shape)
-                        .clickable {
-                            session.lyricsLook = session.lyricsLook.copy(motionStyle = style)
-                            session.lyricsLookPicked = true
-                        }
-                        .padding(horizontal = 16.dp),
-                    contentAlignment = Alignment.CenterStart,
-                ) {
-                    Text(stringResource(com.mochyy.mochymusic.ui.screens.gesture.lyricStyleNameRes(style)), color = Color.White)
-                }
-            }
+        com.mochyy.mochymusic.constants.LyricsMotionStyle.entries.forEach { style ->
+            StyleRow(
+                label = stringResource(com.mochyy.mochymusic.ui.screens.gesture.lyricStyleNameRes(style)),
+                selected = look.customStyle == null && style == look.motionStyle,
+                shape = shape,
+                onClick = { pickStyle(style) },
+            )
+        }
+        custom.forEach { style ->
+            StyleRow(
+                label = style.name,
+                selected = look.customStyle?.id == style.id,
+                shape = shape,
+                onClick = {
+                    session.lyricsLook = session.lyricsLook.copy(customStyle = style)
+                    session.lyricsLookPicked = true
+                },
+                onLongClick = {
+                    com.mochyy.mochymusic.lyrics.CustomLyricsStyles.delete(context, style.id)
+                    custom = com.mochyy.mochymusic.lyrics.CustomLyricsStyles.all(context)
+                    if (session.lyricsLook.customStyle?.id == style.id) pickStyle(look.motionStyle)
+                },
+            )
+        }
+        StyleRow(
+            label = stringResource(R.string.song_share_lyrics_animation_new),
+            selected = false,
+            shape = shape,
+            onClick = {
+                val base = look.customStyle ?: com.mochyy.mochymusic.lyrics.CustomLyricsStyle(
+                    id = "",
+                    name = "",
+                    base = look.motionStyle,
+                    risesWords = look.motionStyle.risesWords,
+                    shaded = look.motionStyle.shaded,
+                )
+                val made = base.copy(
+                    id = java.util.UUID.randomUUID().toString(),
+                    name = "My style ${custom.size + 1}",
+                )
+                com.mochyy.mochymusic.lyrics.CustomLyricsStyles.save(context, made)
+                custom = com.mochyy.mochymusic.lyrics.CustomLyricsStyles.all(context)
+                session.lyricsLook = session.lyricsLook.copy(customStyle = made)
+                session.lyricsLookPicked = true
+            },
+        )
+        // the picked style of your own opens here: every change saves and the preview above redraws
+        look.customStyle?.let { editing ->
+            CustomStyleEditor(
+                style = editing,
+                onChange = { next ->
+                    com.mochyy.mochymusic.lyrics.CustomLyricsStyles.save(context, next)
+                    custom = com.mochyy.mochymusic.lyrics.CustomLyricsStyles.all(context)
+                    session.lyricsLook = session.lyricsLook.copy(customStyle = next)
+                    session.lyricsLookPicked = true
+                },
+                onDelete = {
+                    com.mochyy.mochymusic.lyrics.CustomLyricsStyles.delete(context, editing.id)
+                    custom = com.mochyy.mochymusic.lyrics.CustomLyricsStyles.all(context)
+                    session.lyricsLook = session.lyricsLook.copy(customStyle = null)
+                    session.lyricsLookPicked = true
+                },
+            )
+        }
+    }
+}
+
+// the sliders and switches of one style of your own; each change is saved straight away
+@Composable
+private fun CustomStyleEditor(
+    style: com.mochyy.mochymusic.lyrics.CustomLyricsStyle,
+    onChange: (com.mochyy.mochymusic.lyrics.CustomLyricsStyle) -> Unit,
+    onDelete: () -> Unit,
+) {
+    com.mochyy.mochymusic.ui.screens.audiolab.LabCard(padding = 10.dp) {
+        Text(
+            stringResource(R.string.song_share_lyrics_animation_name),
+            style = MaterialTheme.typography.bodySmall,
+            color = Color.White.copy(alpha = 0.7f),
+            modifier = Modifier.padding(horizontal = 6.dp),
+        )
+        androidx.compose.foundation.text.BasicTextField(
+            value = style.name,
+            onValueChange = { next -> onChange(style.copy(name = next.take(40))) },
+            singleLine = true,
+            textStyle = MaterialTheme.typography.bodyMedium.copy(color = Color.White),
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(Color.White),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 6.dp, vertical = Space.xs),
+        )
+        com.mochyy.mochymusic.ui.screens.audiolab.LabToggleRow(
+            title = stringResource(R.string.song_share_lyrics_animation_rises),
+            subtitle = null,
+            checked = style.risesWords,
+            onCheckedChange = { on -> onChange(style.copy(risesWords = on)) },
+            leadingDot = true,
+        )
+        com.mochyy.mochymusic.ui.screens.audiolab.LabToggleRow(
+            title = stringResource(R.string.song_share_lyrics_animation_glow),
+            subtitle = null,
+            checked = style.shaded,
+            onCheckedChange = { on -> onChange(style.copy(shaded = on)) },
+            leadingDot = true,
+        )
+        com.mochyy.mochymusic.ui.screens.audiolab.LabSlider(
+            label = stringResource(R.string.song_share_lyrics_animation_rise_amount),
+            valueText = (style.wordRise * 100).toInt().toString() + "%",
+            value = style.wordRise,
+            onValueChange = { v -> onChange(style.copy(wordRise = v)) },
+            valueRange = 0f..2f,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = Space.xs),
+        )
+        com.mochyy.mochymusic.ui.screens.audiolab.LabSlider(
+            label = stringResource(R.string.song_share_lyrics_animation_glow_amount),
+            valueText = (style.glow * 100).toInt().toString() + "%",
+            value = style.glow,
+            onValueChange = { v -> onChange(style.copy(glow = v)) },
+            valueRange = 0f..2f,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = Space.xs),
+        )
+        com.mochyy.mochymusic.ui.screens.audiolab.LabSlider(
+            label = stringResource(R.string.song_share_lyrics_animation_scale),
+            valueText = (style.activeScale * 100).toInt().toString() + "%",
+            value = style.activeScale,
+            onValueChange = { v -> onChange(style.copy(activeScale = v)) },
+            valueRange = 0.5f..1.5f,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = Space.xs),
+        )
+        com.mochyy.mochymusic.ui.screens.audiolab.LabSlider(
+            label = stringResource(R.string.song_share_lyrics_animation_fade),
+            valueText = (style.inactiveAlpha * 100).toInt().toString() + "%",
+            value = style.inactiveAlpha,
+            onValueChange = { v -> onChange(style.copy(inactiveAlpha = v)) },
+            valueRange = 0.2f..1f,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = Space.xs),
+        )
+        Text(
+            stringResource(R.string.song_share_lyrics_animation_delete),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.White,
+            modifier = Modifier
+                .padding(top = 6.dp)
+                .clickable(onClick = onDelete)
+                .padding(horizontal = 6.dp, vertical = Space.s),
+        )
+    }
+}
+
+@Composable
+private fun StyleRow(
+    label: String,
+    selected: Boolean,
+    shape: RoundedCornerShape,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
+) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .clip(shape)
+            .background(MenuRowSurface)
+            .border(if (selected) 2.dp else 0.dp, if (selected) Color.White.copy(alpha = 0.7f) else Color.Transparent, shape)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .padding(horizontal = 16.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(label, color = Color.White)
     }
 }
 
