@@ -72,7 +72,8 @@ fun TrackRow(
     cover: Any?,
     title: String,
     meta: String?,
-    onClick: () -> Unit,
+    // null: the row has nothing to open, so it doesn't react to taps (no press effect that does nothing)
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
     showDivider: Boolean = true,
@@ -91,7 +92,8 @@ fun TrackRow(
                 .combinedClickable(
                     interactionSource = source,
                     indication = androidx.compose.foundation.LocalIndication.current,
-                    onClick = onClick,
+                    enabled = onClick != null || onLongClick != null,
+                    onClick = onClick ?: {},
                     onLongClick = onLongClick,
                     onLongClickLabel = onLongClickLabel,
                 )
