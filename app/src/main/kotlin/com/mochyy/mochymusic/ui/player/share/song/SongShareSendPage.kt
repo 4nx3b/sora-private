@@ -369,8 +369,13 @@ private fun FrameRatePicker(send: SendState) {
     val session = send.session
     val quality = send.quality ?: ShareQuality.FullHd
     val supported = remember(quality) { ShareFrameRates.associateWith { ShareEncoders.canEncode(quality, it) } }
+    // the custom rate's state, hoisted so the chip and the field below both see it
+    val customOpen = remember { androidx.compose.runtime.mutableStateOf(false) }
+    val customText = remember { androidx.compose.runtime.mutableStateOf("") }
+    val customRejected = remember { androidx.compose.runtime.mutableStateOf(false) }
     LaunchedEffect(quality) {
-        if (session.exportFps == 0 || supported[session.exportFps] != true) session.exportFps = ShareEncoders.frameRateFor(quality)
+        // checked against the encoder itself, so a custom rate it accepts survives a quality change
+        if (session.exportFps == 0 || !ShareEncoders.canEncode(quality, session.exportFps)) session.exportFps = ShareEncoders.frameRateFor(quality)
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = Space.s)) {
         Row(
@@ -397,8 +402,47 @@ private fun FrameRatePicker(send: SendState) {
                         .padding(horizontal = 14.dp, vertical = 6.dp),
                 )
             }
+            // any rate the encoder takes at this quality; it never silently turns into another one
+            val custom = session.exportFps !in ShareFrameRates
+            Text(
+                if (custom) stringResource(R.string.song_share_fps, session.exportFps) else stringResource(R.string.song_share_fps_custom),
+                fontFamily = InterFontFamily,
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White,
+                modifier = Modifier
+                    .graphicsLayer { alpha = if (!send.working) 1f else 0.35f }
+                    .clip(CircleShape)
+                    .background(if (custom) MenuRowSurface else Color.Transparent)
+                    .border(1.dp, Color.White.copy(alpha = if (custom) 0.5f else 0.15f), CircleShape)
+                    .clickable(remember { MutableInteractionSource() }, indication = RemoteFocus, enabled = !send.working) { customOpen.value = !customOpen.value }
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
+            )
         }
-        if (supported.values.any { !it }) Caption(stringResource(R.string.song_share_fps_unsupported))
+        if (customOpen.value) {
+            androidx.compose.material3.OutlinedTextField(
+                value = customText.value,
+                onValueChange = { text ->
+                    // kept as typed (up to 4 digits) so an out-of-range entry like 2400 is rejected, never cut to 240
+                    val digits = text.filter(Char::isDigit).take(4)
+                    customText.value = digits
+                    val value = digits.toIntOrNull()
+                    if (value != null && value in 1..240) {
+                        val ok = ShareEncoders.canEncode(quality, value)
+                        customRejected.value = !ok
+                        if (ok) session.exportFps = value
+                    } else {
+                        customRejected.value = digits.isNotEmpty()
+                    }
+                },
+                label = { Text(stringResource(R.string.song_share_fps_field)) },
+                singleLine = true,
+                enabled = !send.working,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                modifier = Modifier.padding(top = Space.s),
+            )
+        }
+        if (supported.values.any { !it } || customRejected.value) Caption(stringResource(R.string.song_share_fps_unsupported))
     }
 }
 

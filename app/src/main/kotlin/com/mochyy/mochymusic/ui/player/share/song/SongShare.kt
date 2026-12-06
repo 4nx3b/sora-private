@@ -165,6 +165,7 @@ private fun SongShareDialog(
             }
         }
         MovesThePlayhead(session)
+        com.mochyy.mochymusic.ui.player.share.HighRefreshWhileShown()
         SongPreviewAudio(session)
 
         Box(Modifier.fillMaxSize()) {
@@ -182,13 +183,18 @@ private fun SongShareDialog(
 // one clock for every picture in the share, and only while a video picture is up; a still share draws once and rests
 @Composable
 private fun MovesThePlayhead(session: SongShareSession) {
+    val clock = remember { com.mochyy.mochymusic.ui.player.share.ShareClock() }
     LaunchedEffect(session) {
         snapshotFlow { session.isVideo && session.previewWanted }.collectLatest { moving ->
             if (!moving) {
                 session.playhead.longValue = session.windowStartMs
                 return@collectLatest
             }
-            while (true) withFrameMillis { session.playhead.longValue = session.previewPositionMs() }
+            // frame-anchored with drift correction (ShareClock), so the playhead glides at the display's rate
+            clock.reset()
+            while (true) androidx.compose.runtime.withFrameNanos { frameNanos ->
+                session.playhead.longValue = clock.next(frameNanos, session.previewPositionMs())
+            }
         }
     }
 }

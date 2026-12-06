@@ -80,10 +80,15 @@ fun GlassSettingsScreen(navController: NavController) {
                 options = listOf("Off", "Acrylic blur", "Frosted glass"),
                 selected = material,
                 onSelect = { picked ->
-                    if (supported) when (picked) {
-                        2 -> com.mochyy.mochymusic.ui.component.liquid.setFrostedGlass(context, true)
-                        else -> com.mochyy.mochymusic.ui.component.liquid.setAcrylicBlur(context, picked == 1)
-                    }
+                    // one edit writes the material and the matching switches (see setChromeMaterial)
+                    if (supported) com.mochyy.mochymusic.ui.chrome.setChromeMaterial(
+                        context,
+                        when (picked) {
+                            1 -> com.mochyy.mochymusic.ui.chrome.ChromeMaterial.ACRYLIC
+                            2 -> com.mochyy.mochymusic.ui.chrome.ChromeMaterial.FROSTED
+                            else -> com.mochyy.mochymusic.ui.chrome.ChromeMaterial.OFF
+                        },
+                    )
                 },
                 modifier = Modifier.padding(horizontal = Space.l, vertical = Space.s),
             )
@@ -98,33 +103,29 @@ fun GlassSettingsScreen(navController: NavController) {
                 modifier = Modifier.padding(horizontal = Space.l),
             )
             val on = supported && material != 0
+            // only the chosen material's own section
+            if (material == 1) com.mochyy.mochymusic.ui.chrome.acrylic.AcrylicSettings(on)
+            if (material == 2) com.mochyy.mochymusic.ui.chrome.frosted.FrostedSettings(on)
             com.mochyy.mochymusic.ui.design.SectionHeader(title = "Apply to", start = Space.l, end = Space.l, top = Space.l, bottom = Space.xs)
             BoolRow("Navigation bar", GlassNavBarKey, false, on)
             BoolRow("Miniplayer", GlassMiniPlayerKey, false, on)
             BoolRow("Sliders", GlassSlidersKey, false, on)
             BoolRow("Toggles", GlassTogglesKey, false, on)
-            com.mochyy.mochymusic.ui.design.SectionHeader(title = "Acrylic properties", start = Space.l, end = Space.l, top = Space.l, bottom = Space.xs)
-            BlurTuning.forEach { (title, value) -> ValueRow(title, value, on) }
-            // the acrylic grain: on/off, how strong and how coarse (defaults: the original grain)
-            com.mochyy.mochymusic.ui.design.SectionHeader(title = "Grain", start = Space.l, end = Space.l, top = Space.l, bottom = Space.xs)
-            val grainOn by rememberPreference(com.mochyy.mochymusic.constants.AcrylicGrainEnabledKey, true)
-            BoolRow("Grain", com.mochyy.mochymusic.constants.AcrylicGrainEnabledKey, true, on)
-            ValueRow("Grain amount", com.mochyy.mochymusic.ui.component.liquid.GlassValues.GrainAmount, on && grainOn && material != 2)
-            ValueRow("Grain size", com.mochyy.mochymusic.ui.component.liquid.GlassValues.GrainSize, on && grainOn && material != 2)
+            // the old acrylic controls write keys the new materials don't read: shown only when neither new material is picked
+            val newMaterial = material == 1 || material == 2
+            if (!newMaterial) {
+                com.mochyy.mochymusic.ui.design.SectionHeader(title = "Acrylic properties", start = Space.l, end = Space.l, top = Space.l, bottom = Space.xs)
+                BlurTuning.forEach { (title, value) -> ValueRow(title, value, on) }
+                com.mochyy.mochymusic.ui.design.SectionHeader(title = "Grain", start = Space.l, end = Space.l, top = Space.l, bottom = Space.xs)
+                val grainOn by rememberPreference(com.mochyy.mochymusic.constants.AcrylicGrainEnabledKey, true)
+                BoolRow("Grain", com.mochyy.mochymusic.constants.AcrylicGrainEnabledKey, true, on)
+                ValueRow("Grain amount", com.mochyy.mochymusic.ui.component.liquid.GlassValues.GrainAmount, on && grainOn)
+                ValueRow("Grain size", com.mochyy.mochymusic.ui.component.liquid.GlassValues.GrainSize, on && grainOn)
+            }
             BoolRow("Backdrop vibrancy", GlassVibrancyKey, true, on)
             BoolRow("Performance mode", GlassPerformanceKey, false, on)
-            if (material == 2) {
-                com.mochyy.mochymusic.ui.design.SectionHeader(title = "Frosted glass", start = Space.l, end = Space.l, top = Space.l, bottom = Space.xs)
-                ValueRow("Frost blur", com.mochyy.mochymusic.ui.component.liquid.GlassValues.FrostBlur, on)
-                ValueRow("Saturation boost", com.mochyy.mochymusic.ui.component.liquid.GlassValues.FrostSaturation, on)
-                ValueRow("Brightness", com.mochyy.mochymusic.ui.component.liquid.GlassValues.FrostBrightness, on)
-                ValueRow("Frost tint", com.mochyy.mochymusic.ui.component.liquid.GlassValues.FrostTint, on)
-                BoolRow("Light edge", com.mochyy.mochymusic.constants.FrostEdgeEnabledKey, true, on)
-                val frostEdgeOn by rememberPreference(com.mochyy.mochymusic.constants.FrostEdgeEnabledKey, true)
-                ValueRow("Edge strength", com.mochyy.mochymusic.ui.component.liquid.GlassValues.FrostEdge, on && frostEdgeOn)
-                BoolRow("Top highlight", com.mochyy.mochymusic.constants.FrostHighlightEnabledKey, true, on)
-            }
-            androidx.compose.material3.TextButton(
+            // the old keys' reset; each new material section has its own Reset to default
+            if (!newMaterial) androidx.compose.material3.TextButton(
                 onClick = {
                     com.mochyy.mochymusic.utils.PreferencesCache.edit(context.applicationContext.dataStore) { prefs ->
                         BlurTuning.forEach { (_, value) -> prefs[value.key] = value.default }

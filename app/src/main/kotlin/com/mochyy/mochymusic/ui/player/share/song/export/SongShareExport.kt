@@ -249,7 +249,7 @@ internal suspend fun exportVideo(
         }
     }
     val totalFrames = exportFrameCount(session.windowLengthMs, fps)
-    val source = frames?.let { ExportFrames(it, playhead, session.windowStartMs, job, totalFrames) }
+    val source = frames?.let { ExportFrames(it, playhead, session.windowStartMs, job, totalFrames, session.windowLengthMs) }
     var finalWidth = exportWidth
     var finalHeight = quality.height
     try {
@@ -330,10 +330,12 @@ private suspend fun videoBackground(session: SongShareSession, video: SongBackgr
             val music = freshMusicVideo(found)
             val track = music.trackFor(1080) ?: return@let null
             val mime = track.mimeType.substringBefore(';').ifBlank { MimeTypes.VIDEO_MP4 }
+            // kept inside the video's real length like the YouTube path: a clip past the stream's end decoded broken frames at the end
+            val (start, length) = youtubeClipWindow(music, session.windowStartMs, session.windowLengthMs)
             val item = clippedItem(
                 MediaItem.Builder().setUri(track.url).setMimeType(mime),
-                music.videoMsAt(session.windowStartMs),
-                session.windowLengthMs,
+                start,
+                length,
             )
             VideoBackground(item, music.streams.headers)
         }

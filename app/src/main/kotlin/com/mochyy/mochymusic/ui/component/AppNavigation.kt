@@ -5,6 +5,7 @@ package com.mochyy.mochymusic.ui.component
 import androidx.compose.foundation.background
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.component.liquid.glassChromeSurface
+import com.mochyy.mochymusic.ui.chrome.chromeMaterialSurface
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -295,11 +296,16 @@ fun AppNavigationBar(
                     Modifier
                         .fillMaxSize()
                         // under acrylic never faded: the same intensity as the mini player's pill
+                        // Acrylic blur and Frosted glass take no per-bar alpha, so the nav bar always equals the mini player;
+                        // the legacy dial alpha stays only for Liquid glass and the old looks
                         .then(
-                            com.mochyy.mochymusic.ui.component.liquid.chromeGlassLayerAlpha(com.mochyy.mochymusic.ui.component.ChromeSurface.NavBar, liquid.acrylic, style.surfaceAlpha)
-                                .let { a -> if (a < 1f) Modifier.graphicsLayer { alpha = a } else Modifier }
+                            com.mochyy.mochymusic.ui.chrome.rememberChromeMaterial().let { m ->
+                                if (m == com.mochyy.mochymusic.ui.chrome.ChromeMaterial.ACRYLIC || m == com.mochyy.mochymusic.ui.chrome.ChromeMaterial.FROSTED) Modifier
+                                else com.mochyy.mochymusic.ui.component.liquid.chromeGlassLayerAlpha(com.mochyy.mochymusic.ui.component.ChromeSurface.NavBar, liquid.acrylic, style.surfaceAlpha)
+                                    .let { a -> if (a < 1f) Modifier.graphicsLayer { alpha = a } else Modifier }
+                            }
                         )
-                        .glassChromeSurface(barShape),
+                        .chromeMaterialSurface(barShape),
                 )
             } else {
                 FrostedChromeGlass(

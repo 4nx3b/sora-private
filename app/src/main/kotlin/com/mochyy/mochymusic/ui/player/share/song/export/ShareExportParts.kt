@@ -52,9 +52,20 @@ internal object ShareEncoders {
     fun frameRateFor(quality: ShareQuality): Int = if (canEncode(quality, 60)) 60 else 30
 
     fun bitrateFor(quality: ShareQuality, fps: Int): Int = when (quality) {
-        ShareQuality.UltraHd -> if (fps >= 120) 90_000_000 else if (fps >= 60) 60_000_000 else 45_000_000
-        ShareQuality.FullHd -> if (fps >= 120) 30_000_000 else if (fps >= 60) 20_000_000 else 14_000_000
+        ShareQuality.UltraHd -> shareBitrate(fps, 45_000_000, 60_000_000, 90_000_000)
+        ShareQuality.FullHd -> shareBitrate(fps, 14_000_000, 20_000_000, 30_000_000)
     }
+}
+
+/**
+ * The bitrate for any frame rate: exactly [at30]/[at60]/[at120] at those rates, straight lines in between, never
+ * below [at30] (a low rate never loses quality) and rising in proportion above 120.
+ */
+internal fun shareBitrate(fps: Int, at30: Int, at60: Int, at120: Int): Int = when {
+    fps <= 30 -> at30
+    fps <= 60 -> at30 + ((at60 - at30).toLong() * (fps - 30) / 30).toInt()
+    fps <= 120 -> at60 + ((at120 - at60).toLong() * (fps - 60) / 60).toInt()
+    else -> (at120.toLong() * fps / 120).toInt()
 }
 
 /** the frame rates the send page offers */
@@ -63,6 +74,10 @@ internal val ShareFrameRates = listOf(24, 30, 60, 120)
 /** how many frames a window of [lengthMs] needs at [fps]; rounds up so the window's last moment gets a frame */
 internal fun exportFrameCount(lengthMs: Long, fps: Int): Long =
     ((lengthMs.coerceAtLeast(0L) * fps + 999L) / 1000L).coerceAtLeast(1L)
+
+/** the window time a frame at [presentationTimeUs] shows, kept inside a window of [lengthMs] */
+internal fun exportPlayheadMs(presentationTimeUs: Long, lengthMs: Long): Long =
+    (presentationTimeUs / 1000L).coerceIn(0L, (lengthMs - 1L).coerceAtLeast(0L))
 
 /** when frame [index] is shown at [fps], in microseconds */
 internal fun exportFrameTimeUs(index: Long, fps: Int): Long = index * 1_000_000L / fps
@@ -96,11 +111,14 @@ internal class ExportFrames(
     private val startMs: Long,
     private val job: ShareExportJob,
     private val totalFrames: Long,
+    private val lengthMs: Long = Long.MAX_VALUE,
 ) {
     private val main = Handler(Looper.getMainLooper())
     private var lastPtsUs = -1L
     private var drawn = 0L
     private var failed = 0
+    private var firstDrawNanos = 0L
+    private var lastDrawNanos = 0L
 
     // called on the gl thread; waits in short steps so a cancel always gets through
     fun frameAt(presentationTimeUs: Long): FrameImage? {
@@ -125,14 +143,23 @@ internal class ExportFrames(
         return result
     }
 
-    fun summary(): String = "handed over $drawn frames, $failed failed to draw"
+    // how fast frames were drawn, so an export's time can be measured before the pipeline is changed
+    fun summary(): String {
+        val seconds = (lastDrawNanos - firstDrawNanos) / 1e9
+        val rate = if (seconds > 0.0) drawn / seconds else 0.0
+        val perFrameMs = if (drawn > 0) seconds * 1000.0 / drawn else 0.0
+        return "handed over $drawn frames, $failed failed to draw, %.1f frames/s drawn, %.1f ms per frame".format(rate, perFrameMs)
+    }
 
     private suspend fun draw(presentationTimeUs: Long): FrameImage {
         val stepMs = if (lastPtsUs < 0L) 0.0 else (presentationTimeUs - lastPtsUs) / 1000.0
         lastPtsUs = presentationTimeUs
-        playhead.longValue = startMs + presentationTimeUs / 1000L
+        if (firstDrawNanos == 0L) firstDrawNanos = System.nanoTime()
+        // never past the window's last moment, so the final frames always show the picked range
+        playhead.longValue = startMs + exportPlayheadMs(presentationTimeUs, lengthMs)
         frames.advance(stepMs)
         val frame = frames.capture()
+        lastDrawNanos = System.nanoTime()
         drawn++
         job.progress = min(1f, drawn.toFloat() / totalFrames)
         return frame

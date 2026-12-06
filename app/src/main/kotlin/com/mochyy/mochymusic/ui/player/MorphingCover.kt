@@ -3,6 +3,7 @@
 package com.mochyy.mochymusic.ui.player
 
 import com.mochyy.mochymusic.ui.component.liquid.glassChromeSurface
+import com.mochyy.mochymusic.ui.chrome.chromeMaterialSurface
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -1929,7 +1930,7 @@ private fun SheetPillGlass(
                 Modifier
                     .fillMaxSize()
                     .graphicsLayer { alpha = com.mochyy.mochymusic.ui.component.liquid.chromeGlassLayerAlpha(com.mochyy.mochymusic.ui.component.ChromeSurface.MiniPlayer, sheetProgress = progressProvider()) }
-                    .glassChromeSurface(androidx.compose.foundation.shape.RoundedCornerShape(50)),
+                    .chromeMaterialSurface(androidx.compose.foundation.shape.RoundedCornerShape(50)),
             )
         }
     }

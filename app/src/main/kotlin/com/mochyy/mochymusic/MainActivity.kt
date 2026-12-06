@@ -995,6 +995,8 @@ class MainActivity : ComponentActivity() {
                 val profileSheet = remember { com.mochyy.mochymusic.ui.screens.profiles.ProfileSheetController() }
                 // a restore from setup restarts mochy with setup already marked done, so setup comes back once for the tutorial and the card
                 var finishingSetup by remember { mutableStateOf(com.mochyy.mochymusic.viewmodels.OnboardingViewModel.isResumingAfterRestore(context)) }
+                // the acrylic material's one app-wide source state (Haze), read by both bars; hoisted like glassState
+                val acrylicHazeState = remember { dev.chrisbanes.haze.HazeState() }
 
 
                 CompositionLocalProvider(
@@ -1006,6 +1008,7 @@ class MainActivity : ComponentActivity() {
                     LocalGlassState provides glassState,
                     com.mochyy.mochymusic.ui.component.liquid.LocalGlass provides glassChrome,
                     com.mochyy.mochymusic.ui.component.liquid.LocalAppBackdrop provides appBackdrop,
+                    com.mochyy.mochymusic.ui.chrome.acrylic.LocalAcrylicHazeState provides acrylicHazeState,
                     LocalHideAppChrome provides hideAppChrome,
                     LocalDetailAccentColor provides detailAccentColor,
                     LocalArtworkColor provides themeColor,
@@ -1312,6 +1315,8 @@ class MainActivity : ComponentActivity() {
                                             .windowInsetsPadding(WindowInsets.stableSystemBars.only(WindowInsetsSides.Horizontal))
                                             .glassRoot(glassState, isActive = { true })
                                             .layerBackdrop(appBackdrop)
+                                            // acrylic's Haze source on the routed content only; the bars sit outside it
+                                            .then(com.mochyy.mochymusic.ui.chrome.acrylic.acrylicSource(com.mochyy.mochymusic.ui.chrome.rememberChromeMaterial() == com.mochyy.mochymusic.ui.chrome.ChromeMaterial.ACRYLIC))
                                             .then(com.mochyy.mochymusic.ui.screens.profile.profilePopupBackdropBlur())
                                     ) {
                                     com.mochyy.mochymusic.ui.screens.settings.modules.ModuleAppBackground(
