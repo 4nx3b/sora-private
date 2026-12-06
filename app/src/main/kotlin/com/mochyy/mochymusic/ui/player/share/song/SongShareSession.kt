@@ -144,6 +144,17 @@ internal data class ShareLyricsLook(
     val effectiveActiveScale: Float get() = customStyle?.activeScale ?: 1f
 }
 
+/**
+ * A video window kept inside the song: at least [minMs] long, at most the whole song when [durationMs] is known
+ * (above 0), and at most [LongestWindowMs] only while the length is unknown.
+ */
+internal fun clampWindow(startMs: Long, lengthMs: Long, durationMs: Long, minMs: Long = ShortestWindowMs): Pair<Long, Long> {
+    val longest = if (durationMs > 0L) durationMs else LongestWindowMs
+    val length = lengthMs.coerceIn(minOf(minMs, longest), longest)
+    val lastStart = if (durationMs > 0L) (durationMs - length).coerceAtLeast(0L) else Long.MAX_VALUE
+    return startMs.coerceIn(0L, lastStart) to length
+}
+
 @Stable
 internal class SongShareSession(val song: MediaMetadata) {
     val share = ShareSong(song.title, song.artists.joinToString { it.name }, song.thumbnailUrl)
@@ -305,15 +316,25 @@ internal class SongShareSession(val song: MediaMetadata) {
             is SongBackground.Video -> Color.White
         }
 
-    // the part of the song, kept inside the song and between 2 seconds and [longestMs] (40 s unless a
-    // lyrics video asks for its picked lines' whole stretch)
-    fun setWindow(startMs: Long, lengthMs: Long, longestMs: Long = LongestWindowMs) {
-        val longest = if (durationMs > 0L) minOf(longestMs, durationMs) else minOf(longestMs, LongestWindowMs)
-        val length = lengthMs.coerceIn(minOf(ShortestWindowMs, longest), longest)
-        val lastStart = if (durationMs > 0L) (durationMs - length).coerceAtLeast(0L) else Long.MAX_VALUE
+    // the song's whole length: its own duration, else where its lyrics end, else 0 (unknown)
+    val fullLengthMs: Long
+        get() = durationMs.takeIf { it > 0L }
+            ?: lyrics.found?.lastOrNull()?.time?.takeIf { it > 0L }?.let { it + 4_000L + LeadOutMs }
+            ?: 0L
+
+    // the part of the song, kept inside the song and at least 2 seconds long; it may run to the whole song
+    // (40 s is only the limit while the song's length is unknown)
+    fun setWindow(startMs: Long, lengthMs: Long, longestMs: Long = Long.MAX_VALUE) {
+        val (start, length) = clampWindow(startMs, lengthMs.coerceAtMost(longestMs), fullLengthMs)
         windowLengthMs = length
-        windowStartMs = startMs.coerceIn(0L, lastStart)
+        windowStartMs = start
         if (playhead.longValue !in windowStartMs..windowEndMs) playhead.longValue = windowStartMs
+    }
+
+    // the whole song, for the Whole song button and a cinematic share that hasn't been moved by hand
+    fun fitWholeSong() {
+        val full = fullLengthMs
+        if (full > 0L) setWindow(0L, full)
     }
 
     fun startAt(positionMs: Long) = setWindow(positionMs, windowLengthMs)
@@ -336,7 +357,7 @@ internal class SongShareSession(val song: MediaMetadata) {
             ?: pick.entries.getOrNull(range.last + 1)?.time?.takeIf { it > last.time }
             ?: (last.time + 4_000L)
         // the lyrics run ahead of the song by the lyrics offset
-        setWindow(firstStart - lyricsOffsetMs - LeadInMs, end - firstStart + LeadInMs + LeadOutMs, longestMs = if (durationMs > 0L) durationMs else LongestWindowMs)
+        setWindow(firstStart - lyricsOffsetMs - LeadInMs, end - firstStart + LeadInMs + LeadOutMs)
     }
 
     // pan and zoom kept so the background always covers the whole picture

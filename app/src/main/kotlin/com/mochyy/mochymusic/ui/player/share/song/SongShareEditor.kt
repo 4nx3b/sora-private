@@ -74,6 +74,10 @@ import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import kotlin.math.roundToInt
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
 
 // the picture, the background that moves under your fingers, and, for a video, the part of the song it plays
 internal fun PopupSheetState.showEditor(session: SongShareSession) {
@@ -167,18 +171,49 @@ private fun PlaysThePreview(session: SongShareSession, front: Boolean) {
 @Composable
 private fun SongTimeline(session: SongShareSession, live: Boolean) {
     val lineStarts = remember(session.lyrics) { session.lyrics.found.orEmpty().map { it.time - session.lyricsOffsetMs } }
-    ShareTimeline(
-        totalMs = session.durationMs.coerceAtLeast(session.windowLengthMs),
-        startMs = session.windowStartMs,
-        lengthMs = session.windowLengthMs,
-        onSettled = { start, length ->
-            session.windowTouched = true
-            session.setWindow(start, length)
-        },
-        playheadMs = { if (live) session.playheadMs() else null },
-        marks = lineStarts,
-        drawStrip = { timeToX -> drawSongStrip(lineStarts, session.durationMs, timeToX) },
-    )
+    val full = session.fullLengthMs
+    // the handles reach the song's end; 40 s is only the limit while its length is unknown
+    val reach = (if (full > 0L) full else LongestWindowMs).coerceAtLeast(session.windowLengthMs)
+    // a cinematic share starts on the whole song, until the window is moved by hand
+    val cinematic = session.pick?.style == com.mochyy.mochymusic.ui.player.share.ShareStyle.Cinematic
+    LaunchedEffect(cinematic, full) {
+        if (cinematic && !session.windowTouched && full > 0L) session.fitWholeSong()
+    }
+    Column {
+        ShareTimeline(
+            totalMs = reach,
+            startMs = session.windowStartMs,
+            lengthMs = session.windowLengthMs,
+            longestMs = reach,
+            onSettled = { start, length ->
+                session.windowTouched = true
+                session.setWindow(start, length)
+            },
+            playheadMs = { if (live) session.playheadMs() else null },
+            marks = lineStarts,
+            drawStrip = { timeToX -> drawSongStrip(lineStarts, reach, timeToX) },
+        )
+        if (full > 0L) {
+            Text(
+                stringResource(R.string.song_share_whole_song),
+                fontFamily = InterFontFamily,
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White,
+                modifier = Modifier
+                    .padding(top = Space.s)
+                    .heightIn(min = 44.dp)
+                    .semantics { role = Role.Button }
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.14f))
+                    .clickable {
+                        session.windowTouched = true
+                        session.fitWholeSong()
+                    }
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+            )
+        }
+    }
 }
 
 @Composable
