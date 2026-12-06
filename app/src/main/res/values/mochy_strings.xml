@@ -1183,6 +1183,13 @@
     <string name="song_share_frame_rate">Frame rate</string>
     <string name="song_share_fps">%1$d fps</string>
     <string name="song_share_fps_custom">Custom</string>
+    <string name="song_share_codec">Codec</string>
+    <string name="song_share_codec_unsupported">Greyed out: not supported at this quality and frame rate on this phone</string>
+    <string name="song_share_codec_fell_back">Switched back to H.264: the picked codec isn’t supported at this quality and frame rate</string>
+    <string name="song_share_codec_compat">Some apps may not play this</string>
+    <string name="song_share_bitrate">Bitrate</string>
+    <string name="song_share_bitrate_auto">Auto</string>
+    <string name="song_share_mbps">%1$d Mbps</string>
     <string name="song_share_fps_field">Frames per second</string>
     <string name="song_share_fps_unsupported">Greyed out: not supported at this quality on this phone</string>
     <string name="song_share_style_fits_all">Fits the whole selection</string>

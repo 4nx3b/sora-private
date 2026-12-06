@@ -307,7 +307,15 @@ internal suspend fun exportVideo(
             song = DefaultMediaSourceFactory(songSource),
             web = webSources(context, background?.headers.orEmpty()),
         )
-        runTransformer(context, composition, out, sources, quality, fps, job, trackProgress = source == null)
+        // the picked codec when this phone can encode and mux it here, else H.264 (the send page says so); H.264 skips the
+        // check so today's path is untouched. Auto H.264 is exactly bitrateFor, so existing exports stay byte-identical
+        val codec = session.exportCodec.takeIf {
+            it == ShareCodec.H264 || ShareCodecSupport.encodes(it, quality.width, quality.height, fps)
+        } ?: ShareCodec.H264
+        val range = ShareCodecSupport.bitrateRange(codec)
+        val bitrate = shareEffectiveBitrate(session.customBitrateBps, shareAutoBitrate(ShareEncoders.bitrateFor(quality, fps), codec, range), range)
+        Log.i(Tag, "Share video codec ${codec.label} at $bitrate bps")
+        runTransformer(context, composition, out, sources, quality, fps, job, trackProgress = source == null, videoMime = codec.mime, bitrate = bitrate)
         return out
     } finally {
         // kept in release builds, so a phone where the card goes missing can say why
@@ -425,6 +433,8 @@ private suspend fun runTransformer(
     fps: Int,
     job: ShareExportJob,
     trackProgress: Boolean,
+    videoMime: String = MimeTypes.VIDEO_H264,
+    bitrate: Int = ShareEncoders.bitrateFor(quality, fps),
 ) = coroutineScope {
     var transformer: Transformer? = null
     val progress = if (trackProgress) {
@@ -451,7 +461,7 @@ private suspend fun runTransformer(
                 }
             }
             val encoders = DefaultEncoderFactory.Builder(context)
-                .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(ShareEncoders.bitrateFor(quality, fps)).build())
+                .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(bitrate).build())
                 .setEnableFallback(true)
                 .build()
             val loaders = DefaultAssetLoaderFactory(
@@ -462,7 +472,7 @@ private suspend fun runTransformer(
                 DataSourceBitmapLoader(context),
             )
             val built = Transformer.Builder(context)
-                .setVideoMimeType(MimeTypes.VIDEO_H264)
+                .setVideoMimeType(videoMime)
                 .setAudioMimeType(MimeTypes.AUDIO_AAC)
                 .setEncoderFactory(encoders)
                 .setAssetLoaderFactory(loaders)

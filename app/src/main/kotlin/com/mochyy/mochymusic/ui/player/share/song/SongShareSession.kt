@@ -299,6 +299,10 @@ internal class SongShareSession(val song: MediaMetadata) {
     var lyricsLookPicked by mutableStateOf(false)
     // the video's frame rate picked on the send page; 0 lets the export choose (60 when the encoder can, else 30)
     var exportFps by mutableStateOf(0)
+    // the video codec picked on the send page; H.264 plays everywhere
+    var exportCodec by mutableStateOf(com.mochyy.mochymusic.ui.player.share.song.export.ShareCodec.H264)
+    // a bitrate set by hand, in bits per second; null keeps Auto
+    var customBitrateBps by mutableStateOf<Int?>(null)
     var musicVideo by mutableStateOf<Fetched<ShareMusicVideo>>(Fetched.Looking)
     var pickedYouTubeVideo by mutableStateOf<Fetched<ShareMusicVideo>>(Fetched.Missing)
     var pickedYouTubeTitle by mutableStateOf<String?>(null)
