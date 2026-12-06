@@ -1183,6 +1183,9 @@
     <string name="song_share_frame_rate">Frame rate</string>
     <string name="song_share_fps">%1$d fps</string>
     <string name="song_share_fps_custom">Custom</string>
+    <string name="song_share_may_not_work">May not work on this phone at this quality and frame rate</string>
+    <string name="song_share_retry_60">Retry at 60 fps</string>
+    <string name="song_share_thermal">Phone is hot; the encoder may lower quality</string>
     <string name="song_share_codec">Codec</string>
     <string name="song_share_codec_unsupported">Greyed out: not supported at this quality and frame rate on this phone</string>
     <string name="song_share_codec_fell_back">Switched back to H.264: the picked codec isn’t supported at this quality and frame rate</string>

@@ -221,7 +221,7 @@ internal suspend fun exportVideo(
     val host = checkNotNull(session.offscreenHost) { "The share isn't on screen" }
     // the picked frame rate drives the carrier, the frame count, every drawn frame and the bitrate; a rate the encoder
     // can't take at this size (the page greys those out) falls back to the automatic one
-    val fps = session.exportFps.takeIf { it > 0 && ShareEncoders.canEncode(quality, it) } ?: ShareEncoders.frameRateFor(quality)
+    val fps = session.exportFps.takeIf { it > 0 && shareMayEncode(quality, it) } ?: ShareEncoders.frameRateFor(quality)
     val cardOnly = session.isCardOnly
     val activeSource = session.activeVideoSource?.takeIf { layers.background && it.isTextureVideo }
     val video = activeSource?.let { src ->
@@ -315,7 +315,12 @@ internal suspend fun exportVideo(
         val range = ShareCodecSupport.bitrateRange(codec)
         val bitrate = shareEffectiveBitrate(session.customBitrateBps, shareAutoBitrate(ShareEncoders.bitrateFor(quality, fps), codec, range), range)
         Log.i(Tag, "Share video codec ${codec.label} at $bitrate bps")
-        runTransformer(context, composition, out, sources, quality, fps, job, trackProgress = source == null, videoMime = codec.mime, bitrate = bitrate)
+        val cbr = ShareEncoderCaps.cbr(codec.mime, quality.width, quality.height, fps)
+        // an unconfirmed size/rate (4K 120 on many MediaTek phones) gets no encoder fallback, so it fails visibly instead
+        // of quietly changing resolution or frame rate
+        val confirmed = codec != ShareCodec.H264 || shareConfirmed(quality, fps)
+        Log.i(Tag, "Share video ${quality.width}x${quality.height}@$fps cbr=$cbr iframe=${shareIFrameIntervalSeconds(fps)}s fallback=$confirmed")
+        runTransformer(context, composition, out, sources, quality, fps, job, trackProgress = source == null, videoMime = codec.mime, bitrate = bitrate, bitrateMode = shareBitrateMode(cbr, quality.width, fps), allowFallback = confirmed)
         return out
     } finally {
         // kept in release builds, so a phone where the card goes missing can say why
@@ -435,7 +440,10 @@ private suspend fun runTransformer(
     trackProgress: Boolean,
     videoMime: String = MimeTypes.VIDEO_H264,
     bitrate: Int = ShareEncoders.bitrateFor(quality, fps),
+    bitrateMode: Int = android.media.MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR,
+    allowFallback: Boolean = true,
 ) = coroutineScope {
+    val stopThermal = ShareThermal.watch(context)
     var transformer: Transformer? = null
     val progress = if (trackProgress) {
         launch {
@@ -461,8 +469,17 @@ private suspend fun runTransformer(
                 }
             }
             val encoders = DefaultEncoderFactory.Builder(context)
-                .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(bitrate).build())
-                .setEnableFallback(true)
+                .setRequestedVideoEncoderSettings(
+                    VideoEncoderSettings.Builder()
+                        .setBitrate(bitrate)
+                        // CBR when supported keeps quality steady for the whole song; a keyframe every 1-2 s stops drift
+                        .setBitrateMode(bitrateMode)
+                        .setiFrameIntervalSeconds(shareIFrameIntervalSeconds(fps))
+                        // non-realtime priority, no forced operating rate: an offline encode, not a live one
+                        .setEncoderPerformanceParameters(VideoEncoderSettings.RATE_UNSET, 1)
+                        .build(),
+                )
+                .setEnableFallback(allowFallback)
                 .build()
             val loaders = DefaultAssetLoaderFactory(
                 context,
@@ -488,6 +505,7 @@ private suspend fun runTransformer(
             }
         }
     } finally {
+        stopThermal()
         progress?.cancel()
     }
 }
