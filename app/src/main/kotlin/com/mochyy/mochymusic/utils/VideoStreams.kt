@@ -7,6 +7,7 @@ import android.media.MediaCodecList
 import android.os.Build
 import com.mochyy.mochymusic.module.catalog.BackendVideoFormat
 import com.mochyy.mochymusic.module.catalog.BackendVideoStreams
+import com.music.innertube.models.response.PlayerResponse
 
 data class VideoStreams(
     val videoId: String,
@@ -65,6 +66,60 @@ internal fun videoLines(width: Int, height: Int): Int {
     val raw = maxOf(shortSide, fromLongSide)
     return LineSteps.minBy { kotlin.math.abs(it - raw) }
 }
+
+// the innertube client's own formats carry the same facts under youtube's names:
+
+// youtube's own label ("1080p60", "2160p HDR") when it sent one, worked out from the size otherwise
+private val LinesPattern = Regex("(\\d+)p")
+
+internal fun PlayerResponse.StreamingData.Format.lines(): Int =
+    qualityLabel?.let { LinesPattern.find(it)?.groupValues?.get(1)?.toIntOrNull() }
+        ?: videoLines(width ?: 0, height ?: 0)
+
+internal fun PlayerResponse.StreamingData.Format.containerType(): String = mimeType.substringBefore(';').trim()
+
+internal fun PlayerResponse.StreamingData.Format.codecs(): String =
+    CodecsPattern.find(mimeType)?.groupValues?.get(1).orEmpty()
+
+internal fun PlayerResponse.StreamingData.Format.ByteRange.toLongRange(): LongRange? {
+    val first = start.toLongOrNull() ?: return null
+    val last = end.toLongOrNull() ?: return null
+    return if (last >= first) first..last else null
+}
+
+// the picture-only formats of one codec, one per size, smallest first
+internal fun pickVideoFamily(formats: List<PlayerResponse.StreamingData.Format>): List<PlayerResponse.StreamingData.Format> {
+    val pictures = formats.pictures()
+    for (family in CodecFamilies) {
+        val inFamily = pictures.filter { it.codecs().startsWith(family) }
+        if (inFamily.isEmpty()) continue
+        return inFamily.onePerSize()
+    }
+    return emptyList()
+}
+
+// the same picture bigger than [aboveLines], in the first family this phone's hardware can decode at that size
+internal fun pickSharpFamily(
+    formats: List<PlayerResponse.StreamingData.Format>,
+    aboveLines: Int,
+): List<PlayerResponse.StreamingData.Format> {
+    val pictures = formats.pictures()
+    for ((prefixes, decoderType) in SharpFamilies) {
+        val inFamily = pictures.filter { format -> prefixes.any { format.codecs().startsWith(it) } }
+            .onePerSize()
+            .filter { HardwareDecoders.canPlay(decoderType, it.width!!, it.height!!, it.fps ?: 30) }
+        if (inFamily.any { it.lines() > aboveLines }) return inFamily
+    }
+    return emptyList()
+}
+
+private fun List<PlayerResponse.StreamingData.Format>.pictures() =
+    filter { !it.isAudio && (it.width ?: 0) > 0 && (it.height ?: 0) > 0 && it.bitrate > 0 }
+
+private fun List<PlayerResponse.StreamingData.Format>.onePerSize(): List<PlayerResponse.StreamingData.Format> =
+    groupBy { it.lines() }
+        .map { (_, sameSize) -> sameSize.minWith(compareBy({ it.fps ?: 30 }, { it.bitrate })) }
+        .sortedBy { it.lines() }
 
 /** turns a backend pack's raw video formats into device-filtered video tracks */
 fun BackendVideoStreams.toVideoStreams(): VideoStreams? {

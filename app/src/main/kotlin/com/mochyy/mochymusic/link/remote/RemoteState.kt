@@ -94,3 +94,49 @@ data class RemoteStream(val songId: String, val provider: String, val from: Stri
         }
     }
 }
+
+// one setting on the steered device, as that device described it, in its own words
+@Immutable
+data class RemoteSetting(
+    val key: String,
+    val section: String,
+    val title: String,
+    val type: Type,
+    val value: Any?,
+    val options: List<Pair<String, String>>,
+    val min: Float,
+    val max: Float,
+    val step: Float,
+) {
+    enum class Type { Switch, Choice, Seconds }
+
+    companion object {
+        fun listFromJson(json: JSONObject): List<RemoteSetting> {
+            val array = json.optJSONArray("settings") ?: return emptyList()
+            return (0 until array.length()).mapNotNull { i ->
+                val item = array.optJSONObject(i) ?: return@mapNotNull null
+                val type = when (item.optString("type")) {
+                    "switch" -> Type.Switch
+                    "choice" -> Type.Choice
+                    "seconds" -> Type.Seconds
+                    // a newer device may have kinds this phone can't draw yet
+                    else -> return@mapNotNull null
+                }
+                val options = item.optJSONArray("options")
+                RemoteSetting(
+                    key = item.optString("key"),
+                    section = item.optString("section"),
+                    title = item.optString("title"),
+                    type = type,
+                    value = item.opt("value"),
+                    options = (0 until (options?.length() ?: 0)).mapNotNull { o ->
+                        options?.optJSONObject(o)?.let { it.optString("value") to it.optString("label") }
+                    },
+                    min = item.optDouble("min", 0.0).toFloat(),
+                    max = item.optDouble("max", 1.0).toFloat(),
+                    step = item.optDouble("step", 1.0).toFloat(),
+                )
+            }
+        }
+    }
+}
