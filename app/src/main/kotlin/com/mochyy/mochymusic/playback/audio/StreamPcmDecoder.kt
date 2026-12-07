@@ -237,15 +237,7 @@ internal object StreamPcmDecoder {
     private const val PcmEncoding32 = 22
 }
 
-/**
- * MediaExtractor reading through a Media3 data source: the player's resolving, caching source,
- * so a YouTube id becomes its stream and cached bytes are never fetched twice.
- *
- * The resolver hands a stream it has only just looked up back as one 512 KB chunk (the player
- * reads in chunks too), so the end of one open is not the end of the file: reading carries on
- * from where it stopped until the stream itself has no more. The true size comes from the
- * response's Content-Range, or from the cache when it served the whole remainder.
- */
+// media extractor reading through a media3 data source, the player's resolving caching source so a youtube id becomes its stream and cached bytes are never fetched twice, the resolver hands a stream it has just looked up back as one 512 kb chunk so the end of one open isn't the end of the file and reading carries on until the stream itself has no more, with the true size from the content range or from the cache
 @UnstableApi
 private class Media3MediaDataSource(
     private val factory: DataSource.Factory,

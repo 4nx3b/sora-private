@@ -6,7 +6,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,6 +28,7 @@ import com.mochyy.mochymusic.ui.component.SettingsItem
 import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.screens.devices.rememberDevicesLink
 import com.mochyy.mochymusic.ui.screens.devices.showDeviceIntegration
+import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.viewmodels.ImportSyncViewModel
 import java.time.LocalDate
 
@@ -110,8 +110,6 @@ fun ImportSyncScreen(
                 SettingsItem(
                     title = { Text(stringResource(R.string.import_sync_import_title)) },
                     highlightKey = "Import",
-                    descriptionText = stringResource(R.string.import_sync_import_desc),
-                    detail = stringResource(R.string.import_sync_import_detail),
                     icon = painterResource(R.drawable.playlist_add),
                     iconShape = CircleShape,
                     onClick = { navController.navigate(ImportProvidersRoute) },
@@ -119,8 +117,7 @@ fun ImportSyncScreen(
                 SettingsItem(
                     title = { Text(stringResource(R.string.import_sync_sync_title)) },
                     highlightKey = "Sync",
-                    descriptionText = if (signedIn) stringResource(R.string.import_sync_sync_desc_connected)
-                    else stringResource(R.string.import_sync_sync_desc_disconnected),
+                    descriptionText = if (signedIn) stringResource(R.string.import_sync_sync_desc_connected) else null,
                     icon = painterResource(R.drawable.sync),
                     iconShape = CircleShape,
                     onClick = { navController.navigate(YouTubeSyncRoute) },
@@ -128,7 +125,6 @@ fun ImportSyncScreen(
                 SettingsItem(
                     title = { Text(stringResource(R.string.devices_title)) },
                     highlightKey = "Device integration",
-                    descriptionText = stringResource(R.string.devices_row_detail),
                     icon = painterResource(R.drawable.smartphone),
                     iconShape = CircleShape,
                     onClick = { sheets.showDeviceIntegration(devices) },
@@ -136,8 +132,6 @@ fun ImportSyncScreen(
                 SettingsItem(
                     title = { Text(stringResource(R.string.import_sync_tunemymusic_title)) },
                     highlightKey = "TuneMyMusic CSV",
-                    descriptionText = stringResource(R.string.import_sync_tunemymusic_desc),
-                    detail = stringResource(R.string.import_sync_tunemymusic_detail),
                     icon = painterResource(R.drawable.web_link),
                     iconShape = CircleShape,
                     onClick = { navController.navigate(ImportTuneMyMusicRoute) },
@@ -154,8 +148,6 @@ fun ImportSyncScreen(
                 SettingsItem(
                     title = { Text(stringResource(R.string.import_sync_export_csv_title)) },
                     highlightKey = "Export to Mochy CSV",
-                    descriptionText = stringResource(R.string.import_sync_export_csv_desc),
-                    detail = stringResource(R.string.import_sync_export_csv_detail),
                     icon = painterResource(R.drawable.backup),
                     iconShape = CircleShape,
                     onClick = { exportLauncher.launch("mochy-library-${LocalDate.now()}.csv") },

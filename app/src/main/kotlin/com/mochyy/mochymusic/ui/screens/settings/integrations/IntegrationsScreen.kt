@@ -9,11 +9,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.screens.gesture.PreviewCard
@@ -24,6 +28,10 @@ import com.mochyy.mochymusic.ui.screens.settings.previews.ScrobblePreview
 import com.mochyy.mochymusic.ui.screens.settings.previews.YouTubeSyncPreview
 import com.mochyy.mochymusic.constants.WorkOutGenresKey
 import com.mochyy.mochymusic.utils.rememberPreference
+import com.mochyy.mochymusic.backend.ServiceIntegrationBackend
+import com.mochyy.mochymusic.constants.AccountNameKey
+import com.mochyy.mochymusic.module.AccountState
+import com.mochyy.mochymusic.module.ServiceIds
 import com.mochyy.mochymusic.scrobble.ScrobbleSite
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
@@ -31,14 +39,27 @@ import com.mochyy.mochymusic.ui.screens.devices.rememberDevicesLink
 import com.mochyy.mochymusic.ui.screens.settings.importsync.YouTubeSyncRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordRoute
 import com.mochyy.mochymusic.ui.screens.devices.showDeviceIntegration
+import com.mochyy.mochymusic.ui.screens.settings.importsync.rememberYouTubeSignedIn
+import com.mochyy.mochymusic.ui.screens.settings.integrations.apple.AppleMusicIntegrationRoute
+import com.mochyy.mochymusic.ui.screens.settings.integrations.backup.BackupRoute
+import com.mochyy.mochymusic.ui.screens.settings.integrations.navidrome.NavidromeIntegrationRoute
+import com.mochyy.mochymusic.ui.screens.settings.integrations.spotify.SpotifyRoute
 
 const val IntegrationsRoute = "integrations_settings"
 
-// the youtube music logo is a red disc, this fills its corners so it sits as a tile like the others
+// brand tile colours so round logos read as crisp tiles
 private val YouTubeMusicRed = Color(0xFFFF0000)
+private val AppleMusicPink = Color(0xFFFA233B)
+private val SpotifyGreen = Color(0xFF1DB954)
+private val NavidromeBlue = Color(0xFF0084FF)
+// backup has no brand of its own, so its white cloud sits on a plain blue tile
+private val BackupBlue = Color(0xFF2F7CF6)
 
 @Composable
 fun IntegrationsScreen(navController: NavController) {
+    var refreshTick by remember { mutableIntStateOf(0) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refreshTick++ }
+
     // device integration is a sheet over whatever page asked for it
     val sheets = LocalZoomOutOverlayState.current
     val devices = rememberDevicesLink()
@@ -49,6 +70,39 @@ fun IntegrationsScreen(navController: NavController) {
     val libreFm = rememberScrobbleConnected(ScrobbleSite.LIBREFM)
     val status: @Composable (Boolean) -> String = {
         stringResource(if (it) R.string.preview_status_connected else R.string.preview_status_not_connected)
+    }
+
+    val ytSignedIn = rememberYouTubeSignedIn()
+    val ytName by rememberPreference(AccountNameKey, "")
+    val appleMod = remember(refreshTick) { ServiceIntegrationBackend.module(ServiceIds.APPLE_MUSIC) }
+    val appleState = remember(refreshTick) { appleMod?.accountState() }
+    val appleProfile = remember(refreshTick) { appleMod?.profile() }
+    val spotifyMod = remember(refreshTick) { ServiceIntegrationBackend.module(ServiceIds.SPOTIFY) }
+    val spotifyState = remember(refreshTick) { spotifyMod?.accountState() }
+    val spotifyProfile = remember(refreshTick) { spotifyMod?.profile() }
+    val navidromeMod = remember(refreshTick) { ServiceIntegrationBackend.module(ServiceIds.NAVIDROME) }
+    val navidromeState = remember(refreshTick) { navidromeMod?.accountState() }
+    val navidromeProfile = remember(refreshTick) { navidromeMod?.profile() }
+
+    val appleDesc = when {
+        appleMod == null -> stringResource(R.string.integration_pack_not_installed)
+        appleState is AccountState.SignedIn -> appleProfile?.region?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.integration_connected_as, it) }
+            ?: stringResource(R.string.integration_connected)
+        else -> stringResource(R.string.integration_apple_music_desc)
+    }
+
+    val spotifyDesc = when {
+        spotifyMod == null -> stringResource(R.string.integration_pack_not_installed)
+        spotifyState is AccountState.SignedIn -> spotifyProfile?.displayName?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.integration_connected_as, it) }
+            ?: stringResource(R.string.integration_connected)
+        else -> stringResource(R.string.integration_spotify_desc)
+    }
+
+    val navidromeDesc = when {
+        navidromeMod == null -> stringResource(R.string.integration_pack_not_installed)
+        navidromeState is AccountState.SignedIn -> navidromeProfile?.handle?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.integration_connected_as, it) }
+            ?: stringResource(R.string.integration_connected)
+        else -> stringResource(R.string.integration_navidrome_desc)
     }
 
     SubSettingsScaffold(

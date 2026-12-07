@@ -33,6 +33,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.asPaddingValues
+import com.mochyy.mochymusic.ui.component.hazeSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -234,10 +239,14 @@ fun ListenTogetherSettingsScreen(
             }
         }
 
+    val settingsScroll = rememberScrollState()
+    val haze = com.mochyy.mochymusic.ui.component.rememberColumnScrollHaze(settingsScroll)
+    Box(modifier.fillMaxSize()) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
+            .hazeSource(haze)
+            .verticalScroll(settingsScroll)
             .padding(contentPadding),
     ) {
         Box(Modifier.padding(horizontal = GROUP_INSET)) {
@@ -458,6 +467,11 @@ fun ListenTogetherSettingsScreen(
         }
 
         Spacer(modifier = Modifier.height(36.dp))
+    }
+    com.mochyy.mochymusic.ui.component.ScrollHazeBar(
+        haze,
+        Modifier.align(Alignment.TopCenter).fillMaxWidth().height(WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 24.dp),
+    )
     }
 }
 

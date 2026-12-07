@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import kotlin.math.roundToInt
 
 private val ArrowGap = 26.dp
@@ -76,6 +76,7 @@ fun ProviderOrder(
     val slotPx = with(density) { (rowHeight + ArrowGap).toPx() }
     var items by remember { mutableStateOf(order) }
     var dragging by remember { mutableStateOf<String?>(null) }
+    var orderBeforeDrag by remember { mutableStateOf<List<String>?>(null) }
     // a saved order coming back in mustn't yank the list while a row is held
     LaunchedEffect(order) { if (dragging == null) items = order }
     var dragOffset by remember { mutableFloatStateOf(0f) }
@@ -172,6 +173,7 @@ fun ProviderOrder(
                                     detectDragGestures(
                                         onDragStart = {
                                             dragging = id
+                                            orderBeforeDrag = currentItems
                                             dragOffset = 0f
                                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                         },
@@ -188,14 +190,18 @@ fun ProviderOrder(
                                             }
                                         },
                                         onDragEnd = {
+                                            val before = orderBeforeDrag
                                             dragging = null
+                                            orderBeforeDrag = null
                                             dragOffset = 0f
-                                            currentOnReorder(currentItems)
+                                            if (before != null && currentItems != before) currentOnReorder(currentItems)
                                         },
                                         onDragCancel = {
+                                            val before = orderBeforeDrag
                                             dragging = null
+                                            orderBeforeDrag = null
                                             dragOffset = 0f
-                                            currentOnReorder(currentItems)
+                                            if (before != null && currentItems != before) currentOnReorder(currentItems)
                                         },
                                     )
                                 },

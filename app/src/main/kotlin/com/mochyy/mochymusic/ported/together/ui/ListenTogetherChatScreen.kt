@@ -82,6 +82,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
+import com.mochyy.mochymusic.ui.component.hazeSource
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -276,6 +277,7 @@ private fun ChatScreenContent(
     }
 
     val lazyListState = rememberLazyListState()
+    val chatHaze = com.mochyy.mochymusic.ui.component.rememberListScrollHaze(lazyListState)
     val focusManager = LocalFocusManager.current
     val coroutineScope = rememberCoroutineScope()
     val clipboardManager = LocalClipboardManager.current
@@ -479,7 +481,12 @@ private fun ChatScreenContent(
                 } else {
                     LazyColumn(
                         state = lazyListState,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().then(
+                            with(com.mochyy.mochymusic.ui.component.liquid.LocalGlass.current) {
+                                val glassOn = (enabled || acrylic) && isGlassSupported()
+                                Modifier.hazeSource(chatHaze, alsoWhen = { glassOn })
+                            },
+                        ),
                         // the history now renders all the way behind the composer and the
                         // mini player; the padding is what scrolls the last message clear
                         contentPadding = PaddingValues(
@@ -528,6 +535,12 @@ private fun ChatScreenContent(
                     }
                 }
             }
+
+            com.mochyy.mochymusic.ui.component.ScrollHazeBar(
+                chatHaze,
+                Modifier.align(Alignment.TopCenter).fillMaxWidth().height(28.dp),
+                tint = MuzoColors.Surface,
+            )
 
             JumpToLatestButton(
                 visible = !atBottom && timeline.isNotEmpty(),
@@ -596,6 +609,7 @@ private fun ChatScreenContent(
                     onShareTrack = { showSongPicker = true },
                     onEmoji = { showComposerEmoji = true },
                     motion = motion,
+                    glass = chatHaze.state,
                 )
             } else {
                 Row(
@@ -849,6 +863,7 @@ private fun ChatInputArea(
     onShareTrack: () -> Unit,
     onEmoji: () -> Unit,
     motion: Boolean,
+    glass: com.mochyy.mochymusic.ui.component.GlassState,
     modifier: Modifier = Modifier,
 ) {
     val hint = stringResource(R.string.type_message)

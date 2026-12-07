@@ -31,8 +31,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,6 +46,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -68,6 +69,8 @@ import com.mochyy.mochymusic.discord.PresenceKind
 import com.mochyy.mochymusic.discord.PresencePicture
 import com.mochyy.mochymusic.discord.PresenceSettings
 import com.mochyy.mochymusic.ui.component.AppSwitch
+import com.mochyy.mochymusic.ui.theme.CircleShape
+import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import kotlinx.coroutines.delay
 
 private val BannerHeight = 104.dp
@@ -232,11 +235,14 @@ internal fun DiscordActivityPreview(
     settings: PresenceSettings,
     modifier: Modifier = Modifier,
 ) {
-    // a once-a-second clock moves the bar and the ring, like discord's own card
-    val now by produceState(System.currentTimeMillis()) {
-        while (true) {
-            delay(1_000)
-            value = System.currentTimeMillis()
+    // a once-a-second clock moves the bar and the ring while on screen, pausing automatically in background
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val now by produceState(System.currentTimeMillis(), lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(1_000)
+                value = System.currentTimeMillis()
+            }
         }
     }
     val activity = remember(track, settings, now) { PresenceActivity.build(track, settings, now) }
@@ -258,7 +264,7 @@ internal fun DiscordActivityPreview(
                 stringResource(R.string.discord_playing_prefix)
             }
         Text(
-            text = prefix + activity.name,
+            text = "${prefix.trimEnd()} ${activity.name}",
             color = DiscordColors.Primary,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.SemiBold,

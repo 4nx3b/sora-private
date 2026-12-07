@@ -238,6 +238,20 @@ private fun RewarpStory(
     val snippet = remember { RecapSnippetPlayer(context, scope, database, songSource) }
     DisposableEffect(snippet) { onDispose { snippet.release() } }
 
+    // where each song starts: part way in straight away, then youtube's most replayed part once it answers, long before the song's page comes
+    val songStarts = remember { mutableStateMapOf<String, Long>() }
+    val askedStarts = remember { HashSet<String>() }
+    LaunchedEffect(bundle.soundtrackSongs()) {
+        for (id in bundle.soundtrackSongs()) {
+            if (!askedStarts.add(id)) continue
+            // on the story's own scope, so a genre page arriving late doesn't cancel the songs already being looked up
+            scope.launch {
+                partWayInMs(database, id)?.let { if (id !in songStarts) songStarts[id] = it }
+                replayStartMs(context, id)?.let { songStarts[id] = it }
+            }
+        }
+    }
+
     val exportState = remember { RecapExportState() }
     val captureLayer = rememberGraphicsLayer()
     val shareSheet = remember { PopupSheetState() }
@@ -279,7 +293,7 @@ private fun RewarpStory(
                 return@collect
             }
             snippet.setPaused(cue.paused)
-            if (cue.songId != null) snippet.play(cue.songId, fadeInMs = 1400L) else snippet.stop(1100L)
+            if (cue.songId != null) snippet.play(cue.songId, startMs = songStarts[cue.songId] ?: 0L, fadeInMs = 1400L) else snippet.stop(1100L)
         }
     }
 
@@ -375,6 +389,7 @@ private fun RewarpStory(
                             screenWidthDp = w / density.density,
                             songSource = songSource,
                             database = database,
+                            songStarts = songStarts.toMap(),
                         )
                         exportState.job = scope.launch {
                             try {

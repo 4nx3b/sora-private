@@ -29,8 +29,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -54,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.constants.AudioPassEveryRateKey
 import com.mochyy.mochymusic.constants.AudioPassFixedVolumeKey
 import com.mochyy.mochymusic.constants.UsbDriverKey
 import com.mochyy.mochymusic.constants.AudioPassMode
@@ -71,9 +70,14 @@ import com.mochyy.mochymusic.playback.audio.UsbDacReader
 import com.mochyy.mochymusic.playback.audio.pass.AudioPass
 import com.mochyy.mochymusic.playback.audio.pass.PassBlocker
 import com.mochyy.mochymusic.playback.audio.pass.UsbDriver
+import com.mochyy.mochymusic.playback.audio.pass.usesAAudio
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
+import com.mochyy.mochymusic.ui.player.info.FullVolume
+import com.mochyy.mochymusic.ui.player.rememberMusicVolume
+import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
 import kotlinx.coroutines.Dispatchers
@@ -151,7 +155,6 @@ fun AudioPassScreen(navController: NavController) {
         LabCard(padding = 10.dp) {
             LabToggleRow(
                 title = stringResource(R.string.audiopass_resampler),
-                subtitle = stringResource(R.string.audiopass_resampler_desc),
                 checked = resampler,
                 onCheckedChange = onResampler,
             )
@@ -178,7 +181,7 @@ fun AudioPassScreen(navController: NavController) {
             status = status.takeIf { mode.exclusive },
         )
 
-        LabCollapsible(passthrough && mode == AudioPassMode.DIRECT_USB) {
+        LabCollapsible(passthrough && (mode == AudioPassMode.DIRECT_USB || mode == AudioPassMode.NATIVE)) {
             Spacer(Modifier.height(12.dp))
             DirectUsbCard(
                 permitted = usbPermitted,
@@ -191,12 +194,14 @@ fun AudioPassScreen(navController: NavController) {
             Spacer(Modifier.height(12.dp))
             BlockersCard(
                 active = blockers,
-                lossyToo = mode == AudioPassMode.DIRECT_USB,
+                lossyToo = mode == AudioPassMode.DIRECT_USB || mode == AudioPassMode.NATIVE,
                 canRestore = canRestore,
                 onClear = { service?.clearPassBlockers() },
                 onRestore = { service?.restorePassBlockers() },
             )
         }
+        Spacer(Modifier.height(12.dp))
+        SignalPathCard(service)
     }
 }
 
@@ -438,7 +443,6 @@ private fun PassthroughCard(
     LabCard(padding = 10.dp) {
         LabToggleRow(
             title = stringResource(R.string.audiopass_passthrough),
-            subtitle = stringResource(R.string.audiopass_passthrough_desc),
             checked = on,
             onCheckedChange = onChange,
         )
@@ -471,15 +475,30 @@ private fun PassthroughCard(
 
 /** what the exclusive output is doing with the song playing now, in a sentence */
 @Composable
-internal fun statusLine(status: AudioPass.Status?): String? = when (status) {
-    null, AudioPass.Status.Off -> null
-    AudioPass.Status.Waiting -> stringResource(R.string.audiopass_now_waiting)
-    is AudioPass.Status.Fell -> stringResource(R.string.audiopass_now_fell, khz(status.sampleRate), status.sourceBits.toString())
-    is AudioPass.Status.Playing -> when {
-        !status.exact -> stringResource(R.string.audiopass_now_inexact, status.device)
-        status.lossless -> stringResource(R.string.audiopass_now_bitperfect, status.device, khz(status.sampleRate), status.bits.toString())
-        else -> stringResource(R.string.audiopass_now_untouched, status.device, khz(status.sampleRate), status.bits.toString())
+internal fun statusLine(status: AudioPass.Status?): String? {
+    val scaled = rememberAndroidScales(status)
+    return when (status) {
+        null, AudioPass.Status.Off -> null
+        AudioPass.Status.Waiting -> stringResource(R.string.audiopass_now_waiting)
+        is AudioPass.Status.Fell -> stringResource(R.string.audiopass_now_fell, khz(status.sampleRate), status.sourceBits.toString())
+        is AudioPass.Status.Playing -> when {
+            status.resampledFrom != null -> stringResource(
+                R.string.audiopass_now_converted, status.device, khz(status.resampledFrom), khz(status.sampleRate), status.bits.toString(),
+            )
+            scaled -> stringResource(R.string.audiopass_now_scaled, status.device, khz(status.sampleRate), status.bits.toString())
+            !status.exact -> stringResource(R.string.audiopass_now_inexact, status.device)
+            status.lossless -> stringResource(R.string.audiopass_now_bitperfect, status.device, khz(status.sampleRate), status.bits.toString())
+            else -> stringResource(R.string.audiopass_now_untouched, status.device, khz(status.sampleRate), status.bits.toString())
+        }
     }
+}
+
+/** true while an aaudio exclusive stream plays below full phone volume: android may scale its samples then, so it can't be called bit-perfect */
+@Composable
+internal fun rememberAndroidScales(status: AudioPass.Status?): Boolean {
+    val playing = status as? AudioPass.Status.Playing ?: return false
+    if (!playing.via.usesAAudio) return false
+    return rememberMusicVolume(listening = true).shown < FullVolume
 }
 
 // ---- direct usb --------------------------------------------------------------------------
@@ -525,12 +544,24 @@ private fun DirectUsbCard(
         }
         LabToggleRow(
             title = stringResource(R.string.audiopass_fixed_volume),
-            subtitle = stringResource(R.string.audiopass_fixed_volume_desc),
             checked = fixedVolume,
             onCheckedChange = onFixedVolume,
         )
+        EveryRateToggle()
         UsbDriverPicker()
     }
+}
+
+// for a dac whose advertised rates are shorter than what it truly plays, like a bridge that echoes any SET_CUR
+@Composable
+private fun EveryRateToggle() {
+    val (everyRate, onEveryRate) = rememberPreference(AudioPassEveryRateKey, defaultValue = false)
+    LabToggleRow(
+        title = stringResource(R.string.audiopass_every_rate),
+        subtitle = stringResource(R.string.audiopass_every_rate_desc),
+        checked = everyRate,
+        onCheckedChange = onEveryRate,
+    )
 }
 
 // mochy's own way to the dac, or libusb for one that clicks, stays silent or won't start with it
@@ -558,6 +589,7 @@ private fun UsbDriverPicker() {
 
 private val AudioPassMode.title: Int
     @StringRes get() = when (this) {
+        AudioPassMode.NATIVE -> R.string.audiopass_mode_native
         AudioPassMode.SONG_RATE -> R.string.audiopass_mode_song_rate
         AudioPassMode.BIT_PERFECT -> R.string.audiopass_mode_bit_perfect
         AudioPassMode.DIRECT_USB -> R.string.audiopass_mode_direct_usb
@@ -567,6 +599,7 @@ private val AudioPassMode.title: Int
 
 private val AudioPassMode.description: Int
     @StringRes get() = when (this) {
+        AudioPassMode.NATIVE -> R.string.audiopass_mode_native_desc
         AudioPassMode.SONG_RATE -> R.string.audiopass_mode_song_rate_desc
         AudioPassMode.BIT_PERFECT -> R.string.audiopass_mode_bit_perfect_desc
         AudioPassMode.DIRECT_USB -> R.string.audiopass_mode_direct_usb_desc

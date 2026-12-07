@@ -24,9 +24,9 @@ package com.mochyy.mochymusic.ui.screens
  import androidx.compose.ui.unit.dp
  import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
  import androidx.navigation.NavController
- import com.music.innertube.models.AlbumItem
- import com.music.innertube.models.ArtistItem
- import com.music.innertube.models.PlaylistItem
+import com.mochyy.mochymusic.module.catalog.AlbumItem
+import com.mochyy.mochymusic.module.catalog.ArtistItem
+import com.mochyy.mochymusic.module.catalog.PlaylistItem
  import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
  import com.mochyy.mochymusic.LocalPlayerConnection
  import com.mochyy.mochymusic.R
@@ -141,6 +141,7 @@ package com.mochyy.mochymusic.ui.screens
          }
      }
 
+     if (!com.mochyy.mochymusic.ui.theme.LookTheme.hideTopBar) {
      TopAppBar(
          title = { Text(title ?: "") },
          navigationIcon = {
@@ -155,4 +156,5 @@ package com.mochyy.mochymusic.ui.screens
              }
          }
      )
+     }
  }

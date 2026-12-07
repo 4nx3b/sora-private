@@ -7,4 +7,6 @@
     <color name="widget_text_primary">#1C1B1F</color>
     <color name="widget_text_secondary">#49454F</color>
     <color name="window_background">#000000</color>
+    <!-- the launch background: the system splash and the launch overlay both read this, so the handoff never flashes -->
+    <color name="splash_background">#FF101010</color>
 </resources>

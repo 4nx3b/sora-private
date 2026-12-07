@@ -28,8 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.UploadFile
@@ -86,6 +84,7 @@ import com.mochyy.mochymusic.ui.component.bleedHorizontally
 import com.mochyy.mochymusic.ui.component.pressBounce
 import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
 import com.mochyy.mochymusic.ui.theme.AppFonts
+import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.FollowGlobalFontId
 import com.mochyy.mochymusic.ui.theme.FontCapabilities
 import com.mochyy.mochymusic.ui.theme.FontOption
@@ -94,13 +93,15 @@ import com.mochyy.mochymusic.ui.theme.ResolvedFonts
 import com.mochyy.mochymusic.ui.theme.ResolvedRoleFont
 import com.mochyy.mochymusic.ui.theme.RoleFontConfig
 import com.mochyy.mochymusic.ui.theme.RoleWeight
+import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.squarable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 private val RoleCardShape = RoundedCornerShape(Radius.l)
 private val RoleCardBorder = Color.White.copy(alpha = 0.05f)
-private val DropdownShape = RoundedCornerShape(10.dp)
+private val DropdownShape by squarable { RoundedCornerShape(10.dp) }
 private val DropdownFill = Color(0xFF232327)
 private val DropdownBorder = Color.White.copy(alpha = 0.07f)
 private val StyleChipShape = RoundedCornerShape(Radius.s)
