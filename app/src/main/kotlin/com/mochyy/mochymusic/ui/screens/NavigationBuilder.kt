@@ -602,6 +602,25 @@ fun NavGraphBuilder.navigationBuilder(
         }
     }
 
+    // a Muzo playlist opened from a profile: its song list (playback starts only on a song, Play or Shuffle)
+    composable(
+        route = com.mochyy.mochymusic.ui.screens.muzo.MuzoPlaylistRoute,
+        arguments = listOf(
+            navArgument("kind") { type = NavType.StringType },
+            navArgument("key") { type = NavType.StringType },
+            navArgument("name") { type = NavType.StringType; defaultValue = "" },
+        ),
+    ) { entry ->
+        com.mochyy.mochymusic.ui.screens.muzo.MuzoGate(navController) {
+            com.mochyy.mochymusic.ui.screens.muzo.MuzoPlaylistScreen(
+                navController,
+                entry.arguments?.getString("kind"),
+                entry.arguments?.getString("key"),
+                entry.arguments?.getString("name").orEmpty(),
+            )
+        }
+    }
+
     composable(
         route = com.mochyy.mochymusic.ui.screens.muzo.MuzoChatRoute,
         arguments = listOf(

@@ -109,6 +109,7 @@ fun MuzoProfileScreen(navController: NavController, username: String) {
             is MuzoLoad.Failed -> MuzoNote(stringResource(R.string.muzo_load_failed, l.error))
             is MuzoLoad.Ready -> {
                 val self = me != null && me.equals(l.value.username, ignoreCase = true)
+                    val playlistCantOpen = stringResource(R.string.muzo_playlist_cant_open)
                 LazyColumn(contentPadding = muzoBottomPadding()) {
                     item {
                         ProfileHeader(l.value, self, navController, onChange = { load = MuzoLoad.Ready(it) })
@@ -125,7 +126,7 @@ fun MuzoProfileScreen(navController: NavController, username: String) {
                         )
                     }
                     when (tab) {
-                        0 -> playlistItems(l.value)
+                        0 -> playlistItems(l.value, self, navController, playlistCantOpen)
                         else -> statItems(l.value)
                     }
                 }
@@ -264,8 +265,9 @@ private fun androidx.compose.foundation.layout.RowScope.Stat(value: Int, label: 
 }
 
 @Composable
-private fun PlaylistCell(art: Any?, title: String, subtitle: String, modifier: Modifier) {
-    Column(modifier) {
+private fun PlaylistCell(art: Any?, title: String, subtitle: String, modifier: Modifier, onClick: () -> Unit) {
+    // tapping opens (plays) the playlist; it had no tap action before
+    Column(modifier.clickable(role = Role.Button, onClick = onClick)) {
         coil3.compose.AsyncImage(
             model = art,
             contentDescription = title,
@@ -282,13 +284,25 @@ private fun PlaylistCell(art: Any?, title: String, subtitle: String, modifier: M
     }
 }
 
-private fun LazyListScope.playlistItems(p: MuzoProfile) {
+private fun LazyListScope.playlistItems(
+    p: MuzoProfile,
+    own: Boolean,
+    navController: NavController,
+    cantOpen: String,
+) {
     if (p.playlists.isEmpty()) item { MuzoNote(stringResource(R.string.muzo_no_playlists)) }
     items(p.playlists.chunked(2), key = { "pr" + it.first().id }, contentType = { "playlistRow" }) { row ->
         Row(modifier = Modifier.fillMaxWidth().padding(horizontal = MuzoGutter, vertical = Space.s)) {
             row.forEachIndexed { i, it ->
                 if (i > 0) Spacer(Modifier.width(Space.m))
-                PlaylistCell(it.cover, it.name, pluralStringResource(R.plurals.muzo_song_count, it.songCount, it.songCount), Modifier.weight(1f))
+                PlaylistCell(it.cover, it.name, pluralStringResource(R.plurals.muzo_song_count, it.songCount, it.songCount), Modifier.weight(1f)) {
+                    // opens the playlist's song list (nothing plays here); no share code on someone else's playlist: say so
+                    val source = com.mochyy.mochymusic.muzo.muzoPlaylistSource(it, own)
+                    if (source == null) TopToaster.error(cantOpen)
+                    else navController.navigate(
+                        com.mochyy.mochymusic.muzo.muzoPlaylistRoute(source, it.name) { s -> android.net.Uri.encode(s) },
+                    )
+                }
             }
             if (row.size == 1) {
                 Spacer(Modifier.width(Space.m))
