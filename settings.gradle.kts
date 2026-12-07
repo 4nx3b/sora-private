@@ -21,11 +21,6 @@ dependencyResolutionManagement {
     }
 }
 
-// f-droid foojay workaround
-// plugins {
-//     id("org.gradle.toolchains.foojay-resolver-convention") version("1.0.0")
-// }
-
 rootProject.name = "mochy"
 include(":app")
 include(":providers:canvas")
@@ -45,22 +40,26 @@ include(":providers:musixmatch")
 include(":providers:genius")
 include(":providers:wikipedia")
 
-// source modules built into mochy, the api every module is written against, and the bridge to a module that brings its own code in a zip
+// byos module api, compiled .mochypck format, bridge, separate service packs, and kept built-in source modules
 include(":modules:api")
-include(":modules:tdlib")
+include(":modules:pack")
 include(":modules:bridge")
 include(":modules:applemusic")
+include(":modules:applemusic-pack")
+include(":modules:spotify")
+include(":modules:spotify-pack")
+include(":modules:navidrome")
+include(":modules:navidrome-pack")
 include(":modules:monochrome")
 include(":modules:jiosaavn")
+// telegram lists via TDLib
+include(":modules:tdlib")
 // the ArchiveTune fork's sources, ported as built-in modules
 include(":modules:qobuz")
 include(":modules:pool")
 include(":modules:tidal")
 include(":modules:deezer")
 include(":modules:soundcloud")
-// the Spotify web player client, ported from Stopify
-include(":modules:spotify")
-
 
 // local newpipe extractor
 //includeBuild("../NewPipeExtractor") {
