@@ -33,6 +33,9 @@ import com.mochyy.mochymusic.ui.screens.settings.previews.YouTubeSyncPreview
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import com.mochyy.mochymusic.ui.screens.settings.importsync.rememberMuzoRowStatus
+import com.mochyy.mochymusic.ui.screens.settings.importsync.ImportInfoCard
+import com.mochyy.mochymusic.ui.screens.settings.importsync.MuzoLoginPanel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -970,3 +973,6 @@ private fun LostLikesDialog(
         )
     }
 }
+import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.component.SettingsItem
+import com.mochyy.mochymusic.ui.component.SettingsGroupStyle

@@ -56,7 +56,7 @@ import com.mochyy.mochymusic.muzo.MuzoSocialService
 import com.mochyy.mochymusic.muzo.muzoCachedUser
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
 import com.mochyy.mochymusic.ui.component.TopToaster
-import com.music.innertube.models.WatchEndpoint
+import com.mochyy.mochymusic.module.catalog.WatchEndpoint
 import kotlinx.coroutines.launch
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter

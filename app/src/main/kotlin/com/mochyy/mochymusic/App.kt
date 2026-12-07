@@ -21,7 +21,6 @@ import coil3.request.allowHardware
 import coil3.request.crossfade
 import coil3.request.transitionFactory
 import com.music.innertube.models.YouTubeLocale
-import com.mochyy.mochymusic.utils.BotDetectionMitigator
 import com.mochyy.mochymusic.backend.CatalogBackend
 import com.mochyy.mochymusic.module.catalog.CatalogLocale
 import com.mochyy.mochymusic.module.catalog.IpVersion
@@ -348,8 +347,6 @@ class App : Application(), SingletonImageLoader.Factory {
                 if (!initialized || isPremium != lastPremium) {
                     lastPremium = isPremium
                     CatalogBackend.accountIsPremium = isPremium
-                    // sora's player utils wrap the innertube client and still read it
-                    com.mochyy.mochymusic.utils.YTPlayerUtils.accountIsPremium = isPremium
                 }
 
                 val localeKey = prefs[ContentCountryKey] to prefs[ContentLanguageKey]
@@ -401,8 +398,6 @@ class App : Application(), SingletonImageLoader.Factory {
                 if (!initialized || backend != lastStreamBackend) {
                     lastStreamBackend = backend
                     CatalogBackend.streamEngine = if (backend == StreamBackend.CLASSIC) "legacy" else "innertubex"
-                    // sora's player utils follow the chosen backend too
-                    com.mochyy.mochymusic.utils.YTPlayerUtils.backend = backend
                 }
 
                 initialized = true
