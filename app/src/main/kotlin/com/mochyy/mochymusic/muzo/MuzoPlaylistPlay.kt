@@ -30,22 +30,6 @@ fun muzoPlaylistSource(ref: MuzoPlaylistRef, own: Boolean): MuzoPlaylistSource? 
     }
 }
 
-/** pure: the playlist screen's route for a source; [encode] is Uri.encode in the app, identity in tests */
-fun muzoPlaylistRoute(source: MuzoPlaylistSource, name: String, encode: (String) -> String): String = when (source) {
-    is MuzoPlaylistSource.Public -> "muzo_playlist/public/${encode(source.shareCode)}?name=${encode(name)}"
-    is MuzoPlaylistSource.Own -> "muzo_playlist/own/${encode(source.id)}?name=${encode(name)}"
-}
-
-/** pure: the source a playlist route stands for, or null for anything unknown */
-fun muzoPlaylistSourceOf(kind: String?, key: String?): MuzoPlaylistSource? {
-    val k = key?.takeIf { it.isNotBlank() } ?: return null
-    return when (kind) {
-        "public" -> MuzoPlaylistSource.Public(k)
-        "own" -> MuzoPlaylistSource.Own(k)
-        else -> null
-    }
-}
-
 object MuzoPlaylistSongs {
 
     /** the playlist's playable songs (with a YouTube id); empty when Muzo returns nothing */
@@ -65,10 +49,9 @@ object MuzoPlaylistSongs {
     }
 
     /** the songs as a queue, built the way MuzoRadioQueue builds its items */
-    fun queue(name: String, songs: List<ImportedTrack>, startIndex: Int = 0): com.mochyy.mochymusic.playback.queues.ListQueue =
+    fun queue(name: String, songs: List<ImportedTrack>): com.mochyy.mochymusic.playback.queues.ListQueue =
         com.mochyy.mochymusic.playback.queues.ListQueue(
             title = name,
-            startIndex = startIndex.coerceIn(0, (songs.size - 1).coerceAtLeast(0)),
             items = songs.mapNotNull { t ->
                 val id = t.videoId?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
                 com.mochyy.mochymusic.models.MediaMetadata(
