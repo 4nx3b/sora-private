@@ -285,7 +285,6 @@ private fun sizeOf(hit: CatalogHit): String? {
     return "~" + megabytes(hit.bitrateKbps * 1000L / 8 * ms / 1000)
 }
 
-private fun megabytes(bytes: Long): String = "%.1f MB".format(bytes / 1_048_576f)
 
 private fun clock(ms: Long): String {
     val s = ms / 1000

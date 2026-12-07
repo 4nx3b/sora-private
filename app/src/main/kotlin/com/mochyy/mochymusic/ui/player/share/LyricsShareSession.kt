@@ -1,7 +1,4 @@
-// LyricsShareSession.kt
-//
-// The lyrics half of a song share: which lines are picked, the style, and how each word looks.
-// The song share (share/song) holds everything else, the background and the card included.
+// the lyrics half of a song share, which lines are picked, the style and how each word looks, and the song share holds everything else including the background and the card
 
 package com.mochyy.mochymusic.ui.player.share
 
@@ -51,11 +48,7 @@ internal data class WordLook(val glow: Boolean = false, val caps: Boolean = fals
 /** A word's place: which lyric line, and which word in it. */
 internal data class WordKey(val line: Int, val word: Int)
 
-/**
- * The line held down to start sharing, as it looks in the lyrics, so its flying copy can start out
- * identical to it. [bounds] reads the row's place live: the lyrics keep scrolling with the song,
- * and closing the share flies the line back to wherever it is by then.
- */
+// the line held down to start sharing as it looks in the lyrics so its flying copy can start out identical to it, bounds reads the row's place live since the lyrics keep scrolling and closing the share flies the line back to wherever it is by then
 internal class ShareFlightSource(
     /** the row in the lyrics page, so the page can hide its own copy while this one is out */
     val lyricIndex: Int,
@@ -147,11 +140,7 @@ internal class LyricsShareSession(
      */
     fun canPick(line: Int): Boolean = line in lines.indices
 
-    /**
-     * Picks or unpicks a line and hands back whether anything changed. A line past a gap fills the
-     * gap. Unpicking a line in the middle drops it and the shorter side with it, since the run
-     * can't have a hole in it.
-     */
+    // picks or unpicks a line and hands back whether anything changed, a line past a gap fills the gap, and unpicking a line in the middle drops it and the shorter side with it since the run can't have a hole in it
     fun toggle(line: Int): Boolean {
         if (!canPick(line)) return false
         val r = range

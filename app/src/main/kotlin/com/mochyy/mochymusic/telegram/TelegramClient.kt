@@ -568,8 +568,15 @@ object TelegramClient {
             runCatching {
                 val inviteInfo =
                     TdEngine.send<TdApi.ChatInviteLinkInfo>(TdApi.CheckChatInviteLink(inviteLink))
-                if (inviteInfo.chatId != 0L) {
-                    chatIds += inviteInfo.chatId
+                val joinedChatId =
+                    runCatching {
+                        val joinResult =
+                            TdEngine.send<TdApi.ChatJoinResult>(TdApi.JoinChatByInviteLink(inviteLink))
+                        (joinResult as? TdApi.ChatJoinResultSuccess)?.chatId
+                    }.getOrNull()
+                val chatId = joinedChatId ?: inviteInfo.chatId
+                if (chatId != 0L) {
+                    chatIds += chatId
                 }
             }.onFailure { e ->
                 Timber.tag(TAG).w(e, "Failed to resolve Telegram invite link")

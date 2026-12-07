@@ -1,8 +1,4 @@
-// SimilarDesign.kt
-//
-// "similar to <artist>" and Home's Artist list share one page: a blurred band from an artist's
-// photo with the title on it, START OF THE LINE, then everything grouped by kind: the artists,
-// the playlists they're on, their songs, their newest records.
+// similar to an artist and home's artist list share one page, a blurred band from an artist's photo with the title on it, then everything grouped by kind, the artists, the playlists they're on, their songs and their newest records
 
 package com.mochyy.mochymusic.ui.screens.artist
 
@@ -41,7 +37,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -108,6 +103,7 @@ import com.mochyy.mochymusic.ui.component.detail.TrackSubtitleStyle
 import com.mochyy.mochymusic.ui.component.detail.TrackTitleStyle
 import com.mochyy.mochymusic.ui.component.containerTransformSource
 import com.mochyy.mochymusic.ui.component.glassRoot
+import com.mochyy.mochymusic.ui.component.lookCover
 import com.mochyy.mochymusic.ui.component.navigateToTab
 import com.mochyy.mochymusic.ui.component.rememberRevealSeenState
 import com.mochyy.mochymusic.ui.component.revealOnAppear
@@ -116,19 +112,21 @@ import com.mochyy.mochymusic.ui.menu.YouTubeArtistMenu
 import com.mochyy.mochymusic.ui.menu.YouTubePlaylistMenu
 import com.mochyy.mochymusic.ui.menu.YouTubeSongMenu
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.ui.theme.rememberCoverThemeColor
+import com.mochyy.mochymusic.ui.theme.squarable
 import com.mochyy.mochymusic.ui.utils.SnapLayoutInfoProvider
 import com.mochyy.mochymusic.ui.utils.SoftBlurTransformation
 import com.mochyy.mochymusic.ui.utils.backToMain
 import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.viewmodels.SimilarGroups
-import com.music.innertube.models.AlbumItem
-import com.music.innertube.models.ArtistItem
-import com.music.innertube.models.PlaylistItem
-import com.music.innertube.models.SongItem
-import com.music.innertube.models.WatchEndpoint
-import com.music.innertube.models.YTItem
+import com.mochyy.mochymusic.module.catalog.AlbumItem
+import com.mochyy.mochymusic.module.catalog.ArtistItem
+import com.mochyy.mochymusic.module.catalog.PlaylistItem
+import com.mochyy.mochymusic.module.catalog.SongItem
+import com.mochyy.mochymusic.module.catalog.WatchEndpoint
+import com.mochyy.mochymusic.module.catalog.CatalogItem
 
 private val SmallLineStyleCache = com.mochyy.mochymusic.ui.theme.subheadingTextStyle(
     TextStyle(fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 28.sp, letterSpacing = PlaylistTracking),
@@ -142,10 +140,7 @@ private val BigLineStyle: TextStyle get() = BigLineStyleCache.current()
 
 private val TallCardShape = RoundedCornerShape(Radius.l)
 
-/**
- * the page both screens are. [groups] is null while the first answer is on its way, and
- * [deepLoading] holds bones where the songs and records will land.
- */
+// the page both screens are, groups is null while the frist answer is on its way and deep loading holds bones where the songs and records will land
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun SimilarPage(
@@ -196,7 +191,7 @@ internal fun SimilarPage(
     }
     val glassState = remember { GlassState() }
 
-    fun open(item: YTItem) {
+    fun open(item: CatalogItem) {
         when (item) {
             is SongItem -> if (item.id == mediaMetadata?.id) {
                 playerConnection.togglePlayPause()
@@ -209,7 +204,7 @@ internal fun SimilarPage(
         }
     }
 
-    fun showMenu(item: YTItem) {
+    fun showMenu(item: CatalogItem) {
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         menuState.show {
             when (item) {
@@ -400,10 +395,7 @@ internal fun SimilarPage(
     }
 }
 
-/**
- * the photo, small and heavily softened (a 64px copy blurred once, so it looks the same on every
- * Android version and costs nothing to draw), fading into the page under the two title lines
- */
+// the photo small and heavily softened, a 64px copy blurred once so it looks the same on every android version and costs nothing to draw, fading into the page under the two title lines
 @Composable
 private fun SimilarTitleBand(
     imageUrl: String?,
@@ -430,7 +422,7 @@ private fun SimilarTitleBand(
                 model = request,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.lookCover().fillMaxSize(),
             )
         }
         Box(
@@ -541,7 +533,7 @@ private fun TallPlaylistCard(
             model = playlist.thumbnail?.resize(544, 544),
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.lookCover().fillMaxSize(),
         )
         Box(
             modifier = Modifier

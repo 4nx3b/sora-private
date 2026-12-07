@@ -61,7 +61,6 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-// ---------------------------------------------------------------------------------------------
 // geometry
 
 /** sizes on the actual screen, plus a mapping from the 852dp-tall mock the grey pages were drawn on */
@@ -101,7 +100,6 @@ internal const val GiantWord = "MOCHY"
 // the order the outer rows slide in as the columns turn into rows
 private val HelloRows = intArrayOf(-2, 2, -3, 3, -4, 4)
 
-// ---------------------------------------------------------------------------------------------
 // the script
 
 /** what the backdrop, the giant words and the avatar do in each chapter, by seconds into it */
@@ -238,7 +236,6 @@ internal fun springFromRest(t: Float, damping: Float, stiffness: Float): Float {
     return 1f - exp(-zw * t) * (cos(wd * t) + zw / wd * sin(wd * t))
 }
 
-// ---------------------------------------------------------------------------------------------
 // shared text bits
 
 internal fun recapBold(
@@ -289,7 +286,6 @@ private fun showing(still: () -> Boolean): Boolean {
     return state.value
 }
 
-// ---------------------------------------------------------------------------------------------
 // the grey chapters
 
 // a grey chapter's pages and avatar; a leaving page belongs to the next chapter, so each starts on the frame the last one ended
@@ -585,8 +581,7 @@ private fun WeekdayPage(data: RecapStoryData, geo: StoryGeometry, enter: () -> F
     }
 }
 
-// ---------------------------------------------------------------------------------------------
-// the last page: the card comes back
+// the last page, the card comes back
 
 /** where the closing page's card rests, from the top of the screen */
 internal fun endCardTop(geo: StoryGeometry): Float = geo.top + geo.dp(175f)

@@ -10,10 +10,18 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.component.LocalMenuState
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -21,11 +29,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -38,22 +43,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.link.remote.RemoteTarget
-import com.mochyy.mochymusic.ui.component.LocalMenuState
+import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.pressBounce
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
+import com.mochyy.mochymusic.ui.theme.CircleShape
 
 private val PillSurface = Color(0xFF1C1C1F)
+private val AwayRed = Color(0xFFFF5C5C)
 
-// "controlling living room tv": a small pill at the top left while this phone steers another device; tapping it opens the remote
+// a small pill over the mini player while this phone steers another device: its icon and a green or red light, tapping it opens that device
 @Composable
 fun ControllingPill(modifier: Modifier = Modifier) {
     val link = rememberDevicesLink()
@@ -68,15 +71,17 @@ fun ControllingPill(modifier: Modifier = Modifier) {
 
     AnimatedVisibility(
         visible = target != null,
-        enter = fadeIn(tween(220)) + slideInVertically(spring(dampingRatio = 0.8f, stiffness = 500f)) { -it },
-        exit = fadeOut(tween(180)) + slideOutVertically(tween(220)) { -it },
+        enter = fadeIn(tween(220)) + scaleIn(spring(dampingRatio = 0.7f, stiffness = 500f), initialScale = 0.6f),
+        exit = fadeOut(tween(180)) + scaleOut(tween(200), targetScale = 0.6f),
         modifier = modifier,
     ) {
         val device = target ?: shown ?: return@AnimatedVisibility
         val interaction = remember { MutableInteractionSource() }
+        val label = stringResource(R.string.remote_controlling, device.name)
         Row(
             Modifier
-                .pressBounce(interaction, pressedScale = 0.95f)
+                .semantics { contentDescription = label }
+                .pressBounce(interaction, pressedScale = 0.92f)
                 .clip(CircleShape)
                 .background(PillSurface)
                 .border(1.dp, Color.White.copy(alpha = 0.1f), CircleShape)

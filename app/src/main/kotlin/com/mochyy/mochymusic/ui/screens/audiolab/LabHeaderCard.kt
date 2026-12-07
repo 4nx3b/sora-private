@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.squarable
 
 /** where a card stands in the header picture: low in its corner, its bottom well under the sheet */
 internal val LabCardStart = 22.dp
@@ -38,7 +39,7 @@ internal val LabCardHeight = 186.dp
 internal val LabCardBars = Color(0xFF5A5A60)
 internal val LabCardInk = Color(0xFF7E7E84)
 
-private val CardShape = RoundedCornerShape(26.dp)
+private val CardShape by squarable { RoundedCornerShape(26.dp) }
 private val CardColor = Color(0xFF1C1C1F)
 private val CardEdge = Color(0xFF36363C)
 private val PanelColor = Color(0xFF141416)

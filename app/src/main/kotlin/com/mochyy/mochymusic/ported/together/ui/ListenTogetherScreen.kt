@@ -59,6 +59,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.asPaddingValues
+import com.mochyy.mochymusic.ui.component.hazeSource
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -396,10 +400,14 @@ fun ListenTogetherScreen(
 
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
 
+    val roomList = rememberLazyListState()
+    val haze = com.mochyy.mochymusic.ui.component.rememberListScrollHaze(roomList)
+    Box(modifier.fillMaxSize()) {
     LazyColumn(
-        state = rememberLazyListState(),
-        modifier = modifier
+        state = roomList,
+        modifier = Modifier
             .fillMaxSize()
+            .hazeSource(haze)
             .background(MuzoColors.Surface)
             .imePadding(),
         contentPadding = contentPadding,
@@ -602,6 +610,11 @@ fun ListenTogetherScreen(
                 )
             }
         }
+    }
+    com.mochyy.mochymusic.ui.component.ScrollHazeBar(
+        haze,
+        Modifier.align(Alignment.TopCenter).fillMaxWidth().height(WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 24.dp),
+    )
     }
 }
 
