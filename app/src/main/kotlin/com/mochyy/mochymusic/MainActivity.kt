@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic
 
+import androidx.compose.foundation.layout.statusBars
 import com.kyant.backdrop.backdrops.layerBackdrop
 import android.Manifest
 import android.annotation.SuppressLint
@@ -211,10 +212,10 @@ import com.mochyy.mochymusic.ui.utils.appBarScrollBehavior
 import com.mochyy.mochymusic.ui.utils.resetHeightOffset
 import com.mochyy.mochymusic.ui.utils.handOffToLaunchIntro
 import com.mochyy.mochymusic.ui.launch.LaunchGate
+import com.mochyy.mochymusic.ui.launch.launchRise
 import com.mochyy.mochymusic.ui.launch.LaunchIntroOverlay
 import com.mochyy.mochymusic.ui.launch.LaunchIntroState
 import com.mochyy.mochymusic.ui.launch.LocalLaunchIntro
-import com.mochyy.mochymusic.ui.launch.launchRise
 import com.mochyy.mochymusic.LocalDatabase
 import com.mochyy.mochymusic.LocalDownloadUtil
 import com.mochyy.mochymusic.utils.SyncUtils
@@ -499,6 +500,20 @@ class MainActivity : ComponentActivity() {
             dataStore[PureBlackKey] == true -> com.mochyy.mochymusic.ui.theme.AppPalettes.PureBlack
             dataStore[com.mochyy.mochymusic.constants.SoftDarkModeKey] == true -> com.mochyy.mochymusic.ui.theme.AppPalettes.SoftDark
             else -> com.mochyy.mochymusic.ui.theme.AppPalettes.Dark
+        }
+        // the old Blur and Acrylic/Frosted settings are one Acrylic blur setting now; carry saved choices over once
+        com.mochyy.mochymusic.ui.component.liquid.migrateAcrylicBlur(this)
+        // debug only: memory once, just before the first frame, so cold-start RAM can be compared between builds
+        if (com.mochyy.mochymusic.BuildConfig.DEBUG) {
+            androidx.core.view.OneShotPreDrawListener.add(window.decorView) {
+                lifecycleScope.launch(kotlinx.coroutines.Dispatchers.Default) {
+                    val rt = Runtime.getRuntime()
+                    android.util.Log.i(
+                        "SoraStartup",
+                        "first frame: pss=${android.os.Debug.getPss() / 1024} MB heap=${(rt.totalMemory() - rt.freeMemory()) / 1048576} MB of ${rt.maxMemory() / 1048576} MB",
+                    )
+                }
+            }
         }
         setContent(parent = motionRecomposer) {
             mochyApp(
@@ -1001,6 +1016,9 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                // the acrylic material's one app-wide source state (Haze), read by both bars; hoisted like glassState
+                val acrylicHazeState = remember { dev.chrisbanes.haze.HazeState() }
+
 
                 CompositionLocalProvider(
                     LocalDatabase provides database,
@@ -1012,6 +1030,7 @@ class MainActivity : ComponentActivity() {
                     LocalGlassState provides glassState,
                     com.mochyy.mochymusic.ui.component.liquid.LocalGlass provides glassChrome,
                     com.mochyy.mochymusic.ui.component.liquid.LocalAppBackdrop provides appBackdrop,
+                    com.mochyy.mochymusic.ui.chrome.acrylic.LocalAcrylicHazeState provides acrylicHazeState,
                     LocalHideAppChrome provides hideAppChrome,
                     LocalDetailAccentColor provides detailAccentColor,
                     LocalArtworkColor provides themeColor,
@@ -1166,49 +1185,17 @@ class MainActivity : ComponentActivity() {
 
                                 if (currentRoute != "wrapped" && currentRoute != "update") {
 
+
                                     Box {
 
-                                        if (!hideAppChrome.value && !chatHidesNav) {
-                                        // keep the detail-accent colour fade in its own scope so opening a coloured page never recomposes BottomSheetPlayer or the nav bar
-                                        com.mochyy.mochymusic.ui.utils.OwnScope {
-                                            val detailAccent = if (com.mochyy.mochymusic.ui.theme.LookTheme.noCoverTint) null else LocalDetailAccentColor.current.value
-                                            val navScrimTint by androidx.compose.animation.animateColorAsState(
-                                                targetValue = detailAccent ?: com.mochyy.mochymusic.ui.theme.LookTheme.background ?: Color.Black,
-                                                animationSpec = tween(500),
-                                                label = "navScrimTint"
-                                            )
-                                            Box(
-                                                modifier = Modifier
-                                                    .align(Alignment.BottomCenter)
-                                                    .launchRise(order = 3)
-                                                    .fillMaxWidth()
-                                                    .height(bottomInset + navPadding + 40.dp)
-                                                    .drawWithCache {
-                                                        val tint = navScrimTint
-                                                        val brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                                                            colors = listOf(
-                                                                Color.Transparent,
-                                                                tint.copy(alpha = 0.5f),
-                                                                tint.copy(alpha = 0.9f),
-                                                                tint
-                                                            )
-                                                        )
-                                                        onDrawBehind { drawRect(brush) }
-                                                    }
-                                                    .graphicsLayer {
-                                                        val progress = playerBottomSheetState.progress.coerceIn(0f, 1f)
-                                                        translationY = navBarTotalHeight.toPx() * progress
-                                                    }
-                                            )
-                                        }
-
-                                        }
+                                        // no scrim under the bar: the bottom of the screen stays clear (user request); the bar and mini player keep their acrylic
 
                                         if (!hideAppChrome.value) {
                                         // the bar slides away as the player opens, and freezes translation past 0.6 once alpha reaches 0 so invisible chrome stops moving and firing layout callbacks
                                         val barMotion = Modifier
                                             .align(Alignment.BottomCenter)
-                                            .launchRise(order = 3)
+                                            // the acrylic bars take the first slot of the launch rise (order 0), both with the same modifier, so they load first and together
+                                            .launchRise(order = 0, fade = false)
                                             .height(bottomInset + navPadding)
                                             .graphicsLayer {
                                                 val progress = playerBottomSheetState.progress.coerceIn(0f, 1f)
@@ -1250,7 +1237,8 @@ class MainActivity : ComponentActivity() {
                                                 navController = navController,
                                                 pureBlack = pureBlack,
                                                 modifier = Modifier
-                                                    .launchRise(order = 3)
+                                                    // the acrylic bars take the first slot of the launch rise (order 0), both with the same modifier, so they load first and together
+                                                    .launchRise(order = 0, fade = false)
                                                     .graphicsLayer {
                                                         translationY = miniAway * (MiniPlayerHeight + bottomInset + 16.dp).toPx()
                                                         alpha = 1f - miniAway
@@ -1328,10 +1316,20 @@ class MainActivity : ComponentActivity() {
                                     val appContentObscured = remember(playerBottomSheetState) {
                                         derivedStateOf { playerBottomSheetState.progress > 0.001f }
                                     }
+                                    // haze sources for ArchiveTune's top-fade blur (one per tab, as ArchiveTune keeps them)
+                                    val homeHazeState = remember { dev.chrisbanes.haze.HazeState() }
+                                    val searchHazeState = remember { dev.chrisbanes.haze.HazeState() }
+                                    val libraryHazeState = remember { dev.chrisbanes.haze.HazeState() }
+                                    // sora: the tab's scroll drives the fade, so it is off at rest and the title stays sharp
+                                    val topHazeProgress = remember { com.mochyy.mochymusic.ui.component.haze.TopHazeProgress() }
                                     SharedTransitionLayout {
                                     CompositionLocalProvider(
                                         LocalSharedTransitionScope provides this,
                                         LocalAppContentObscured provides appContentObscured,
+                                        com.mochyy.mochymusic.ui.component.haze.LocalHomeHazeState provides homeHazeState,
+                                        com.mochyy.mochymusic.ui.component.haze.LocalSearchHazeState provides searchHazeState,
+                                        com.mochyy.mochymusic.ui.component.haze.LocalLibraryHazeState provides libraryHazeState,
+                                        com.mochyy.mochymusic.ui.component.haze.LocalTopHazeProgress provides topHazeProgress,
                                         // a module page standing in for one of mochy's opens things the way the page it replaces would
                                         com.mochyy.mochymusic.ui.screens.settings.modules.LocalModuleNavController provides navController,
                                     ) {
@@ -1346,6 +1344,8 @@ class MainActivity : ComponentActivity() {
                                             // stop capturing the app behind the sheet once the nav bar hits alpha 0 at 0.6
                                             .glassRoot(glassState, isActive = { playerBottomSheetState.progress < 0.6f })
                                             .layerBackdrop(appBackdrop)
+                                            // acrylic's Haze source on the routed content only; the bars sit outside it
+                                            .then(com.mochyy.mochymusic.ui.chrome.acrylic.acrylicSource(com.mochyy.mochymusic.ui.chrome.rememberChromeMaterial() == com.mochyy.mochymusic.ui.chrome.ChromeMaterial.ACRYLIC))
                                             .then(com.mochyy.mochymusic.ui.screens.profile.profilePopupBackdropBlur())
                                     ) {
                                     com.mochyy.mochymusic.ui.screens.settings.modules.ModuleAppBackground(
@@ -1441,6 +1441,7 @@ class MainActivity : ComponentActivity() {
                                     }
                                     }
                                     }
+                                    // the top fade is drawn by each tab under its own header (HomeScreen, SearchScreen, LibraryScaffold)
                                     }
                                     }
                                 }
@@ -1478,6 +1479,9 @@ class MainActivity : ComponentActivity() {
 
                     // the always-on screen the player menu opens, over everything with its own hand-off
                     com.mochyy.mochymusic.aod.AodOverlayHost()
+
+                    // a lyrics share opened from a player style (TikTok, Apple Music, Namida), kept outside the style's menu
+                    com.mochyy.mochymusic.ui.player.share.LyricsShareHost()
 
                     // the Listen Together port's invite door: an invite link reveals the
                     // room page, which joins on its own once it is on screen

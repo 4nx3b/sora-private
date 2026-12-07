@@ -40,7 +40,7 @@
     <string name="spotify_canvas_sign_out">Sign out</string>
     <string name="spotify_canvas_note">Your sign-in stays in Mochy on this phone, and Spotify import uses the same one. Spotify doesn\'t officially allow this, so use it at your own risk.</string>
     <string name="appearance_global">Global Appearance</string>
-    <string name="appearance_blur">Blur</string>
+    <string name="appearance_blur">Acrylic blur</string>
     <string name="appearance_blur_desc">Glass blur across player and navigation</string>
     <string name="appearance_blur_quality">Blur quality</string>
     <string name="appearance_blur_low_desc">Lighter glass, like before 8.1. Smoother on slower phones</string>
@@ -243,4 +243,5 @@
     <string name="ai_artists_hint">They stay out of Home, radio and autoplay. Tap one to let it back in.</string>
     <string name="ai_artists_empty">Nothing here yet. When an AI song slips through, open the player\'s menu and tap This is AI music.</string>
     <string name="ai_artists_show_again">Show again</string>
+    <string name="customise_style_accompanist">Accompanist</string>
 </resources>

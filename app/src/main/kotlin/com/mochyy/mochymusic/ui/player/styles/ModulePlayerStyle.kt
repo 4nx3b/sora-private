@@ -766,12 +766,23 @@ private fun SkinControls(block: SkinBlock.Controls, context: SkinContext, modifi
 @Composable
 private fun SkinLyrics(block: SkinBlock.Lyrics, context: SkinContext, modifier: Modifier) {
     val color = context.color(block.color)
+    // holding the words opens the lyrics share at the line being sung (never in the small preview card)
+    val share = com.mochyy.mochymusic.ui.player.share.rememberLyricsShareLauncher()
+    val holdShare: (List<com.mochyy.mochymusic.lyrics.LyricsEntry>) -> Modifier = { lines ->
+        if (context.preview) Modifier else Modifier.pointerInput(lines) {
+            detectTapGestures(onLongPress = {
+                val t = context.lyricsPosition.positionMs()
+                val i = lines.indexOfLast { it.time <= t }
+                if (i >= 0 && lines[i].text.isNotBlank()) share(lines, i)
+            })
+        }
+    }
     Box(modifier.fillMaxWidth().height(block.height)) {
         // each song's words ride the row with it, and a song with no synced lyrics leaves the space empty
         StyleSongs(context.carousel, context.track, context.lyrics) { song, slotModifier ->
             val custom = block.custom
             if (song.lines.isNotEmpty() && custom != null) {
-                SkinCustomLyrics(song.lines, custom, context, Modifier.fillMaxSize().then(slotModifier))
+                SkinCustomLyrics(song.lines, custom, context, Modifier.fillMaxSize().then(slotModifier).then(holdShare(song.lines)))
             } else if (song.lines.isNotEmpty() && block.flow) {
                 SkinFlowLyrics(song.lines, block, context, Modifier.fillMaxSize().then(slotModifier))
             } else if (song.lines.isNotEmpty()) {
@@ -780,7 +791,7 @@ private fun SkinLyrics(block: SkinBlock.Lyrics, context: SkinContext, modifier: 
                     position = context.lyricsPosition,
                     color = color,
                     baseSize = block.size,
-                    modifier = Modifier.fillMaxSize().then(slotModifier),
+                    modifier = Modifier.fillMaxSize().then(slotModifier).then(holdShare(song.lines)),
                 )
             }
         }

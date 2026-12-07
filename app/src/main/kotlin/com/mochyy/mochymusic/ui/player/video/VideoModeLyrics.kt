@@ -212,6 +212,8 @@ internal fun VideoLyricRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     suppressEffects: Boolean = false,
+    // holding the line opens the lyrics share at it
+    onLongClick: (() -> Unit)? = null,
 ) {
     val shown = rememberShownLyric(entry)
     LyricsGlowLine(
@@ -221,6 +223,7 @@ internal fun VideoLyricRow(
         positionProvider = positionProvider,
         accentColor = Color.White,
         onClick = onClick,
+        onLongClick = onLongClick,
         modifier = modifier,
         subLine = shown.subLine,
         ruby = shown.ruby,
@@ -709,6 +712,7 @@ internal fun FollowingLyrics(
                                 }
                             }
                             val rowIndex = rowOfLine[index]
+                            val lineShare = com.mochyy.mochymusic.ui.player.share.rememberLyricsShareLauncher()
                             VideoLyricRow(
                                 entry = row.entry,
                                 state = lineState.state,
@@ -723,6 +727,7 @@ internal fun FollowingLyrics(
                                         followPlayback = true
                                     }
                                 },
+                                onLongClick = { if (row.entry.text.isNotBlank()) lineShare(lines, index) },
                                 modifier = Modifier.graphicsLayer {
                                     translationY = stagger.lagOf(rowIndex)
                                     // the bottom line is flying into this very row; it shows once that has landed

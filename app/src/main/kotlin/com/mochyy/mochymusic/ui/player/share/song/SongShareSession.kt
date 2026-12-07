@@ -112,7 +112,70 @@ internal data class ShareLyricsLook(
     val motionStyle: LyricsMotionStyle = LyricsMotionStyle.MOTION,
     val highBloom: Boolean = true,
     val lineBlur: Boolean = true,
-)
+    /** a style the user built; null keeps the built-in look exactly as it was */
+    val customStyle: com.mochyy.mochymusic.lyrics.CustomLyricsStyle? = null,
+) {
+    /**
+     * What the share animates with. ACCOMPANIST stays ACCOMPANIST on Android 10+: the share draws the library's own
+     * view (ShareAccompanistLyrics). Below 10 (the library's floor) it falls back to the rise-plus-glow built-in; a
+     * custom style picks the built-in whose flags match it.
+     */
+    val effectiveMotionStyle: LyricsMotionStyle
+        get() {
+            val custom = customStyle
+            val wanted: Pair<Boolean, Boolean> = when {
+                custom != null -> custom.risesWords to custom.shaded
+                motionStyle == LyricsMotionStyle.ACCOMPANIST ->
+                    if (android.os.Build.VERSION.SDK_INT >= 29) return motionStyle else true to true
+                else -> return motionStyle
+            }
+            return LyricsMotionStyle.entries.firstOrNull {
+                it.risesWords == wanted.first && it.shaded == wanted.second
+            } ?: custom?.base ?: LyricsMotionStyle.MOTION
+        }
+
+    /** a custom style's glow above 1 asks for the stronger bloom; Accompanist glows by nature */
+    val effectiveHighBloom: Boolean
+        get() = customStyle?.let { it.glow > 1f }
+            ?: (motionStyle == LyricsMotionStyle.ACCOMPANIST || highBloom)
+
+    /** how far words rise and how dim unsung lines sit: 1f keeps the built-in look */
+    val effectiveWordRise: Float get() = customStyle?.wordRise ?: 1f
+    val effectiveGlow: Float get() = customStyle?.glow ?: 1f
+    val effectiveInactiveAlpha: Float get() = customStyle?.inactiveAlpha ?: 1f
+    val effectiveActiveScale: Float get() = customStyle?.activeScale ?: 1f
+}
+
+/**
+ * A video window kept inside the song: at least [minMs] long, at most the whole song when [durationMs] is known
+ * (above 0), and at most [LongestWindowMs] only while the length is unknown.
+ */
+internal fun clampWindow(startMs: Long, lengthMs: Long, durationMs: Long, minMs: Long = ShortestWindowMs): Pair<Long, Long> {
+    val longest = if (durationMs > 0L) durationMs else LongestWindowMs
+    val length = lengthMs.coerceIn(minOf(minMs, longest), longest)
+    val lastStart = if (durationMs > 0L) (durationMs - length).coerceAtLeast(0L) else Long.MAX_VALUE
+    return startMs.coerceIn(0L, lastStart) to length
+}
+
+/**
+ * The audio window for the picked lines: the whole song when every line is picked (and its length is known),
+ * otherwise the picked span from [firstStartMs] to [lastEndMs] plus a short lead-in and lead-out, shifted by the
+ * lyrics offset and kept inside the song.
+ */
+internal fun selectionWindow(
+    firstStartMs: Long,
+    lastEndMs: Long,
+    allPicked: Boolean,
+    durationMs: Long,
+    offsetMs: Long,
+    leadInMs: Long = LeadInMs,
+    leadOutMs: Long = LeadOutMs,
+): Pair<Long, Long> {
+    if (allPicked && durationMs > 0L) return 0L to durationMs
+    val start = firstStartMs - offsetMs - leadInMs
+    val length = lastEndMs - firstStartMs + leadInMs + leadOutMs
+    return clampWindow(start, length, durationMs)
+}
 
 @Stable
 internal class SongShareSession(val song: MediaMetadata) {
@@ -234,6 +297,14 @@ internal class SongShareSession(val song: MediaMetadata) {
 
     var lyricsOffsetMs by mutableLongStateOf(0L)
     var lyricsLook by mutableStateOf(ShareLyricsLook())
+    // the share's own lyrics animation was picked, so the lyrics page's setting no longer seeds it
+    var lyricsLookPicked by mutableStateOf(false)
+    // the video's frame rate picked on the send page; 0 lets the export choose (60 when the encoder can, else 30)
+    var exportFps by mutableStateOf(0)
+    // the video codec picked on the send page; H.264 plays everywhere
+    var exportCodec by mutableStateOf(com.mochyy.mochymusic.ui.player.share.song.export.ShareCodec.H264)
+    // a bitrate set by hand, in bits per second; null keeps Auto
+    var customBitrateBps by mutableStateOf<Int?>(null)
     var musicVideo by mutableStateOf<Fetched<ShareMusicVideo>>(Fetched.Looking)
     var pickedYouTubeVideo by mutableStateOf<Fetched<ShareMusicVideo>>(Fetched.Missing)
     var pickedYouTubeTitle by mutableStateOf<String?>(null)
@@ -274,14 +345,25 @@ internal class SongShareSession(val song: MediaMetadata) {
             is SongBackground.Video -> Color.White
         }
 
-    // the part of the song, kept inside the song and between 2 and 40 seconds long
-    fun setWindow(startMs: Long, lengthMs: Long) {
-        val longest = if (durationMs > 0L) minOf(LongestWindowMs, durationMs) else LongestWindowMs
-        val length = lengthMs.coerceIn(minOf(ShortestWindowMs, longest), longest)
-        val lastStart = if (durationMs > 0L) (durationMs - length).coerceAtLeast(0L) else Long.MAX_VALUE
+    // the song's whole length: its own duration, else where its lyrics end, else 0 (unknown)
+    val fullLengthMs: Long
+        get() = durationMs.takeIf { it > 0L }
+            ?: lyrics.found?.lastOrNull()?.time?.takeIf { it > 0L }?.let { it + 4_000L + LeadOutMs }
+            ?: 0L
+
+    // the part of the song, kept inside the song and at least 2 seconds long; it may run to the whole song
+    // (40 s is only the limit while the song's length is unknown)
+    fun setWindow(startMs: Long, lengthMs: Long, longestMs: Long = Long.MAX_VALUE) {
+        val (start, length) = clampWindow(startMs, lengthMs.coerceAtMost(longestMs), fullLengthMs)
         windowLengthMs = length
-        windowStartMs = startMs.coerceIn(0L, lastStart)
+        windowStartMs = start
         if (playhead.longValue !in windowStartMs..windowEndMs) playhead.longValue = windowStartMs
+    }
+
+    // the whole song, for the Whole song button and a cinematic share that hasn't been moved by hand
+    fun fitWholeSong() {
+        val full = fullLengthMs
+        if (full > 0L) setWindow(0L, full)
     }
 
     fun startAt(positionMs: Long) = setWindow(positionMs, windowLengthMs)
@@ -303,8 +385,20 @@ internal class SongShareSession(val song: MediaMetadata) {
             ?.takeIf { it > last.time }
             ?: pick.entries.getOrNull(range.last + 1)?.time?.takeIf { it > last.time }
             ?: (last.time + 4_000L)
-        // the lyrics run ahead of the song by the lyrics offset
-        setWindow(firstStart - lyricsOffsetMs - LeadInMs, end - firstStart + LeadInMs + LeadOutMs)
+        // every sung line picked: the whole song; otherwise just the picked lines (lyrics run ahead by the offset)
+        val allPicked = range.first <= 0 && range.last >= pick.entries.lastIndex
+        val (start, length) = selectionWindow(firstStart, end, allPicked, fullLengthMs, lyricsOffsetMs)
+        setWindow(start, length)
+    }
+
+    // the selection the window was last fitted to, so re-opening the editor on the same lines keeps a drag
+    var fittedRange: IntRange? = null
+
+    // a new selection always moves the audio to it; a drag or Whole song holds only until the next one
+    fun onPickChanged() {
+        windowTouched = false
+        fittedRange = pick?.range
+        fitWindowToPick()
     }
 
     // pan and zoom kept so the background always covers the whole picture

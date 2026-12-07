@@ -265,3 +265,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 - Apache-2.0: AndroidX, Jetpack Compose, Media3, Ktor, OkHttp, Coil, Dagger/Hilt,
   Guava, Kotlin / kotlinx, Kuromoji, TinyPinyin, Timber, Compose Shimmer,
   Reorderable
+
+
+Haze (https://github.com/chrisbanes/haze) 1.7.2
+Copyright Chris Banes. Licensed under the Apache License, Version 2.0.
+Top-fade blur ported from ArchiveTune (https://github.com/4nx3b/ArchiveTune), GPL-3.0, (c) Rukamori.
+
+Accompanist lyrics (https://github.com/6xingyv/accompanist-lyrics-core) lyrics-core 0.4.6 / lyrics-ui 1.0.19
+Copyright 6xingyv (Mocha Realm). Licensed under the Apache License, Version 2.0.
+
+Frosted glass look after Home Assistant Frosted Glass Themes (https://github.com/wessamlauf/homeassistant-frosted-glass-themes)
+Copyright (c) 2025 Wessam Lauf. Licensed under the MIT License; values reused, rebuilt natively.

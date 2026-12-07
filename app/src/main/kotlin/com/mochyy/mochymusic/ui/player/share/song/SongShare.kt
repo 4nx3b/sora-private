@@ -173,6 +173,7 @@ private fun SongShareDialog(
             }
         }
         MovesThePlayhead(session)
+        com.mochyy.mochymusic.ui.player.share.HighRefreshWhileShown()
         SongPreviewAudio(session)
 
         Box(Modifier.fillMaxSize()) {
@@ -190,13 +191,18 @@ private fun SongShareDialog(
 // one clock for every picture in the share, and only while a video picture is up; a still share draws once and rests
 @Composable
 private fun MovesThePlayhead(session: SongShareSession) {
+    val clock = remember { com.mochyy.mochymusic.ui.player.share.ShareClock() }
     LaunchedEffect(session) {
         snapshotFlow { session.isVideo && session.previewWanted }.collectLatest { moving ->
             if (!moving) {
                 session.playhead.longValue = session.windowStartMs
                 return@collectLatest
             }
-            while (true) withFrameMillis { session.playhead.longValue = session.previewPositionMs() }
+            // frame-anchored with drift correction (ShareClock), so the playhead glides at the display's rate
+            clock.reset()
+            while (true) androidx.compose.runtime.withFrameNanos { frameNanos ->
+                session.playhead.longValue = clock.next(frameNanos, session.previewPositionMs())
+            }
         }
     }
 }
@@ -208,7 +214,12 @@ private fun ReadLyricsLook(session: SongShareSession) {
     val (highBloom) = rememberPreference(LyricsHighBloomKey, defaultValue = true)
     val (lineBlur) = rememberPreference(ElementBlurKey, defaultValue = true)
     LaunchedEffect(motionStyle, highBloom, lineBlur) {
-        session.lyricsLook = ShareLyricsLook(motionStyle, highBloom, lineBlur)
+        // seeds the share's look; once a style is picked in the share, that choice stays (and is never written back)
+        if (!session.lyricsLookPicked) {
+            session.lyricsLook = ShareLyricsLook(motionStyle, highBloom, lineBlur)
+        } else {
+            session.lyricsLook = session.lyricsLook.copy(highBloom = highBloom, lineBlur = lineBlur)
+        }
     }
 }
 
@@ -281,7 +292,8 @@ private fun pickStartingMoment(session: SongShareSession, playingAtMs: Long?) {
 
 // lines picked: the window moves to them, and the styles come next
 internal fun SongShareSession.choseLines(popup: PopupSheetState) {
-    fitWindowToPick()
+    // a confirmed selection always moves the audio to it, even after an earlier drag
+    onPickChanged()
     popup.showStylePage(this)
 }
 

@@ -3,6 +3,7 @@
 package com.mochyy.mochymusic.ui.player
 
 import com.mochyy.mochymusic.ui.component.liquid.glassChromeSurface
+import com.mochyy.mochymusic.ui.chrome.chromeMaterialSurface
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -1891,7 +1892,7 @@ private fun SheetPillGlass(
             accentWash = accentWash,
             modifier = if (liquidPill) {
                 // 0 at rest: the collapsed pill is pure acrylic, never a blend of two blurs
-                Modifier.fillMaxSize().graphicsLayer { alpha = 1f - miniGlassAcrylicAlpha(progressProvider()) }
+                Modifier.fillMaxSize().graphicsLayer { alpha = 1f - com.mochyy.mochymusic.ui.component.liquid.chromeGlassLayerAlpha(com.mochyy.mochymusic.ui.component.ChromeSurface.MiniPlayer, sheetProgress = progressProvider()) }
             } else {
                 Modifier.fillMaxSize()
             },
@@ -1901,8 +1902,8 @@ private fun SheetPillGlass(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .graphicsLayer { alpha = miniGlassAcrylicAlpha(progressProvider()) }
-                    .glassChromeSurface(androidx.compose.foundation.shape.RoundedCornerShape(50)),
+                    .graphicsLayer { alpha = com.mochyy.mochymusic.ui.component.liquid.chromeGlassLayerAlpha(com.mochyy.mochymusic.ui.component.ChromeSurface.MiniPlayer, sheetProgress = progressProvider()) }
+                    .chromeMaterialSurface(androidx.compose.foundation.shape.RoundedCornerShape(50)),
             )
         }
     }

@@ -331,7 +331,8 @@ private fun LazyListScope.statItems(p: MuzoProfile) {
                 cover = a.thumbnail,
                 title = "${i + 1}. ${a.name}",
                 meta = pluralStringResource(R.plurals.muzo_play_count, a.playCount, a.playCount),
-                onClick = {},
+                // a top artist carries no id, so there's no page to open: the row shows the stat and isn't tappable
+                onClick = null,
                 showDivider = i < p.topArtists.lastIndex,
             )
         }

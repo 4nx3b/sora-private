@@ -219,7 +219,9 @@ internal suspend fun exportVideo(
     job: ShareExportJob,
 ): File {
     val host = checkNotNull(session.offscreenHost) { "The share isn't on screen" }
-    val fps = ShareEncoders.frameRateFor(quality)
+    // the picked frame rate drives the carrier, the frame count, every drawn frame and the bitrate; a rate the encoder
+    // can't take at this size (the page greys those out) falls back to the automatic one
+    val fps = session.exportFps.takeIf { it > 0 && (shareMayEncode(quality, it) || forcedHevc4k(session.exportCodec, quality)) } ?: ShareEncoders.frameRateFor(quality)
     val cardOnly = session.isCardOnly
     val activeSource = session.activeVideoSource?.takeIf { layers.background && it.isTextureVideo }
     val video = activeSource?.let { src ->
@@ -246,8 +248,8 @@ internal suspend fun exportVideo(
             }
         }
     }
-    val totalFrames = (session.windowLengthMs * fps / 1000L).coerceAtLeast(1L)
-    val source = frames?.let { ExportFrames(it, playhead, session.windowStartMs, job, totalFrames) }
+    val totalFrames = exportFrameCount(session.windowLengthMs, fps)
+    val source = frames?.let { ExportFrames(it, playhead, session.windowStartMs, job, totalFrames, session.windowLengthMs) }
     var finalWidth = exportWidth
     var finalHeight = quality.height
     try {
@@ -305,7 +307,29 @@ internal suspend fun exportVideo(
             song = DefaultMediaSourceFactory(songSource),
             web = webSources(context, background?.headers.orEmpty()),
         )
-        runTransformer(context, composition, out, sources, quality, fps, job, trackProgress = source == null)
+        // the picked codec when this phone can encode and mux it here, else H.264 (the send page says so); H.264 skips the
+        // check so today's path is untouched. Auto H.264 is exactly bitrateFor, so existing exports stay byte-identical
+        // H.265 at 4K is forced: used as picked even when the phone doesn't confirm it (it fails visibly instead)
+        val codec = session.exportCodec.takeIf {
+            codecSelectable(it, quality, ShareCodecSupport.encodes(it, quality.width, quality.height, fps))
+        } ?: ShareCodec.H264
+        val range = ShareCodecSupport.bitrateRange(codec)
+        val bitrate = shareEffectiveBitrate(session.customBitrateBps, shareAutoBitrate(ShareEncoders.bitrateFor(quality, fps), codec, range), range)
+        Log.i(Tag, "Share video codec ${codec.label} at $bitrate bps")
+        val cbr = ShareEncoderCaps.cbr(codec.mime, quality.width, quality.height, fps)
+        // an unconfirmed size/rate (4K 120 on many MediaTek phones) gets no encoder fallback, so it fails visibly instead
+        // of quietly changing resolution or frame rate
+        // whether this size and rate are confirmed for the codec actually used (Media3 fallback is only allowed when they are)
+        val confirmed = when {
+            // forced H.265 at 4K never gets fallback, so it can't quietly become H.264 or a lower resolution
+            forcedHevc4k(codec, quality) -> false
+            // H.264: confirmed only when the encoder promises this exact size and rate
+            codec == ShareCodec.H264 -> shareConfirmed(quality, fps)
+            // any other codec only gets here after ShareCodecSupport.encodes confirmed it at this size and rate (codecSelectable above)
+            else -> true
+        }
+        Log.i(Tag, "Share video ${quality.width}x${quality.height}@$fps cbr=$cbr iframe=${shareIFrameIntervalSeconds(fps)}s fallback=$confirmed")
+        runTransformer(context, composition, out, sources, quality, fps, job, trackProgress = source == null, videoMime = codec.mime, bitrate = bitrate, bitrateMode = shareBitrateMode(cbr, quality.width, fps), allowFallback = confirmed)
         return out
     } finally {
         // kept in release builds, so a phone where the card goes missing can say why
@@ -328,10 +352,12 @@ private suspend fun videoBackground(session: SongShareSession, video: SongBackgr
             val music = freshMusicVideo(found)
             val track = music.trackFor(1080) ?: return@let null
             val mime = track.mimeType.substringBefore(';').ifBlank { MimeTypes.VIDEO_MP4 }
+            // kept inside the video's real length like the YouTube path: a clip past the stream's end decoded broken frames at the end
+            val (start, length) = youtubeClipWindow(music, session.windowStartMs, session.windowLengthMs)
             val item = clippedItem(
                 MediaItem.Builder().setUri(track.url).setMimeType(mime),
-                music.videoMsAt(session.windowStartMs),
-                session.windowLengthMs,
+                start,
+                length,
             )
             VideoBackground(item, music.streams.headers)
         }
@@ -421,7 +447,12 @@ private suspend fun runTransformer(
     fps: Int,
     job: ShareExportJob,
     trackProgress: Boolean,
+    videoMime: String = MimeTypes.VIDEO_H264,
+    bitrate: Int = ShareEncoders.bitrateFor(quality, fps),
+    bitrateMode: Int = android.media.MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR,
+    allowFallback: Boolean = true,
 ) = coroutineScope {
+    val stopThermal = ShareThermal.watch(context)
     var transformer: Transformer? = null
     val progress = if (trackProgress) {
         launch {
@@ -447,8 +478,17 @@ private suspend fun runTransformer(
                 }
             }
             val encoders = DefaultEncoderFactory.Builder(context)
-                .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(ShareEncoders.bitrateFor(quality, fps)).build())
-                .setEnableFallback(true)
+                .setRequestedVideoEncoderSettings(
+                    VideoEncoderSettings.Builder()
+                        .setBitrate(bitrate)
+                        // CBR when supported keeps quality steady for the whole song; a keyframe every 1-2 s stops drift
+                        .setBitrateMode(bitrateMode)
+                        .setiFrameIntervalSeconds(shareIFrameIntervalSeconds(fps))
+                        // non-realtime priority, no forced operating rate: an offline encode, not a live one
+                        .setEncoderPerformanceParameters(VideoEncoderSettings.RATE_UNSET, 1)
+                        .build(),
+                )
+                .setEnableFallback(allowFallback)
                 .build()
             val loaders = DefaultAssetLoaderFactory(
                 context,
@@ -458,7 +498,7 @@ private suspend fun runTransformer(
                 DataSourceBitmapLoader(context),
             )
             val built = Transformer.Builder(context)
-                .setVideoMimeType(MimeTypes.VIDEO_H264)
+                .setVideoMimeType(videoMime)
                 .setAudioMimeType(MimeTypes.AUDIO_AAC)
                 .setEncoderFactory(encoders)
                 .setAssetLoaderFactory(loaders)
@@ -474,6 +514,7 @@ private suspend fun runTransformer(
             }
         }
     } finally {
+        stopThermal()
         progress?.cancel()
     }
 }

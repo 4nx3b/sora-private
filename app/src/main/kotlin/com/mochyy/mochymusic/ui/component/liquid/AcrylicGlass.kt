@@ -37,7 +37,18 @@ private val grainBrush: Brush by lazy {
     ShaderBrush(ImageShader(grainTile, TileMode.Repeated, TileMode.Repeated))
 }
 
-internal fun acrylicGrainBrush(): Brush = grainBrush
+// one brush per size step (quarter steps), built once and reused, so a size change never rebuilds per draw
+private val scaledGrainBrushes = HashMap<Int, Brush>()
+
+internal fun acrylicGrainBrush(scale: Float = 1f): Brush {
+    val step = kotlin.math.round(scale * 4f).toInt().coerceIn(2, 12)
+    if (step == 4) return grainBrush
+    return scaledGrainBrushes.getOrPut(step) {
+        val shader = ImageShader(grainTile, TileMode.Repeated, TileMode.Repeated)
+        shader.setLocalMatrix(android.graphics.Matrix().apply { setScale(step / 4f, step / 4f) })
+        ShaderBrush(shader)
+    }
+}
 
 internal fun scaledCorners(shape: CornerBasedShape, factor: Float): Shape {
     if (factor == 1f) return shape

@@ -45,7 +45,12 @@ internal object StreamPcmDecoder {
         val bitrate: Int? = null,
     )
 
-    // decodes the uri cached under the key up to the limit, each block of pcm goes to the callback with its channel count, sample rate and the time it starts at in the song in microseconds, which is the decoder's own so for a stream whose first samples are encoder padding it starts below zero like the player skips too
+    /**
+     * Decodes [uri], cached under [key], up to [limitUs]. Each block of PCM goes to [onPcm] with its
+     * channel count, sample rate and the time it starts at in the song, µs. That time is the
+     * decoder's own: for a stream whose first samples are encoder padding it starts below zero,
+     * which is what the player skips too.
+     */
     suspend fun decode(
         factory: DataSource.Factory,
         uri: Uri,

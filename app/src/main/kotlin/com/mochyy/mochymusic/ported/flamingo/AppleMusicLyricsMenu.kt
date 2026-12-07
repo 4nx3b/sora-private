@@ -146,6 +146,10 @@ fun AnchoredLyricsOverflowMenu(
             iconBoundsInRoot.bottom + verticalOffsetPx + neededHeightPx > anchorSpaceHeightPx
     }
 
+    // the lines the style shows, for the Share lyrics row (no extra fetch: the style already loads them)
+    val shareLines = com.mochyy.mochymusic.ui.player.styles.rememberStyleLyrics(readings = false).lines
+    val shareLyrics = com.mochyy.mochymusic.ui.player.share.rememberLyricsShareLauncher()
+
     var showEditor by remember { mutableStateOf(false) }
     var showProvider by remember { mutableStateOf(false) }
     var showOffset by remember { mutableStateOf(false) }
@@ -258,6 +262,10 @@ fun AnchoredLyricsOverflowMenu(
                 row(stringResource(R.string.refetch), R.drawable.sync) { showProvider = true }
                 row(stringResource(R.string.video_mode_lyrics_offset), R.drawable.lyrics) { showOffset = true }
                 row(stringResource(R.string.video_mode_lyrics_translation), R.drawable.translate) { showTranslation = true }
+                // the share opens in LyricsShareHost (MainActivity), so it outlives this menu closing
+                if (shareLines.isNotEmpty()) {
+                    row(stringResource(R.string.share_lyrics), R.drawable.share) { shareLyrics(shareLines, null) }
+                }
             }
         }
     }

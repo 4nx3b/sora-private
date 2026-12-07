@@ -1178,7 +1178,10 @@ enum class LyricsMotionStyle(
     BORING("Boring", "Style 1's rise, without the glow", risesWords = true, shaded = false),
 
     // style 2 without the shader, just the colour sweeping along
-    PLAIN("Plain", "Style 2's sweep, without the glow or the wave", risesWords = false, shaded = false);
+    PLAIN("Plain", "Style 2's sweep, without the glow or the wave", risesWords = false, shaded = false),
+
+    // accompanist-lyrics: syllables fill as they are sung, drawn by its KaraokeLyricsView
+    ACCOMPANIST("Accompanist", "Syllables fill as they are sung (Accompanist)", risesWords = false, shaded = false);
 
     // the same motion with the shader switched off, used when moving people off the old shader switch
     val withoutShader: LyricsMotionStyle get() = if (risesWords) BORING else PLAIN
@@ -1574,6 +1577,26 @@ val GlassRefractionWidthKey = floatPreferencesKey("liquidGlassRefractionWidth")
 val GlassRefractionWidthEnabledKey = booleanPreferencesKey("liquidGlassRefractionWidthEnabled")
 val GlassBlurRadiusKey = floatPreferencesKey("liquidGlassBlurRadius")
 val GlassBlurRadiusEnabledKey = booleanPreferencesKey("liquidGlassBlurRadiusEnabled")
+// acrylic grain: on/off, amount and size (defaults keep the original grain)
+val AcrylicGrainEnabledKey = booleanPreferencesKey("acrylicGrainEnabled")
+val GlassGrainAmountKey = floatPreferencesKey("acrylicGrainAmount")
+val GlassGrainAmountEnabledKey = booleanPreferencesKey("acrylicGrainAmountEnabled")
+val GlassGrainSizeKey = floatPreferencesKey("acrylicGrainSize")
+val GlassGrainSizeEnabledKey = booleanPreferencesKey("acrylicGrainSizeEnabled")
+// frosted glass (after wessamlauf/homeassistant-frosted-glass-themes, MIT): a look on top of acrylic, off by default
+val FrostedGlassKey = booleanPreferencesKey("frostedGlass")
+val FrostEdgeEnabledKey = booleanPreferencesKey("frostEdgeEnabled")
+val FrostHighlightEnabledKey = booleanPreferencesKey("frostHighlightEnabled")
+val FrostBlurKey = floatPreferencesKey("frostBlur")
+val FrostBlurValueEnabledKey = booleanPreferencesKey("frostBlurEnabled")
+val FrostSaturationKey = floatPreferencesKey("frostSaturation")
+val FrostSaturationValueEnabledKey = booleanPreferencesKey("frostSaturationEnabled")
+val FrostBrightnessKey = floatPreferencesKey("frostBrightness")
+val FrostBrightnessValueEnabledKey = booleanPreferencesKey("frostBrightnessEnabled")
+val FrostTintKey = floatPreferencesKey("frostTint")
+val FrostTintValueEnabledKey = booleanPreferencesKey("frostTintEnabled")
+val FrostEdgeKey = floatPreferencesKey("frostEdge")
+val FrostEdgeValueEnabledKey = booleanPreferencesKey("frostEdgeEnabled")
 val GlassTintOpacityKey = floatPreferencesKey("liquidGlassTintOpacity")
 val GlassTintOpacityEnabledKey = booleanPreferencesKey("liquidGlassTintOpacityEnabled")
 val GlassShadowDepthKey = floatPreferencesKey("liquidGlassShadowDepth")
@@ -1645,3 +1668,6 @@ val FontCustomizerConfigKey = stringPreferencesKey("fontCustomizerConfig")
 
 val DebugLogsEnabledKey = booleanPreferencesKey("debugLogsEnabled")
 val DebugLogsCapacityKey = intPreferencesKey("debugLogsCapacity")
+
+/** the user's own lyrics animation styles, a JSON list (see lyrics/CustomLyricsStyles.kt) */
+val CustomLyricsStylesKey = stringPreferencesKey("customLyricsStyles")

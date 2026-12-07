@@ -174,9 +174,9 @@ private fun limitText(session: LyricsShareSession): String {
     val card = ShareStyle.Card.maxWords
     return when {
         words == 0 -> stringResource(R.string.ps_share_tap_lines)
-        session.atLimit -> stringResource(R.string.ps_share_words_max, words)
         words <= card -> stringResource(R.string.ps_share_words_fit_all, words, card)
-        else -> stringResource(R.string.ps_share_words_cinematic, words, ShareWordLimit)
+        // no cap on picking: past a card, Cinematic holds them all (no "of 40")
+        else -> stringResource(R.string.ps_share_words_over_card, words)
     }
 }
 

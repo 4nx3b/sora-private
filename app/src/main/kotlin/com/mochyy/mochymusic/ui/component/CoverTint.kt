@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -75,8 +76,10 @@ fun Modifier.coverTintBackground(
     val bottom = animateColorAsState(tintStop(tint, fallback, darkening, 2), tween(800), label = "cardTintBottom")
 
     // read in draw only, so the tint fading in repaints the card instead of recomposing it every frame
-    return drawBehind {
-        drawRect(Brush.verticalGradient(listOf(top.value, middle.value, bottom.value)))
+    // the brush is rebuilt only when a stop changes (the fade-in), not on every redraw
+    return drawWithCache {
+        val brush = Brush.verticalGradient(listOf(top.value, middle.value, bottom.value))
+        onDrawBehind { drawRect(brush) }
     }
 }
 

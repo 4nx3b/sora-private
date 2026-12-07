@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.ui.component.haze.hazeSourceCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.utils.jumpTo
 import com.mochyy.mochymusic.ui.theme.Space
@@ -738,6 +739,7 @@ fun HomeScreen(
     val scope = rememberCoroutineScope()
 
     val lazylistState = rememberLazyListState()
+    com.mochyy.mochymusic.ui.component.haze.TrackTopHaze(lazylistState)
 
     val carouselHeightDp = com.mochyy.mochymusic.ui.component.heroHeight()
     val collapseDistancePx = with(LocalDensity.current) {
@@ -1212,6 +1214,8 @@ fun HomeScreen(
         shapes = MaterialTheme.shapes,
         typography = homeTypography,
     ) {
+    val homeHazeState = com.mochyy.mochymusic.ui.component.haze.LocalHomeHazeState.current
+    // the top-fade haze samples only the feed (the LazyColumn below), never the header with the title
     Box(modifier = Modifier.fillMaxSize().background(com.mochyy.mochymusic.ui.theme.ActivePalette.current.page)) {
         BoxWithConstraints(
             modifier = Modifier.fillMaxSize(),
@@ -1312,7 +1316,7 @@ fun HomeScreen(
                         modifier = Modifier.glassRoot(
                             homeGlassState,
                             isActive = { heroGlassActive.value }
-                        ),
+                        ).let { m -> if (homeHazeState != null) m.then(Modifier.hazeSourceCompat(homeHazeState)) else m },
                         state = lazylistState,
                         contentPadding = PaddingValues(
                             bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
@@ -1748,6 +1752,21 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.height(30.dp))
                 }
             }
+            }
+
+            // ArchiveTune's top fade, drawn here between the feed and the header: the feed blurs under
+            // it, the title above it stays sharp (drawn over the whole screen it blurred the title)
+            val topHazeProgress = com.mochyy.mochymusic.ui.component.haze.LocalTopHazeProgress.current
+            val sheetOpen by remember { derivedStateOf { (playerBottomSheetState?.progress ?: 0f) >= 0.99f } }
+            if (homeHazeState != null && topHazeProgress != null && !sheetOpen &&
+                android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+            ) {
+                com.mochyy.mochymusic.ui.component.haze.TopFadeHaze(
+                    hazeState = homeHazeState,
+                    progress = topHazeProgress,
+                    pageColor = MaterialTheme.colorScheme.surface,
+                    barHeight = com.mochyy.mochymusic.constants.AppBarHeight + WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding(),
+                )
             }
 
             if (!com.mochyy.mochymusic.ui.theme.LookTheme.hideTopBar) {

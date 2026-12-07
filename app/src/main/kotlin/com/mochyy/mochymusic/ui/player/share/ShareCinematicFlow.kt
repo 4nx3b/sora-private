@@ -238,24 +238,16 @@ internal fun buildShareTimedRanges(
         }
     }
 
-    // Fallback for line-synced lyrics: spread across visual words weighted by syllable/letter count
-    val words = WordRun.findAll(text).map { it.range }.toList()
-    if (words.isEmpty()) return emptyList()
+    // line-synced lyrics (no usable word timing): the whole line lights at its start, the way the player shows it.
+    // No word timings are invented, so a line-synced song never sweeps word by word in a share
+    return shareLineRange(text, entry)
+}
+
+/** one range for the whole line, lit at the line's start: how a line-synced line is sung */
+internal fun shareLineRange(text: String, entry: LyricsEntry): List<TimedRange> {
+    if (text.isEmpty()) return emptyList()
     val startSec = entry.time / 1000.0
-    val rawEndSec = pieces.lastOrNull()?.endTime?.takeIf { it > startSec }
-        ?: nextLineMs?.let { it / 1000.0 }?.takeIf { it > startSec }
-        ?: (startSec + 3.0)
-    // Cap untimed lines so a short line before a long instrumental break doesn't crawl for 15 seconds
-    val maxNaturalSpan = maxOf(3.8, words.size * 0.55)
-    val spanSec = (rawEndSec - startSec).coerceIn(0.4, maxNaturalSpan)
-    val weights = IntArray(words.size) { i -> sungLength(text, words[i].first, words[i].last + 1) }
-    val totalWeight = weights.sum().coerceAtLeast(1)
-    var at = startSec
-    return words.mapIndexed { i, range ->
-        val dur = maxOf(0.05, spanSec * weights[i] / totalWeight.toDouble())
-        val end = at + dur
-        TimedRange(range.first, range.last + 1, at, end, weights[i]).also { at = end }
-    }
+    return listOf(TimedRange(0, text.length, startSec, startSec + 0.05, sungLength(text, 0, text.length)))
 }
 
 // one animated lyric line on a share card or cinematic poster using the exact same rendering stack as the karaoke sweep text, per letter rise and swell for style 1, lift and zoom wave plus bloom for style 2, a soft horizontal sweep for plain, and exact line boundaries so singing a line never lights half the next one
@@ -270,11 +262,21 @@ internal fun ShareKaraokeText(
     motionStyle: LyricsMotionStyle,
     highBloom: Boolean,
     bleed: Dp = MotionBleed,
+    // a user-made style's numbers; 1f everywhere keeps every built-in style's look byte for byte
+    wordRise: Float = 1f,
+    glow: Float = 1f,
+    inactiveAlpha: Float = 1f,
+    activeScale: Float = 1f,
     modifier: Modifier = Modifier,
 ) {
     val wordMotion = motionStyle.risesWords
     val effectiveStyle = remember(style, wordMotion) { style.withLetterMotionFeatures(wordMotion) }
-    val waitingStyle = remember(effectiveStyle, waitingColor) { effectiveStyle.copy(color = waitingColor) }
+    // a user-made style's unsung-line fade; at exactly 1f the colour is untouched, so built-ins stay byte-identical
+    val waitingStyle = remember(effectiveStyle, waitingColor, inactiveAlpha) {
+        effectiveStyle.copy(
+            color = if (inactiveAlpha == 1f) waitingColor else waitingColor.copy(alpha = waitingColor.alpha * inactiveAlpha),
+        )
+    }
     val layoutHolder = remember(line) { arrayOfNulls<TextLayoutResult>(1) }
     val sungPath = remember(line) { Path() }
     val head = line.head
@@ -300,7 +302,7 @@ internal fun ShareKaraokeText(
                 layoutHolder = layoutHolder,
                 head = head,
                 textLength = textLength,
-                amplitudeProvider = { line.waveAmp.floatValue },
+                amplitudeProvider = { line.waveAmp.floatValue * glow },
                 highBloom = highBloom,
                 bleed = bleed,
                 pixelScale = pixelScale,
@@ -312,7 +314,7 @@ internal fun ShareKaraokeText(
         motion = rememberWordMotionModifier(
             layoutHolder = layoutHolder,
             head = head,
-            riseAmplitudeProvider = { 1f },
+            riseAmplitudeProvider = { wordRise },
             fakeGlowProvider = { if (fakeGlow) line.waveAmp.floatValue else 0f },
             motionScale = motionScale,
             bleed = bleed,
@@ -323,7 +325,7 @@ internal fun ShareKaraokeText(
                 layoutHolder = layoutHolder,
                 head = head,
                 textLength = textLength,
-                amplitudeProvider = { line.waveAmp.floatValue },
+                amplitudeProvider = { line.waveAmp.floatValue * glow },
                 highBloom = highBloom,
                 bleed = bleed,
                 pixelScale = pixelScale,
@@ -339,7 +341,7 @@ internal fun ShareKaraokeText(
             .graphicsLayer {
                 val z = line.activeZoom.floatValue
                 if (z > 0.001f) {
-                    val s = 1f + ActiveLineZoom * z
+                    val s = if (activeScale == 1f) 1f + ActiveLineZoom * z else 1f + ActiveLineZoom * activeScale * z
                     scaleX = s
                     scaleY = s
                     val layout = layoutHolder[0]

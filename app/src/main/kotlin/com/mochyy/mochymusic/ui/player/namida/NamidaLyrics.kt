@@ -13,6 +13,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -84,6 +85,8 @@ fun NamidaLyrics(
     val palette = LocalNamidaPalette.current
     val connection = LocalPlayerConnection.current
     val lyrics = rememberStyleLyrics(readings = true)
+    // holding a line opens the lyrics share with that line picked, as in the default lyrics screen
+    val shareLyrics = com.mochyy.mochymusic.ui.player.share.rememberLyricsShareLauncher()
     val track = rememberStyleTrack()
     val position = rememberLivePosition()
     val posMs = position.positionMs()
@@ -181,6 +184,7 @@ fun NamidaLyrics(
                         onClick = {
                             connection?.seekTo(line.time.toLong().coerceAtLeast(0))
                         },
+                        onLongClick = { shareLyrics(lyrics.lines, i) },
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -201,6 +205,7 @@ private fun NamidaLyricsLine(
     alignCenter: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val palette = LocalNamidaPalette.current
     val scale by animateFloatAsState(
@@ -222,7 +227,7 @@ private fun NamidaLyricsLine(
                 scaleY = scale
                 this.alpha = alpha
             }
-            .clickable { onClick() }
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(vertical = 2.dp),
     ) {
         when {
