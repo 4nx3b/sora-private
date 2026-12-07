@@ -18,7 +18,8 @@ data class MuzoPerson(
 
 data class MuzoFriendRequest(val id: String, val person: MuzoPerson)
 
-data class MuzoPlaylistRef(val id: String, val name: String, val cover: String?, val songCount: Int)
+// shareCode: the public code Muzo serves the playlist's songs under (/api/playlists/public/<code>), when the profile carries one
+data class MuzoPlaylistRef(val id: String, val name: String, val cover: String?, val songCount: Int, val shareCode: String? = null)
 
 
 data class MuzoTopSong(val videoId: String, val title: String, val artist: String, val thumbnail: String?, val playCount: Int)
@@ -133,7 +134,7 @@ internal object MuzoSocialParse {
             online = p.bool("online"),
             room = p.str("room", "roomCode", "room_code") ?: p.obj("room")?.str("code", "roomCode", "room_code", "id"),
             playlists = p.arr("playlists").mapNotNull { o ->
-                MuzoPlaylistRef(o.str("id") ?: return@mapNotNull null, o.str("name").orEmpty(), o.str("cover"), o.int("song_count", "songCount"))
+                MuzoPlaylistRef(o.str("id") ?: return@mapNotNull null, o.str("name").orEmpty(), o.str("cover"), o.int("song_count", "songCount"), o.str("share_code", "shareCode"))
             },
             statsHidden = p.bool("statsHidden") == true,
             totalPlays = stats.int("totalPlays"),
