@@ -14,6 +14,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -47,6 +50,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.PathParser
 import com.mochyy.mochymusic.ui.component.BlurEffectCache
@@ -434,6 +438,29 @@ fun LaunchIntroOverlay(state: LaunchIntroState, essentialsReady: Boolean, hold: 
                     }
                 }
         )
+
+        // Threads-style credit at the bottom: "from" over "Mochy", fading out with the splash's black (no extra motion)
+        androidx.compose.foundation.layout.Column(
+            horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(2.dp),
+            modifier = Modifier
+                .align(androidx.compose.ui.Alignment.BottomCenter)
+                .windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.navigationBars)
+                .padding(bottom = 48.dp)
+                .graphicsLayer { alpha = 1f - smoothstep(0.18f, 0.7f, state.flight.value) },
+        ) {
+            androidx.compose.material3.Text(
+                androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.splash_from),
+                color = Color(0xFF999999),
+                fontSize = 13.sp,
+            )
+            androidx.compose.material3.Text(
+                androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.splash_brand),
+                color = Color(0xFFF3F5F7),
+                fontSize = 15.sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            )
+        }
     }
 }
 

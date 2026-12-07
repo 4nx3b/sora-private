@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import com.mochyy.mochymusic.ui.component.haze.hazeSourceCompat
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -154,6 +155,8 @@ fun MuzoChatScreen(navController: NavController, userId: String, name: String, u
     var composerHeight by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val composerBottom = com.mochyy.mochymusic.ported.together.ui.chatComposerBottomPadding()
     var headerHeight by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    // the blur behind the header samples the message list only, so the header and the composer stay sharp
+    val chatHaze = com.mochyy.mochymusic.ui.component.haze.rememberScreenHeaderHaze()
     MuzoPage {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (val l = messages) {
@@ -170,7 +173,7 @@ fun MuzoChatScreen(navController: NavController, userId: String, name: String, u
                     top = with(density) { headerHeight.toDp() } + 4.dp,
                     bottom = with(density) { composerHeight.toDp() } + composerBottom + 8.dp,
                 ),
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().hazeSourceCompat(chatHaze),
             ) {
                 items(rows, key = { r ->
                     when (r) {
@@ -185,6 +188,16 @@ fun MuzoChatScreen(navController: NavController, userId: String, name: String, u
                         }
                     }
                 }
+            }
+            // ArchiveTune's top fade behind the header (drawn before it, so the title and icons stay sharp); top only,
+            // no clip, so no dark corners and nothing near the composer
+            if (headerHeight > 0) {
+                com.mochyy.mochymusic.ui.component.haze.HomeTopFadeBlur(
+                    hazeState = chatHaze,
+                    pageColor = MuzoColors.Surface,
+                    barHeight = with(density) { headerHeight.toDp() },
+                    modifier = Modifier.align(Alignment.TopCenter),
+                )
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
