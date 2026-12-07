@@ -30,8 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -41,6 +39,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -80,7 +79,9 @@ import com.mochyy.mochymusic.ui.screens.search.SearchField
 import com.mochyy.mochymusic.ui.screens.search.SearchGlassTopBar
 import com.mochyy.mochymusic.ui.screens.search.rememberScrollCollapseProgress
 import com.mochyy.mochymusic.ui.screens.search.searchTopBarHeight
+import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.ui.motion.morphClip
 import com.mochyy.mochymusic.ui.motion.onHeld
@@ -386,6 +387,8 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
     }
 
     val context = LocalContext.current
+    val steeredDevice by devices.remote.target.collectAsState()
+    val steeredSections = steeredDevice?.let { com.mochyy.mochymusic.ui.screens.devices.rememberSteeredSections(it) } ?: emptyList()
     // picked again each time the list opens, so a tip that was just followed stops showing
 
     // the account header mirrors whichever account is live: Muzo's own name and
@@ -412,8 +415,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
         }
     }
 
-    // Same latch-and-settle collapse as Library/Search: crossing the threshold always finishes
-    // the morph, even after the user stops scrolling mid-gesture.
+    // same latch and settle collapse as library and search, crossing the threshold always finishes the morph even after the user stops scrolling mid gesture
     val collapseProgress by rememberScrollCollapseProgress(scrollState)
     var bottomSearchCompact by remember { mutableStateOf(false) }
     LaunchedEffect(scrollState) {
@@ -470,7 +472,64 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         .padding(horizontal = 20.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    if (results.isEmpty()) {
+                    if (steeredDevice != null) {
+                        if (steeredResults.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.settings_nothing_matches, query.text),
+                                fontFamily = InterFontFamily,
+                                fontSize = 15.sp,
+                                color = Color.White.copy(alpha = 0.6f),
+                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp)
+                            )
+                        } else {
+                            steeredResults.forEach { (section, item) ->
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(20.dp))
+                                        .background(BubbleColor)
+                                        .clickable {
+                                            SettingsHighlight.pending = item.key
+                                            open(com.mochyy.mochymusic.ui.screens.devices.steeredSettingsRoute(section.id))
+                                        }
+                                        .padding(horizontal = 16.dp, vertical = 14.dp)
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(38.dp)
+                                                .clip(CircleShape)
+                                                .background(IconBgColor),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                painter = painterResource(section.iconRes),
+                                                contentDescription = null,
+                                                tint = Color.White,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.width(11.dp))
+                                        Column {
+                                            Text(
+                                                text = item.title,
+                                                fontFamily = InterFontFamily,
+                                                fontWeight = FontWeight.SemiBold,
+                                                fontSize = 16.sp,
+                                                color = Color.White
+                                            )
+                                            Text(
+                                                text = section.title,
+                                                fontFamily = InterFontFamily,
+                                                fontSize = 12.sp,
+                                                color = Color.White.copy(alpha = 0.55f)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } else if (results.isEmpty()) {
                         Text(
                             text = stringResource(R.string.settings_nothing_matches, query.text),
                             fontFamily = InterFontFamily,
@@ -536,6 +595,20 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         .fillMaxWidth()
                         .graphicsLayer { alpha = contentAlpha }
                 ) {
+                    SteeringNote(devices)
+                    // while this phone steers a device, settings shows only the categories that device has too, in the phone's own category structure
+                    val steered = steeredDevice
+                    if (steered != null) {
+                        com.mochyy.mochymusic.ui.screens.devices.SteeredSettingsCategories(
+                            sections = steeredSections,
+                            selected = selected,
+                            open = open,
+                            onStop = devices.remote::stop,
+                            modifier = Modifier.padding(horizontal = 20.dp),
+                        )
+                        return@Column
+                    }
+                    RecommendedCard(recommendations = recommendations, open = open)
                     // the account row the settings page opens with: avatar, the live account's
                     // name and email, opening the liquid-glass profile popup on tap
                     SettingsAccountCard(
@@ -608,7 +681,78 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                             .padding(horizontal = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(Space.m)
                     ) {
-                        // pages the modules that are on bring to settings, right under the categories
+                        // in the order of the design: sound first, then how the app acts and looks, then the rest
+                        CategoryBubble(
+                            title = stringResource(R.string.settings_audio_lab_category),
+                            iconRes = R.drawable.equalizer,
+                            selected = selected == "audio_lab",
+                            onClick = { open("audio_lab") }
+                        )
+
+                        CategoryBubble(
+                            title = stringResource(R.string.settings_playback_category),
+                            iconRes = R.drawable.play,
+                            selected = selected == PlaybackSettingsRoute,
+                            onClick = { open(PlaybackSettingsRoute) }
+                        )
+
+                        CategoryBubble(
+                            title = stringResource(R.string.settings_now_playing),
+                            iconRes = R.drawable.lyrics,
+                            selected = selected == NowPlayingSettingsRoute,
+                            onClick = { open(NowPlayingSettingsRoute) }
+                        )
+
+                        CategoryBubble(
+                            title = stringResource(R.string.settings_app_behaviour),
+                            iconRes = R.drawable.settings,
+                            selected = selected == "general_settings",
+                            onClick = { open("general_settings") }
+                        )
+
+                        CategoryBubble(
+                            title = stringResource(R.string.settings_customisation_category),
+                            iconRes = R.drawable.palette,
+                            selected = selected == "customisation_settings",
+                            onClick = { open("customisation_settings") }
+                        )
+
+                        CategoryBubble(
+                            title = stringResource(R.string.storage),
+                            iconRes = R.drawable.storage,
+                            selected = selected == "storage_settings",
+                            onClick = { open("storage_settings") }
+                        )
+
+                        CategoryBubble(
+                            title = stringResource(R.string.security_settings),
+                            iconRes = R.drawable.security,
+                            selected = selected == SecuritySettingsRoute,
+                            onClick = { open(SecuritySettingsRoute) }
+                        )
+
+                        CategoryBubble(
+                            title = stringResource(R.string.integrations),
+                            iconRes = R.drawable.integration,
+                            selected = selected == IntegrationsRoute,
+                            onClick = { open(IntegrationsRoute) }
+                        )
+
+                        CategoryBubble(
+                            title = stringResource(R.string.devices_title),
+                            iconRes = R.drawable.cast_connected,
+                            selected = false,
+                            onClick = { open(com.mochyy.mochymusic.ui.screens.devices.DeviceIntegrationRoute) }
+                        )
+
+                        CategoryBubble(
+                            title = stringResource(R.string.settings_modules_category),
+                            iconRes = R.drawable.library_add,
+                            selected = selected == "modules",
+                            onClick = { open("modules") }
+                        )
+
+                        // pages the modules that are on bring to settings, right under modules
                         com.mochyy.mochymusic.ui.screens.settings.modules.ModuleSettingsPages(open = open, selected = selected)
                     }
                 }

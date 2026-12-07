@@ -146,7 +146,7 @@ inline fun <reified T : Enum<T>> SortHeader(
         modifier = modifier.padding(vertical = Space.s)
     )
 
-    DropdownMenu(
+    LookDropdownMenu(
         expanded = menuExpanded,
         onDismissRequest = { menuExpanded = false },
         modifier = Modifier.widthIn(min = 172.dp),

@@ -234,10 +234,14 @@ fun ListenTogetherSettingsScreen(
             }
         }
 
+    val settingsScroll = rememberScrollState()
+    val haze = com.mochyy.mochymusic.ui.component.rememberColumnScrollHaze(settingsScroll)
+    Box(modifier.fillMaxSize()) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
+            .hazeSource(haze)
+            .verticalScroll(settingsScroll)
             .padding(contentPadding),
     ) {
         Box(Modifier.padding(horizontal = GROUP_INSET)) {
@@ -458,6 +462,11 @@ fun ListenTogetherSettingsScreen(
         }
 
         Spacer(modifier = Modifier.height(36.dp))
+    }
+    com.mochyy.mochymusic.ui.component.ScrollHazeBar(
+        haze,
+        Modifier.align(Alignment.TopCenter).fillMaxWidth().height(WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 24.dp),
+    )
     }
 }
 

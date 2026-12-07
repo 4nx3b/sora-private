@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,6 +23,7 @@ import com.mochyy.mochymusic.constants.GridItemsSizeKey
 import com.mochyy.mochymusic.constants.GridThumbnailHeight
 import com.mochyy.mochymusic.constants.SmallGridThumbnailHeight
 import com.mochyy.mochymusic.constants.ThumbnailCornerRadius
+import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 
 @Composable

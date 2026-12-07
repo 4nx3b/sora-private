@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.ui.unit.Dp
+import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.utils.stableStatusBars
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,7 +33,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -69,13 +69,13 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.ui.screens.Screens
-import com.music.innertube.models.AlbumItem
-import com.music.innertube.models.ArtistItem
-import com.music.innertube.models.PlaylistItem
-import com.music.innertube.models.SongItem
-import com.music.innertube.models.WatchEndpoint
-import com.music.innertube.models.YTItem
-import com.music.innertube.utils.YouTubeUrlParser
+import com.mochyy.mochymusic.module.catalog.AlbumItem
+import com.mochyy.mochymusic.module.catalog.ArtistItem
+import com.mochyy.mochymusic.module.catalog.PlaylistItem
+import com.mochyy.mochymusic.module.catalog.SongItem
+import com.mochyy.mochymusic.module.catalog.WatchEndpoint
+import com.mochyy.mochymusic.module.catalog.CatalogItem
+import com.mochyy.mochymusic.module.catalog.MediaUrlParser
 import com.mochyy.mochymusic.LocalDatabase
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.LocalPlayerConnection
@@ -136,6 +136,16 @@ fun SearchScreen(
     val playerConnection = LocalPlayerConnection.current
     val pauseSearchHistory by rememberPreference(PauseSearchHistoryKey, defaultValue = false)
     val offlineMode by rememberPreference(com.mochyy.mochymusic.constants.OfflineModeKey, defaultValue = false)
+    val catalogAvailable by com.mochyy.mochymusic.backend.CatalogBackend.isAvailable.collectAsState()
+    val homeProviderPref by rememberPreference(com.mochyy.mochymusic.constants.HomeSearchProviderKey, defaultValue = "")
+    val legacySpotifyPref by rememberPreference(com.mochyy.mochymusic.constants.SpotifyClientModeKey, defaultValue = false)
+    val svcVersion by com.mochyy.mochymusic.backend.ServiceIntegrationBackend.stateVersion.collectAsState()
+    val activeServiceName = remember(homeProviderPref, legacySpotifyPref, svcVersion) {
+        val id = homeProviderPref.ifBlank { if (legacySpotifyPref) com.mochyy.mochymusic.module.ServiceIds.SPOTIFY else "" }
+        id.takeIf { it.isNotBlank() && com.mochyy.mochymusic.backend.ServiceIntegrationBackend.isSignedIn(it) }
+            ?.let { com.mochyy.mochymusic.backend.ServiceIntegrationBackend.module(it)?.info?.name }
+    }
+    val localOnlySearch = offlineMode || (!catalogAvailable && activeServiceName == null)
     val profilePicStr by rememberPreference(ProfilePicUriKey, defaultValue = "")
     var avatarRect by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
 
@@ -170,21 +180,27 @@ fun SearchScreen(
         { maxOf(collapse.value, activeProgress.value) }
     }
 
-    val commit: (String) -> Unit = remember(navController, pauseSearchHistory, offlineMode) {
+    val commit: (String) -> Unit = remember(navController, pauseSearchHistory, localOnlySearch) {
         { raw ->
             val text = raw.trim()
-            if (offlineMode && text.isNotEmpty()) {
-                // offline: the library results above are the whole search; stay on them
+            if (localOnlySearch && text.isNotEmpty()) {
+                // local-only mode: library matches stay on screen with zero online queries
                 focusManager.clearFocus()
             } else if (text.isNotEmpty()) {
                 focusManager.clearFocus()
                 active = false
-                when (val parsed = YouTubeUrlParser.parse(text)) {
-                    is YouTubeUrlParser.ParsedUrl.Video ->
+                when (val parsed = MediaUrlParser.parse(text)) {
+                    is MediaUrlParser.ParsedUrl.Track ->
                         playerConnection?.playQueue(YouTubeQueue.radio(parsed.id))
 
-                    is YouTubeUrlParser.ParsedUrl.Artist ->
+                    is MediaUrlParser.ParsedUrl.Artist ->
                         navController.navigate("artist/${parsed.id}")
+
+                    is MediaUrlParser.ParsedUrl.Album ->
+                        navController.navigate("album/${parsed.id}")
+
+                    is MediaUrlParser.ParsedUrl.Playlist ->
+                        navController.navigate("online_playlist/${parsed.id}")
 
                     null ->
                         navController.navigate(searchRoute(text))
@@ -207,13 +223,13 @@ fun SearchScreen(
     LaunchedEffect(active) {
         if (active) {
             runCatching { focusRequester.requestFocus() }
+            keyboardController?.show()
         } else {
             keyboardController?.hide()
         }
     }
 
-    // two taps on the Search tab ask for the field (requestSearchFocus). Read from this page's own
-    // entry, the one the tab flags, so other pages opening don't recompose the search page
+    // two taps on the search tab ask for the field, read from this page's own entry which the tab flags so other pages opening don't recompose the search page
     val backStackEntry = androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner.current
         as? androidx.navigation.NavBackStackEntry
     val focusAsked = remember(backStackEntry) {
@@ -259,6 +275,7 @@ fun SearchScreen(
                     SearchBrowseContent(
                         listState = browseListState,
                         navController = navController,
+                        activeServiceName = activeServiceName,
                     )
                 }
             }
@@ -300,7 +317,11 @@ fun SearchScreen(
                 value = query,
                 onValueChange = { query = it },
                 onSearch = commit,
-                placeholder = stringResource(R.string.search_tracks_placeholder),
+                placeholder = if (activeServiceName != null) {
+                    stringResource(R.string.search_service_placeholder, activeServiceName)
+                } else {
+                    stringResource(R.string.search_tracks_placeholder)
+                },
                 focused = active,
                 leading = if (active) {
                     {
@@ -359,6 +380,7 @@ private fun SearchBrowseContent(
     // tiles in a row: two upright, three in the wider pane on its side
     columns: Int = 2,
     topPadding: Dp = searchTopBarHeight(withTitle = true),
+    activeServiceName: String? = null,
 ) {
     val sections by viewModel.moodAndGenres.collectAsStateWithLifecycle()
     val dayPart = com.mochyy.mochymusic.ui.design.rememberDayPart()
@@ -372,6 +394,7 @@ private fun SearchBrowseContent(
         },
     )
     val savedLabel = stringResource(R.string.gatefold_saved_on_phone)
+    val catalogAvailable by com.mochyy.mochymusic.backend.CatalogBackend.isAvailable.collectAsState()
     val bottomInset = LocalPlayerAwareWindowInsets.current
         .asPaddingValues()
         .calculateBottomPadding()
@@ -394,13 +417,35 @@ private fun SearchBrowseContent(
             )
         }
         val list = sections
-        if (list == null) {
+        if (!catalogAvailable && activeServiceName == null) {
+            item(key = "byos_search_notice") {
+                com.mochyy.mochymusic.ui.screens.ByosOfflineBanner(
+                    onOpenModules = {
+                        navController.navigate(com.mochyy.mochymusic.ui.screens.settings.modules.ModulesRoute)
+                    },
+                    modifier = Modifier.padding(horizontal = SearchHorizontalPadding, vertical = 16.dp),
+                )
+            }
+        } else if (list == null) {
             item(key = "loading") {
                 Box(
                     modifier = Modifier.fillMaxWidth().height(220.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     SearchLoadingDots()
+                }
+            }
+        } else if (list.isEmpty() && activeServiceName != null) {
+            item(key = "service_search_ready") {
+                Box(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = SearchHorizontalPadding, vertical = 48.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.svc_integration_search_empty, activeServiceName),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = SearchColors.Secondary,
+                    )
                 }
             }
         } else {
@@ -443,7 +488,27 @@ private fun SearchBrowseContent(
                                     modifier = Modifier.weight(1f),
                                 )
                             }
-                            repeat(columns - row.size) { Spacer(modifier = Modifier.weight(1f)) }
+                            MoodTile(
+                                title = item.title,
+                                stripeColor = item.stripeColor,
+                                covers = viewModel.covers[
+                                    coverKey(item.endpoint.browseId, item.endpoint.params)
+                                ].orEmpty(),
+                                onClick = {
+                                    if (item.endpoint.browseId.startsWith(com.mochyy.mochymusic.viewmodels.SERVICE_CATEGORY_PREFIX)) {
+                                        val categoryQuery = com.mochyy.mochymusic.viewmodels.parseServiceCategoryQuery(
+                                            item.endpoint.browseId,
+                                            item.title,
+                                        )
+                                        navController.navigate(searchRoute(categoryQuery))
+                                    } else {
+                                        navController.navigate(
+                                            "genre/${item.endpoint.browseId}?params=${item.endpoint.params}"
+                                        )
+                                    }
+                                },
+                                modifier = Modifier.weight(1f),
+                            )
                         }
                     }
                 } else {
@@ -503,6 +568,8 @@ internal fun SearchActiveContent(
             }
         }
     }
+    val catalogAvailable by com.mochyy.mochymusic.backend.CatalogBackend.isAvailable.collectAsState()
+    val localOnly = offlineMode || !catalogAvailable
     val bottomInset = LocalPlayerAwareWindowInsets.current
         .asPaddingValues()
         .calculateBottomPadding()
@@ -593,8 +660,8 @@ internal fun SearchActiveContent(
                         modifier = Modifier.fillMaxWidth().height(180.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        // offline there's nothing on its way: the library just has no match
-                        if (offlineMode) {
+                        // offline or without a catalog pack, nothing online is coming back
+                        if (localOnly) {
                             Text(
                                 text = stringResource(R.string.search_offline_no_matches),
                                 color = SearchColors.Secondary,
@@ -630,7 +697,7 @@ private fun RowGlyph(icon: Int, onClick: () -> Unit) {
 
 @Composable
 private fun SuggestionResultRow(
-    item: YTItem,
+    item: CatalogItem,
     onClick: () -> Unit,
 ) {
     val subtitle = when (item) {

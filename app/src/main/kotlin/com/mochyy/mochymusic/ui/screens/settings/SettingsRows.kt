@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,8 +70,7 @@ internal fun List<SettingsItem>.matching(query: String): List<SettingsItem> {
     return filter {
         it.highlightKey?.contains(query, ignoreCase = true) == true ||
             it.searchText?.contains(query, ignoreCase = true) == true ||
-            it.descriptionText?.contains(query, ignoreCase = true) == true ||
-            it.detail?.contains(query, ignoreCase = true) == true
+            it.descriptionText?.contains(query, ignoreCase = true) == true
     }
 }
 
@@ -97,19 +95,17 @@ internal fun ValueTitle(title: String, value: String) {
 internal fun switchItem(
     key: String,
     title: String,
-    description: String,
     icon: Painter,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    detail: String? = null,
     subOptionOf: Boolean? = null,
     visible: Boolean = true,
+    description: String? = null,
 ) = SettingsItem(
     title = { Text(title) },
     highlightKey = key,
     searchText = title,
     descriptionText = description,
-    detail = detail,
     icon = icon,
     iconShape = CircleShape,
     isVisible = visible && subOptionOf != false,
@@ -120,12 +116,12 @@ internal fun switchItem(
     },
 )
 
-// a row that opens another page, with the little arrow on the right
+// a row that opens another page, with the little arrow on the right and the page's current value under the title
 internal fun linkItem(
     key: String,
     title: String,
-    description: String,
     icon: Painter,
+    value: String? = null,
     onClick: () -> Unit,
     visible: Boolean = true,
     isSubOption: Boolean = false,
@@ -135,7 +131,7 @@ internal fun linkItem(
     title = { Text(title) },
     highlightKey = key,
     searchText = title,
-    descriptionText = description,
+    descriptionText = value,
     icon = icon,
     iconShape = CircleShape,
     isVisible = visible,

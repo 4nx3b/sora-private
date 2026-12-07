@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +29,7 @@ import com.mochyy.mochymusic.ui.component.SettingsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
 import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
+import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.viewmodels.ImportSyncViewModel
 
 private const val TUNEMYMUSIC_URL = "https://www.tunemymusic.com/transfer"
@@ -71,7 +71,6 @@ fun TuneMyMusicImportScreen(
                 listOf(
                     SettingsItem(
                         title = { Text(stringResource(R.string.tunemymusic_open_site)) },
-                        descriptionText = stringResource(R.string.tunemymusic_open_site_desc),
                         icon = painterResource(R.drawable.web_link),
                         iconShape = CircleShape,
                         onClick = {
@@ -84,7 +83,6 @@ fun TuneMyMusicImportScreen(
                     ),
                     SettingsItem(
                         title = { Text(stringResource(R.string.tunemymusic_choose_file)) },
-                        descriptionText = stringResource(R.string.tunemymusic_choose_file_desc),
                         icon = painterResource(R.drawable.playlist_add),
                         iconShape = CircleShape,
                         onClick = {

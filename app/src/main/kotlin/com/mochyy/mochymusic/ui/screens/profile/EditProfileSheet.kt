@@ -1,7 +1,4 @@
-// EditProfileSheet.kt
-//
-// "Edit profile": the username, picture and passcode the profile already has, ready to change. Built from the
-// onboarding's own pieces, so it reads like the profile step you filled in on day one.
+// edit profile, the username, picture and passcode the profile already has ready to change, built from the onboarding's own pieces so it reads like the profile step you filled in on day one
 
 package com.mochyy.mochymusic.ui.screens.profile
 
@@ -24,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,6 +63,7 @@ import com.mochyy.mochymusic.ui.screens.setup.onboarding.PageBadge
 import kotlinx.coroutines.launch
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
+import com.mochyy.mochymusic.ui.theme.CircleShape
 
 /** Opens the editor filled in with the name and picture the profile shows now; [profileId] is a closed profile's, null for the open one. */
 fun PopupSheetState.showEditProfileSheet(currentName: String, currentPhoto: Any?, profileId: String? = null) {

@@ -8,7 +8,6 @@ import com.mochyy.mochymusic.ui.screens.settings.previews.AudioPassPreview
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.runtime.Composable
@@ -43,6 +42,7 @@ import com.mochyy.mochymusic.ui.component.SettingsItem
 import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.SubSettingsSearchBar
 import com.mochyy.mochymusic.ui.screens.settings.modules.ModulesRoute
+import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.utils.rememberPreference
 
 const val PlaybackSettingsRoute = "playback_settings"
@@ -106,8 +106,6 @@ private fun listeningItems(): List<SettingsItem> {
         switchItem(
             key = "Keep playing even when closed",
             title = stringResource(R.string.playback_keep_playing),
-            description = stringResource(R.string.playback_keep_playing_desc),
-            detail = stringResource(R.string.playback_keep_playing_detail),
             icon = painterResource(R.drawable.clear_all),
             checked = !stopOnTaskRemoved,
             onCheckedChange = { onStopOnTaskRemoved(!it) },
@@ -115,8 +113,6 @@ private fun listeningItems(): List<SettingsItem> {
         switchItem(
             key = "Play alongside other apps",
             title = stringResource(R.string.playback_mix_other_apps),
-            description = stringResource(R.string.playback_mix_other_apps_desc),
-            detail = stringResource(R.string.playback_mix_other_apps_detail),
             icon = painterResource(R.drawable.volume_up),
             checked = mixWithOtherApps,
             onCheckedChange = onMixWithOtherAppsChange,
@@ -124,7 +120,6 @@ private fun listeningItems(): List<SettingsItem> {
         switchItem(
             key = "Resume on Bluetooth connection",
             title = stringResource(R.string.playback_resume_bluetooth),
-            description = stringResource(R.string.playback_resume_bluetooth_desc),
             icon = painterResource(R.drawable.bluetooth),
             checked = resumeOnBluetooth,
             onCheckedChange = onResumeOnBluetoothChange,
@@ -132,7 +127,6 @@ private fun listeningItems(): List<SettingsItem> {
         switchItem(
             key = "Pause when muted",
             title = stringResource(R.string.pause_music_when_media_is_muted),
-            description = stringResource(R.string.pause_music_when_muted_desc),
             icon = painterResource(R.drawable.volume_off),
             checked = pauseOnMute,
             onCheckedChange = onPauseOnMuteChange,
@@ -140,8 +134,6 @@ private fun listeningItems(): List<SettingsItem> {
         switchItem(
             key = "Save Player's last state",
             title = stringResource(R.string.playback_save_state),
-            description = stringResource(R.string.playback_save_state_desc),
-            detail = stringResource(R.string.playback_save_state_detail),
             icon = painterResource(R.drawable.cached),
             checked = persistentQueue,
             onCheckedChange = onPersistentQueueChange,
@@ -159,7 +151,6 @@ private fun listeningItems(): List<SettingsItem> {
         switchItem(
             key = "Keep shuffle on",
             title = stringResource(R.string.settings_persistent_shuffle),
-            description = stringResource(R.string.settings_persistent_shuffle_desc),
             icon = painterResource(R.drawable.shuffle),
             checked = persistentShuffle,
             onCheckedChange = onPersistentShuffleChange,
@@ -167,7 +158,6 @@ private fun listeningItems(): List<SettingsItem> {
         switchItem(
             key = "Skip Silence",
             title = stringResource(R.string.playback_skip_silence),
-            description = stringResource(R.string.playback_skip_silence_desc),
             icon = painterResource(R.drawable.skip_next),
             checked = skipSilence,
             onCheckedChange = onSkipSilenceChange,
@@ -279,8 +269,6 @@ private fun failureItems(): List<SettingsItem> {
         switchItem(
             key = "Don't skip on failure",
             title = stringResource(R.string.settings_dont_skip_failure),
-            description = stringResource(R.string.settings_dont_skip_failure_desc),
-            detail = stringResource(R.string.settings_dont_skip_failure_detail),
             icon = painterResource(R.drawable.skip_next),
             checked = dontSkipOnFailure,
             onCheckedChange = onDontSkipOnFailureChange,
@@ -305,3 +293,20 @@ private fun failureItems(): List<SettingsItem> {
         ),
     )
 }
+
+// the sound side of playback lives in audio lab, these take people there
+@Composable
+private fun relatedItems(navController: NavController): List<SettingsItem> = listOf(
+    linkItem(
+        key = "Transition crossfade",
+        title = stringResource(R.string.transition_title),
+        icon = painterResource(R.drawable.linear_scale),
+        onClick = { navController.navigate("crossmix_settings") },
+    ),
+    linkItem(
+        key = "Audio Pass output usb dac",
+        title = stringResource(R.string.audiopass_hub_title),
+        icon = rememberVectorPainter(Icons.Rounded.GraphicEq),
+        onClick = { navController.navigate("audio_pass") },
+    ),
+)

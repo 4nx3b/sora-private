@@ -59,7 +59,6 @@ import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.sin
 
-// ---------------------------------------------------------------------------------------------
 // shared
 
 /** everything a scene needs to know about the screen it's drawn on */
@@ -196,7 +195,6 @@ internal fun RecapChapterContent(
     }
 }
 
-// ---------------------------------------------------------------------------------------------
 // the column of artist circles, shared by the minutes page's last beat and the artist page's first
 
 // slot k shows artist (k - HeroSlot) mod n, so this slot is always #1
@@ -277,8 +275,7 @@ private fun buildMonthStream(story: RecapStoryData): List<MonthStreamItem> {
     )
 }
 
-// ---------------------------------------------------------------------------------------------
-// minutes: "This october" -> flowing profiles & covers -> the minutes -> "Again and again."
+// minutes, this october then flowing profiles and covers, the minutes, and again and again
 
 @Composable
 private fun MonthMinutesScene(bundle: RecapBundle, progress: () -> Float) {
@@ -477,8 +474,7 @@ private fun MonthMinutesScene(bundle: RecapBundle, progress: () -> Float) {
     }
 }
 
-// ---------------------------------------------------------------------------------------------
-// top artist: the column rolls non-stop, #1 peels out to stay, its first play, then its top song
+// top artist, the column rolls non stop, number one peels out to stay, then its first play and its top song
 
 @Composable
 private fun TopArtistScene(bundle: RecapBundle, progress: () -> Float, fluidSeconds: () -> Float) {

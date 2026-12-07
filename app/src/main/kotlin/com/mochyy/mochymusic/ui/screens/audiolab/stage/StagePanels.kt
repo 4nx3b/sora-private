@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -45,6 +44,7 @@ import com.mochyy.mochymusic.ui.screens.audiolab.LabTextAction
 import com.mochyy.mochymusic.ui.screens.audiolab.LabToggleRow
 import com.mochyy.mochymusic.ui.screens.audiolab.pct
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.viewmodels.AudioLabViewModel
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -62,7 +62,6 @@ internal fun StageControlsCard(
     LabCard(padding = 14.dp) {
         LabToggleRow(
             title = stringResource(R.string.stage_card_title),
-            subtitle = stringResource(R.string.stage_toggle_sub),
             checked = enabled,
             onCheckedChange = { on -> viewModel.updateStage { it.copy(enabled = on) } },
         )
