@@ -509,6 +509,12 @@ dependencies {
     implementation(libs.coil)
     implementation(libs.coil.svg)
     implementation(libs.coil.network.okhttp)
+    // haze: ArchiveTune's top-fade and queue blur (ported as-is, see docs/HAZE_PORT.md)
+    implementation(libs.haze)
+    implementation(libs.haze.materials)
+    // accompanist: the Accompanist lyrics style (ArchiveTune's pair of versions)
+    implementation(libs.accompanist.lyrics.core)
+    implementation(libs.accompanist.lyrics.ui)
 
     implementation(libs.shimmer)
 

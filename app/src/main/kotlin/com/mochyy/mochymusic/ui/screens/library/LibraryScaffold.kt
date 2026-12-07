@@ -5,6 +5,14 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import com.mochyy.mochymusic.ui.component.haze.hazeSourceCompat
+
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
@@ -69,6 +77,8 @@ fun LibraryScaffold(
     bottomInset: Dp,
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
+    /** the Library tab's top-fade haze: only the list is its source, and the fade is drawn under the header */
+    topHaze: dev.chrisbanes.haze.HazeState? = null,
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
     Box(
@@ -84,7 +94,9 @@ fun LibraryScaffold(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .glassRoot(glassState, isActive = { collapseProvider() > 0.01f }),
+                .glassRoot(glassState, isActive = { collapseProvider() > 0.01f })
+                // the top-fade haze samples only the list, never the header with the title
+                .let { m -> if (topHaze != null) m.then(Modifier.hazeSourceCompat(topHaze)) else m },
         ) {
             LazyColumn(
                 state = listState,
@@ -97,6 +109,22 @@ fun LibraryScaffold(
                     bottom = bottomInset + 24.dp,
                 ),
                 content = content,
+            )
+        }
+
+        // ArchiveTune's top fade, drawn between the list and the header: the list blurs under it,
+        // the title above it stays sharp (drawn over the whole screen it blurred the title)
+        val topHazeProgress = com.mochyy.mochymusic.ui.component.haze.LocalTopHazeProgress.current
+        val sheetState = com.mochyy.mochymusic.ui.component.LocalPlayerBottomSheetState.current
+        val sheetOpen by remember { derivedStateOf { (sheetState?.progress ?: 0f) >= 0.99f } }
+        if (topHaze != null && topHazeProgress != null && !sheetOpen &&
+            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+        ) {
+            com.mochyy.mochymusic.ui.component.haze.TopFadeHaze(
+                hazeState = topHaze,
+                progress = topHazeProgress,
+                pageColor = MaterialTheme.colorScheme.surface,
+                barHeight = com.mochyy.mochymusic.constants.AppBarHeight + WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
             )
         }
 

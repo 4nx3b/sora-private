@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -66,6 +67,17 @@ import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
 import com.mochyy.mochymusic.ui.player.share.ShareMuted
 import com.mochyy.mochymusic.ui.player.share.song.export.ShareApp
 import com.mochyy.mochymusic.ui.player.share.song.export.ShareEncoders
+import com.mochyy.mochymusic.ui.player.share.song.export.ShareFrameRates
+import com.mochyy.mochymusic.ui.player.share.song.export.ShareThermal
+import com.mochyy.mochymusic.ui.player.share.song.export.shareConfirmed
+import com.mochyy.mochymusic.ui.player.share.song.export.shareMayEncode
+import com.mochyy.mochymusic.ui.player.share.song.export.ShareCodec
+import com.mochyy.mochymusic.ui.player.share.song.export.ShareCodecSupport
+import com.mochyy.mochymusic.ui.player.share.song.export.codecSelectable
+import com.mochyy.mochymusic.ui.player.share.song.export.keepCodecOnChange
+import com.mochyy.mochymusic.ui.player.share.song.export.forcedHevc4k
+import com.mochyy.mochymusic.ui.player.share.song.export.shareAutoBitrate
+import com.mochyy.mochymusic.ui.player.share.song.export.shareEffectiveBitrate
 import com.mochyy.mochymusic.ui.player.share.song.export.ShareExportJob
 import com.mochyy.mochymusic.ui.player.share.song.export.ShareQuality
 import com.mochyy.mochymusic.ui.player.share.song.export.ShareRequest
@@ -86,6 +98,7 @@ import java.io.FileNotFoundException
 import java.io.IOException
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
+import androidx.compose.foundation.horizontalScroll
 
 // "Share to": the finished picture, the three apps, and export and share for everything else
 internal fun PopupSheetState.showSendPage(session: SongShareSession) {
@@ -107,6 +120,8 @@ private class SendState(val session: SongShareSession) {
     var job by mutableStateOf<ShareExportJob?>(null)
     var progress by mutableFloatStateOf(0f)
     var note by mutableStateOf<Int?>(null)
+    // reruns the last failed export; set only after a failure
+    var retry by mutableStateOf<(() -> Unit)?>(null)
     var scope: CoroutineScope? = null
     var context: Context? = null
     var theme: ShareTheme? = null
@@ -128,6 +143,7 @@ private class SendState(val session: SongShareSession) {
         )
         job = request.job
         note = null
+        retry = null
         // the song stops while the export reads it, so the two don't fight over the phone, and stays stopped once it's handed to another app
         val wasPlaying = session.previewWanted
         session.previewWanted = false
@@ -142,6 +158,8 @@ private class SendState(val session: SongShareSession) {
                 // kept in release builds, where timber logs nothing
                 Log.e("SongShare", "Share export failed", e)
                 note = if (e.isConnectionProblem()) R.string.song_share_failed else R.string.song_share_failed_retry
+                // the same export again, offered as 'Retry at 60 fps' when a high rate failed
+                retry = { start(work) }
             } finally {
                 job = null
                 if (!handedOff) session.previewWanted = wasPlaying
@@ -179,7 +197,11 @@ private fun SendContent(send: SendState, live: Boolean) {
         send.songSource = songSource
     }
     // the sharpest the phone can make: 4k pictures always, 4k video when its encoder takes it
-    val canUltraHd = remember(video) { !video || ShareEncoders.canEncode(ShareQuality.UltraHd, 30) }
+    // 4K is offered whenever an encoder takes the size at some rate; an unconfirmed rate shows a note instead of hiding
+    val canUltraHd = remember(video, send.session.exportCodec) {
+        // H.265 picked: 4K stays on (forced), even if the phone doesn't confirm it
+        !video || send.session.exportCodec == ShareCodec.HEVC || ShareFrameRates.any { shareMayEncode(ShareQuality.UltraHd, it) }
+    }
     LaunchedEffect(canUltraHd) {
         if (send.quality == null || (!canUltraHd && send.quality == ShareQuality.UltraHd)) {
             send.quality = if (canUltraHd) ShareQuality.UltraHd else ShareQuality.FullHd
@@ -236,10 +258,41 @@ private fun SendContent(send: SendState, live: Boolean) {
         }
         Spacer(Modifier.height(16.dp))
         QualityPicker(send, canUltraHd, video)
+        if (video) {
+            FrameRatePicker(send)
+            val q = send.quality ?: ShareQuality.FullHd
+            if (send.session.exportFps > 0 && !shareConfirmed(q, send.session.exportFps)) Caption(stringResource(R.string.song_share_may_not_work))
+            if (ShareThermal.hot.value) Caption(stringResource(R.string.song_share_thermal))
+            CodecPicker(send)
+            BitratePicker(send)
+        }
         Divider()
         when {
             send.working -> ExportProgress(send.progress, video)
-            send.note != null -> Caption(stringResource(send.note!!))
+            send.note != null -> {
+                Caption(stringResource(send.note!!))
+                // a failed high-rate export gets an obvious next step: same settings, 60 fps
+                val again = send.retry
+                // H.265 at 4K is forced, so a failure says so and offers the same settings again (the codec never changes)
+                val hevc4k = video && send.session.exportCodec == ShareCodec.HEVC && send.quality == ShareQuality.UltraHd
+                // retry is only set after a failure, so a successful export's note never shows this
+                if (hevc4k && again != null) Caption(stringResource(R.string.song_share_hevc4k_failed))
+                if (hevc4k && again != null) {
+                    androidx.compose.material3.TextButton(
+                        onClick = { again() },
+                        modifier = Modifier.heightIn(min = 44.dp),
+                    ) { Text(stringResource(R.string.song_share_retry_same)) }
+                }
+                if (video && again != null && send.session.exportFps > 60) {
+                    androidx.compose.material3.TextButton(
+                        onClick = {
+                            send.session.exportFps = 60
+                            again()
+                        },
+                        modifier = Modifier.heightIn(min = 44.dp),
+                    ) { Text(stringResource(R.string.song_share_retry_60)) }
+                }
+            }
             else -> Caption(stringResource(R.string.song_share_send_or))
         }
         Spacer(Modifier.height(6.dp))
@@ -354,6 +407,212 @@ private fun QualityPicker(send: SendState, canUltraHd: Boolean, video: Boolean) 
                     .border(1.dp, Color.White.copy(alpha = if (on) 0.5f else 0.15f), CircleShape)
                     .clickable(remember { MutableInteractionSource() }, indication = RemoteFocus, enabled = enabled) { send.quality = quality }
                     .padding(horizontal = 14.dp, vertical = 6.dp),
+            )
+        }
+    }
+}
+
+// the video's frame rate: every frame is drawn fresh at that rate (word sync, scroll, everything), so 120 really is 120.
+// A rate this phone's encoder can't take at the chosen quality is greyed out, with a note why
+@Composable
+private fun FrameRatePicker(send: SendState) {
+    val session = send.session
+    val quality = send.quality ?: ShareQuality.FullHd
+    val supported = remember(quality, session.exportCodec) { ShareFrameRates.associateWith { shareMayEncode(quality, it) || forcedHevc4k(session.exportCodec, quality) } }
+    // the custom rate's state, hoisted so the chip and the field below both see it
+    val customOpen = remember { androidx.compose.runtime.mutableStateOf(false) }
+    val customText = remember { androidx.compose.runtime.mutableStateOf("") }
+    val customRejected = remember { androidx.compose.runtime.mutableStateOf(false) }
+    LaunchedEffect(quality) {
+        // checked against the encoder itself, so a custom rate it accepts survives a quality change
+        if (session.exportFps == 0 || !(shareMayEncode(quality, session.exportFps) || forcedHevc4k(session.exportCodec, quality))) session.exportFps = ShareEncoders.frameRateFor(quality)
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = Space.s)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+        ) {
+            Caption(stringResource(R.string.song_share_frame_rate))
+            ShareFrameRates.forEach { fps ->
+                val on = session.exportFps == fps
+                val enabled = !send.working && supported[fps] == true
+                Text(
+                    stringResource(R.string.song_share_fps, fps),
+                    fontFamily = InterFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color.White,
+                    modifier = Modifier
+                        .graphicsLayer { alpha = if (enabled) 1f else 0.35f }
+                        .clip(CircleShape)
+                        .background(if (on) MenuRowSurface else Color.Transparent)
+                        .border(1.dp, Color.White.copy(alpha = if (on) 0.5f else 0.15f), CircleShape)
+                        .clickable(remember { MutableInteractionSource() }, indication = RemoteFocus, enabled = enabled) { session.exportFps = fps }
+                        .padding(horizontal = 14.dp, vertical = 6.dp),
+                )
+            }
+            // any rate the encoder takes at this quality; it never silently turns into another one
+            val custom = session.exportFps !in ShareFrameRates
+            Text(
+                if (custom) stringResource(R.string.song_share_fps, session.exportFps) else stringResource(R.string.song_share_fps_custom),
+                fontFamily = InterFontFamily,
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White,
+                modifier = Modifier
+                    .graphicsLayer { alpha = if (!send.working) 1f else 0.35f }
+                    .clip(CircleShape)
+                    .background(if (custom) MenuRowSurface else Color.Transparent)
+                    .border(1.dp, Color.White.copy(alpha = if (custom) 0.5f else 0.15f), CircleShape)
+                    .clickable(remember { MutableInteractionSource() }, indication = RemoteFocus, enabled = !send.working) { customOpen.value = !customOpen.value }
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
+            )
+        }
+        if (customOpen.value) {
+            androidx.compose.material3.OutlinedTextField(
+                value = customText.value,
+                onValueChange = { text ->
+                    // kept as typed (up to 4 digits) so an out-of-range entry like 2400 is rejected, never cut to 240
+                    val digits = text.filter(Char::isDigit).take(4)
+                    customText.value = digits
+                    val value = digits.toIntOrNull()
+                    if (value != null && value in 1..240) {
+                        val ok = shareMayEncode(quality, value) || forcedHevc4k(session.exportCodec, quality)
+                        customRejected.value = !ok
+                        if (ok) session.exportFps = value
+                    } else {
+                        customRejected.value = digits.isNotEmpty()
+                    }
+                },
+                label = { Text(stringResource(R.string.song_share_fps_field)) },
+                singleLine = true,
+                enabled = !send.working,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                modifier = Modifier.padding(top = Space.s),
+            )
+        }
+        if (supported.values.any { !it } || customRejected.value) Caption(stringResource(R.string.song_share_fps_unsupported))
+    }
+}
+
+// one option pill, the same look as the Quality and Frame rate rows
+@Composable
+private fun SendChip(label: String, on: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    Text(
+        label,
+        fontFamily = InterFontFamily,
+        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.labelMedium,
+        color = Color.White,
+        modifier = Modifier
+            .graphicsLayer { alpha = if (enabled) 1f else 0.35f }
+            .clip(CircleShape)
+            .background(if (on) MenuRowSurface else Color.Transparent)
+            .border(1.dp, Color.White.copy(alpha = if (on) 0.5f else 0.15f), CircleShape)
+            .clickable(remember { MutableInteractionSource() }, indication = RemoteFocus, enabled = enabled, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+    )
+}
+
+@Composable
+private fun SendRowTitle(text: String) {
+    Text(
+        text,
+        fontFamily = InterFontFamily,
+        style = MaterialTheme.typography.labelMedium,
+        color = Color.White.copy(alpha = 0.7f),
+        modifier = Modifier.padding(bottom = 6.dp),
+    )
+}
+
+// the video codec: only what this phone can encode and the MP4 muxer takes at this quality and rate; a fallback is said
+@Composable
+private fun CodecPicker(send: SendState) {
+    val session = send.session
+    val quality = send.quality ?: ShareQuality.FullHd
+    val fps = session.exportFps.takeIf { it > 0 } ?: ShareEncoders.frameRateFor(quality)
+    // what the encoder confirms at this size and rate; H.265 at 4K is selectable even when it doesn't (forced)
+    val confirmed = remember(quality, fps) {
+        ShareCodec.entries.associateWith { ShareCodecSupport.encodes(it, quality.width, quality.height, fps) }
+    }
+    val supported = remember(quality, fps) {
+        ShareCodec.entries.associateWith { codecSelectable(it, quality, confirmed[it] == true) }
+    }
+    val fellBack = remember { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(supported) {
+        val kept = keepCodecOnChange(session.exportCodec, quality, confirmed[session.exportCodec] == true)
+        if (kept != session.exportCodec) {
+            session.exportCodec = kept
+            fellBack.value = true
+        }
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = Space.s)) {
+        SendRowTitle(stringResource(R.string.song_share_codec))
+        Row(
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+        ) {
+            ShareCodec.entries.forEach { codec ->
+                SendChip(codec.label, session.exportCodec == codec, supported[codec] == true && !send.working) {
+                    session.exportCodec = codec
+                    fellBack.value = false
+                }
+            }
+        }
+        when {
+            fellBack.value -> Caption(stringResource(R.string.song_share_codec_fell_back))
+            forcedHevc4k(session.exportCodec, quality) && confirmed[ShareCodec.HEVC] != true -> Caption(stringResource(R.string.song_share_may_not_work))
+            supported.values.any { !it } -> Caption(stringResource(R.string.song_share_codec_unsupported))
+        }
+        if (session.exportCodec != ShareCodec.H264) Caption(stringResource(R.string.song_share_codec_compat))
+    }
+}
+
+// the bitrate: Auto (today's value for H.264, lower for more efficient codecs) or a custom value inside the encoder's range
+@Composable
+private fun BitratePicker(send: SendState) {
+    val session = send.session
+    val quality = send.quality ?: ShareQuality.FullHd
+    val fps = session.exportFps.takeIf { it > 0 } ?: ShareEncoders.frameRateFor(quality)
+    val codec = session.exportCodec
+    val range = remember(codec) { ShareCodecSupport.bitrateRange(codec) }
+    val auto = shareAutoBitrate(ShareEncoders.bitrateFor(quality, fps), codec, range)
+    val custom = session.customBitrateBps
+    // a custom value stays inside what the encoder takes when the codec changes
+    androidx.compose.runtime.LaunchedEffect(range) {
+        session.customBitrateBps?.let { v -> session.customBitrateBps = v.coerceIn(range) }
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = Space.s)) {
+        SendRowTitle(stringResource(R.string.song_share_bitrate))
+        Row(
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+        ) {
+            SendChip(stringResource(R.string.song_share_bitrate_auto), custom == null, !send.working) {
+                session.customBitrateBps = null
+            }
+            SendChip(stringResource(R.string.song_share_fps_custom), custom != null, !send.working) {
+                if (custom == null) session.customBitrateBps = auto.coerceIn(range)
+            }
+            Text(
+                stringResource(R.string.song_share_mbps, shareEffectiveBitrate(custom, auto, range) / 1_000_000),
+                fontFamily = InterFontFamily,
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White,
+            )
+        }
+        if (custom != null) {
+            val minMbps = (range.first / 1_000_000).coerceAtLeast(1)
+            val maxMbps = (range.last / 1_000_000).coerceAtLeast(minMbps + 1)
+            androidx.compose.material3.Slider(
+                value = (custom / 1_000_000f).coerceIn(minMbps.toFloat(), maxMbps.toFloat()),
+                // whole Mbps, never outside what the encoder accepts
+                onValueChange = { v -> session.customBitrateBps = ((v + 0.5f).toInt() * 1_000_000).coerceIn(range) },
+                valueRange = minMbps.toFloat()..maxMbps.toFloat(),
+                enabled = !send.working,
+                modifier = Modifier.padding(horizontal = Space.l),
             )
         }
     }

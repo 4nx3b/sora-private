@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import androidx.compose.foundation.layout.statusBars
+
+import com.mochyy.mochymusic.ui.component.haze.hazeSourceCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.activity.compose.BackHandler
@@ -152,6 +155,7 @@ fun SearchScreen(
     }
 
     val browseListState = rememberLazyListState()
+    com.mochyy.mochymusic.ui.component.haze.TrackTopHaze(browseListState)
     val activeListState = rememberLazyListState()
     val glassState = remember { GlassState() }
 
@@ -235,6 +239,7 @@ fun SearchScreen(
         onDispose { focusManager.clearFocus() }
     }
 
+    val searchHazeState = com.mochyy.mochymusic.ui.component.haze.LocalSearchHazeState.current
     val showBrowse by remember { derivedStateOf { activeProgress.value < 0.995f } }
     val showActive by remember { derivedStateOf { activeProgress.value > 0.005f } }
 
@@ -249,6 +254,8 @@ fun SearchScreen(
                 .fillMaxSize()
                 // recorded while scrolling too, so the bar's blur never drops out mid-scroll
                 .glassRoot(glassState, isActive = { progressProvider() > 0.01f })
+                // the top-fade haze samples only the content here, never the header with the title
+                .let { m -> if (searchHazeState != null) m.then(Modifier.hazeSourceCompat(searchHazeState)) else m }
         ) {
             if (showBrowse) {
                 Box(
@@ -285,6 +292,22 @@ fun SearchScreen(
                     )
                 }
             }
+        }
+
+        // ArchiveTune's top fade, drawn between the content and the header: content blurs under it,
+        // the title above it stays sharp (drawn over the whole screen it blurred the title)
+        val topHazeProgress = com.mochyy.mochymusic.ui.component.haze.LocalTopHazeProgress.current
+        val sheetState = com.mochyy.mochymusic.ui.component.LocalPlayerBottomSheetState.current
+        val sheetOpen by remember { derivedStateOf { (sheetState?.progress ?: 0f) >= 0.99f } }
+        if (searchHazeState != null && topHazeProgress != null && !sheetOpen &&
+            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+        ) {
+            com.mochyy.mochymusic.ui.component.haze.TopFadeHaze(
+                hazeState = searchHazeState,
+                progress = topHazeProgress,
+                pageColor = MaterialTheme.colorScheme.surface,
+                barHeight = com.mochyy.mochymusic.constants.AppBarHeight + WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
+            )
         }
 
         SearchGlassTopBar(

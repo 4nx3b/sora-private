@@ -48,7 +48,7 @@
     <string name="spotify_canvas_sign_out">Sign out</string>
     <string name="spotify_canvas_note">Your sign-in stays in Mochy on this phone, and Spotify import uses the same one. Spotify doesn\'t officially allow this, so use it at your own risk.</string>
     <string name="appearance_global">Global Appearance</string>
-    <string name="appearance_blur">Blur</string>
+    <string name="appearance_blur">Acrylic blur</string>
     <string name="appearance_blur_desc">Glass blur across player and navigation</string>
     <string name="appearance_blur_quality">Blur quality</string>
     <string name="appearance_blur_low_desc">Lighter glass, like before 8.1. Smoother on slower phones</string>
@@ -264,4 +264,5 @@
     <string name="settings_island_lyrics_permission">Turn on live updates for Mochy so the lyrics can show on the island</string>
     <string name="island_lyrics_channel">Lyrics on the island</string>
     <string name="island_lyrics_song">%1$s · %2$s</string>
+    <string name="customise_style_accompanist">Accompanist</string>
 </resources>

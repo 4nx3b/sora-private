@@ -492,6 +492,25 @@ fun FlamingoPlayerContent(
 
         val currentLyrics by playerConnection.currentLyrics.collectAsStateWithLifecycle(initialValue = null)
 
+        // the Accompanist model built ahead, when the song's lyrics arrive, so opening the lyrics page finds it
+        // cached instead of building it mid-transition. Parsed exactly as LyricsScreen does, so the key matches
+        val (flamingoLyricsStyle) = com.mochyy.mochymusic.utils.rememberEnumPreference(
+            com.mochyy.mochymusic.constants.LyricsMotionStyleKey,
+            defaultValue = com.mochyy.mochymusic.constants.LyricsMotionStyle.MOTION,
+        )
+        LaunchedEffect(currentLyrics?.lyrics, flamingoLyricsStyle) {
+            if (android.os.Build.VERSION.SDK_INT < 29 ||
+                flamingoLyricsStyle != com.mochyy.mochymusic.constants.LyricsMotionStyle.ACCOMPANIST
+            ) return@LaunchedEffect
+            val raw = currentLyrics?.lyrics
+            if (raw.isNullOrBlank() || raw == com.mochyy.mochymusic.db.entities.LyricsEntity.LYRICS_NOT_FOUND) return@LaunchedEffect
+            val timed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                com.mochyy.mochymusic.lyrics.LyricsUtils.parseLyricsCached(raw)
+            }
+            if (timed.isEmpty() || com.mochyy.mochymusic.lyrics.LyricsUtils.isUnsynced(timed)) return@LaunchedEffect
+            com.mochyy.mochymusic.lyrics.AccompanistLyricsCache.get(timed)
+        }
+
         val isPlayingStatusLambda = rememberUpdatedState(isPlaying)
 
         val videoShowing =
@@ -658,6 +677,14 @@ fun FlamingoPlayerContent(
                     lyricsContentReady = false
                 }
             }
+        }
+
+        // the lyrics page is still moving while the page morph runs or its content is held back; the
+        // Accompanist ticker requests no frames meanwhile and restarts once this reads false. Remembered
+        // once: the local is static, so a new lambda per recomposition would recompose the whole page
+        // a derived state, so it re-reads both flags whenever either changes (never the first frame's values)
+        val lyricsPageMoving: androidx.compose.runtime.State<Boolean> = remember {
+            androidx.compose.runtime.derivedStateOf { pageMorphRunning || !lyricsContentReady }
         }
 
         val alphaAnim = remember { Animatable(0f) }
@@ -1069,6 +1096,7 @@ fun FlamingoPlayerContent(
                                             val (showTranslationLines, showRomanization, _) = renderKey
                                             CompositionLocalProvider(
                                                 LocalLyricsScrollListener provides lyricsControlsPoke,
+                                                com.mochyy.mochymusic.ui.player.LocalLyricsPageMoving provides lyricsPageMoving,
                                             ) {
                                                 LyricsEnhanced(
                                                     sliderPositionProvider = lyricsPosProvider,
@@ -1224,6 +1252,7 @@ fun FlamingoPlayerContent(
                                             val (showTranslationLines, showRomanization, _) = renderKey
                                             CompositionLocalProvider(
                                                 LocalLyricsScrollListener provides lyricsControlsPoke,
+                                                com.mochyy.mochymusic.ui.player.LocalLyricsPageMoving provides lyricsPageMoving,
                                             ) {
                                                 LyricsEnhanced(
                                                     sliderPositionProvider = lyricsPosProvider,

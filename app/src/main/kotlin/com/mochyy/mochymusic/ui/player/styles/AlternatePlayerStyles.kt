@@ -46,6 +46,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
@@ -502,12 +503,22 @@ private fun androidx.compose.foundation.layout.ColumnScope.PosterText(
                         if (f < 0.999f) alpha = ((f - 0.25f) / 0.75f).coerceIn(0f, 1f)
                     },
             ) {
+                // holding the words opens the lyrics share at the line being sung; the launcher and the
+                // offset clock are made here in the composable body, the gesture only reads them
+                val expressiveShare = com.mochyy.mochymusic.ui.player.share.rememberLyricsShareLauncher()
+                val lyricOffset = position.withLyricsOffset()
                 ExpressiveLyrics(
                     lines = lines,
                     position = position.withLyricsOffset(),
                     color = tones.ink,
                     baseSize = baseSize,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().pointerInput(lines, lyricOffset) {
+                        detectTapGestures(onLongPress = {
+                            val t = lyricOffset.positionMs()
+                            val i = lines.indexOfLast { it.time <= t }
+                            if (i >= 0 && lines[i].text.isNotBlank()) expressiveShare(lines, i)
+                        })
+                    },
                 )
             }
         }

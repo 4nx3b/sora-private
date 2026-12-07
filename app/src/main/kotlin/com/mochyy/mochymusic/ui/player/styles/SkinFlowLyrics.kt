@@ -6,6 +6,7 @@ import android.os.Build
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -56,6 +57,7 @@ import kotlin.math.min
 internal fun SkinFlowLyrics(lines: List<LyricsEntry>, block: SkinBlock.Lyrics, context: SkinContext, modifier: Modifier) {
     val connection = LocalPlayerConnection.current
     val align = block.align ?: context.layout.align
+    val share = com.mochyy.mochymusic.ui.player.share.rememberLyricsShareLauncher()
     FlowLyricsView(
         lines = lines,
         position = context.lyricsPosition,
@@ -81,6 +83,7 @@ internal fun SkinFlowLyrics(lines: List<LyricsEntry>, block: SkinBlock.Lyrics, c
         preview = context.preview,
         onSeek = if (block.seek && !context.preview && connection != null) { ms -> connection.seekTo(ms) } else null,
         modifier = modifier,
+        onLongPress = if (context.preview) null else { i -> share(lines, i) },
     )
 }
 
@@ -111,6 +114,8 @@ internal fun FlowLyricsView(
     preview: Boolean = false,
     onSeek: ((Long) -> Unit)? = null,
     modifier: Modifier = Modifier,
+    // holding a line opens the lyrics share at it
+    onLongPress: ((Int) -> Unit)? = null,
 ) {
     // the position moves every frame, but the list only hears about it when the sung line changes
     val current by remember(lines, position) { derivedStateOf { LyricsUtils.findCurrentLineIndex(lines, position.positionMs()) } }
@@ -173,10 +178,11 @@ internal fun FlowLyricsView(
                 modifier = Modifier
                     .fillMaxWidth()
                     .then(
-                        if (onSeek != null) Modifier.clickable(
+                        if (onSeek != null || onLongPress != null) Modifier.combinedClickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
-                        ) { onSeek(line.time) } else Modifier,
+                            onLongClick = if (onLongPress != null && line.text.isNotBlank()) ({ onLongPress(index) }) else null,
+                        ) { onSeek?.invoke(line.time) } else Modifier,
                     )
                     .graphicsLayer {
                         alpha = alphaAnim.value.coerceIn(0f, 1f)

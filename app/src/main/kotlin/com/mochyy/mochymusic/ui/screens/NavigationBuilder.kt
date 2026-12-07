@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.ui.component.haze.hazeSourceCompat
 import android.app.Activity
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -312,10 +313,15 @@ fun NavGraphBuilder.navigationBuilder(
         val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
         val useDarkTheme = ForceDarkTheme
         CompositionLocalProvider(LocalNavAnimatedContentScope provides this) {
-            com.mochyy.mochymusic.ui.screens.library.LibraryHomeScreen(
-                navController = navController,
-                pureBlack = remember(pureBlackEnabled, useDarkTheme) { pureBlackEnabled && useDarkTheme },
-            )
+            // the Library's top-fade haze lives in LibraryScaffold: only its list is the source, the fade sits under the header
+            androidx.compose.foundation.layout.Box(
+                Modifier.fillMaxSize()
+            ) {
+                com.mochyy.mochymusic.ui.screens.library.LibraryHomeScreen(
+                    navController = navController,
+                    pureBlack = remember(pureBlackEnabled, useDarkTheme) { pureBlackEnabled && useDarkTheme },
+                )
+            }
         }
     }
 

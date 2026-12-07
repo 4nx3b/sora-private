@@ -131,6 +131,7 @@ fun LibraryHomeScreen(
     }
 
     val listState = rememberLazyListState()
+    com.mochyy.mochymusic.ui.component.haze.TrackTopHaze(listState)
     val glassState = remember { GlassState() }
     val collapse = rememberCollapseProgress(listState)
     val bottomInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
@@ -164,6 +165,7 @@ fun LibraryHomeScreen(
                 )
             },
             bottomInset = bottomInset,
+            topHaze = com.mochyy.mochymusic.ui.component.haze.LocalLibraryHazeState.current,
         ) {
             item(key = "tabs") {
                 LibraryTabChips(

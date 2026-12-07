@@ -188,6 +188,10 @@ internal val LyricsSmoothRecenterEasing = CubicBezierEasing(0.42f, 0f, 0.16f, 1f
 internal fun recenterEasingFor(style: com.mochyy.mochymusic.constants.LyricsMotionStyle) =
     if (style.risesWords) LyricsSmoothRecenterEasing else LyricsRecenterEasing
 
+/** the lyrics page recenter timing and curve for a style, shared with the share cinematic scroll so they cannot drift */
+internal fun lyricsScrollSpec(style: com.mochyy.mochymusic.constants.LyricsMotionStyle): Pair<Int, androidx.compose.animation.core.Easing> =
+    RecenterDurationMs to recenterEasingFor(style)
+
 private const val ScrollDirectionThresholdPx = 6L
 
 private const val IdleRecenterDelayMs = 3_500L
@@ -354,6 +358,86 @@ fun LyricsScreen(
         defaultValue = com.mochyy.mochymusic.constants.LyricsMotionStyle.MOTION,
     )
     val cascade = motionStyle.risesWords
+    // the Accompanist style: the cached model on the first frame (no build while the page opens), else built
+    // once per song off the main thread; null (normal list) when unsynced or empty.
+    // the accompanist library targets API 29+; older phones keep the normal list (manifest overrideLibrary)
+    val accompanistWanted = android.os.Build.VERSION.SDK_INT >= 29 &&
+        motionStyle == com.mochyy.mochymusic.constants.LyricsMotionStyle.ACCOMPANIST && !unsynced
+    // the lines' translations as observed state: a translation arriving later changes this, so the cache
+    // lookup and the build below rerun (reading translatedTextFlow.value alone is not observed)
+    val translationKey by remember(lines) {
+        if (lines.isEmpty()) kotlinx.coroutines.flow.flowOf(0)
+        else kotlinx.coroutines.flow.combine(lines.map { it.translatedTextFlow }) { all -> all.contentHashCode() }
+    }.collectAsState(initial = 0)
+    val cachedAccompanist = remember(lines, accompanistWanted, translationKey) {
+        if (accompanistWanted) com.mochyy.mochymusic.lyrics.AccompanistLyricsCache.peek(lines)?.takeIf { it.lines.isNotEmpty() } else null
+    }
+    val accompanistLyrics by androidx.compose.runtime.produceState(cachedAccompanist, lines, motionStyle, unsynced, translationKey) {
+        value = if (accompanistWanted) {
+            cachedAccompanist ?: com.mochyy.mochymusic.lyrics.AccompanistLyricsCache.get(lines).takeIf { it.lines.isNotEmpty() }
+        } else {
+            null
+        }
+    }
+    val accompanistListState = rememberLazyListState()
+    val accompanistShare = com.mochyy.mochymusic.ui.player.share.rememberLyricsShareLauncher()
+    // KaraokeLyricsView keeps the first position lambda it is given and reads it from its own
+    // animations, which only advance when a state they read changes. A frame ticker writes the
+    // position into a snapshot state: every frame while playing; while paused only when the position
+    // moves (a seek). The effect is keyed on the built lyrics, so it starts with this view and ends with it
+    val accompanistPositionMs = remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+    val accompanistPosition: () -> Int = remember { { accompanistPositionMs.longValue.toInt() } }
+    // while a player's open transition is still moving the page, no frames are requested; the loop restarts
+    // as soon as this reads false (it defaults to false, so screens that never set it keep ticking)
+    val pageMoving = com.mochyy.mochymusic.ui.player.LocalLyricsPageMoving.current
+    androidx.compose.runtime.LaunchedEffect(accompanistLyrics) {
+        if (accompanistLyrics == null) return@LaunchedEffect
+        accompanistPositionMs.longValue = positionProvider()
+        playerConnection.isPlaying.collectLatest { playing ->
+            if (playing) {
+                androidx.compose.runtime.snapshotFlow { pageMoving.value }.collectLatest { moving ->
+                    if (!moving) {
+                        // ArchiveTune's feed (LyricsEnhanced.kt L592-675): anchor the position to a frame
+                        // timestamp and project it per frame, so a long word's glow advances smoothly between the
+                        // player's coarse position updates; re-anchor on a seek or big drift, and publish only
+                        // after a 10 ms step forward or any step back
+                        var anchorPositionMs = positionProvider()
+                        var anchorFrameNanos = 0L
+                        var lastPublished = accompanistPositionMs.longValue
+                        while (true) {
+                            androidx.compose.runtime.withFrameNanos { frameNanos ->
+                                val raw = positionProvider()
+                                if (anchorFrameNanos == 0L) {
+                                    anchorFrameNanos = frameNanos
+                                    anchorPositionMs = raw
+                                }
+                                val projected = anchorPositionMs + (frameNanos - anchorFrameNanos) / 1_000_000L
+                                val drift = raw - projected
+                                val next = when {
+                                    drift > AccompanistMaxDriftMs || drift < -AccompanistMaxDriftMs -> {
+                                        anchorFrameNanos = frameNanos
+                                        anchorPositionMs = raw
+                                        raw
+                                    }
+                                    drift != 0L -> projected + (drift * AccompanistDriftCorrection).toLong()
+                                    else -> projected
+                                }.coerceAtLeast(0L)
+                                val delta = next - lastPublished
+                                if (delta >= AccompanistPublishMinDeltaMs || delta < 0) {
+                                    lastPublished = next
+                                    accompanistPositionMs.longValue = next
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                // paused: no frame work, only follow seeks
+                androidx.compose.runtime.snapshotFlow { progress.value.position }
+                    .collect { accompanistPositionMs.longValue = positionProvider() }
+            }
+        }
+    }
 
     // Opens already on the playing line. Starting at the top and scrolling down to it fought the
     // open transition - the line the card grows into would still be moving.
@@ -495,7 +579,8 @@ fun LyricsScreen(
                 androidx.compose.animation.core.animate(
                     initialValue = 0f,
                     targetValue = distance,
-                    animationSpec = tween(durationMillis = RecenterDurationMs, easing = recenterEasingFor(motionStyle)),
+                    // the same spec the share cinematic scroll reads, so both glide alike
+                    animationSpec = lyricsScrollSpec(motionStyle).let { (ms, ease) -> tween(durationMillis = ms, easing = ease) },
                 ) { value, _ ->
                     val consumed = scrollBy(value - previous)
                     previous += consumed
@@ -666,6 +751,28 @@ fun LyricsScreen(
                             .padding(horizontal = LyricsHeaderArtX)
                     )
                 }
+            } else if (accompanistLyrics != null) {
+                // only the view reads the position each frame; line blur off so it stays smooth
+                com.mocharealm.accompanist.lyrics.ui.composable.lyrics.KaraokeLyricsView(
+                    listState = accompanistListState,
+                    lyrics = accompanistLyrics!!,
+                    // one stable lambda over the ticked state (see accompanistPositionMs above)
+                    currentPosition = accompanistPosition,
+                    onLineClicked = { line -> if (line.start >= 0) playerConnection.player.seekTo(line.start.toLong()) },
+                    // holding a line opens the lyrics share at that line, as in the other styles
+                    onLinePressed = { line ->
+                        val i = lines.indexOfFirst { it.time == line.start.toLong() }
+                        if (i >= 0 && lines[i].text.isNotBlank()) accompanistShare(lines, i)
+                    },
+                    textColor = Color.White,
+                    blendMode = BlendMode.SrcOver,
+                    useBlurEffect = false,
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .widthIn(max = com.mochyy.mochymusic.ui.theme.Size.contentMaxWidth)
+                        .fillMaxWidth()
+                        .align(Alignment.TopCenter),
+                )
             } else {
                 LazyColumn(
                     state = listState,
@@ -1098,3 +1205,10 @@ internal fun LyricsLoadingDots(
         }
     }
 }
+
+/** ArchiveTune LyricsEnhanced.kt LYRICS_POSITION_PUBLISH_MIN_DELTA_MS */
+private const val AccompanistPublishMinDeltaMs = 10L
+
+/** ArchiveTune SMOOTH_PLAYBACK drift guards (LyricsEnhanced.kt) */
+private const val AccompanistMaxDriftMs = 250L
+private const val AccompanistDriftCorrection = 0.1f

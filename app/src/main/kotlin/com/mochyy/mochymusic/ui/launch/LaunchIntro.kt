@@ -229,11 +229,12 @@ fun Modifier.launchMarkTarget(): Modifier {
  * pieces above it. Read in the draw phase only, so the rise never recomposes anything.
  */
 @Composable
-fun Modifier.launchRise(order: Int, distance: Dp = RiseDistance): Modifier {
+fun Modifier.launchRise(order: Int, distance: Dp = RiseDistance, fade: Boolean = true): Modifier {
     val state = LocalLaunchIntro.current ?: return this
     if (state.done) return this
     return graphicsLayer {
-        val e = state.riseAt(order)
+        // the acrylic bars (fade = false) keep their layer in the intro but skip its ramp: solid and in place from frame 1
+        val e = if (fade) state.riseAt(order) else 1f
         alpha = e
         translationY = (1f - e) * distance.toPx()
         // faded per draw rather than through a buffer: some of these pieces are screen-sized
