@@ -140,6 +140,24 @@ class RemoteControl @Inject constructor(
         command("seek", JSONObject().put("position", position))
     }
 
+    // the steered device's settings, in its own words; null when it couldn't be reached
+    suspend fun settings(): List<RemoteSetting>? = ask("/settings", null)?.let(RemoteSetting::listFromJson)
+
+    suspend fun changeSetting(key: String, value: Any): List<RemoteSetting>? =
+        ask("/settings", JSONObject().put("key", key).put("value", value))?.let(RemoteSetting::listFromJson)
+
+    // the pill and the remote sheet keep a heart in sync the newer poll gate already covers
+    fun like() = like(!(_now.value?.liked ?: false))
+
+    fun remove(index: Int) {
+        _now.update { now -> now?.copy(upNext = now.upNext.filterNot { it.index == index }) }
+        send("/remove", JSONObject().put("index", index))
+    }
+
+    fun watch(open: Boolean) {
+        // the fixed poll gate (foreground plus a steered target) took over from the old watcher count
+    }
+
     // the heart is set to what this phone shows, so the two can't end up flipped the other way round
     fun like(liked: Boolean) {
         _now.update { it?.copy(liked = liked) }

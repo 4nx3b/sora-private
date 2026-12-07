@@ -504,34 +504,22 @@ private fun SearchBrowseContent(
                                         coverKey(item.endpoint.browseId, item.endpoint.params)
                                     ].orEmpty(),
                                     onClick = {
-                                        navController.navigate(
-                                            "genre/${item.endpoint.browseId}?params=${item.endpoint.params}"
-                                        )
+                                        if (item.endpoint.browseId.startsWith(com.mochyy.mochymusic.viewmodels.SERVICE_CATEGORY_PREFIX)) {
+                                            val categoryQuery = com.mochyy.mochymusic.viewmodels.parseServiceCategoryQuery(
+                                                item.endpoint.browseId,
+                                                item.title,
+                                            )
+                                            navController.navigate(searchRoute(categoryQuery))
+                                        } else {
+                                            navController.navigate(
+                                                "genre/${item.endpoint.browseId}?params=${item.endpoint.params}"
+                                            )
+                                        }
                                     },
                                     modifier = Modifier.weight(1f),
                                 )
                             }
-                            MoodTile(
-                                title = item.title,
-                                stripeColor = item.stripeColor,
-                                covers = viewModel.covers[
-                                    coverKey(item.endpoint.browseId, item.endpoint.params)
-                                ].orEmpty(),
-                                onClick = {
-                                    if (item.endpoint.browseId.startsWith(com.mochyy.mochymusic.viewmodels.SERVICE_CATEGORY_PREFIX)) {
-                                        val categoryQuery = com.mochyy.mochymusic.viewmodels.parseServiceCategoryQuery(
-                                            item.endpoint.browseId,
-                                            item.title,
-                                        )
-                                        navController.navigate(searchRoute(categoryQuery))
-                                    } else {
-                                        navController.navigate(
-                                            "genre/${item.endpoint.browseId}?params=${item.endpoint.params}"
-                                        )
-                                    }
-                                },
-                                modifier = Modifier.weight(1f),
-                            )
+                            repeat(columns - row.size) { Spacer(modifier = Modifier.weight(1f)) }
                         }
                     }
                 } else {

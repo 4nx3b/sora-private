@@ -696,8 +696,8 @@ internal fun ArtistShelfTitle(
                 com.mochyy.mochymusic.ui.component.LookDropdownMenu(
                     expanded = menuOpen,
                     onDismissRequest = { menuOpen = false },
-                    shape = RoundedCornerShape(com.mochyy.mochymusic.ui.theme.Radius.m),
-                    containerColor = com.mochyy.mochymusic.ui.theme.ActivePalette.current.raised,
+                    defaultShape = RoundedCornerShape(com.mochyy.mochymusic.ui.theme.Radius.m),
+                    defaultContainerColor = com.mochyy.mochymusic.ui.theme.ActivePalette.current.raised,
                 ) {
                     menu { menuOpen = false }
                 }

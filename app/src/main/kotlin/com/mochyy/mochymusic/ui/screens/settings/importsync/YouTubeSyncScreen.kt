@@ -93,6 +93,11 @@ import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.utils.SyncState
 import com.mochyy.mochymusic.utils.SyncStatus
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.text.format.DateUtils
+import androidx.annotation.DrawableRes
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.viewmodels.ImportSyncViewModel
 import kotlinx.coroutines.launch
@@ -131,6 +136,12 @@ fun YouTubeSyncScreen(
     val (useLoginForBrowse, onUseLoginForBrowseChange) = rememberPreference(UseLoginForBrowse, true)
     val (excludeImports, onExcludeImportsChange) = rememberPreference(YtExcludeImportsKey, false)
     val state by viewModel.youTubeState.collectAsStateWithLifecycle()
+    val liveSync by viewModel.liveSyncState.collectAsStateWithLifecycle()
+    val isBusy = state.running || liveSync.overallStatus is SyncStatus.Syncing
+
+    LaunchedEffect(signedIn) {
+        viewModel.refreshYouTubeMeta()
+    }
 
     // the Muzo account rides under the YouTube Music one: one row that expands into its options
     val (_, muzoLabel) = rememberMuzoRowStatus()

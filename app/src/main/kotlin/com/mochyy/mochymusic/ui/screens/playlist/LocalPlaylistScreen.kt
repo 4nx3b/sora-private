@@ -189,6 +189,7 @@ fun LocalPlaylistScreen(
     val activePlaylistId by playerConnection.activePlaylistId.collectAsStateWithLifecycle()
 
     val playlist by viewModel.playlist.collectAsStateWithLifecycle()
+    val syncUtils = com.mochyy.mochymusic.LocalSyncUtils.current
     val imported by viewModel.imported.collectAsStateWithLifecycle()
     val songs by viewModel.playlistSongs.collectAsStateWithLifecycle()
     val transitions by viewModel.transitions.collectAsStateWithLifecycle()

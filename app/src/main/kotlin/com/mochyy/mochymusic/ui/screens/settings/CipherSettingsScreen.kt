@@ -6,6 +6,9 @@ import com.mochyy.mochymusic.ui.theme.Space
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -116,6 +119,18 @@ fun CipherSettingsScreen(navController: NavController) {
                         }
                     },
                 ),
+                SettingsItem(
+                    title = { Text(stringResource(R.string.cipher_clear_cached_title)) },
+                    icon = painterResource(R.drawable.restore),
+                    iconShape = CircleShape,
+                    onClick = {
+                        coroutineScope.launch {
+                            withContext(Dispatchers.IO) { CatalogBackend.trimMemory() }
+                            message = context.getString(R.string.cipher_byos_cleared)
+                        }
+                    },
+                ),
+            ),
         )
     }
 }

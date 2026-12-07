@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import android.os.SystemClock
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +21,9 @@ fun crossmixTestItems(isVisible: Boolean = true): List<SettingsItem> {
     val playerConnection = LocalPlayerConnection.current
     // plain holder, not state: only the collector below reads it, so a tap never recomposes the page
     val watchUntil = remember { longArrayOf(0L) }
+    val statusFlow: kotlinx.coroutines.flow.StateFlow<String> = remember(playerConnection) {
+        playerConnection?.crossmixStatus ?: kotlinx.coroutines.flow.MutableStateFlow("")
+    }
     LaunchedEffect(playerConnection) {
         playerConnection?.crossmixStatus?.collect { status ->
             if (SystemClock.elapsedRealtime() < watchUntil[0]) TopToaster.show(status, iconRes = R.drawable.fast_forward)

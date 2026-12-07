@@ -478,6 +478,8 @@ class App : Application(), SingletonImageLoader.Factory {
             transitionFactory(com.mochyy.mochymusic.utils.NetworkCrossfade(150))
             allowHardware(Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
 
+            // read the ram tier once so tv boxes and low-ram phones keep a smaller bitmap pool
+            val lowRam = isTelevision() || isLowRamDevice()
             memoryCache {
                 // scale coil's bitmap pool by device ram tier so tv boxes, low-ram and mid-tier phones stay well below ram caps
                 val am = getSystemService(android.app.ActivityManager::class.java)

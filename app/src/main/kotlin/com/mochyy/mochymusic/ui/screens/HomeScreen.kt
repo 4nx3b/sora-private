@@ -6,10 +6,10 @@ import com.mochyy.mochymusic.ui.component.haze.hazeSourceCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.utils.jumpTo
 import com.mochyy.mochymusic.ui.theme.Space
-import com.mochyy.mochymusic.ui.theme.Radius
-import com.mochyy.mochymusic.ui.component.lookCover
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.Radius
+import com.mochyy.mochymusic.ui.component.lookCover
 import com.mochyy.mochymusic.ui.theme.squarable
 import com.mochyy.mochymusic.ui.utils.stableSystemBars
 import androidx.activity.compose.BackHandler
@@ -68,8 +68,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.Dp
 import com.mochyy.mochymusic.ui.component.BlurEffectCache
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -658,6 +656,8 @@ fun HomeScreen(
     val allTimeHits by viewModel.allTimeHits.collectAsStateWithLifecycle()
     val liveRow by viewModel.liveRow.collectAsStateWithLifecycle()
     val musicVideoRow by viewModel.musicVideoRow.collectAsStateWithLifecycle()
+    val activeHomeServiceName by viewModel.activeHomeServiceName.collectAsStateWithLifecycle()
+    val catalogAvailable by com.mochyy.mochymusic.backend.CatalogBackend.isAvailable.collectAsState()
     val feedVideoKinds by viewModel.feedVideoKinds.collectAsStateWithLifecycle()
     val feedVideoRows by viewModel.feedVideoRows.collectAsStateWithLifecycle()
     val homeCategories by viewModel.homeCategories.collectAsStateWithLifecycle()

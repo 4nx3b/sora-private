@@ -170,22 +170,7 @@ object SongAboutLoader {
         }
 
         launch {
-            val found = if (artistName.isBlank()) null else Genius.song(song.title, artistName)
-            publish { about -> about.withGenius(found).withLinks(song) }
-        }
-        launch {
-            val found = if (artistName.isBlank()) null else Wikipedia.song(song.title, artistName)
-            publish { it.copy(wikiDone = true, wiki = found) }
-        }
-        launch {
-            val track = TrackQuery(
-                title = song.title,
-                artists = song.artists.map { it.name },
-                album = song.album?.title,
-                durationMs = song.duration.takeIf { it > 0 }?.times(1000L),
-                videoId = youtubeIdOrNull(song.id),
-            )
-            val facts = ModuleMetadata.lookup(track)
+            val facts = if (hasModuleMeta) ModuleMetadata.lookup(track) else null
             publish { it.copy(moduleDone = true, module = facts?.metadata, moduleName = facts?.aboutFrom) }
         }
 

@@ -82,6 +82,7 @@ private val CardShape by squarable { RoundedCornerShape(26.dp) }
 @Composable
 fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hiltViewModel()) {
     val entries by viewModel.entries.collectAsStateWithLifecycle()
+    val installedPacks by viewModel.installedPacks.collectAsStateWithLifecycle()
     val overlay = LocalZoomOutOverlayState.current
     val context = LocalContext.current
     var removing by remember { mutableStateOf<ModuleEntry?>(null) }

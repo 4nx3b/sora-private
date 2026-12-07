@@ -390,6 +390,8 @@ data class SettingsItem(
 
     // a live value under the title, like the picked language or a signed-in account
     val descriptionText: String? = null,
+    // the whole description for the hold-to-read toast, when the one-line version cuts it
+    val detail: String? = null,
     val trailingContent: (@Composable () -> Unit)? = null,
     val showBadge: Boolean = false,
     val isHighlighted: Boolean = false,

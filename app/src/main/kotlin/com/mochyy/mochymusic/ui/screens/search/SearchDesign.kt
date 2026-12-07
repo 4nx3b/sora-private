@@ -320,7 +320,7 @@ fun SearchGlassTopBar(
                     } else {
                         Column(verticalArrangement = Arrangement.Center) {
                             Text(
-                                text = title,
+                                text = title ?: "",
                                 style = MaterialTheme.typography.displaySmall,
                                 color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                                 maxLines = 1,
@@ -599,6 +599,10 @@ fun MoodTile(
     var titleWraps by remember(title) { mutableStateOf(false) }
 
     val tileFill = blendOver(tint.copy(alpha = 0.30f), com.mochyy.mochymusic.ui.theme.ActivePalette.current.field)
+
+    // the veil the wrapped title reads: from the same tint, toward transparent
+    val tileStart = remember(tint) { blendOver(tint.copy(alpha = 0.55f), SearchColors.Tile) }
+    val tileEnd = remember(tint) { blendOver(tint.copy(alpha = 0.16f), SearchColors.Tile) }
 
     Box(
         modifier = modifier

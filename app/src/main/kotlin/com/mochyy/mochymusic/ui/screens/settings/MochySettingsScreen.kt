@@ -1017,8 +1017,6 @@ internal fun CategoryBubble(
     }
 }
 
-/** the page's own backdrop, blurred behind the settings search pill and tinted like the field */
-@Composable
 // while this phone steers a device, the settings here win there too, so a line up top says so
 @Composable
 private fun SteeringNote(link: com.mochyy.mochymusic.ui.screens.devices.DevicesLink) {
@@ -1034,6 +1032,8 @@ private fun SteeringNote(link: com.mochyy.mochymusic.ui.screens.devices.DevicesL
     )
 }
 
+/** the page's own backdrop, blurred behind the settings search pill and tinted like the field */
+@Composable
 private fun SettingsSearchGlass(state: com.mochyy.mochymusic.ui.component.GlassState, modifier: Modifier, strong: Boolean = false) {
     val pill = RoundedCornerShape(percent = 50)
     val blurs = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S

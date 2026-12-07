@@ -76,9 +76,11 @@ fun ShowMediaInfo(videoId: String) {
 
     LaunchedEffect(Unit, videoId) {
         info = if (videoId.startsWith("telegram://")) {
-            runCatching { com.mochyy.mochymusic.telegram.TelegramSongInfo.youTubeMatchInfo(database, videoId) }.getOrNull()
+            runCatching {
+                com.mochyy.mochymusic.telegram.TelegramSongInfo.youTubeMatchInfo(database, videoId)?.toCatalogMediaInfo()
+            }.getOrNull()
         } else {
-            YouTube.getMediaInfo(videoId).getOrNull()
+            com.mochyy.mochymusic.backend.CatalogBackend.getMediaInfo(videoId).getOrNull()
         }
     }
     LaunchedEffect(Unit, videoId) {
@@ -395,3 +397,18 @@ fun shortNumberFormatter(count: Int): String {
         else -> String.format("%.1fM", count / 1_000_000.0)
     }
 }
+
+/** telegram's lookup speaks the innertube model; the sheet reads the module catalog's */
+private fun com.music.innertube.models.MediaInfo.toCatalogMediaInfo(): MediaInfo = MediaInfo(
+    videoId = videoId,
+    title = title,
+    author = author,
+    authorId = authorId,
+    authorThumbnail = authorThumbnail,
+    description = description,
+    uploadDate = uploadDate,
+    subscribers = subscribers,
+    viewCount = viewCount,
+    like = like,
+    dislike = dislike,
+)
