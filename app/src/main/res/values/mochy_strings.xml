@@ -1184,6 +1184,9 @@
     <string name="song_share_retry_same">Retry</string>
     <string name="muzo_playlist_cant_open">This playlist can\'t be opened from here</string>
     <string name="muzo_playlist_empty">This playlist has no songs to play</string>
+    <string name="muzo_playlist_play">Play</string>
+    <string name="muzo_playlist_shuffle">Shuffle</string>
+    <string name="muzo_playlist_retry">Retry</string>
     <string name="splash_from">from</string>
     <string name="splash_brand">Mochy</string>
     <string name="song_share_thermal">Phone is hot; the encoder may lower quality</string>
