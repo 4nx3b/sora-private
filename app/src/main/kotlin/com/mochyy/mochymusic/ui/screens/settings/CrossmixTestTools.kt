@@ -5,6 +5,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -21,7 +22,7 @@ fun crossmixTestItems(isVisible: Boolean = true): List<SettingsItem> {
     val playerConnection = LocalPlayerConnection.current
     // plain holder, not state: only the collector below reads it, so a tap never recomposes the page
     val watchUntil = remember { longArrayOf(0L) }
-    val statusFlow: kotlinx.coroutines.flow.StateFlow<String> = remember(playerConnection) {
+    val statusFlow = remember(playerConnection) {
         playerConnection?.crossmixStatus ?: kotlinx.coroutines.flow.MutableStateFlow("")
     }
     LaunchedEffect(playerConnection) {
@@ -29,7 +30,7 @@ fun crossmixTestItems(isVisible: Boolean = true): List<SettingsItem> {
             if (SystemClock.elapsedRealtime() < watchUntil[0]) TopToaster.show(status, iconRes = R.drawable.fast_forward)
         }
     }
-    val status by statusFlow.collectAsStateWithLifecycle()
+    val status by statusFlow.collectAsStateWithLifecycle("")
     return listOf(
         SettingsItem(
             title = { Text(stringResource(R.string.xmix_test_title)) },
