@@ -389,6 +389,17 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
     val steeredDevice by devices.remote.target.collectAsState()
     val steeredSections = steeredDevice?.let { com.mochyy.mochymusic.ui.screens.devices.rememberSteeredSections(it) } ?: emptyList()
     // picked again each time the list opens, so a tip that was just followed stops showing
+    val recommendations = remember(context) { com.mochyy.mochymusic.ui.screens.settings.pickRecommendations(context) }
+    // sora's own settings search index rides on top of upstream's steered-results search
+    val steeredResults = remember(query.text, steeredSections, steeredDevice) {
+        val q = query.text.trim()
+        if (steeredDevice == null || q.isEmpty()) emptyList()
+        else steeredSections.flatMap { section ->
+            section.items
+                .filter { it.title.contains(q, ignoreCase = true) || section.title.contains(q, ignoreCase = true) }
+                .map { section to it }
+        }
+    }
 
     // the account header mirrors whichever account is live: Muzo's own name and
     // email when signed in there, else the local profile, else a sign-in prompt
@@ -1008,6 +1019,21 @@ internal fun CategoryBubble(
 
 /** the page's own backdrop, blurred behind the settings search pill and tinted like the field */
 @Composable
+// while this phone steers a device, the settings here win there too, so a line up top says so
+@Composable
+private fun SteeringNote(link: com.mochyy.mochymusic.ui.screens.devices.DevicesLink) {
+    val target by link.remote.target.collectAsState()
+    val steered = target ?: return
+    Text(
+        stringResource(R.string.remote_settings_follow, steered.name),
+        fontFamily = InterFontFamily,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+        color = Color.White.copy(alpha = 0.6f),
+        modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 14.dp),
+    )
+}
+
 private fun SettingsSearchGlass(state: com.mochyy.mochymusic.ui.component.GlassState, modifier: Modifier, strong: Boolean = false) {
     val pill = RoundedCornerShape(percent = 50)
     val blurs = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S

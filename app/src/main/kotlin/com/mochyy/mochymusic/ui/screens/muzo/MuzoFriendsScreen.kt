@@ -140,28 +140,7 @@ fun MuzoFriendsScreen(navController: NavController) {
                                         sent = sent + p.id
                                         TopToaster.show(context.getString(R.string.muzo_request_sent), iconRes = R.drawable.person)
                                     }
-                                }
-                            }
-                        }
-                        tab == 0 -> loadItems(friends, R.string.muzo_no_friends) { people ->
-                            items(people, key = { "f" + it.id }) { p ->
-                                PersonRow(p, onClick = { openProfile(p) }) {
-                                    MuzoPillButton(stringResource(R.string.muzo_message), false, { openChat(p) })
-                                }
-                            }
-                        }
-                        else -> loadItems(requests, R.string.muzo_no_requests) { list ->
-                            items(list, key = { "r" + it.id }) { r ->
-                                PersonRow(r.person, onClick = { openProfile(r.person) }) {
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        MuzoPillButton(stringResource(R.string.muzo_accept), true, horizontalPadding = 16.dp, onClick = {
-                                            act({ MuzoSocialService.acceptRequest(context, r.id) }) { reload++ }
-                                        })
-                                        MuzoPillButton(stringResource(R.string.muzo_decline), false, horizontalPadding = 16.dp, onClick = {
-                                            act({ MuzoSocialService.declineRequest(context, r.id) }) { reload++ }
-                                        })
-                                    }
-                                }
+                                })
                             }
                         }
                     }
