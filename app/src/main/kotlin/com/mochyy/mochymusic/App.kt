@@ -19,6 +19,9 @@ import coil3.memory.MemoryCache
 import coil3.svg.SvgDecoder
 import coil3.request.allowHardware
 import coil3.request.crossfade
+import coil3.request.transitionFactory
+import com.music.innertube.models.YouTubeLocale
+import com.mochyy.mochymusic.utils.BotDetectionMitigator
 import com.mochyy.mochymusic.backend.CatalogBackend
 import com.mochyy.mochymusic.module.catalog.CatalogLocale
 import com.mochyy.mochymusic.module.catalog.IpVersion
