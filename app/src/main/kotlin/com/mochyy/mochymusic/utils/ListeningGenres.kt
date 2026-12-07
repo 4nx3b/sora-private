@@ -4,10 +4,25 @@ package com.mochyy.mochymusic.utils
 
 import com.mochyy.mochymusic.backend.ExtendedMetadataBackend
 import kotlinx.coroutines.runBlocking
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.json.JSONObject
+import java.net.URLEncoder
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
 
 object ListeningGenres {
+    // the Last.fm tags helper rides the app's shared pool instead of its own threads and sockets
+    private val client by lazy {
+        OkHttpClient.Builder()
+            .dispatcher(AppProxy.dispatcher)
+            .connectionPool(AppProxy.connectionPool)
+            .connectTimeout(8, TimeUnit.SECONDS)
+            .readTimeout(8, TimeUnit.SECONDS)
+            .build()
+    }
+
     private val artistGenres = ConcurrentHashMap<String, String>()
 
     /** asks installed metadata packs for an artist's primary genre; returns null with zero network traffic when none is installed */

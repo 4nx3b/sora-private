@@ -121,13 +121,13 @@ internal suspend fun findCanvas(
                 CanvasSource.APPLE_MUSIC -> AppleMusicCanvasProvider.getBySongArtist(title, artist, album, storefront, durationSec)
                 CanvasSource.TIDAL -> MonochromeApiCanvas.getBySongArtist(title, artist, album, durationSec)
                 CanvasSource.SPOTIFY -> if (spotify) SpotifyCanvasProvider.getBySongArtist(context, title, artist, durationSec) else null
-            }?.takeIf { !it.preferredAnimationUrl.isNullOrBlank() }
+            }?.takeIf { !it.preferredAnimationUrl.isNullOrBlank() }?.toCatalogCanvas()
         } ?: mediaId?.takeIf { it.isNotBlank() }?.let { id ->
             // Neiro's last rung: keyed on the video id so it can never answer with another
             // song's loop, and keyless, so it asks nothing of the listener. Tried only here,
             // after the configured providers had their turn, not as a configurable preference.
             com.mochyy.mochymusic.canvas.MuzoCanvasProvider.getByVideoId(id, title, artist)
-                ?.takeIf { !it.preferredAnimationUrl.isNullOrBlank() }
+                ?.takeIf { !it.preferredAnimationUrl.isNullOrBlank() }?.toCatalogCanvas()
         } ?: CanvasBackend.canvasForTrack(
             // then whatever a pack's canvas provider brings, through the backend
             track = query,
@@ -147,6 +147,20 @@ internal suspend fun findCanvasCached(context: Context, mediaId: String, title: 
     if (cleanTitle.length < 2 || cleanArtist.length < 2) return null
     return findCanvas(context, cleanTitle, cleanArtist, durationSec = durationSec)?.also { CanvasArtworkPlaybackCache.put(mediaId, it) }
 }
+
+/** sora's built-in providers speak their own artwork type; the module catalog's is spelled the same way */
+private fun com.mochyy.mochymusic.canvas.CanvasArtwork?.toCatalogCanvas(): CanvasArtwork? =
+    this?.let {
+        CanvasArtwork(
+            name = it.name,
+            artist = it.artist,
+            albumId = it.albumId,
+            albumName = it.albumName,
+            static = it.static,
+            animated = it.animated,
+            videoUrl = it.videoUrl,
+        )
+    }
 
 internal fun normalizeCanvasSongTitle(raw: String): String {
     val stripped = raw
