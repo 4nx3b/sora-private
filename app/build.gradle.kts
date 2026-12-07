@@ -437,6 +437,8 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
 
 dependencies {
     implementation(libs.guava)
+    // the InnerTubeX engine (fast YouTube song starts) rides this library
+    implementation(libs.innertubex)
     implementation(libs.coroutines.guava)
     implementation(libs.concurrent.futures)
 
