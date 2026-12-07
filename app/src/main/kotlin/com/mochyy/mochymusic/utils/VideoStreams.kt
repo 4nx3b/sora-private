@@ -93,7 +93,7 @@ internal fun pickVideoFamily(formats: List<PlayerResponse.StreamingData.Format>)
     for (family in CodecFamilies) {
         val inFamily = pictures.filter { it.codecs().startsWith(family) }
         if (inFamily.isEmpty()) continue
-        return inFamily.onePerSize()
+        return inFamily.onePerLines()
     }
     return emptyList()
 }
@@ -106,7 +106,7 @@ internal fun pickSharpFamily(
     val pictures = formats.pictures()
     for ((prefixes, decoderType) in SharpFamilies) {
         val inFamily = pictures.filter { format -> prefixes.any { format.codecs().startsWith(it) } }
-            .onePerSize()
+            .onePerLines()
             .filter { HardwareDecoders.canPlay(decoderType, it.width!!, it.height!!, it.fps ?: 30) }
         if (inFamily.any { it.lines() > aboveLines }) return inFamily
     }
@@ -116,7 +116,7 @@ internal fun pickSharpFamily(
 private fun List<PlayerResponse.StreamingData.Format>.pictures() =
     filter { !it.isAudio && (it.width ?: 0) > 0 && (it.height ?: 0) > 0 && it.bitrate > 0 }
 
-private fun List<PlayerResponse.StreamingData.Format>.onePerSize(): List<PlayerResponse.StreamingData.Format> =
+private fun List<PlayerResponse.StreamingData.Format>.onePerLines(): List<PlayerResponse.StreamingData.Format> =
     groupBy { it.lines() }
         .map { (_, sameSize) -> sameSize.minWith(compareBy({ it.fps ?: 30 }, { it.bitrate })) }
         .sortedBy { it.lines() }
