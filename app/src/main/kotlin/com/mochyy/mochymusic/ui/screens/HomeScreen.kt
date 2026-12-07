@@ -1903,3 +1903,7 @@ fun HomeScreen(
 // the moods and genres shelf ("Find your mood"), by where its "more" leads, so a localized title is still caught
 private fun com.music.innertube.pages.HomePage.Section.isMoodsShelf(): Boolean =
     endpoint?.browseId == "FEmusic_moods_and_genres"
+
+// the moods and genres shelf ("Find your mood"), by where its "more" leads, so a localized title is still caught
+private fun com.mochyy.mochymusic.module.catalog.HomePage.Section.isMoodsShelf(): Boolean =
+    endpoint?.browseId == "FEmusic_moods_and_genres"

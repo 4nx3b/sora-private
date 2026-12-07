@@ -95,6 +95,10 @@ class App : Application(), SingletonImageLoader.Factory {
 
         AppLanguage.initialize(this)
 
+        // share one okhttp connection pool and dispatcher between innertube, coil, and the rest of the app
+        YouTube.configureSharedPool(AppProxy.connectionPool, AppProxy.dispatcher)
+        com.mochyy.mochymusic.utils.cipher.CipherDeobfuscator.initialize(this)
+
         if (BuildConfig.DEBUG || BuildConfig.BUILD_TYPE == "fast") {
             Timber.plant(Timber.DebugTree())
         }
@@ -371,8 +375,6 @@ class App : Application(), SingletonImageLoader.Factory {
                 if (!initialized || isPremium != lastPremium) {
                     lastPremium = isPremium
                     CatalogBackend.accountIsPremium = isPremium
-                    // sora's player utils wrap the innertube client and still read it
-                    com.mochyy.mochymusic.utils.YTPlayerUtils.accountIsPremium = isPremium
                 }
 
                 val localeKey = prefs[ContentCountryKey] to prefs[ContentLanguageKey]
@@ -424,8 +426,6 @@ class App : Application(), SingletonImageLoader.Factory {
                 if (!initialized || backend != lastStreamBackend) {
                     lastStreamBackend = backend
                     CatalogBackend.streamEngine = if (backend == StreamBackend.CLASSIC) "legacy" else "innertubex"
-                    // sora's player utils follow the chosen backend too
-                    com.mochyy.mochymusic.utils.YTPlayerUtils.backend = backend
                 }
 
                 initialized = true

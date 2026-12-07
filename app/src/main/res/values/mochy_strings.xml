@@ -1276,6 +1276,7 @@
     <string name="radio_started">Radio on. Songs like %1$s play next, and it keeps going.</string>
     <string name="radio_failed">Couldn\'t start a radio for this song. Check your connection and try again.</string>
     <string name="settings_studio_for_videos">Studio version for music videos</string>
+    <string name="settings_studio_for_videos_desc">Prefer the audio-only studio upload over a music video</string>
     <string name="playing_studio_version">Playing the studio version</string>
     <string name="recent_searches">Recent searches</string>
     <string name="recent_searches_clear">Clear</string>

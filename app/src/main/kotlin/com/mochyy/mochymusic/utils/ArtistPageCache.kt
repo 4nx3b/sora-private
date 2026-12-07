@@ -3,7 +3,7 @@
 package com.mochyy.mochymusic.utils
 
 import com.mochyy.mochymusic.models.ArtistGroup
-import com.music.innertube.pages.ArtistPage
+import com.mochyy.mochymusic.module.catalog.ArtistPage
 
 // what an artist's page shows at the top, the round photo from youtube music and the banner, motion and name logo from apple music when apple has them, with image urls ready to load
 data class ArtistHeader(
