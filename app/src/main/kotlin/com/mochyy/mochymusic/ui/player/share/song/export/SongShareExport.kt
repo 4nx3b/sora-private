@@ -221,7 +221,7 @@ internal suspend fun exportVideo(
     val host = checkNotNull(session.offscreenHost) { "The share isn't on screen" }
     // the picked frame rate drives the carrier, the frame count, every drawn frame and the bitrate; a rate the encoder
     // can't take at this size (the page greys those out) falls back to the automatic one
-    val fps = session.exportFps.takeIf { it > 0 && shareMayEncode(quality, it) } ?: ShareEncoders.frameRateFor(quality)
+    val fps = session.exportFps.takeIf { it > 0 && (shareMayEncode(quality, it) || forcedHevc4k(session.exportCodec, quality)) } ?: ShareEncoders.frameRateFor(quality)
     val cardOnly = session.isCardOnly
     val activeSource = session.activeVideoSource?.takeIf { layers.background && it.isTextureVideo }
     val video = activeSource?.let { src ->
@@ -309,8 +309,9 @@ internal suspend fun exportVideo(
         )
         // the picked codec when this phone can encode and mux it here, else H.264 (the send page says so); H.264 skips the
         // check so today's path is untouched. Auto H.264 is exactly bitrateFor, so existing exports stay byte-identical
+        // H.265 at 4K is forced: used as picked even when the phone doesn't confirm it (it fails visibly instead)
         val codec = session.exportCodec.takeIf {
-            it == ShareCodec.H264 || ShareCodecSupport.encodes(it, quality.width, quality.height, fps)
+            codecSelectable(it, quality, ShareCodecSupport.encodes(it, quality.width, quality.height, fps))
         } ?: ShareCodec.H264
         val range = ShareCodecSupport.bitrateRange(codec)
         val bitrate = shareEffectiveBitrate(session.customBitrateBps, shareAutoBitrate(ShareEncoders.bitrateFor(quality, fps), codec, range), range)
@@ -318,7 +319,15 @@ internal suspend fun exportVideo(
         val cbr = ShareEncoderCaps.cbr(codec.mime, quality.width, quality.height, fps)
         // an unconfirmed size/rate (4K 120 on many MediaTek phones) gets no encoder fallback, so it fails visibly instead
         // of quietly changing resolution or frame rate
-        val confirmed = codec != ShareCodec.H264 || shareConfirmed(quality, fps)
+        // whether this size and rate are confirmed for the codec actually used (Media3 fallback is only allowed when they are)
+        val confirmed = when {
+            // forced H.265 at 4K never gets fallback, so it can't quietly become H.264 or a lower resolution
+            forcedHevc4k(codec, quality) -> false
+            // H.264: confirmed only when the encoder promises this exact size and rate
+            codec == ShareCodec.H264 -> shareConfirmed(quality, fps)
+            // any other codec only gets here after ShareCodecSupport.encodes confirmed it at this size and rate (codecSelectable above)
+            else -> true
+        }
         Log.i(Tag, "Share video ${quality.width}x${quality.height}@$fps cbr=$cbr iframe=${shareIFrameIntervalSeconds(fps)}s fallback=$confirmed")
         runTransformer(context, composition, out, sources, quality, fps, job, trackProgress = source == null, videoMime = codec.mime, bitrate = bitrate, bitrateMode = shareBitrateMode(cbr, quality.width, fps), allowFallback = confirmed)
         return out

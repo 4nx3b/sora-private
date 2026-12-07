@@ -34,6 +34,18 @@ internal fun shareEffectiveBitrate(customBps: Int?, autoBps: Int, range: IntRang
 
 internal val ShareFallbackBitrateRange = 1_000_000..100_000_000
 
+/** H.265 at 4K is forced on: always offered, never switched back, exported as picked with no encoder fallback */
+internal fun forcedHevc4k(codec: ShareCodec, quality: ShareQuality): Boolean =
+    codec == ShareCodec.HEVC && quality == ShareQuality.UltraHd
+
+/** whether a codec chip can be picked: H.264 always, H.265 at 4K always, others only when the encoder confirms it */
+internal fun codecSelectable(codec: ShareCodec, quality: ShareQuality, encodes: Boolean): Boolean =
+    codec == ShareCodec.H264 || forcedHevc4k(codec, quality) || encodes
+
+/** after a quality or fps change: the picked codec while it's still selectable, otherwise H.264 */
+internal fun keepCodecOnChange(codec: ShareCodec, quality: ShareQuality, encodes: Boolean): ShareCodec =
+    if (codecSelectable(codec, quality, encodes)) codec else ShareCodec.H264
+
 /** what this phone's encoders can do for each codec, asked once per codec, size and rate */
 internal object ShareCodecSupport {
     private val cache = HashMap<String, Boolean>()

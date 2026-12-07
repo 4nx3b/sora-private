@@ -73,6 +73,9 @@ import com.mochyy.mochymusic.ui.player.share.song.export.shareConfirmed
 import com.mochyy.mochymusic.ui.player.share.song.export.shareMayEncode
 import com.mochyy.mochymusic.ui.player.share.song.export.ShareCodec
 import com.mochyy.mochymusic.ui.player.share.song.export.ShareCodecSupport
+import com.mochyy.mochymusic.ui.player.share.song.export.codecSelectable
+import com.mochyy.mochymusic.ui.player.share.song.export.keepCodecOnChange
+import com.mochyy.mochymusic.ui.player.share.song.export.forcedHevc4k
 import com.mochyy.mochymusic.ui.player.share.song.export.shareAutoBitrate
 import com.mochyy.mochymusic.ui.player.share.song.export.shareEffectiveBitrate
 import com.mochyy.mochymusic.ui.player.share.song.export.ShareExportJob
@@ -195,7 +198,10 @@ private fun SendContent(send: SendState, live: Boolean) {
     }
     // the sharpest the phone can make: 4k pictures always, 4k video when its encoder takes it
     // 4K is offered whenever an encoder takes the size at some rate; an unconfirmed rate shows a note instead of hiding
-    val canUltraHd = remember(video) { !video || ShareFrameRates.any { shareMayEncode(ShareQuality.UltraHd, it) } }
+    val canUltraHd = remember(video, send.session.exportCodec) {
+        // H.265 picked: 4K stays on (forced), even if the phone doesn't confirm it
+        !video || send.session.exportCodec == ShareCodec.HEVC || ShareFrameRates.any { shareMayEncode(ShareQuality.UltraHd, it) }
+    }
     LaunchedEffect(canUltraHd) {
         if (send.quality == null || (!canUltraHd && send.quality == ShareQuality.UltraHd)) {
             send.quality = if (canUltraHd) ShareQuality.UltraHd else ShareQuality.FullHd
@@ -267,6 +273,16 @@ private fun SendContent(send: SendState, live: Boolean) {
                 Caption(stringResource(send.note!!))
                 // a failed high-rate export gets an obvious next step: same settings, 60 fps
                 val again = send.retry
+                // H.265 at 4K is forced, so a failure says so and offers the same settings again (the codec never changes)
+                val hevc4k = video && send.session.exportCodec == ShareCodec.HEVC && send.quality == ShareQuality.UltraHd
+                // retry is only set after a failure, so a successful export's note never shows this
+                if (hevc4k && again != null) Caption(stringResource(R.string.song_share_hevc4k_failed))
+                if (hevc4k && again != null) {
+                    androidx.compose.material3.TextButton(
+                        onClick = { again() },
+                        modifier = Modifier.heightIn(min = 44.dp),
+                    ) { Text(stringResource(R.string.song_share_retry_same)) }
+                }
                 if (video && again != null && send.session.exportFps > 60) {
                     androidx.compose.material3.TextButton(
                         onClick = {
@@ -402,14 +418,14 @@ private fun QualityPicker(send: SendState, canUltraHd: Boolean, video: Boolean) 
 private fun FrameRatePicker(send: SendState) {
     val session = send.session
     val quality = send.quality ?: ShareQuality.FullHd
-    val supported = remember(quality) { ShareFrameRates.associateWith { shareMayEncode(quality, it) } }
+    val supported = remember(quality, session.exportCodec) { ShareFrameRates.associateWith { shareMayEncode(quality, it) || forcedHevc4k(session.exportCodec, quality) } }
     // the custom rate's state, hoisted so the chip and the field below both see it
     val customOpen = remember { androidx.compose.runtime.mutableStateOf(false) }
     val customText = remember { androidx.compose.runtime.mutableStateOf("") }
     val customRejected = remember { androidx.compose.runtime.mutableStateOf(false) }
     LaunchedEffect(quality) {
         // checked against the encoder itself, so a custom rate it accepts survives a quality change
-        if (session.exportFps == 0 || !shareMayEncode(quality, session.exportFps)) session.exportFps = ShareEncoders.frameRateFor(quality)
+        if (session.exportFps == 0 || !(shareMayEncode(quality, session.exportFps) || forcedHevc4k(session.exportCodec, quality))) session.exportFps = ShareEncoders.frameRateFor(quality)
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = Space.s)) {
         Row(
@@ -462,7 +478,7 @@ private fun FrameRatePicker(send: SendState) {
                     customText.value = digits
                     val value = digits.toIntOrNull()
                     if (value != null && value in 1..240) {
-                        val ok = shareMayEncode(quality, value)
+                        val ok = shareMayEncode(quality, value) || forcedHevc4k(session.exportCodec, quality)
                         customRejected.value = !ok
                         if (ok) session.exportFps = value
                     } else {
@@ -516,13 +532,18 @@ private fun CodecPicker(send: SendState) {
     val session = send.session
     val quality = send.quality ?: ShareQuality.FullHd
     val fps = session.exportFps.takeIf { it > 0 } ?: ShareEncoders.frameRateFor(quality)
+    // what the encoder confirms at this size and rate; H.265 at 4K is selectable even when it doesn't (forced)
+    val confirmed = remember(quality, fps) {
+        ShareCodec.entries.associateWith { ShareCodecSupport.encodes(it, quality.width, quality.height, fps) }
+    }
     val supported = remember(quality, fps) {
-        ShareCodec.entries.associateWith { it == ShareCodec.H264 || ShareCodecSupport.encodes(it, quality.width, quality.height, fps) }
+        ShareCodec.entries.associateWith { codecSelectable(it, quality, confirmed[it] == true) }
     }
     val fellBack = remember { androidx.compose.runtime.mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(supported) {
-        if (supported[session.exportCodec] != true) {
-            session.exportCodec = ShareCodec.H264
+        val kept = keepCodecOnChange(session.exportCodec, quality, confirmed[session.exportCodec] == true)
+        if (kept != session.exportCodec) {
+            session.exportCodec = kept
             fellBack.value = true
         }
     }
@@ -541,6 +562,7 @@ private fun CodecPicker(send: SendState) {
         }
         when {
             fellBack.value -> Caption(stringResource(R.string.song_share_codec_fell_back))
+            forcedHevc4k(session.exportCodec, quality) && confirmed[ShareCodec.HEVC] != true -> Caption(stringResource(R.string.song_share_may_not_work))
             supported.values.any { !it } -> Caption(stringResource(R.string.song_share_codec_unsupported))
         }
         if (session.exportCodec != ShareCodec.H264) Caption(stringResource(R.string.song_share_codec_compat))
