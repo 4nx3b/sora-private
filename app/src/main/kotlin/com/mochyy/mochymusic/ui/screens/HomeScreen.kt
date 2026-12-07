@@ -114,7 +114,6 @@ import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
-import androidx.compose.animation.core.tween
 import com.mochyy.mochymusic.module.catalog.AlbumItem
 import com.mochyy.mochymusic.module.catalog.ArtistItem
 import com.mochyy.mochymusic.module.catalog.PlaylistItem
@@ -200,8 +199,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.mochyy.mochymusic.ui.component.navigateToTab
 import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 
 sealed class HomeSection(val id: String) {
     data object RecentlyPlayed : HomeSection("recently_played")
