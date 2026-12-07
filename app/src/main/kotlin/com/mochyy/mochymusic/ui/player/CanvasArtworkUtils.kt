@@ -7,6 +7,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import com.mochyy.mochymusic.backend.CanvasBackend
+import com.mochyy.mochymusic.applecanvas.AppleMusicCanvasProvider
+import com.mochyy.mochymusic.canvas.MonochromeApiCanvas
+import com.mochyy.mochymusic.canvas.SpotifyCanvasProvider
 import com.mochyy.mochymusic.constants.CanvasOrder
 import com.mochyy.mochymusic.constants.CanvasOrderKey
 import com.mochyy.mochymusic.constants.CanvasSource
@@ -98,7 +101,21 @@ internal suspend fun findCanvas(
         CanvasLookupStore.keyFor("${order.name}/$spotify", storefront, title, artist, album, durationSec)
     } else null
     if (key != null) CanvasLookupStore.find(context, key)?.let { return it.artwork }
+    val orderKeys = order.sources.map { source ->
+        when (source) {
+            CanvasSource.APPLE_MUSIC -> "apple_music"
+            CanvasSource.TIDAL -> "tidal"
+            CanvasSource.SPOTIFY -> "spotify"
+        }
+    }
+    val query = TrackQuery(
+        title = title,
+        artists = listOf(artist).filter { it.isNotBlank() },
+        album = album,
+        durationMs = durationSec?.takeIf { it > 0 }?.times(1000L),
+    )
     val found = withContext(Dispatchers.IO) {
+        // the built-in providers sora ships take their turn first
         order.sources.firstNotNullOfOrNull { source ->
             when (source) {
                 CanvasSource.APPLE_MUSIC -> AppleMusicCanvasProvider.getBySongArtist(title, artist, album, storefront, durationSec)
@@ -111,16 +128,8 @@ internal suspend fun findCanvas(
             // after the configured providers had their turn, not as a configurable preference.
             com.mochyy.mochymusic.canvas.MuzoCanvasProvider.getByVideoId(id, title, artist)
                 ?.takeIf { !it.preferredAnimationUrl.isNullOrBlank() }
-        }
-    }
-    val query = TrackQuery(
-        title = title,
-        artists = listOf(artist).filter { it.isNotBlank() },
-        album = album,
-        durationMs = durationSec?.takeIf { it > 0 }?.times(1000L),
-    )
-    val found = withContext(Dispatchers.IO) {
-        CanvasBackend.canvasForTrack(
+        } ?: CanvasBackend.canvasForTrack(
+            // then whatever a pack's canvas provider brings, through the backend
             track = query,
             preferredOrder = orderKeys,
             allowSpotify = spotify,
