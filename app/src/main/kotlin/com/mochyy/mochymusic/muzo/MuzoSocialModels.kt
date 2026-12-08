@@ -62,6 +62,16 @@ data class MuzoProfile(
 fun muzoShouldPushLocal(serverValue: String?, localValue: String, migrated: Boolean): Boolean =
     !migrated && localValue.isNotBlank() && serverValue.isNullOrBlank()
 
+/**
+ * The profile value to show: the server's (what everyone sees) when it has one; otherwise this device's copy, but only
+ * on your own profile (other people's profiles never show a phone-only value).
+ */
+fun muzoShownField(server: String?, local: String, self: Boolean): String =
+    server?.takeIf { it.isNotBlank() } ?: if (self) local.trim() else ""
+
+/** Whether the server kept a value we sent: true when we sent nothing, or it returns the same text (after trimming). */
+fun muzoServerKept(sent: String, returned: String?): Boolean = sent.isBlank() || returned?.trim() == sent.trim()
+
 data class MuzoSharedSong(val videoId: String, val title: String, val artist: String, val thumbnail: String?)
 
 data class MuzoMessage(

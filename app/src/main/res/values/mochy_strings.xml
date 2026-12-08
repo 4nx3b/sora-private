@@ -1203,10 +1203,11 @@
     <string name="muzo_edit_privacy">Profile privacy</string>
     <string name="muzo_edit_public">Public</string>
     <string name="muzo_edit_private">Private</string>
-    <string name="muzo_edit_privacy_note">Bio, interests, links, featured, badge and privacy are saved on this device only. Muzo doesn\'t store them yet, so they show only on your own profile.</string>
+    <string name="muzo_edit_privacy_note">Private asks Muzo to keep your profile to the people you allow. If Muzo doesn\'t keep a change, you\'ll be told it\'s saved on this device only.</string>
     <string name="muzo_edit_save">Save</string>
     <string name="muzo_edit_cancel">Cancel</string>
-    <string name="muzo_edit_server_note">Name and username come from your Muzo account.</string>
+    <string name="muzo_edit_server_note">Changes are saved to your Muzo account, so others see them. Your username comes from your Muzo account.</string>
+    <string name="muzo_edit_saved_device_only">Saved on this device; the Muzo server didn\'t keep it, so others can\'t see it yet.</string>
     <string name="splash_from">from</string>
     <string name="splash_brand">Mochy</string>
     <string name="song_share_thermal">Phone is hot; the encoder may lower quality</string>
