@@ -68,6 +68,13 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import com.mochyy.mochymusic.constants.MuzoLocalBioKey
+import com.mochyy.mochymusic.constants.MuzoLocalInterestsKey
+import com.mochyy.mochymusic.constants.MuzoLocalLinksKey
+import com.mochyy.mochymusic.muzo.muzoShownField
+import com.mochyy.mochymusic.constants.MuzoLocalFeaturedKey
+import androidx.compose.animation.Crossfade
+import androidx.compose.runtime.collectAsState
+import kotlinx.coroutines.flow.MutableStateFlow
 
 @Composable
 fun MuzoProfileScreen(navController: NavController, username: String) {
@@ -76,9 +83,25 @@ fun MuzoProfileScreen(navController: NavController, username: String) {
     var me by remember { mutableStateOf<String?>(null) }
     var tab by rememberSaveable(key = "muzoProfileTabNoUploads") { mutableIntStateOf(0) }
 
-    LaunchedEffect(username) {
+    // bumped when Edit profile saved (it sets MuzoProfileChangedKey on this entry), so the server's new values show
+    var reloads by remember(username) { mutableIntStateOf(0) }
+    val entry = remember { navController.currentBackStackEntry }
+    val changedFlow = remember(entry) {
+        entry?.savedStateHandle?.getStateFlow(MuzoProfileChangedKey, false) ?: MutableStateFlow(false)
+    }
+    val profileChanged by changedFlow.collectAsState()
+    LaunchedEffect(profileChanged) {
+        if (profileChanged) {
+            entry?.savedStateHandle?.set(MuzoProfileChangedKey, false)
+            reloads++
+        }
+    }
+
+    LaunchedEffect(username, reloads) {
         me = muzoCachedUser(context)?.username
-        load = MuzoSocialService.profile(context, username).orSignIn(navController)
+        val l = MuzoSocialService.profile(context, username).orSignIn(navController)
+        // a failed refresh keeps the profile already on screen
+        if (l is MuzoLoad.Ready || load !is MuzoLoad.Ready) load = l
     }
 
     MuzoPage {
@@ -105,7 +128,14 @@ fun MuzoProfileScreen(navController: NavController, username: String) {
                 modifier = Modifier.padding(horizontal = 64.dp),
             )
         }
-        when (val l = load) {
+        // loading -> content crossfades; a follow or reload inside Ready doesn't replay it
+        Crossfade(
+            targetState = load,
+            animationSpec = muzoTween(MuzoMotion.Enter),
+            label = "profileLoad",
+            contentKey = { when (it) { MuzoLoad.Loading -> 0; is MuzoLoad.Failed -> 1; is MuzoLoad.Ready -> 2 } },
+        ) { state ->
+        when (val l = state) {
             MuzoLoad.Loading -> MuzoNote(stringResource(R.string.muzo_loading))
             is MuzoLoad.Failed -> MuzoNote(stringResource(R.string.muzo_load_failed, l.error))
             is MuzoLoad.Ready -> {
@@ -132,6 +162,7 @@ fun MuzoProfileScreen(navController: NavController, username: String) {
                     }
                 }
             }
+        }
         }
     }
 }
@@ -174,16 +205,25 @@ private fun ProfileHeader(profile: MuzoProfile, self: Boolean, navController: Na
         }
     }
 
-    // Threads-style top: name and handle left, avatar right, then the bio (own profile, stored on this device), the counts
-    // line, and two equal buttons
+    // Threads-style top: name and handle left, avatar right, then the bio, links and interests (the server's, which everyone
+    // sees; this device's copy only on your own profile when the server has none), the counts line, and two equal buttons
     val localBio by com.mochyy.mochymusic.utils.rememberPreference(MuzoLocalBioKey, "")
+    val localLinks by com.mochyy.mochymusic.utils.rememberPreference(MuzoLocalLinksKey, "")
+    val localInterests by com.mochyy.mochymusic.utils.rememberPreference(MuzoLocalInterestsKey, "")
+    val localFeatured by com.mochyy.mochymusic.utils.rememberPreference(MuzoLocalFeaturedKey, "")
+    val extra = listOf(
+        muzoShownField(profile.links, localLinks, self),
+        muzoShownField(profile.interests, localInterests, self),
+    ).filter { it.isNotBlank() }.joinToString(" · ")
     Column(modifier = Modifier.fillMaxWidth().padding(top = Space.l)) {
         ThreadsProfileTop(
             name = profile.name,
             handle = if (joined != null) stringResource(R.string.muzo_handle_joined, profile.username, joined) else "@${profile.username}",
             avatarUrl = profile.avatarUrl,
-            bio = if (self) localBio else "",
+            bio = muzoShownField(profile.bio, localBio, self),
             counts = stringResource(R.string.muzo_threads_counts, profile.followers, profile.following, profile.friends),
+            extra = extra,
+            featured = muzoShownField(profile.featured, localFeatured, self),
         )
         if (self) {
             Row(Modifier.fillMaxWidth().padding(horizontal = MuzoGutter).padding(top = Space.l)) {

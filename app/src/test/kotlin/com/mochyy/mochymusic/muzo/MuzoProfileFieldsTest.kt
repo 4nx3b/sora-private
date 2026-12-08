@@ -59,4 +59,41 @@ class MuzoProfileFieldsTest {
         assertFalse(muzoShouldPushLocal(serverValue = "server wins", localValue = "x", migrated = false))
         assertFalse(muzoShouldPushLocal(serverValue = null, localValue = "   ", migrated = false))
     }
+
+    @Test
+    fun shownFieldPrefersTheServer() {
+        assertEquals("server bio", muzoShownField("server bio", "local bio", self = true))
+        assertEquals("server bio", muzoShownField("server bio", "local bio", self = false))
+    }
+
+    @Test
+    fun shownFieldFallsBackToTheDeviceOnlyOnYourOwnProfile() {
+        assertEquals("local bio", muzoShownField(null, "local bio", self = true))
+        assertEquals("local bio", muzoShownField("  ", "local bio", self = true))
+        assertEquals("", muzoShownField(null, "local bio", self = false))
+        assertEquals("", muzoShownField("", "local bio", self = false))
+    }
+
+    @Test
+    fun shownFieldTrimsTheLocalValue() {
+        assertEquals("spaced", muzoShownField(null, "  spaced  ", self = true))
+    }
+
+    @Test
+    fun serverKeptComparesAfterTrimming() {
+        assertTrue(muzoServerKept("hello", " hello "))
+        assertTrue(muzoServerKept(" hello", "hello"))
+    }
+
+    @Test
+    fun serverNotKeptWhenItReturnsNothing() {
+        assertFalse(muzoServerKept("hello", null))
+        assertFalse(muzoServerKept("hello", "other"))
+    }
+
+    @Test
+    fun blankSentValueCountsAsKept() {
+        assertTrue(muzoServerKept("", null))
+        assertTrue(muzoServerKept("  ", "anything"))
+    }
 }

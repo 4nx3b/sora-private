@@ -3,6 +3,7 @@ package com.mochyy.mochymusic.muzo
 import android.content.Context
 import com.mochyy.mochymusic.muzo.MuzoAuthService.Answer
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -57,32 +58,79 @@ object MuzoSocialService {
 
     internal suspend fun get(context: Context, path: String): Answer<String> = call(context, "GET", path) { it }
 
-    suspend fun profile(context: Context, username: String): Answer<MuzoProfile> =
-        call(context, "GET", "/api/users/${enc(username)}/profile") { MuzoSocialParse.profile(it) ?: error("no profile") }
+    /**
+     * A user's public profile. Its bio, interests, links and featured come from the "Sora profile" card playlist
+     * (MuzoProfileCard.kt); when the profile listed that playlist without its description, the card is read from the
+     * public playlist route instead.
+     */
+    suspend fun profile(context: Context, username: String): Answer<MuzoProfile> {
+        val r = call(context, "GET", "/api/users/${enc(username)}/profile") { MuzoSocialParse.profile(it) ?: error("no profile") }
+        val p = (r as? Answer.Ok)?.value ?: return r
+        val code = p.cardShareCode ?: return r
+        val description = (call(context, "GET", "/api/playlists/public/${enc(code)}") { MuzoSocialParse.playlistDescription(it) } as? Answer.Ok)?.value
+        return Answer.Ok(p.withCard(decodeProfileCard(description)))
+    }
 
     /**
-     * Saves the signed-in user's profile to the server, so other people see it (PUT /api/user/profile; the only
-     * profile-write route the Muzo backend has). Fields the server doesn't store are ignored by it; the app keeps
-     * them on the device until the server returns them in GET /api/users/{u}/profile.
+     * Saves what Muzo's account route stores (PUT /api/user/profile): the display name and the avatar URL. It stores
+     * nothing else; the Threads-style fields go through saveProfileCard. A blank name is never sent (the server would
+     * reset it to the username).
      */
     suspend fun updateProfile(
         context: Context,
         name: String? = null,
-        bio: String? = null,
-        links: String? = null,
-        interests: String? = null,
-        featured: String? = null,
-        badge: Boolean? = null,
-        isPrivate: Boolean? = null,
+        avatarUrl: String? = null,
     ): Answer<Unit> =
         call(context, "PUT", "/api/user/profile", buildJsonObject {
-            name?.let { put("name", it) }
-            bio?.let { put("bio", it) }
-            links?.let { put("links", it) }
-            interests?.let { put("interests", it) }
-            featured?.let { put("featured", it) }
-            badge?.let { put("badge", it) }
-            isPrivate?.let { put("private", it) }
+            name?.takeIf { it.isNotBlank() }?.let { put("name", it.trim()) }
+            avatarUrl?.takeIf { it.isNotBlank() }?.let { put("avatar_url", it.trim()) }
+        }) {}
+
+    /** GET /api/playlists, raw: your own and saved playlists */
+    suspend fun myPlaylists(context: Context): Answer<String> = call(context, "GET", "/api/playlists") { it }
+
+    /**
+     * Publishes the card as a public, empty "Sora profile" playlist. Muzo can't change a playlist's description after
+     * creation (PUT /api/playlists/:id takes only name, cover and visibility), so a new card is created first and the
+     * old ones are deleted only after that succeeded: a failure part-way leaves the previous card in place.
+     */
+    suspend fun saveProfileCard(context: Context, card: MuzoProfileCard): Answer<String> {
+        val listBody = when (val r = myPlaylists(context)) {
+            is Answer.Ok -> r.value
+            is Answer.Fail -> return r
+        }
+        val old = muzoOwnProfileCardIds(listBody)
+        val newId = when (val r = call(context, "POST", "/api/playlists", buildJsonObject {
+            put("name", MuzoProfileCardName)
+            put("description", encodeProfileCard(card))
+            put("is_public", true)
+        }) { muzoCreatedPlaylistId(it) }) {
+            is Answer.Ok -> r.value ?: return Answer.Fail("Unexpected answer")
+            is Answer.Fail -> return r
+        }
+        // confirm Muzo kept the description, reading the new playlist back (a short bounded retry, as library writes are
+        // write-behind). Only then is the old card deleted, so a dropped or failed save leaves the previous card in place.
+        val want = card.capped()
+        var kept = false
+        for (attempt in 0 until 3) {
+            if (attempt > 0) delay(1000)
+            val d = (call(context, "GET", "/api/playlists/public/${enc(newId)}") { MuzoSocialParse.playlistDescription(it) } as? Answer.Ok)?.value
+            if (decodeProfileCard(d) == want) { kept = true; break }
+        }
+        if (!kept) {
+            call(context, "DELETE", "/api/playlists/${enc(newId)}") {}
+            return Answer.Fail(context.getString(com.mochyy.mochymusic.R.string.muzo_edit_card_dropped))
+        }
+        // a leftover old card is harmless: readers take the newest
+        old.filter { it != newId }.forEach { call(context, "DELETE", "/api/playlists/${enc(it)}") {} }
+        return Answer.Ok(newId)
+    }
+
+    /** PATCH /api/user/privacy with only the switches that changed; answers 503 while Muzo's social layer starts */
+    suspend fun updatePrivacy(context: Context, showListeningStats: Boolean? = null, shareListeningActivity: Boolean? = null): Answer<Unit> =
+        call(context, "PATCH", "/api/user/privacy", buildJsonObject {
+            showListeningStats?.let { put("showListeningStats", it) }
+            shareListeningActivity?.let { put("shareListeningActivity", it) }
         }) {}
 
     suspend fun searchUsers(context: Context, query: String): Answer<List<MuzoPerson>> =

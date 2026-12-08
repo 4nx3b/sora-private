@@ -4,8 +4,15 @@ import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.composed
+import com.mochyy.mochymusic.ui.design.rememberCalmMotion
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -66,6 +73,31 @@ object MuzoColors {
 
 val MuzoGutter = 16.dp
 val MuzoMaxWidth = 600.dp
+
+/** one motion language for the Muzo profile screens: short, eased, no bounce or overshoot */
+internal object MuzoMotion {
+    const val Press = 100
+    const val State = 200
+    const val Expand = 240
+    const val Enter = 220
+}
+
+/** a FastOutSlowIn tween of ms, or an instant snap when the user turned motion down (rememberCalmMotion) */
+@Composable
+internal fun <T> muzoTween(ms: Int): FiniteAnimationSpec<T> =
+    if (rememberCalmMotion()) snap() else tween(ms, easing = FastOutSlowInEasing)
+
+/** scales to 0.96 while pressed (100 ms); no scaling when motion is calm */
+internal fun Modifier.muzoPress(source: MutableInteractionSource): Modifier = composed {
+    val calm = rememberCalmMotion()
+    val pressed by source.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        if (pressed && !calm) 0.96f else 1f,
+        tween(MuzoMotion.Press, easing = FastOutSlowInEasing),
+        label = "muzoPress",
+    )
+    graphicsLayer { scaleX = scale; scaleY = scale }
+}
 
 /** the Threads-style profile palette as raw ARGB, so the contrast test needs no Compose */
 internal object MuzoThreadsArgb {
