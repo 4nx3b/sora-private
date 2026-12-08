@@ -6,22 +6,39 @@
 
 package com.mochyy.mochymusic.ui.screens.muzo
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -38,12 +55,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.muzo.MuzoAuthService
 import com.mochyy.mochymusic.muzo.MuzoProfile
+import com.mochyy.mochymusic.muzo.MuzoProfileCard
+import com.mochyy.mochymusic.muzo.MuzoSocialParse
 import com.mochyy.mochymusic.muzo.MuzoSocialService
+import com.mochyy.mochymusic.muzo.capped
 import com.mochyy.mochymusic.muzo.muzoCachedUser
 import com.mochyy.mochymusic.muzo.muzoServerKept
 import com.mochyy.mochymusic.muzo.muzoShouldPushLocal
@@ -59,6 +81,33 @@ import com.mochyy.mochymusic.constants.MuzoProfileMigratedKey
 import kotlinx.coroutines.launch
 
 const val MuzoEditProfileRoute = "muzo_edit_profile"
+
+/** set on the previous back stack entry after a save, so the profile page re-reads the server */
+const val MuzoProfileChangedKey = "muzo_profile_changed"
+
+private data class EditDraft(
+    val name: String = "",
+    val avatarUrl: String = "",
+    val bio: String = "",
+    val interests: String = "",
+    val links: String = "",
+    val featured: String = "",
+    val showStats: Boolean = true,
+    val shareActivity: Boolean = true,
+) {
+    val card: MuzoProfileCard get() = MuzoProfileCard(bio, interests, links, featured).capped()
+}
+
+private fun MuzoProfile.toDraft(privacy: MuzoPrivacy?) = EditDraft(
+    name = name,
+    avatarUrl = avatarUrl.orEmpty(),
+    bio = bio.orEmpty(),
+    interests = interests.orEmpty(),
+    links = links.orEmpty(),
+    featured = featured.orEmpty(),
+    showStats = showListeningStats ?: privacy?.showListeningStats ?: true,
+    shareActivity = shareListeningActivity ?: privacy?.shareListeningActivity ?: true,
+)
 
 @Composable
 fun MuzoEditProfileScreen(navController: NavController) {
@@ -181,40 +230,160 @@ fun MuzoEditProfileScreen(navController: NavController) {
             )
             Text(stringResource(R.string.muzo_edit_profile), style = MuzoThreads.Button)
         }
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = MuzoGutter, vertical = 12.dp)) {
-            val shape = RoundedCornerShape(MuzoThreads.CardRadius)
-            Column(Modifier.fillMaxWidth().border(1.dp, MuzoThreads.ControlOutline, shape).padding(horizontal = 16.dp)) {
-                @Composable
-                fun TextRow(key: String, label: String, value: String, placeholder: String, onSave: (String) -> Unit) {
-                    if (editing == key) {
-                        Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-                            OutlinedTextField(
-                                value = draft,
-                                onValueChange = { draft = it },
-                                label = { Text(label) },
-                                shape = RoundedCornerShape(MuzoThreads.ButtonRadius),
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-                                ThreadsButton(stringResource(R.string.muzo_edit_cancel), filled = false, onClick = { editing = null }, modifier = Modifier.weight(1f))
-                                ThreadsButton(stringResource(R.string.muzo_edit_save), filled = true, onClick = {
-                                    onSave(draft.trim())
-                                    editing = null
-                                }, modifier = Modifier.weight(1f))
+        editing = null
+        saving = true
+        scope.launch {
+            try {
+                fun <T> ok(r: MuzoAuthService.Answer<T>): Boolean = when (val l = r.orSignIn(navController)) {
+                    is MuzoLoad.Failed -> { TopToaster.error(l.error); false }
+                    else -> true
+                }
+                if (d.name != b.name || d.avatarUrl != b.avatarUrl) {
+                    val sent = MuzoSocialService.updateProfile(
+                        context,
+                        name = d.name.takeIf { it != b.name },
+                        avatarUrl = d.avatarUrl.takeIf { it != b.avatarUrl },
+                    )
+                    if (!ok(sent)) return@launch
+                }
+                if (d.card != b.card && !ok(MuzoSocialService.saveProfileCard(context, d.card))) return@launch
+                if (d.showStats != b.showStats || d.shareActivity != b.shareActivity) {
+                    val sent = MuzoSocialService.updatePrivacy(
+                        context,
+                        showListeningStats = d.showStats.takeIf { it != b.showStats },
+                        shareListeningActivity = d.shareActivity.takeIf { it != b.shareActivity },
+                    )
+                    if (!ok(sent)) return@launch
+                }
+                // confirm from the server; playlist writes are write-behind, so one late re-read is allowed
+                var fresh: MuzoProfile? = null
+                for (attempt in 0 until 3) {
+                    if (attempt > 0) delay(1000)
+                    fresh = (MuzoSocialService.profile(context, user) as? MuzoAuthService.Answer.Ok)?.value
+                    if (fresh != null && kept(d, fresh).isEmpty()) break
+                }
+                if (fresh == null) {
+                    TopToaster.error(context.getString(R.string.muzo_edit_not_confirmed))
+                    return@launch
+                }
+                val missing = kept(d, fresh)
+                if (missing.isNotEmpty()) {
+                    TopToaster.error(context.getString(R.string.muzo_edit_not_saved, missing.joinToString(", ")))
+                    return@launch
+                }
+                val c = d.card
+                cacheBio = c.bio
+                cacheInterests = c.interests
+                cacheLinks = c.links
+                cacheFeatured = c.featured
+                migrated = true
+                base = d
+                navController.previousBackStackEntry?.savedStateHandle?.set(MuzoProfileChangedKey, true)
+                navController.navigateUp()
+            } finally {
+                saving = false
+            }
+        }
+    }
+
+    val changed = base != null && draft != base
+
+    MuzoPage {
+        EditTopBar(
+            saving = saving,
+            doneEnabled = changed && !saving,
+            onCancel = { navController.navigateUp() },
+            onDone = { done() },
+        )
+        Crossfade(targetState = load, animationSpec = muzoTween(MuzoMotion.Enter), label = "editProfileLoad") { l ->
+            when (l) {
+                MuzoLoad.Loading -> MuzoNote(stringResource(R.string.muzo_loading))
+                is MuzoLoad.Failed -> MuzoNote(stringResource(R.string.muzo_load_failed, l.error))
+                is MuzoLoad.Ready -> Column(
+                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = MuzoGutter, vertical = 12.dp),
+                ) {
+                    val shape = RoundedCornerShape(MuzoThreads.CardRadius)
+                    Column(Modifier.fillMaxWidth().border(1.dp, MuzoThreads.ControlOutline, shape).padding(horizontal = 16.dp)) {
+                        val toggle = { key: String -> editing = if (editing == key) null else key }
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                            Box(Modifier.weight(1f)) {
+                                EditTextRow(
+                                    label = nameLabel,
+                                    value = draft.name,
+                                    placeholder = "",
+                                    open = editing == "name",
+                                    onOpen = { toggle("name") },
+                                    onClose = { editing = null },
+                                    onChange = { draft = draft.copy(name = it) },
+                                )
+                            }
+                            val avatarSource = remember { MutableInteractionSource() }
+                            val avatarLabel = stringResource(R.string.muzo_edit_avatar_url)
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(56.dp)
+                                    .muzoPress(avatarSource)
+                                    .clickable(avatarSource, LocalIndication.current, role = Role.Button, onClickLabel = avatarLabel) { toggle("avatar") },
+                            ) {
+                                MuzoAvatar(draft.avatarUrl.ifBlank { null }, 48.dp)
                             }
                         }
-                    } else {
-                        Column(
-                            Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) {
-                                draft = value
-                                editing = key
-                            }.padding(vertical = 12.dp),
+                        AnimatedVisibility(
+                            visible = editing == "avatar",
+                            enter = expandVertically(muzoTween(MuzoMotion.Expand)) + fadeIn(muzoTween(MuzoMotion.Enter)),
+                            exit = shrinkVertically(muzoTween(MuzoMotion.Expand)) + fadeOut(muzoTween(MuzoMotion.State)),
                         ) {
-                            Text(label, style = MuzoThreads.Label)
-                            Text(value.ifBlank { placeholder }, style = MuzoThreads.Handle)
+                            EditTextRow(
+                                label = stringResource(R.string.muzo_edit_avatar_url),
+                                value = draft.avatarUrl,
+                                placeholder = "",
+                                open = true,
+                                onOpen = {},
+                                onClose = { editing = null },
+                                onChange = { draft = draft.copy(avatarUrl = it) },
+                                keyboardType = KeyboardType.Uri,
+                            )
                         }
+                        EditDivider()
+                        Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = 12.dp)) {
+                            Text(stringResource(R.string.muzo_edit_username), style = MuzoThreads.Label)
+                            Text(l.value.username, style = MuzoThreads.Handle)
+                        }
+                        EditDivider()
+                        EditTextRow(bioLabel, draft.bio, stringResource(R.string.muzo_edit_bio_add), editing == "bio", { toggle("bio") }, { editing = null }, { draft = draft.copy(bio = it) })
+                        EditDivider()
+                        EditTextRow(interestsLabel, draft.interests, stringResource(R.string.muzo_edit_interests_add), editing == "interests", { toggle("interests") }, { editing = null }, { draft = draft.copy(interests = it) })
+                        EditDivider()
+                        EditTextRow(linksLabel, draft.links, stringResource(R.string.muzo_edit_links_add), editing == "links", { toggle("links") }, { editing = null }, { draft = draft.copy(links = it) }, KeyboardType.Uri)
+                        EditDivider()
+                        EditTextRow(featuredLabel, draft.featured, stringResource(R.string.muzo_edit_featured_add), editing == "featured", { toggle("featured") }, { editing = null }, { draft = draft.copy(featured = it) })
+                        EditDivider()
+                        Text(
+                            stringResource(R.string.muzo_edit_privacy),
+                            style = MuzoThreads.Label,
+                            modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+                        )
+                        EditSwitchRow(stringResource(R.string.muzo_edit_show_stats), draft.showStats) { draft = draft.copy(showStats = it) }
+                        EditSwitchRow(stringResource(R.string.muzo_edit_share_activity), draft.shareActivity) { draft = draft.copy(shareActivity = it) }
+                        Text(
+                            stringResource(R.string.muzo_edit_privacy_note),
+                            style = MuzoThreads.Handle,
+                            modifier = Modifier.padding(bottom = 12.dp),
+                        )
                     }
+                    Text(
+                        stringResource(R.string.muzo_edit_server_note),
+                        style = MuzoThreads.Handle,
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
+                    // ends above the navigation bar and Miniplayer (the inset drops them when hidden)
+                    Spacer(Modifier.height(muzoBottomPadding().calculateBottomPadding()))
                 }
+            }
+        }
+    }
+}
 
                 @Composable
                 fun Divider() = HorizontalDivider(thickness = 1.dp, color = MuzoThreads.Outline)
@@ -264,7 +433,59 @@ fun MuzoEditProfileScreen(navController: NavController) {
                         save({ badge = v }, { badge = old }, { keptFlag(v, it.badge) }) { MuzoSocialService.updateProfile(context, badge = v) }
                     })
                 }
-                Divider()
+            }
+        }
+    }
+}
+
+@Composable
+private fun EditTextAction(text: String, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val source = remember { MutableInteractionSource() }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .widthIn(min = 48.dp)
+            .muzoPress(source)
+            .clickable(source, LocalIndication.current, enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 8.dp),
+    ) {
+        Text(text, style = MuzoThreads.Button, color = if (enabled) MuzoThreads.Text else MuzoThreads.Muted)
+    }
+}
+
+/** a row that reads label + value, and expands in place into a text field bound to the draft */
+@Composable
+private fun EditTextRow(
+    label: String,
+    value: String,
+    placeholder: String,
+    open: Boolean,
+    onOpen: () -> Unit,
+    onClose: () -> Unit,
+    onChange: (String) -> Unit,
+    keyboardType: KeyboardType = KeyboardType.Text,
+) {
+    val enterSpec = muzoTween<Float>(MuzoMotion.Enter)
+    val exitSpec = muzoTween<Float>(MuzoMotion.State)
+    Box(Modifier.fillMaxWidth().animateContentSize(muzoTween(MuzoMotion.Expand))) {
+        AnimatedContent(
+            targetState = open,
+            transitionSpec = { fadeIn(enterSpec) togetherWith fadeOut(exitSpec) },
+            label = "editRow",
+        ) { editingNow ->
+            if (editingNow) {
+                OutlinedTextField(
+                    value = value,
+                    onValueChange = onChange,
+                    label = { Text(label) },
+                    shape = RoundedCornerShape(MuzoThreads.ButtonRadius),
+                    keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { onClose() }),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                )
+            } else {
+                val source = remember { MutableInteractionSource() }
                 Column(
                     Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) {
                         val old = isPrivate
@@ -272,19 +493,27 @@ fun MuzoEditProfileScreen(navController: NavController) {
                         save({ isPrivate = v }, { isPrivate = old }, { keptFlag(v, it.isPrivate) }) { MuzoSocialService.updateProfile(context, isPrivate = v) }
                     }.padding(vertical = 12.dp),
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.muzo_edit_privacy), style = MuzoThreads.Label, modifier = Modifier.weight(1f))
-                        Text(stringResource(if (isPrivate) R.string.muzo_edit_private else R.string.muzo_edit_public), style = MuzoThreads.Handle)
-                    }
-                    Spacer(Modifier.padding(top = 4.dp))
-                    Text(stringResource(R.string.muzo_edit_privacy_note), style = MuzoThreads.Handle)
+                    Text(label, style = MuzoThreads.Label)
+                    Text(value.ifBlank { placeholder }, style = MuzoThreads.Handle)
                 }
             }
-            Text(
-                stringResource(R.string.muzo_edit_server_note),
-                style = MuzoThreads.Handle,
-                modifier = Modifier.padding(top = 12.dp),
-            )
         }
     }
 }
+
+@Composable
+private fun EditSwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
+    ) {
+        Text(label, style = MuzoThreads.Label, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+@Composable
+private fun EditDivider() = HorizontalDivider(thickness = 1.dp, color = MuzoThreads.Outline)

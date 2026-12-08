@@ -118,30 +118,39 @@ fun MuzoProfileScreen(navController: NavController, username: String) {
                 modifier = Modifier.padding(horizontal = 64.dp),
             )
         }
-        when (val l = load) {
-            MuzoLoad.Loading -> MuzoNote(stringResource(R.string.muzo_loading))
-            is MuzoLoad.Failed -> MuzoNote(stringResource(R.string.muzo_load_failed, l.error))
-            is MuzoLoad.Ready -> {
-                val self = me != null && me.equals(l.value.username, ignoreCase = true)
+        // loading -> content crossfades on the phase only (loading, failed, ready), so a follow or reload inside Ready
+        // doesn't re-fade or recreate the list
+        val phase = when (load) { MuzoLoad.Loading -> 0; is MuzoLoad.Failed -> 1; is MuzoLoad.Ready<*> -> 2 }
+        Crossfade(
+            targetState = phase,
+            animationSpec = muzoTween(MuzoMotion.Enter),
+            label = "profileLoad",
+        ) { p ->
+            when (p) {
+                0 -> MuzoNote(stringResource(R.string.muzo_loading))
+                1 -> MuzoNote(stringResource(R.string.muzo_load_failed, (load as? MuzoLoad.Failed)?.error.orEmpty()))
+                else -> (load as? MuzoLoad.Ready<MuzoProfile>)?.let { l ->
+                    val self = me != null && me.equals(l.value.username, ignoreCase = true)
                     val playlistCantOpen = stringResource(R.string.muzo_playlist_cant_open)
-                LazyColumn(contentPadding = muzoBottomPadding()) {
-                    item {
-                        ProfileHeader(l.value, self, navController, onChange = { load = MuzoLoad.Ready(it) })
-                    }
-                    item {
-                        ThreadsTabs(
-                            listOf(
-                                stringResource(R.string.muzo_stat_playlists),
-                                stringResource(R.string.muzo_tab_stats),
-                            ),
-                            tab,
-                            { tab = it },
-                            Modifier.padding(top = Space.xl, bottom = Space.l),
-                        )
-                    }
-                    when (tab) {
-                        0 -> playlistItems(l.value, self, navController, playlistCantOpen)
-                        else -> statItems(l.value)
+                    LazyColumn(contentPadding = muzoBottomPadding()) {
+                        item {
+                            ProfileHeader(l.value, self, navController, onChange = { load = MuzoLoad.Ready(it) })
+                        }
+                        item {
+                            ThreadsTabs(
+                                listOf(
+                                    stringResource(R.string.muzo_stat_playlists),
+                                    stringResource(R.string.muzo_tab_stats),
+                                ),
+                                tab,
+                                { tab = it },
+                                Modifier.padding(top = Space.xl, bottom = Space.l),
+                            )
+                        }
+                        when (tab) {
+                            0 -> playlistItems(l.value, self, navController, playlistCantOpen)
+                            else -> statItems(l.value)
+                        }
                     }
                 }
             }

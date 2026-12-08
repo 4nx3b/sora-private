@@ -70,11 +70,17 @@ internal object MuzoRestoreParse {
         )
     }
 
-    fun playlists(body: String): List<MuzoPlaylist> = list(body, "playlists", "items", "data").orEmpty().mapNotNull(::playlist)
+    // the "Sora profile" card playlist (MuzoProfileCard.kt) is profile data, never a playlist: it is dropped here, at the
+    // source, so restore and playlist opening can't pick it up whether or not it has songs
+    private fun isCard(o: JsonObject) = isProfileCard(o.str("name", "title").orEmpty(), o.str("description"))
+
+    fun playlists(body: String): List<MuzoPlaylist> =
+        list(body, "playlists", "items", "data").orEmpty().filterNot(::isCard).mapNotNull(::playlist)
 
     fun publicPlaylist(body: String): MuzoPlaylist? =
         runCatching { json.parseToJsonElement(body) as? JsonObject }.getOrNull()
             ?.let { (it["playlist"] as? JsonObject) ?: it }
+            ?.takeIf { !isCard(it) }
             ?.let(::playlist)
 
     fun favorites(body: String): List<ImportedTrack> = songs(list(body, "favorites", "songs", "items", "data").orEmpty())

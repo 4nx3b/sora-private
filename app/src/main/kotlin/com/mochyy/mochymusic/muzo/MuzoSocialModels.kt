@@ -19,7 +19,7 @@ data class MuzoPerson(
 data class MuzoFriendRequest(val id: String, val person: MuzoPerson)
 
 // shareCode: the public code Muzo serves the playlist's songs under (/api/playlists/public/<code>), when the profile carries one
-data class MuzoPlaylistRef(val id: String, val name: String, val cover: String?, val songCount: Int, val shareCode: String? = null)
+data class MuzoPlaylistRef(val id: String, val name: String, val cover: String?, val songCount: Int, val shareCode: String? = null, val description: String? = null)
 
 
 data class MuzoTopSong(val videoId: String, val title: String, val artist: String, val thumbnail: String?, val playCount: Int)
@@ -53,7 +53,23 @@ data class MuzoProfile(
     val featured: String? = null,
     val badge: Boolean? = null,
     val isPrivate: Boolean? = null,
+    // GET /api/users/:u/profile sends privacy only on your own profile (PATCH /api/user/privacy changes it)
+    val showListeningStats: Boolean? = null,
+    val shareListeningActivity: Boolean? = null,
+    // set when the profile lists a "Sora profile" card playlist whose description didn't come with it: read it from the
+    // public playlist route instead
+    val cardShareCode: String? = null,
 )
+
+/** the card's fields where the server's own fields are absent */
+fun MuzoProfile.withCard(card: MuzoProfileCard?): MuzoProfile = if (card == null) this else copy(
+    bio = bio ?: card.bio.ifBlank { null },
+    interests = interests ?: card.interests.ifBlank { null },
+    links = links ?: card.links.ifBlank { null },
+    featured = featured ?: card.featured.ifBlank { null },
+)
+
+data class MuzoPrivacy(val showListeningStats: Boolean?, val shareListeningActivity: Boolean?)
 
 /**
  * Whether this device's saved value should be pushed to the server once: only when the server has nothing for that
@@ -144,6 +160,13 @@ internal object MuzoSocialParse {
         val username = p.str("username") ?: return null
         val counts = p.obj("counts") ?: JsonObject(emptyMap())
         val stats = p.obj("stats") ?: JsonObject(emptyMap())
+        val allPlaylists = p.arr("playlists").mapNotNull { o ->
+            MuzoPlaylistRef(o.str("id") ?: return@mapNotNull null, o.str("name").orEmpty(), o.str("cover"), o.int("song_count", "songCount"), o.str("share_code", "shareCode"), o.str("description"))
+        }
+        // the newest card wins if an older one was left behind
+        val cardRef = allPlaylists.filter { isProfileCard(it.name, it.description) }.maxByOrNull { it.id.toLongOrNull() ?: 0L }
+        val card = decodeProfileCard(cardRef?.description)
+        val privacy = p.obj("privacy")
         return MuzoProfile(
             id = p.str("id").orEmpty(),
             username = username,
@@ -158,9 +181,7 @@ internal object MuzoSocialParse {
             relationship = p.str("relationship") ?: "none",
             online = p.bool("online"),
             room = p.str("room", "roomCode", "room_code") ?: p.obj("room")?.str("code", "roomCode", "room_code", "id"),
-            playlists = p.arr("playlists").mapNotNull { o ->
-                MuzoPlaylistRef(o.str("id") ?: return@mapNotNull null, o.str("name").orEmpty(), o.str("cover"), o.int("song_count", "songCount"), o.str("share_code", "shareCode"))
-            },
+            playlists = allPlaylists.filterNot { isProfileCard(it.name, it.description) },
             statsHidden = p.bool("statsHidden") == true,
             totalPlays = stats.int("totalPlays"),
             topSongs = stats.arr("topSongs").mapNotNull { o ->
@@ -176,7 +197,23 @@ internal object MuzoSocialParse {
             featured = p.str("featured"),
             badge = p.bool("badge", "showBadge", "show_badge"),
             isPrivate = p.bool("private", "isPrivate", "is_private"),
-        )
+            showListeningStats = privacy?.bool("showListeningStats"),
+            shareListeningActivity = privacy?.bool("shareListeningActivity"),
+            cardShareCode = if (cardRef != null && card == null) cardRef.shareCode else null,
+        ).withCard(card)
+    }
+
+    /** a playlist's description from GET /api/playlists/public/:code (bare, or under "playlist") */
+    fun playlistDescription(body: String): String? {
+        val root = parse(body) as? JsonObject ?: return null
+        return (root.obj("playlist") ?: root).str("description")
+    }
+
+    /** GET /api/user/privacy: {"privacy":{"showListeningStats":true,"shareListeningActivity":true}} */
+    fun privacy(body: String): MuzoPrivacy? {
+        val root = parse(body) as? JsonObject ?: return null
+        val o = root.obj("privacy") ?: root
+        return MuzoPrivacy(o.bool("showListeningStats"), o.bool("shareListeningActivity"))
     }
 
     fun messages(body: String, myId: String?): List<MuzoMessage> =
