@@ -68,6 +68,11 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import com.mochyy.mochymusic.constants.MuzoLocalBioKey
+import com.mochyy.mochymusic.constants.MuzoLocalInterestsKey
+import com.mochyy.mochymusic.constants.MuzoLocalLinksKey
+import com.mochyy.mochymusic.muzo.muzoShownField
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 
 @Composable
 fun MuzoProfileScreen(navController: NavController, username: String) {
@@ -76,9 +81,17 @@ fun MuzoProfileScreen(navController: NavController, username: String) {
     var me by remember { mutableStateOf<String?>(null) }
     var tab by rememberSaveable(key = "muzoProfileTabNoUploads") { mutableIntStateOf(0) }
 
-    LaunchedEffect(username) {
+    // bumped when the page resumes with a profile already shown (e.g. back from Edit profile), so the server's new values show
+    var reloads by remember(username) { mutableIntStateOf(0) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (load is MuzoLoad.Ready) reloads++
+    }
+
+    LaunchedEffect(username, reloads) {
         me = muzoCachedUser(context)?.username
-        load = MuzoSocialService.profile(context, username).orSignIn(navController)
+        val l = MuzoSocialService.profile(context, username).orSignIn(navController)
+        // a failed refresh keeps the profile already on screen
+        if (l is MuzoLoad.Ready || load !is MuzoLoad.Ready) load = l
     }
 
     MuzoPage {
@@ -174,16 +187,23 @@ private fun ProfileHeader(profile: MuzoProfile, self: Boolean, navController: Na
         }
     }
 
-    // Threads-style top: name and handle left, avatar right, then the bio (own profile, stored on this device), the counts
-    // line, and two equal buttons
+    // Threads-style top: name and handle left, avatar right, then the bio, links and interests (the server's, which everyone
+    // sees; this device's copy only on your own profile when the server has none), the counts line, and two equal buttons
     val localBio by com.mochyy.mochymusic.utils.rememberPreference(MuzoLocalBioKey, "")
+    val localLinks by com.mochyy.mochymusic.utils.rememberPreference(MuzoLocalLinksKey, "")
+    val localInterests by com.mochyy.mochymusic.utils.rememberPreference(MuzoLocalInterestsKey, "")
+    val extra = listOf(
+        muzoShownField(profile.links, localLinks, self),
+        muzoShownField(profile.interests, localInterests, self),
+    ).filter { it.isNotBlank() }.joinToString(" · ")
     Column(modifier = Modifier.fillMaxWidth().padding(top = Space.l)) {
         ThreadsProfileTop(
             name = profile.name,
             handle = if (joined != null) stringResource(R.string.muzo_handle_joined, profile.username, joined) else "@${profile.username}",
             avatarUrl = profile.avatarUrl,
-            bio = if (self) localBio else "",
+            bio = muzoShownField(profile.bio, localBio, self),
             counts = stringResource(R.string.muzo_threads_counts, profile.followers, profile.following, profile.friends),
+            extra = extra,
         )
         if (self) {
             Row(Modifier.fillMaxWidth().padding(horizontal = MuzoGutter).padding(top = Space.l)) {

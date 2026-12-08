@@ -31,12 +31,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
-// Muzo has no bio, interests, links, featured, badge or privacy fields: these live on this device only and show only on
-// your own profile, never someone else's
+// bio and extra (links · interests) arrive already chosen by muzoShownField: the server's value, which everyone sees, or
+// on your own profile this device's copy when the server has none
 
-/** name and handle on the left, the avatar on the right, then the bio and a muted counts line */
+/** name and handle on the left, the avatar on the right, then the bio, the links and interests line, and a muted counts line */
 @Composable
-internal fun ThreadsProfileTop(name: String, handle: String, avatarUrl: String?, bio: String, counts: String) {
+internal fun ThreadsProfileTop(name: String, handle: String, avatarUrl: String?, bio: String, counts: String, extra: String = "") {
     Column(Modifier.fillMaxWidth().padding(horizontal = MuzoGutter)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -50,6 +50,10 @@ internal fun ThreadsProfileTop(name: String, handle: String, avatarUrl: String?,
         if (bio.isNotBlank()) {
             Spacer(Modifier.height(12.dp))
             Text(bio, style = MuzoThreads.Body)
+        }
+        if (extra.isNotBlank()) {
+            Spacer(Modifier.height(8.dp))
+            Text(extra, style = MuzoThreads.Handle, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.height(12.dp))
         Text(counts, style = MuzoThreads.Handle, maxLines = 1, overflow = TextOverflow.Ellipsis)

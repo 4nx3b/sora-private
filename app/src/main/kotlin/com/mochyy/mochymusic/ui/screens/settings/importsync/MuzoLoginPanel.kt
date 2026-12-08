@@ -74,6 +74,9 @@ import kotlinx.serialization.json.Json
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
 
 private val MuzoProblemColor = Color(0xFFFF8A80)
 private val MuzoDangerColor = Color(0xFFE5484D)
@@ -189,6 +192,24 @@ private fun MuzoSignedOutContent() {
     }
 
     Column {
+        // centred mark and 24 sp title above the choice row (signed out only; visual change, no logic)
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+            Icon(
+                painterResource(R.drawable.ic_mochy_mark),
+                contentDescription = null,
+                tint = SearchColors.Primary,
+                modifier = Modifier.size(56.dp),
+            )
+            Spacer(Modifier.height(16.dp))
+            Text(
+                stringResource(R.string.muzo_title),
+                color = SearchColors.Primary,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+            )
+        }
+        Spacer(Modifier.height(24.dp))
         Text(
             stringResource(R.string.muzo_panel_intro),
             color = SearchColors.Secondary,

@@ -1674,10 +1674,13 @@ val DebugLogsCapacityKey = intPreferencesKey("debugLogsCapacity")
 /** the user's own lyrics animation styles, a JSON list (see lyrics/CustomLyricsStyles.kt) */
 val CustomLyricsStylesKey = stringPreferencesKey("customLyricsStyles")
 
-// Muzo profile fields Muzo has no server field for: kept on this device, shown only on your own profile
+// Muzo profile fields: this device's cache of what was saved. Edits are sent to the Muzo server (PUT /api/user/profile)
+// and the server's values are what other people see; the cache is shown only on your own profile, when the server has none.
 val MuzoLocalBioKey = stringPreferencesKey("muzoLocalBio")
 val MuzoLocalInterestsKey = stringPreferencesKey("muzoLocalInterests")
 val MuzoLocalLinksKey = stringPreferencesKey("muzoLocalLinks")
 val MuzoLocalFeaturedKey = stringPreferencesKey("muzoLocalFeatured")
 val MuzoLocalBadgeKey = booleanPreferencesKey("muzoLocalBadge")
 val MuzoLocalPrivateKey = booleanPreferencesKey("muzoLocalPrivate")
+/** set once this device's saved profile fields were pushed to the Muzo server (one-time migration) */
+val MuzoProfileMigratedKey = booleanPreferencesKey("muzoProfileMigrated")
