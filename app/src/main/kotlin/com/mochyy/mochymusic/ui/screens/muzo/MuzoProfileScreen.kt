@@ -227,6 +227,13 @@ private fun ProfileHeader(profile: MuzoProfile, self: Boolean, navController: Na
             counts = stringResource(R.string.muzo_threads_counts, profile.followers, profile.following, profile.friends),
             extra = extra,
             featured = muzoShownField(profile.featured, localFeatured, self),
+            avatar = if (self) {
+                { MuzoOwnAvatar(profile.avatarUrl, navController) { url -> onChange(profile.copy(avatarUrl = url)) } }
+            } else null,
+            onHandleClick = {
+                clipboard.setText(androidx.compose.ui.text.AnnotatedString("@${profile.username}"))
+                TopToaster.show(copiedText)
+            },
         )
         if (self) {
             Row(Modifier.fillMaxWidth().padding(horizontal = MuzoGutter).padding(top = Space.l)) {
