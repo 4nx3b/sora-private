@@ -37,8 +37,9 @@ internal fun SettingsSection(title: String?, items: List<SettingsItem>) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(bottom = Space.s, start = Space.xs),
+            // section headings: sentence case, secondary colour, more space above than below
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = Space.xl, bottom = Space.s, start = Space.xs),
         )
     }
     val runs = mutableListOf<List<SettingsItem>>()

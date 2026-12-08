@@ -110,6 +110,12 @@ fun IntegrationsScreen(navController: NavController) {
         onBack = { navController.navigateUp() },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
+            // the explainer under the page title, as in the Muzo reference
+            androidx.compose.material3.Text(
+                stringResource(R.string.integrations_explainer),
+                color = com.mochyy.mochymusic.ui.screens.search.SearchColors.Secondary,
+                style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+            )
             com.mochyy.mochymusic.ui.design.SectionHeader(
                 title = stringResource(R.string.integrations_section_sharing),
                 start = 0.dp,
