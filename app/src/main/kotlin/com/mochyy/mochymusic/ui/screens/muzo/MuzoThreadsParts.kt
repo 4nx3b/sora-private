@@ -50,30 +50,47 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 
-// bio and extra (links · interests) arrive already chosen by muzoShownField: the server's value, which everyone sees, or
-// on your own profile this device's copy when the server has none
+// bio, extra (links · interests) and featured arrive already chosen by muzoShownField: the server's value (the "Sora
+// profile" card, which everyone sees) or, on your own profile, this device's copy when the server has none
 
-/** name and handle on the left, the avatar on the right, then the bio, the links and interests line, and a muted counts line */
+/** name and handle on the left, the avatar on the right, then bio, links and interests, featured, and the counts */
 @Composable
-internal fun ThreadsProfileTop(name: String, handle: String, avatarUrl: String?, bio: String, counts: String, extra: String = "") {
+internal fun ThreadsProfileTop(
+    name: String,
+    handle: String,
+    avatarUrl: String?,
+    bio: String,
+    counts: String,
+    extra: String = "",
+    featured: String = "",
+    // your own profile passes its own avatar (camera badge, upload ring); others get the plain avatar
+    avatar: (@Composable () -> Unit)? = null,
+    // tap the handle to copy it
+    onHandleClick: (() -> Unit)? = null,
+) {
+    val slide = muzoTween<IntOffset>(MuzoMotion.State)
+    val fade = muzoTween<Float>(MuzoMotion.State)
     Column(Modifier.fillMaxWidth().padding(horizontal = MuzoGutter)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(name, style = MuzoThreads.Name, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(4.dp))
-                Text(handle, style = MuzoThreads.Handle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    handle,
+                    style = MuzoThreads.Handle,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = if (onHandleClick != null) {
+                        Modifier.clip(MuzoThreads.PillShape).clickable(role = Role.Button, onClick = onHandleClick)
+                    } else Modifier,
+                )
             }
             Spacer(Modifier.width(12.dp))
-            MuzoAvatar(avatarUrl, MuzoThreads.Avatar)
+            if (avatar != null) avatar() else MuzoAvatar(avatarUrl, MuzoThreads.Avatar)
         }
-        if (bio.isNotBlank()) {
-            Spacer(Modifier.height(12.dp))
-            Text(bio, style = MuzoThreads.Body)
-        }
-        if (extra.isNotBlank()) {
-            Spacer(Modifier.height(8.dp))
-            Text(extra, style = MuzoThreads.Handle, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
+        ProfileLine(bio, MuzoThreads.Body, 12.dp, Int.MAX_VALUE)
+        ProfileLine(extra, MuzoThreads.Handle, 8.dp, 2)
+        ProfileLine(featured, MuzoThreads.Handle, 8.dp, 2)
         Spacer(Modifier.height(12.dp))
         // a changed number (Follow, a new friend) slides in instead of jumping
         AnimatedContent(
@@ -106,7 +123,8 @@ private fun ProfileLine(text: String, style: TextStyle, top: Dp, maxLines: Int) 
 /** a 36 dp outlined button with a 48 dp touch target that presses; filled white (with a near-black label) for Follow */
 @Composable
 internal fun ThreadsButton(text: String, filled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(MuzoThreads.ButtonRadius)
+    // a full pill (44 dp inside a 48 dp target)
+    val shape = MuzoThreads.PillShape
     val source = remember { MutableInteractionSource() }
     val fade = muzoTween<Float>(MuzoMotion.State)
     val fill by animateColorAsState(if (filled) MuzoThreads.Accent else Color.Transparent, muzoTween(MuzoMotion.State), label = "threadsButtonFill")
@@ -123,7 +141,7 @@ internal fun ThreadsButton(text: String, filled: Boolean, onClick: () -> Unit, m
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(MuzoThreads.ButtonHeight)
+                .height(MuzoThreads.PillHeight)
                 .clip(shape)
                 .background(fill)
                 .border(1.dp, edge, shape),
@@ -136,34 +154,45 @@ internal fun ThreadsButton(text: String, filled: Boolean, onClick: () -> Unit, m
     }
 }
 
-/** equal-width tabs; one 2 dp underline slides to the selected tab, labels fade between text and muted */
+/** equal-width pill tabs; one indicator pill slides to the selected tab, labels fade between on-accent and muted */
 @Composable
 internal fun ThreadsTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth()) {
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
+    // a pill segmented control: one indicator pill slides under the selected label (300 ms on the brief's ease)
+    Column(modifier.fillMaxWidth().padding(horizontal = MuzoGutter, vertical = 8.dp)) {
+        BoxWithConstraints(
+            Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .clip(MuzoThreads.PillShape)
+                .background(MuzoColors.Raised),
+        ) {
             val tabWidth = maxWidth / labels.size.coerceAtLeast(1)
-            val offset by animateDpAsState(tabWidth * selected, muzoTween(MuzoMotion.State), label = "threadsTabUnderline")
-            Row(Modifier.fillMaxWidth()) {
+            val offset by animateDpAsState(tabWidth * selected, muzoEase(), label = "threadsTabIndicator")
+            Box(
+                Modifier
+                    .offset(x = offset)
+                    .width(tabWidth)
+                    .height(48.dp)
+                    .padding(4.dp)
+                    .clip(MuzoThreads.PillShape)
+                    .background(MuzoThreads.Accent),
+            )
+            Row(Modifier.fillMaxWidth().height(48.dp)) {
                 labels.forEachIndexed { i, text ->
                     val on = i == selected
-                    val color by animateColorAsState(if (on) MuzoThreads.Text else MuzoThreads.Muted, muzoTween(MuzoMotion.State), label = "threadsTabLabel")
+                    val color by animateColorAsState(if (on) MuzoThreads.OnAccent else MuzoThreads.Muted, muzoEase(), label = "threadsTabLabel")
                     Box(
                         contentAlignment = Alignment.Center,
-                        modifier = Modifier.weight(1f).selectable(selected = on, role = Role.Tab, onClick = { onSelect(i) }),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .clip(MuzoThreads.PillShape)
+                            .selectable(selected = on, role = Role.Tab, onClick = { onSelect(i) }),
                     ) {
-                        Text(text, style = MuzoThreads.Tab, color = color, maxLines = 1, modifier = Modifier.padding(vertical = 14.dp))
+                        Text(text, style = MuzoThreads.Tab, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
-            Box(
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .offset(x = offset)
-                    .width(tabWidth)
-                    .height(2.dp)
-                    .background(MuzoThreads.Accent),
-            )
         }
-        HorizontalDivider(thickness = 1.dp, color = MuzoThreads.Outline)
     }
 }

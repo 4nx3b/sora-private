@@ -38,6 +38,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -80,7 +81,17 @@ internal object MuzoMotion {
     const val State = 200
     const val Expand = 240
     const val Enter = 220
+    // the brief's tokens: fast 150 ms, base 300 ms, 40 ms stagger, ease cubic-bezier(0.22, 1, 0.36, 1)
+    const val Fast = 150
+    const val Base = 300
+    const val Stagger = 40
+    val Ease = androidx.compose.animation.core.CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 }
+
+/** a tween of ms on the brief's ease, or an instant snap when motion is turned down */
+@Composable
+internal fun <T> muzoEase(ms: Int = MuzoMotion.Base, delay: Int = 0): FiniteAnimationSpec<T> =
+    if (rememberCalmMotion()) snap() else tween(ms, delayMillis = delay, easing = MuzoMotion.Ease)
 
 /** a FastOutSlowIn tween of ms, or an instant snap when the user turned motion down (rememberCalmMotion) */
 @Composable
@@ -127,7 +138,9 @@ object MuzoThreads {
 
     val ButtonRadius = 10.dp
     val CardRadius = 16.dp
-    val ButtonHeight = 36.dp
+    // Muzo profile controls are full pills: 44 dp tall, fully round (inside 48 dp touch targets)
+    val PillHeight = 44.dp
+    val PillShape = RoundedCornerShape(percent = 50)
     val Avatar = 84.dp
 
     val Name = androidx.compose.ui.text.TextStyle(fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold, color = Text)
@@ -177,13 +190,15 @@ fun MuzoPillButton(
     enabled: Boolean = true,
     horizontalPadding: Dp = 24.dp,
 ) {
+    val source = remember { MutableInteractionSource() }
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .heightIn(min = 48.dp)
+            .muzoPress(source)
             .clip(RoundedCornerShape(percent = 50))
             .background(if (primary) MuzoColors.Text else MuzoColors.Raised)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .clickable(source, androidx.compose.foundation.LocalIndication.current, enabled = enabled, role = Role.Button, onClick = onClick)
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
             .padding(horizontal = horizontalPadding, vertical = 10.dp),
     ) {

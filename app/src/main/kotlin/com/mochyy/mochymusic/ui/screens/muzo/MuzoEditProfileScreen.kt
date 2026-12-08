@@ -1,8 +1,11 @@
 // MuzoEditProfileScreen.kt
-// Threads-style Edit profile: one outlined card of rows. Every edit is saved to the Muzo server (PUT /api/user/profile,
-// MuzoSocialService.updateProfile) so other people see it: applied here first, reverted when the server refuses, then
-// confirmed by re-reading the profile. The device keeps a copy (constants/PreferenceKeys.kt MuzoLocal* keys) that is shown
-// only on your own profile when the server has no value. The username comes from the Muzo account and stays read-only.
+// Threads-style Edit profile: a Cancel / title / Done bar over one outlined card of rows. Rows expand in place and edit
+// drafts; Done saves only what changed, each to where Muzo really stores it:
+//  - name and avatar URL: PUT /api/user/profile (MuzoSocialService.updateProfile)
+//  - bio, interests, links, featured: the public "Sora profile" card playlist (saveProfileCard, MuzoProfileCard.kt)
+//  - listening privacy: PATCH /api/user/privacy (updatePrivacy)
+// A failure shows the server's error and keeps the drafts on screen; success re-reads the profile, checks the server
+// kept every field, caches the values on the device (constants/PreferenceKeys.kt MuzoLocal* keys) and goes back.
 
 package com.mochyy.mochymusic.ui.screens.muzo
 
@@ -61,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.muzo.MuzoAuthService
+import com.mochyy.mochymusic.muzo.MuzoPrivacy
 import com.mochyy.mochymusic.muzo.MuzoProfile
 import com.mochyy.mochymusic.muzo.MuzoProfileCard
 import com.mochyy.mochymusic.muzo.MuzoSocialParse
@@ -68,16 +72,14 @@ import com.mochyy.mochymusic.muzo.MuzoSocialService
 import com.mochyy.mochymusic.muzo.capped
 import com.mochyy.mochymusic.muzo.muzoCachedUser
 import com.mochyy.mochymusic.muzo.muzoServerKept
-import com.mochyy.mochymusic.muzo.muzoShouldPushLocal
 import com.mochyy.mochymusic.ui.component.TopToaster
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.constants.MuzoLocalBioKey
 import com.mochyy.mochymusic.constants.MuzoLocalInterestsKey
 import com.mochyy.mochymusic.constants.MuzoLocalLinksKey
 import com.mochyy.mochymusic.constants.MuzoLocalFeaturedKey
-import com.mochyy.mochymusic.constants.MuzoLocalBadgeKey
-import com.mochyy.mochymusic.constants.MuzoLocalPrivateKey
 import com.mochyy.mochymusic.constants.MuzoProfileMigratedKey
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 const val MuzoEditProfileRoute = "muzo_edit_profile"
@@ -113,122 +115,78 @@ private fun MuzoProfile.toDraft(privacy: MuzoPrivacy?) = EditDraft(
 fun MuzoEditProfileScreen(navController: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var profile by remember { mutableStateOf<MuzoProfile?>(null) }
+    var load by remember { mutableStateOf<MuzoLoad<MuzoProfile>>(MuzoLoad.Loading) }
     var me by remember { mutableStateOf<String?>(null) }
-    var bio by rememberPreference(MuzoLocalBioKey, "")
-    var interests by rememberPreference(MuzoLocalInterestsKey, "")
-    var links by rememberPreference(MuzoLocalLinksKey, "")
-    var featured by rememberPreference(MuzoLocalFeaturedKey, "")
-    var badge by rememberPreference(MuzoLocalBadgeKey, false)
-    var isPrivate by rememberPreference(MuzoLocalPrivateKey, false)
-    var migrated by rememberPreference(MuzoProfileMigratedKey, false)
-    val deviceOnly = stringResource(R.string.muzo_edit_saved_device_only)
-    // which text row is open for editing, and its draft (written once on Save)
+    // base: what the server has; draft: what the rows show (Done saves the difference)
+    var base by remember { mutableStateOf<EditDraft?>(null) }
+    var draft by remember { mutableStateOf(EditDraft()) }
+    var saving by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<String?>(null) }
-    var draft by remember { mutableStateOf("") }
+
+    var cacheBio by rememberPreference(MuzoLocalBioKey, "")
+    var cacheInterests by rememberPreference(MuzoLocalInterestsKey, "")
+    var cacheLinks by rememberPreference(MuzoLocalLinksKey, "")
+    var cacheFeatured by rememberPreference(MuzoLocalFeaturedKey, "")
+    var migrated by rememberPreference(MuzoProfileMigratedKey, false)
+
+    val signInRequired = stringResource(R.string.muzo_sign_in_required)
+    val nameLabel = stringResource(R.string.muzo_edit_name)
+    val bioLabel = stringResource(R.string.muzo_edit_bio)
+    val interestsLabel = stringResource(R.string.muzo_edit_interests)
+    val linksLabel = stringResource(R.string.muzo_edit_links)
+    val featuredLabel = stringResource(R.string.muzo_edit_featured)
+    val nameBlank = stringResource(R.string.muzo_edit_name_blank)
 
     LaunchedEffect(Unit) {
-        val user = muzoCachedUser(context)?.username ?: return@LaunchedEffect
+        val user = muzoCachedUser(context)?.username
+        if (user == null) {
+            load = MuzoLoad.Failed(signInRequired)
+            return@LaunchedEffect
+        }
         me = user
         val l = MuzoSocialService.profile(context, user).orSignIn(navController)
-        if (l !is MuzoLoad.Ready) return@LaunchedEffect
+        if (l !is MuzoLoad.Ready) {
+            load = l
+            return@LaunchedEffect
+        }
         val p = l.value
-        profile = p
-        // this device's values before the sync (rememberPreference has already warmed the cache)
-        val localBio = bio
-        val localInterests = interests
-        val localLinks = links
-        val localFeatured = featured
-        val localBadge = badge
-        val localPrivate = isPrivate
-
-        // the server wins wherever it has a value
-        p.bio?.takeIf { it.isNotBlank() }?.let { bio = it }
-        p.interests?.takeIf { it.isNotBlank() }?.let { interests = it }
-        p.links?.takeIf { it.isNotBlank() }?.let { links = it }
-        p.featured?.takeIf { it.isNotBlank() }?.let { featured = it }
-        p.badge?.let { badge = it }
-        p.isPrivate?.let { isPrivate = it }
-
-        // one-time migration: push what only this device has, never over a server value
+        val privacy = if (p.showListeningStats == null || p.shareListeningActivity == null) {
+            (MuzoSocialService.get(context, "/api/user/privacy") as? MuzoAuthService.Answer.Ok)?.value?.let(MuzoSocialParse::privacy)
+        } else null
+        var server = p.toDraft(privacy)
+        var start = server
+        // one-time migration of what earlier versions kept on this device only; never over a card the server has
         if (!migrated) {
-            val pushBio = localBio.takeIf { muzoShouldPushLocal(p.bio, it, false) }
-            val pushInterests = localInterests.takeIf { muzoShouldPushLocal(p.interests, it, false) }
-            val pushLinks = localLinks.takeIf { muzoShouldPushLocal(p.links, it, false) }
-            val pushFeatured = localFeatured.takeIf { muzoShouldPushLocal(p.featured, it, false) }
-            val pushBadge = true.takeIf { p.badge == null && localBadge }
-            val pushPrivate = true.takeIf { p.isPrivate == null && localPrivate }
-            if (listOf(pushBio, pushInterests, pushLinks, pushFeatured, pushBadge, pushPrivate).all { it == null }) {
+            val local = MuzoProfileCard(cacheBio, cacheInterests, cacheLinks, cacheFeatured).capped()
+            if (!server.card.isBlank || local.isBlank) {
                 migrated = true
+            } else if (MuzoSocialService.saveProfileCard(context, local) is MuzoAuthService.Answer.Ok) {
+                migrated = true
+                server = server.copy(bio = local.bio, interests = local.interests, links = local.links, featured = local.featured)
+                start = server
             } else {
-                val r = MuzoSocialService.updateProfile(
-                    context,
-                    bio = pushBio,
-                    interests = pushInterests,
-                    links = pushLinks,
-                    featured = pushFeatured,
-                    badge = pushBadge,
-                    isPrivate = pushPrivate,
-                )
-                if (r is MuzoAuthService.Answer.Ok) {
-                    migrated = true
-                    val fresh = MuzoSocialService.profile(context, user)
-                    if (fresh is MuzoAuthService.Answer.Ok) profile = fresh.value
-                }
+                // not published yet: offered as drafts, so Done publishes them
+                start = server.copy(bio = local.bio, interests = local.interests, links = local.links, featured = local.featured)
             }
         }
+        base = server
+        draft = start
+        load = MuzoLoad.Ready(p)
     }
 
-    /**
-     * Applies one field's change here first, then saves it to the server: reverted with the server's error when that
-     * fails; re-read when it succeeds, saying so when the server didn't keep the value (then only this device has it).
-     */
-    fun save(
-        apply: () -> Unit,
-        revert: () -> Unit,
-        kept: (MuzoProfile) -> Boolean,
-        call: suspend () -> MuzoAuthService.Answer<Unit>,
-    ) {
-        apply()
-        scope.launch {
-            when (val l = call().orSignIn(navController)) {
-                is MuzoLoad.Failed -> {
-                    revert()
-                    TopToaster.error(l.error)
-                }
-                is MuzoLoad.Ready -> {
-                    val user = me ?: return@launch
-                    val fresh = MuzoSocialService.profile(context, user)
-                    if (fresh is MuzoAuthService.Answer.Ok) {
-                        profile = fresh.value
-                        if (!kept(fresh.value)) TopToaster.show(deviceOnly, iconRes = R.drawable.person)
-                    }
-                }
-                MuzoLoad.Loading -> Unit
-            }
-        }
-    }
+    // bio, interests, links and featured are confirmed by saveProfileCard itself (it reads the new card playlist back by
+    // id), so the playlist swap's write-behind lag in the profile re-read can't surface as a false error; the re-read
+    // checks the name only
+    fun kept(d: EditDraft, f: MuzoProfile): List<String> =
+        if (muzoServerKept(d.name, f.name)) emptyList() else listOf(nameLabel)
 
-    fun saveText(old: String, v: String, set: (String) -> Unit, returned: (MuzoProfile) -> String?, call: suspend () -> MuzoAuthService.Answer<Unit>) {
-        if (v == old) return
-        save({ set(v) }, { set(old) }, { muzoServerKept(v, returned(it)) }, call)
-    }
-
-    // a false switch the server doesn't store (null) reads the same to everyone, so only a dropped true is device-only
-    fun keptFlag(v: Boolean, returned: Boolean?) = returned == v || (!v && returned == null)
-
-    MuzoPage {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = MuzoGutter, vertical = 8.dp),
-        ) {
-            MuzoRoundIconButton(
-                R.drawable.arrow_back_ios,
-                stringResource(R.string.back_content_desc),
-                { navController.navigateUp() },
-                Modifier.align(Alignment.CenterStart),
-            )
-            Text(stringResource(R.string.muzo_edit_profile), style = MuzoThreads.Button)
+    fun done() {
+        val b = base ?: return
+        val user = me ?: return
+        val d = draft.copy(name = draft.name.trim(), avatarUrl = draft.avatarUrl.trim())
+        if (d.name.isBlank()) {
+            TopToaster.error(nameBlank)
+            return
         }
         editing = null
         saving = true
@@ -385,53 +343,28 @@ fun MuzoEditProfileScreen(navController: NavController) {
     }
 }
 
-                @Composable
-                fun Divider() = HorizontalDivider(thickness = 1.dp, color = MuzoThreads.Outline)
-
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    Box(Modifier.weight(1f)) {
-                        val name = profile?.name.orEmpty()
-                        TextRow("name", stringResource(R.string.muzo_edit_name), name, "") { v ->
-                            // a blank name is rejected: the old one stays
-                            if (v.isNotBlank() && v != name) {
-                                save(
-                                    apply = { profile = profile?.copy(name = v) },
-                                    revert = { profile = profile?.copy(name = name) },
-                                    kept = { it.name.trim() == v.trim() },
-                                ) { MuzoSocialService.updateProfile(context, name = v) }
-                            }
-                        }
+/** Cancel at the start, the title centred, Done at the end; Done swaps to a 16 dp spinner while saving */
+@Composable
+private fun EditTopBar(saving: Boolean, doneEnabled: Boolean, onCancel: () -> Unit, onDone: () -> Unit) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(56.dp).padding(horizontal = 8.dp),
+    ) {
+        EditTextAction(stringResource(R.string.muzo_edit_cancel), enabled = !saving, onClick = onCancel, modifier = Modifier.align(Alignment.CenterStart))
+        Text(stringResource(R.string.muzo_edit_profile), style = MuzoThreads.Button)
+        val fadeSpec = muzoTween<Float>(MuzoMotion.State)
+        Box(Modifier.align(Alignment.CenterEnd)) {
+            AnimatedContent(
+                targetState = saving,
+                transitionSpec = { fadeIn(fadeSpec) togetherWith fadeOut(fadeSpec) },
+                label = "editDone",
+            ) { busy ->
+                if (busy) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(48.dp)) {
+                        CircularProgressIndicator(color = MuzoThreads.Text, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
                     }
-                    if (editing != "name") MuzoAvatar(profile?.avatarUrl, 48.dp)
-                }
-                Divider()
-                Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-                    Text(stringResource(R.string.muzo_edit_username), style = MuzoThreads.Label)
-                    Text(profile?.username.orEmpty(), style = MuzoThreads.Handle)
-                }
-                Divider()
-                TextRow("bio", stringResource(R.string.muzo_edit_bio), bio, stringResource(R.string.muzo_edit_bio_add)) { v ->
-                    saveText(bio, v, { bio = it }, { it.bio }) { MuzoSocialService.updateProfile(context, bio = v) }
-                }
-                Divider()
-                TextRow("interests", stringResource(R.string.muzo_edit_interests), interests, stringResource(R.string.muzo_edit_interests_add)) { v ->
-                    saveText(interests, v, { interests = it }, { it.interests }) { MuzoSocialService.updateProfile(context, interests = v) }
-                }
-                Divider()
-                TextRow("links", stringResource(R.string.muzo_edit_links), links, stringResource(R.string.muzo_edit_links_add)) { v ->
-                    saveText(links, v, { links = it }, { it.links }) { MuzoSocialService.updateProfile(context, links = v) }
-                }
-                Divider()
-                TextRow("featured", stringResource(R.string.muzo_edit_featured), featured, stringResource(R.string.muzo_edit_featured_add)) { v ->
-                    saveText(featured, v, { featured = it }, { it.featured }) { MuzoSocialService.updateProfile(context, featured = v) }
-                }
-                Divider()
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.muzo_edit_badge), style = MuzoThreads.Label, modifier = Modifier.weight(1f))
-                    Switch(checked = badge, onCheckedChange = { v ->
-                        val old = badge
-                        save({ badge = v }, { badge = old }, { keptFlag(v, it.badge) }) { MuzoSocialService.updateProfile(context, badge = v) }
-                    })
+                } else {
+                    EditTextAction(stringResource(R.string.muzo_edit_done), enabled = doneEnabled, onClick = onDone)
                 }
             }
         }
@@ -487,11 +420,12 @@ private fun EditTextRow(
             } else {
                 val source = remember { MutableInteractionSource() }
                 Column(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) {
-                        val old = isPrivate
-                        val v = !old
-                        save({ isPrivate = v }, { isPrivate = old }, { keptFlag(v, it.isPrivate) }) { MuzoSocialService.updateProfile(context, isPrivate = v) }
-                    }.padding(vertical = 12.dp),
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .muzoPress(source)
+                        .clickable(source, LocalIndication.current, role = Role.Button, onClick = onOpen)
+                        .padding(vertical = 12.dp),
                 ) {
                     Text(label, style = MuzoThreads.Label)
                     Text(value.ifBlank { placeholder }, style = MuzoThreads.Handle)
