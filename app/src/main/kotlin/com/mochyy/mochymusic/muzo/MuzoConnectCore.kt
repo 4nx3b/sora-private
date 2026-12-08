@@ -12,6 +12,7 @@ package com.mochyy.mochymusic.muzo
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import java.net.URLEncoder
 import java.security.MessageDigest
@@ -23,6 +24,8 @@ object MuzoConnectCore {
     const val SCHEME = "sora-muzo"
     const val HOST = "connect"
     const val PATH = "/callback"
+    /** the host in the Muzo Data docs' Android sample (yourapp://muzo-connect), accepted too */
+    const val DOCS_HOST = "muzo-connect"
     /** the one redirect_uri: sent to authorize and to the token call (they must match) */
     const val REDIRECT_URI = "$SCHEME://$HOST$PATH"
     const val APP_NAME = "Sora"
@@ -70,12 +73,24 @@ object MuzoConnectCore {
         ).toString()
 
     /**
-     * sora-muzo://connect/callback, or the legacy sora-muzo://connect (empty path), and nothing else.
+     * REDIRECT_URI (SCHEME, HOST and PATH), or the legacy form with an empty path, and nothing else.
      * Takes plain strings so it is testable without android.net.Uri.
      */
-    fun isConnectLink(scheme: String?, host: String?, path: String?): Boolean =
-        scheme.equals(SCHEME, ignoreCase = true) && host.equals(HOST, ignoreCase = true) &&
-            (path.isNullOrEmpty() || path == "/" || path == PATH || path == "$PATH/")
+    fun isConnectLink(scheme: String?, host: String?, path: String?): Boolean {
+        if (!scheme.equals(SCHEME, ignoreCase = true)) return false
+        val bare = path.isNullOrEmpty() || path == "/"
+        return when {
+            host.equals(HOST, ignoreCase = true) -> bare || path == PATH || path == "$PATH/"
+            host.equals(DOCS_HOST, ignoreCase = true) -> bare
+            else -> false
+        }
+    }
+
+    /** the token call failed because the one-time code expired (five minutes) or was already used */
+    fun isExpiredGrant(body: String): Boolean {
+        val o = runCatching { json.parseToJsonElement(body) as? JsonObject }.getOrNull() ?: return false
+        return o.text("error").equals("invalid_grant", ignoreCase = true)
+    }
 
     /** what the token answer carried: a session token (preferred) and/or an API key, plus who signed in */
     data class Result(
@@ -84,6 +99,7 @@ object MuzoConnectCore {
         val name: String? = null,
         val email: String? = null,
         val username: String? = null,
+        val isNewUser: Boolean? = null,
     ) {
         /** the values to try against the Muzo server, session first, without repeats */
         val candidates: List<String> get() = listOfNotNull(sessionToken, apiKey).distinct()
@@ -116,6 +132,7 @@ object MuzoConnectCore {
             name = user?.text("name"),
             email = user?.text("email"),
             username = user?.text("username"),
+            isNewUser = ((root["isNewUser"] ?: data?.get("isNewUser")) as? JsonPrimitive)?.booleanOrNull,
         )
     }
 

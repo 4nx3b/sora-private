@@ -42,7 +42,10 @@ sealed interface MuzoLoad<out T> {
 fun <T> MuzoAuthService.Answer<T>.orSignIn(navController: NavController): MuzoLoad<T> = when (this) {
     is MuzoAuthService.Answer.Ok -> MuzoLoad.Ready(value)
     is MuzoAuthService.Answer.Fail -> {
-        if (code == 401) navController.toMuzoSignIn()
+        // 401 = no token; 403 "Invalid or expired token" = a dead session (README conventions). Other 403s ("You can
+        // only message friends", ...) are real errors, so the text is matched too.
+        val signedOut = code == 401 || (code == 403 && error.trim().equals("Invalid or expired token", ignoreCase = true))
+        if (signedOut) navController.toMuzoSignIn()
         MuzoLoad.Failed(error)
     }
 }

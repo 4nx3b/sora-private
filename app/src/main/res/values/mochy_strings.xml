@@ -1383,6 +1383,7 @@
     <string name="menu_choose_version_desc">Wrong recording? Pick the right one from a list</string>
     <string name="external_downloader_handed_off">Handed to the downloader app</string>
     <string name="muzo_connect_button">Connect with Muzo</string>
+    <string name="muzo_connect_redirect">Redirect URI: %1$s</string>
     <string name="muzo_connect_explainer">Sign in with your Muzo account in the browser. The first time, an account is made from your name and verified email; later, the same account comes back.</string>
     <string name="muzo_connect_waiting">Finish signing in in the browser, then come back to Sora.</string>
     <string name="muzo_connect_no_browser">No browser could open the Muzo sign-in.</string>
@@ -1390,5 +1391,10 @@
     <string name="muzo_connect_state_mismatch">This sign-in wasn\'t started here or has expired. Tap Connect with Muzo again.</string>
     <string name="muzo_connect_failed">Muzo Data refused the sign-in (HTTP %1$d).</string>
     <string name="muzo_connect_no_key">Muzo Data answered without a key.</string>
-    <string name="muzo_connect_key_refused">Muzo Data signed you in, but the Muzo server didn\'t accept the key.</string>
+    <string name="muzo_connect_key_refused">Muzo Data signed you in, but its key is not a Muzo account session, so the Muzo server refused it.</string>
+    <string name="muzo_connect_code_expired">That sign-in code expired or was already used (codes last five minutes). Tap Connect with Muzo again.</string>
+    <string name="muzo_connect_data_connected_as">Muzo Data connected as %1$s</string>
+    <string name="muzo_connect_data_connected">Muzo Data connected</string>
+    <string name="muzo_connect_data_only">Connect gives Sora a Muzo Data key, not a Muzo account session, so profile, friends, chat and sync stay signed out. That needs the Muzo server to accept Muzo Data keys.</string>
+    <string name="muzo_connect_disconnect">Disconnect Muzo Data</string>
 </resources>

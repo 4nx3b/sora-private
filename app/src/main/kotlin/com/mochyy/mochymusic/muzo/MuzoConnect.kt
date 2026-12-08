@@ -1,8 +1,9 @@
 // MuzoConnect.kt
 // "Connect with Muzo": the Muzo Data Connect sign-in in place of the old email/password forms. start() opens
-// data.kouzu.in's authorize page in the browser with PKCE S256; the browser returns to sora-muzo://connect, which
-// MainActivity hands to complete(). The code is swapped at POST /api/connect/token for a key, and the key is saved as the
-// Muzo session only after the Muzo server answers /api/auth/me with it (never an unchecked session).
+// data.kouzu.in's authorize page in the browser with PKCE S256; the browser returns to MuzoConnectCore.REDIRECT_URI, which
+// MainActivity hands to complete(). The code is swapped at POST /api/connect/token, which (per the Muzo Data docs) answers
+// { apiKey, user, isNewUser }: a Muzo Data key for data.kouzu.in, with no session token documented for muzo-api.kouzu.in.
+// A credential is saved as the Muzo session only after the Muzo server answers /api/auth/me with it (never unchecked).
 
 package com.mochyy.mochymusic.muzo
 
@@ -14,6 +15,9 @@ import androidx.datastore.preferences.core.edit
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.MuzoConnectStateKey
 import com.mochyy.mochymusic.constants.MuzoConnectVerifierKey
+import com.mochyy.mochymusic.constants.MuzoDataApiKey
+import com.mochyy.mochymusic.constants.MuzoDataEmailKey
+import com.mochyy.mochymusic.constants.MuzoDataNameKey
 import com.mochyy.mochymusic.utils.dataStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,15 +32,22 @@ object MuzoConnect {
         object Waiting : Status
         object Working : Status
         object Done : Status
+        /** Muzo Data connected (its key is stored), but the Muzo server has no session for it */
+        data class DataOnly(val name: String?, val email: String?) : Status
         data class Failed(val message: String) : Status
     }
 
     val status = MutableStateFlow<Status>(Status.Idle)
 
-    const val Scheme = "sora-muzo"
-    const val Host = "connect"
+    const val Scheme = MuzoConnectCore.SCHEME
+    const val Host = MuzoConnectCore.HOST
 
-    fun isConnectUri(uri: Uri?): Boolean = uri?.scheme == Scheme && uri.host == Host
+    /** MuzoConnectCore.REDIRECT_URI, or the legacy form with an empty path */
+    fun isConnectUri(uri: Uri?): Boolean =
+        uri != null && MuzoConnectCore.isConnectLink(uri.scheme, uri.host, uri.path)
+
+    // one browser return at a time (onNewIntent and the cold-start path can both see it)
+    private val running = java.util.concurrent.atomic.AtomicBoolean(false)
 
     /** opens the Muzo Data sign-in in the browser; false when no browser could take it */
     suspend fun start(context: Context): Boolean {
@@ -86,47 +97,87 @@ object MuzoConnect {
         }
     }
 
-    /** the browser came back to sora-muzo://connect: swap the code, check the key with Muzo, then save the session */
+    /** the browser came back to REDIRECT_URI: swap the code, check the credential with Muzo, then save the session */
     suspend fun complete(context: Context, uri: Uri) {
-        status.value = Status.Working
-        val result = runCatching { finish(context, uri) }.getOrElse { context.getString(R.string.muzo_unreachable) }
-        clearPending(context)
-        status.value = if (result == null) Status.Done else Status.Failed(result)
+        if (!running.compareAndSet(false, true)) return
+        try {
+            status.value = Status.Working
+            val result = runCatching { finish(context, uri) }
+                .getOrElse { Status.Failed(context.getString(R.string.muzo_unreachable)) }
+            clearPending(context)
+            status.value = result
+        } finally {
+            running.set(false)
+        }
     }
 
-    /** null when signed in, otherwise the message to show */
-    private suspend fun finish(context: Context, uri: Uri): String? {
+    /** removes the stored Muzo Data key and who it belongs to */
+    suspend fun disconnectData(context: Context) {
+        withContext(Dispatchers.IO) {
+            context.dataStore.edit {
+                it.remove(MuzoDataApiKey)
+                it.remove(MuzoDataNameKey)
+                it.remove(MuzoDataEmailKey)
+            }
+        }
+        status.value = Status.Idle
+    }
+
+    private fun fail(context: Context, id: Int) = Status.Failed(context.getString(id))
+
+    /** Done when signed in, DataOnly when only Muzo Data is connected, otherwise Failed with the message to show */
+    private suspend fun finish(context: Context, uri: Uri): Status {
         uri.getQueryParameter("error")?.let { e ->
-            return uri.getQueryParameter("error_description")?.ifBlank { null } ?: e
+            return Status.Failed(uri.getQueryParameter("error_description")?.ifBlank { null } ?: e)
         }
         val code = uri.getQueryParameter("code")?.takeIf { it.isNotBlank() }
-            ?: return context.getString(R.string.muzo_connect_no_code)
+            ?: return fail(context, R.string.muzo_connect_no_code)
         val prefs = withContext(Dispatchers.IO) { context.dataStore.data.first() }
         val state = prefs[MuzoConnectStateKey]
         val verifier = prefs[MuzoConnectVerifierKey]
         if (state.isNullOrBlank() || verifier.isNullOrBlank() || uri.getQueryParameter("state") != state) {
-            return context.getString(R.string.muzo_connect_state_mismatch)
+            return fail(context, R.string.muzo_connect_state_mismatch)
         }
         val answer = withContext(Dispatchers.IO) {
             postJson(MuzoConnectCore.AUTH_BASE + "/api/connect/token", MuzoConnectCore.tokenBody(code, verifier))
         }
         if (answer.code !in 200..299) {
-            return MuzoConnectCore.errorOf(answer.body) ?: context.getString(R.string.muzo_connect_failed, answer.code)
+            if (MuzoConnectCore.isExpiredGrant(answer.body)) return fail(context, R.string.muzo_connect_code_expired)
+            return Status.Failed(MuzoConnectCore.errorOf(answer.body) ?: context.getString(R.string.muzo_connect_failed, answer.code))
         }
         val parsed = MuzoConnectCore.parseToken(answer.body)
         if (parsed == null) {
             // key names only, never values
             Log.w("MuzoConnect", "unexpected token answer: " + MuzoConnectCore.shapeOf(answer.body))
-            return context.getString(R.string.muzo_connect_no_key)
+            return fail(context, R.string.muzo_connect_no_key)
         }
-        // the key counts only once the Muzo server itself answers with the account
-        return when (val me = MuzoAuthService.me(muzoBackendUrl(context), parsed.key)) {
-            is MuzoAuthService.Answer.Ok -> {
-                saveMuzoSession(context, parsed.key, me.value)
-                null
+        // the Muzo Data key is kept for data.kouzu.in, separately from the Muzo session (never logged)
+        parsed.apiKey?.let { key ->
+            withContext(Dispatchers.IO) {
+                context.dataStore.edit {
+                    it[MuzoDataApiKey] = key
+                    it[MuzoDataNameKey] = parsed.name.orEmpty()
+                    it[MuzoDataEmailKey] = parsed.email.orEmpty()
+                }
             }
-            is MuzoAuthService.Answer.Fail ->
-                if (me.code == 401 || me.code == 403) context.getString(R.string.muzo_connect_key_refused) else me.error
         }
+        // a credential counts only once the Muzo server itself answers /api/auth/me with the account: the session token
+        // first (if Muzo Data ever sends one), then the API key; the docs document only the Muzo Data apiKey
+        val backend = muzoBackendUrl(context)
+        for (candidate in parsed.candidates) {
+            when (val me = MuzoAuthService.me(backend, candidate)) {
+                is MuzoAuthService.Answer.Ok -> {
+                    saveMuzoSession(context, candidate, me.value)
+                    return Status.Done
+                }
+                is MuzoAuthService.Answer.Fail ->
+                    if (me.code != 401 && me.code != 403) return Status.Failed(me.error)
+            }
+        }
+        // key names only, never values
+        Log.w("MuzoConnect", "Muzo refused every credential; token answer keys: " + MuzoConnectCore.shapeOf(answer.body))
+        // llms.txt documents no way to turn the Muzo Data key into a Muzo session: report Muzo Data as connected
+        return if (parsed.apiKey != null) Status.DataOnly(parsed.name, parsed.email)
+        else fail(context, R.string.muzo_connect_key_refused)
     }
 }
