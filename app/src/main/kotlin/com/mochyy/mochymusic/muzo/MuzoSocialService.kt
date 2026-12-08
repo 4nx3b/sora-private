@@ -206,17 +206,15 @@ object MuzoSocialService {
             put("type", "text")
         }) {}
 
-    suspend fun sendSong(context: Context, userId: String, song: MuzoSharedSong): Answer<Unit> =
-        call(context, "POST", "/api/messages/${enc(userId)}", buildJsonObject {
-            put("content", song.title)
-            put("type", "song")
-            putJsonObject("song") {
-                put("videoId", song.videoId)
-                put("title", song.title)
-                put("artist", song.artist)
-                song.thumbnail?.let { put("thumbnail", it) }
-            }
+    // a song travels as the Muzo app's text link (MuzoSongLink); the server rejects a message with no text as "Message is empty"
+    suspend fun sendSong(context: Context, userId: String, song: MuzoSharedSong): Answer<Unit> {
+        val link = MuzoSongLink.encode(song)
+        return call(context, "POST", "/api/messages/${enc(userId)}", buildJsonObject {
+            put("content", link)
+            put("text", link)
+            put("type", "text")
         }) {}
+    }
 
     suspend fun markRead(context: Context, userId: String): Answer<Unit> =
         call(context, "POST", "/api/messages/${enc(userId)}/read") {}

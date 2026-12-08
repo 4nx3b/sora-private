@@ -109,38 +109,7 @@ object MuzoAuthService {
 
     // ---- the routes ----
 
-    /** POST /api/auth/login — email or username plus password, answered with a session */
-    suspend fun login(backend: String, emailOrUsername: String, password: String): Answer<Pair<String, MuzoUser>> =
-        call(backend, "POST", "/api/auth/login", buildJsonObject {
-            put("email", emailOrUsername)
-            put("password", password)
-        }) { body ->
-            val answer = json.decodeFromString<AuthAnswer>(body)
-            val token = answer.token?.takeIf { it.isNotBlank() } ?: error("token missing")
-            val user = answer.user ?: error("user missing")
-            token to user
-        }
-
-    /** POST /api/auth/signup — a new email + password account, answered with its first session */
-    suspend fun signup(
-        backend: String,
-        username: String,
-        email: String,
-        password: String,
-        name: String?,
-        referralCode: String?,
-    ): Answer<Pair<String, MuzoUser>> = call(backend, "POST", "/api/auth/signup", buildJsonObject {
-        put("username", username)
-        put("email", email)
-        put("password", password)
-        name?.takeIf { it.isNotBlank() }?.let { put("name", it) }
-        referralCode?.takeIf { it.isNotBlank() }?.let { put("referral_code", it) }
-    }) { body ->
-        val answer = json.decodeFromString<AuthAnswer>(body)
-        val token = answer.token?.takeIf { it.isNotBlank() } ?: error("token missing")
-        val user = answer.user ?: error("user missing")
-        token to user
-    }
+    // login, signup, forgot/reset password and account deletion moved to muzo/cloud/MuzoCloudClient
 
     /** GET /api/auth/me — the signed-in account; 404 means the account is gone, the session should be dropped */
     suspend fun me(backend: String, token: String): Answer<MuzoUser> =
@@ -148,24 +117,11 @@ object MuzoAuthService {
             json.decodeFromString<MeAnswer>(body).user ?: error("user missing")
         }
 
-    /** POST /api/auth/forgot-password — emails a reset link; only the newest token per email counts */
-    suspend fun forgotPassword(backend: String, email: String): Answer<String> =
-        call(backend, "POST", "/api/auth/forgot-password", buildJsonObject { put("email", email) }) { body ->
-            json.decodeFromString<MessageAnswer>(body).message ?: ""
-        }
-
     /** GET /api/auth/verify-reset-token — asks a token before the new-password form */
     suspend fun verifyResetToken(backend: String, resetToken: String): Answer<String> =
         call(backend, "GET", "/api/auth/verify-reset-token?token=${MuzoService.encode(resetToken)}") { body ->
             json.decodeFromString<ValidAnswer>(body).email ?: ""
         }
-
-    /** POST /api/auth/reset-password — sets the new password with the emailed token, single use */
-    suspend fun resetPassword(backend: String, resetToken: String, password: String): Answer<String> =
-        call(backend, "POST", "/api/auth/reset-password", buildJsonObject {
-            put("token", resetToken)
-            put("password", password)
-        }) { body -> json.decodeFromString<MessageAnswer>(body).message ?: "" }
 
     /** POST /api/user/change-password — newPassword needs 6 characters; currentPassword only when the account has one */
     suspend fun changePassword(
@@ -177,37 +133,6 @@ object MuzoAuthService {
         currentPassword?.takeIf { it.isNotBlank() }?.let { put("currentPassword", it) }
         put("newPassword", newPassword)
     }, token = token) { body -> json.decodeFromString<MessageAnswer>(body).message ?: "" }
-
-    /** POST /api/auth/delete-request — checks the credentials and emails a 6-digit code (10 minutes) */
-    suspend fun deleteRequest(backend: String, email: String, password: String): Answer<String> =
-        call(backend, "POST", "/api/auth/delete-request", buildJsonObject {
-            put("email", email)
-            put("password", password)
-        }) { body -> json.decodeFromString<MessageAnswer>(body).message ?: "" }
-
-    /** POST /api/auth/delete-verify — checks the code and answers what the last step would delete */
-    suspend fun deleteVerify(backend: String, email: String, password: String, otp: String): Answer<MuzoDeleteSummary> =
-        call(backend, "POST", "/api/auth/delete-verify", buildJsonObject {
-            put("email", email)
-            put("password", password)
-            put("otp", otp)
-        }) { body ->
-            val summary = json.decodeFromString<DeleteVerifyAnswer>(body).dataSummary ?: error("summary missing")
-            MuzoDeleteSummary(
-                username = summary.username.orEmpty(),
-                playlistsCount = summary.playlistsCount,
-                historyCount = summary.historyCount,
-                favoritesCount = summary.favoritesCount,
-                followedCount = summary.followedCount,
-            )
-        }
-
-    /** POST /api/auth/delete-confirm — deletes the account and everything it owns, for good */
-    suspend fun deleteConfirm(backend: String, email: String, otp: String): Answer<String> =
-        call(backend, "POST", "/api/auth/delete-confirm", buildJsonObject {
-            put("email", email)
-            put("otp", otp)
-        }) { body -> json.decodeFromString<MessageAnswer>(body).message ?: "" }
 
     // ---- the wire ----
 

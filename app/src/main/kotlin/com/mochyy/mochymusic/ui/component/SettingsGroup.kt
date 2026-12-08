@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -150,7 +151,7 @@ private fun GroupedItems(items: List<SettingsItem>) {
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
             containerColor = LookTheme.cardFill(com.mochyy.mochymusic.ui.screens.search.SearchColors.Field)
         ),
@@ -266,67 +267,23 @@ private fun SettingsItemRow(
                     { TopToaster.show(full, iconRes = R.drawable.info) }
                 },
             )
+            .heightIn(min = 56.dp)
             .padding(horizontal = 20.dp, vertical = com.mochyy.mochymusic.ui.screens.settings.sora.RowVerticalPaddingDp.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
 
         item.icon?.let { icon ->
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(com.mochyy.mochymusic.ui.theme.CircleShape)
-                    .background(Color(0xFFE5E5EA)),
-                contentAlignment = Alignment.Center
-            ) {
+            // a plain 24 dp icon in the text colour, like the reference rows (no tinted circle behind it)
+            val iconTint = if (!item.enabled) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f) else MaterialTheme.colorScheme.onSurface
+            Box(modifier = Modifier.size(24.dp), contentAlignment = Alignment.Center) {
                 if (item.showBadge) {
-                    BadgedBox(
-                        badge = {
-                            Badge(
-                                containerColor = MaterialTheme.colorScheme.error
-                            )
-                        }
-                    ) {
-                        if (item.tintIcon) {
-                            Icon(
-                                painter = icon,
-                                contentDescription = null,
-                                tint = if (!item.enabled)
-                                    Color(0xFF1C1C1E).copy(alpha = 0.38f)
-                                else
-                                    Color(0xFF1C1C1E),
-                                modifier = Modifier.size(20.dp)
-                            )
-                        } else {
-                            Image(
-                                painter = icon,
-                                contentDescription = null,
-                                modifier = Modifier.size(40.dp),
-                                contentScale = ContentScale.Crop
-                            )
-                        }
+                    BadgedBox(badge = { Badge(containerColor = MaterialTheme.colorScheme.error) }) {
+                        SettingsRowIcon(icon, item.tintIcon, iconTint)
                     }
                 } else {
-                    if (item.tintIcon) {
-                        Icon(
-                            painter = icon,
-                            contentDescription = null,
-                            tint = if (!item.enabled)
-                                Color(0xFF1C1C1E).copy(alpha = 0.38f)
-                            else
-                                Color(0xFF1C1C1E),
-                            modifier = Modifier.size(16.dp)
-                        )
-                    } else {
-                        Image(
-                            painter = icon,
-                            contentDescription = null,
-                            modifier = Modifier.size(40.dp),
-                            contentScale = ContentScale.Crop
-                        )
-                    }
+                    SettingsRowIcon(icon, item.tintIcon, iconTint)
                 }
             }
-
             Spacer(modifier = Modifier.width(16.dp))
         }
 
@@ -335,13 +292,13 @@ private fun SettingsItemRow(
         ) {
 
             val titleBaseStyle = if (style == SettingsGroupStyle.Grouped) {
-                MaterialTheme.typography.titleSmall
+                MaterialTheme.typography.bodyLarge
             } else {
                 MaterialTheme.typography.titleMedium
             }
             val titleColor = when {
                 !item.enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                style == SettingsGroupStyle.Grouped -> MaterialTheme.colorScheme.onSurfaceVariant
+                style == SettingsGroupStyle.Grouped -> MaterialTheme.colorScheme.onSurface
                 else -> MaterialTheme.colorScheme.onSurface
             }
             ProvideTextStyle(titleBaseStyle.copy(color = titleColor)) {
@@ -358,7 +315,7 @@ private fun SettingsItemRow(
                 Spacer(modifier = Modifier.height(1.dp))
                 Text(
                     text = item.descriptionText,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = descColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -367,7 +324,7 @@ private fun SettingsItemRow(
                 item.description?.let { desc ->
                     Spacer(modifier = Modifier.height(2.dp))
                     ProvideTextStyle(
-                        MaterialTheme.typography.labelMedium.copy(color = descColor)
+                        MaterialTheme.typography.bodySmall.copy(color = descColor)
                     ) {
 
                         desc()
@@ -409,3 +366,18 @@ data class SettingsItem(
     val preview: (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit)? = null,
     val previewCategory: String? = null,
 )
+
+// the row's leading glyph: tinted vector icons at 24 dp, or a picture (avatar, artwork) clipped round
+@Composable
+private fun SettingsRowIcon(icon: Painter, tint: Boolean, color: Color) {
+    if (tint) {
+        Icon(painter = icon, contentDescription = null, tint = color, modifier = Modifier.size(24.dp))
+    } else {
+        Image(
+            painter = icon,
+            contentDescription = null,
+            modifier = Modifier.size(24.dp).clip(com.mochyy.mochymusic.ui.theme.CircleShape),
+            contentScale = ContentScale.Crop,
+        )
+    }
+}

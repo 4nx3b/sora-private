@@ -92,6 +92,8 @@ class App : Application(), SingletonImageLoader.Factory {
         // the folders a move to another drive left behind, cleared once nothing has them open
         com.mochyy.mochymusic.playback.StoragePlaces.cleanUpLeftovers(this)
         super.onCreate()
+        // the Muzo account client: its storage, the backend from Muzo settings and the bridge into MuzoSession
+        com.mochyy.mochymusic.muzo.cloud.MuzoCloudClient.init(this)
 
         AppLanguage.initialize(this)
 

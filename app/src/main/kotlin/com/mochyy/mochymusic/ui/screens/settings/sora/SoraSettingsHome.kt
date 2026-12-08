@@ -313,21 +313,46 @@ private fun SettingsGroupedList(layout: SettingsLayout, open: (String) -> Unit) 
     val icons = remember {
         com.mochyy.mochymusic.ui.screens.settings.SettingsCategoriesCatalog.associate { it.route to it.iconRes }
     }
+    // Muzo-style home (muzostyle kit, measured from the user's screenshot): Playback / Equalizer / Effects, then Look &
+    // feel, then every other category in the saved order, so no destination the old home opened is lost
+    val (quality) = rememberPreference(com.mochyy.mochymusic.constants.AudioQualityKey, "")
+    val (material) = rememberPreference(com.mochyy.mochymusic.ui.chrome.ChromeMaterialKey, "")
+    // the active transport effect, shown by its label (stored as the enum name; a label is accepted too)
+    val (effect) = rememberPreference(com.mochyy.mochymusic.constants.TransportEffectKey, "")
+    val effectName = com.mochyy.mochymusic.constants.TransportEffect.entries
+        .firstOrNull { it.name.equals(effect, ignoreCase = true) || it.label == effect }?.label
+    val qualityName = quality.takeIf { it.isNotBlank() }?.lowercase()?.replaceFirstChar { it.uppercase() }
+    val materialName = when (material.uppercase()) {
+        "LIQUID" -> "Liquid Glass"
+        "ACRYLIC" -> "Acrylic"
+        "FROSTED" -> "Frosted"
+        "OFF" -> "Off"
+        else -> null
+    }
+    val shown = setOf(PlaybackSettingsRoute, "customisation_settings")
+    val rest = groups.flatten().filter { it.route !in shown }
     Column {
-        groups.forEachIndexed { index, group ->
-            androidx.compose.runtime.key("group_$index") {
-                com.mochyy.mochymusic.ui.design.SettingsGroup(title = null, horizontalPadding = Space.xs) {
-                    group.forEachIndexed { i, spec ->
-                        com.mochyy.mochymusic.ui.design.SettingsRow(
-                            icon = painterResource(icons[spec.route] ?: R.drawable.settings),
-                            title = stringResource(spec.title),
-                            summary = stringResource(spec.summary),
-                            onClick = { open(spec.route) },
-                            showDivider = i < group.lastIndex,
-                        )
-                    }
+        com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSectionHeading(stringResource(R.string.muzo_settings_section_playback))
+        com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup(listOf<@Composable () -> Unit>(
+            { com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(stringResource(R.string.settings_playback_category), { open(PlaybackSettingsRoute) }, icon = icons[PlaybackSettingsRoute] ?: R.drawable.settings, value = qualityName) },
+            { com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(stringResource(R.string.muzo_settings_equalizer), { open("equalizer") }, icon = icons["audio_lab"] ?: R.drawable.settings) },
+            { com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(stringResource(R.string.muzo_settings_effects), { open("audio_fx") }, icon = icons["audio_lab"] ?: R.drawable.settings, value = effectName) },
+        ))
+        com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSectionHeading(stringResource(R.string.muzo_settings_section_look))
+        com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup(listOf<@Composable () -> Unit>(
+            { com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(stringResource(R.string.muzo_settings_appearance), { open(com.mochyy.mochymusic.ui.screens.settings.AppearanceSettingsRoute) }, icon = icons["customisation_settings"] ?: R.drawable.settings, value = materialName) },
+        ))
+        if (rest.isNotEmpty()) {
+            com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSectionHeading(stringResource(R.string.muzo_settings_section_more))
+            com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup(rest.map { spec ->
+                @Composable {
+                    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(
+                        stringResource(spec.title),
+                        { open(spec.route) },
+                        icon = icons[spec.route] ?: R.drawable.settings,
+                    )
                 }
-            }
+            })
         }
     }
 }

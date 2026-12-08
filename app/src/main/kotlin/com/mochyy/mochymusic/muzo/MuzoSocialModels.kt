@@ -88,7 +88,16 @@ fun muzoShownField(server: String?, local: String, self: Boolean): String =
 /** Whether the server kept a value we sent: true when we sent nothing, or it returns the same text (after trimming). */
 fun muzoServerKept(sent: String, returned: String?): Boolean = sent.isBlank() || returned?.trim() == sent.trim()
 
-data class MuzoSharedSong(val videoId: String, val title: String, val artist: String, val thumbnail: String?)
+data class MuzoSharedSong(
+    val videoId: String,
+    val title: String,
+    val artist: String,
+    val thumbnail: String?,
+    // from the muzo:song link (MuzoSongLink): d=, v=1, and k=up: for a Muzo upload (not playable here)
+    val durationMs: Long? = null,
+    val isVideo: Boolean = false,
+    val isUpload: Boolean = false,
+)
 
 data class MuzoMessage(
     val id: String,
@@ -234,6 +243,8 @@ internal object MuzoSocialParse {
             val videoId = s.str("videoId", "video_id", "id") ?: return@let null
             MuzoSharedSong(videoId, s.str("title", "name").orEmpty(), s.str("artist", "artists", "author").orEmpty(), s.str("thumbnail", "thumbnailUrl", "cover", "coverUrl"))
         }
+            // the Muzo app sends a song as a plain-text muzo:song link; show it as the song card, not the raw link
+            ?: MuzoSongLink.parse(text)
         val shownText = text?.takeIf { song == null && it != image }
         if (shownText == null && image == null && song == null) return null
         return MuzoMessage(
