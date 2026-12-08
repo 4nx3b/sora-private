@@ -56,7 +56,7 @@ fun NavigationBarSettingsScreen(navController: NavController) {
     ) {
         com.mochyy.mochymusic.ui.screens.gesture.PortedPreviewHeader { com.mochyy.mochymusic.ui.screens.gesture.NavBarStylePreview() }
         androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(16.dp))
-        // tab order and the Listen together tab, with a live preview (also in Blur customisation)
+        // tab order and the Listen together tab, with a live preview of this page's own settings
         NavBarLayoutEditor()
         androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(16.dp))
         SettingsSection(

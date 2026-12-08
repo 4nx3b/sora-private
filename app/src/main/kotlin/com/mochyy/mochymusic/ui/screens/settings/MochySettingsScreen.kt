@@ -389,7 +389,6 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
     val steeredDevice by devices.remote.target.collectAsState()
     val steeredSections = steeredDevice?.let { com.mochyy.mochymusic.ui.screens.devices.rememberSteeredSections(it) } ?: emptyList()
     // picked again each time the list opens, so a tip that was just followed stops showing
-    val recommendations = remember(context) { com.mochyy.mochymusic.ui.screens.settings.pickRecommendations(context) }
     // sora's own settings search index rides on top of upstream's steered-results search
     val steeredResults = remember(query.text, steeredSections, steeredDevice) {
         val q = query.text.trim()
@@ -618,19 +617,8 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         )
                         return@Column
                     }
-                    RecommendedCard(recommendations = recommendations, open = open)
-                    // the account row the settings page opens with: avatar, the live account's
-                    // name and email, opening the liquid-glass profile popup on tap
-                    SettingsAccountCard(
-                        avatarUrl = muzoUser?.avatar_url ?: muzoUser?.avatar
-                            ?: profilePicUri.ifBlank { null },
-                        name = muzoUser?.name?.ifBlank { null } ?: muzoUser?.username
-                            ?: accountName.ifBlank { null }
-                            ?: stringResource(R.string.sora_popup_guest),
-                        subtitle = muzoUser?.email?.ifBlank { null }
-                            ?: muzoUser?.username?.let { "@$it" }
-                            ?: stringResource(R.string.sora_popup_sign_in),
-                    )
+                    // the 'Recommended for you' card and the account pill that sat here are removed (the profile popup on
+                    // the home avatar is the account entry point)
 
                     // the page-style's search bar, in the page: the same field the top bar
                     // carries, pinned into the content instead of the header

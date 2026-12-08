@@ -1,16 +1,16 @@
 package com.mochyy.mochymusic.ui.screens.profile
 
-// The home profile menu: a small dropdown that drops from the avatar in the top-end corner, like the Muzo app's account
-// menu. Frosted card (lightweightGlass over Raised, 20 dp corners, soft shadow), a header with avatar, name and @handle,
-// then 48 dp rows; the page behind blurs with profilePopupBackdropBlur(). Open: fade + scale 0.92 -> 1 over 180 ms from
-// the top-end corner; close: fade + scale to 0.96 over 120 ms; snaps with motion off.
+// The home profile menu: a small, solid dropdown that drops from the avatar in the top-end corner, like the Muzo app's
+// account menu. Opaque Raised card (20 dp corners, soft shadow), a header with avatar, name and @handle, then 48 dp rows.
+// Open: fade + scale 0.92 -> 1 over 180 ms from the top-end corner; close: fade + scale to 0.96 over 120 ms; snaps with
+// motion off. No glass and no backdrop blur.
 
 import com.mochyy.mochymusic.ui.theme.Space
-import com.mochyy.mochymusic.ui.component.liquid.lightweightGlass
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithContent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -51,7 +51,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -163,16 +162,15 @@ fun ProfilePopupHost(navController: NavController) {
             val cardWidth = minOf(264.dp, maxWidth - 32.dp)
             val opening = state.targetState
             Surface(
-                // frosted with the app's own glass (falls back to solid Raised when glass is off); 4 dp shadow so it doesn't
-                // show through the translucent fill as a dark halo
-                color = androidx.compose.ui.graphics.Color.Transparent,
+                // frosted over the blurred page: Raised at 82% with a hairline edge (reference card: #202020, ~263 dp wide)
+                color = MuzoColors.Raised.copy(alpha = 0.82f),
                 shape = RoundedCornerShape(20.dp),
                 shadowElevation = 4.dp,
+                border = androidx.compose.foundation.BorderStroke(1.dp, MuzoColors.Divider),
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(top = Space.s, end = 12.dp)
+                    .padding(top = 32.dp, end = 36.dp)
                     .width(cardWidth)
-                    .lightweightGlass(RoundedCornerShape(20.dp), MuzoColors.Raised)
                     .graphicsLayer {
                         val p = progress.value.coerceIn(0f, 1f)
                         val from = if (opening) 0.92f else 0.96f
@@ -202,8 +200,10 @@ fun ProfilePopupHost(navController: NavController) {
                             .fillMaxWidth()
                             .padding(horizontal = 4.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .clickable(enabled = signedIn && username != null, role = Role.Button) {
-                                username?.let { go(com.mochyy.mochymusic.ui.screens.muzo.muzoProfileRoute(it)) }
+                            // signed in: your Muzo profile; signed out: the Muzo sign-in
+                            .clickable(role = Role.Button) {
+                                if (signedIn && username != null) go(com.mochyy.mochymusic.ui.screens.muzo.muzoProfileRoute(username))
+                                else go(YouTubeSyncRoute)
                             }
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                     ) {
@@ -235,14 +235,21 @@ fun ProfilePopupHost(navController: NavController) {
                             .height(1.dp)
                             .background(MuzoColors.Divider),
                     )
-                    if (signedIn && username != null) {
-                        MenuRow(R.drawable.person, R.string.sora_popup_profile) { go(com.mochyy.mochymusic.ui.screens.muzo.muzoProfileRoute(username)) }
-                    }
+                    // the reference's rows (Recently played, Notifications, Settings), plus Messages, which stays
                     if (signedIn) MenuRow(R.drawable.chat_msg, R.string.sora_popup_messages) { go(MuzoFriendsRoute) }
-                    if (!listenInBar) MenuRow(R.drawable.connect_people, R.string.ported_listen_together) { go("listen_together") }
+                    MenuRow(R.drawable.history, R.string.recently_played) { go("history") }
+                    // Sora has no notifications screen: this opens Android's notification settings for the app
+                    MenuRow(R.drawable.notification, R.string.sora_popup_notifications) {
+                        ProfilePopup.close()
+                        runCatching {
+                            context.startActivity(
+                                android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        }
+                    }
                     MenuRow(R.drawable.settings, R.string.settings) { go("mochy_settings") }
-                    // the device profile screen has no other entry point, so it stays, last and clearly labelled
-                    MenuRow(R.drawable.person, R.string.sora_popup_device_profile) { go("settings") }
                 }
             }
         }
@@ -275,8 +282,7 @@ private fun MenuRow(icon: Int, label: Int, onClick: () -> Unit) {
  */
 @Composable
 fun profilePopupBackdropBlur(): Modifier {
-    val (elementBlur) = rememberPreference(com.mochyy.mochymusic.constants.ElementBlurKey, true)
-    if (!elementBlur) return Modifier
+    // always on: the popup's backdrop blur no longer follows the Element blur switch (with it off, nothing blurred)
     return if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
         Modifier.graphicsLayer {
             val p = ProfilePopup.morph.coerceIn(0f, 1f)
