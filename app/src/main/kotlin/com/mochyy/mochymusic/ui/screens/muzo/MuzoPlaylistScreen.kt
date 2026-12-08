@@ -125,7 +125,7 @@ fun MuzoPlaylistScreen(navController: NavController, kind: String?, key: String?
                         modifier = Modifier.weight(1f),
                     )
                 }
-                LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
+                LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = muzoBottomPadding()) {
                     itemsIndexed(list, key = { i, t -> "${t.videoId}#$i" }) { i, t ->
                         // the tapped song starts, with the playlist (in order) as the queue
                         com.mochyy.mochymusic.ui.design.TrackRow(

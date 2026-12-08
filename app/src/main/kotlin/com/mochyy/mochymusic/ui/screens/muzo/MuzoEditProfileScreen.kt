@@ -25,6 +25,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -334,6 +335,8 @@ fun MuzoEditProfileScreen(navController: NavController) {
                         style = MuzoThreads.Handle,
                         modifier = Modifier.padding(top = 12.dp),
                     )
+                    // ends above the navigation bar and Miniplayer (the inset drops them when hidden)
+                    Spacer(Modifier.height(muzoBottomPadding().calculateBottomPadding()))
                 }
             }
         }

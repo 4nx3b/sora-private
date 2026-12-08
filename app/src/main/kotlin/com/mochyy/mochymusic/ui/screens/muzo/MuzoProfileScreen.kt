@@ -101,7 +101,7 @@ fun MuzoProfileScreen(navController: NavController, username: String) {
         me = muzoCachedUser(context)?.username
         val l = MuzoSocialService.profile(context, username).orSignIn(navController)
         // a failed refresh keeps the profile already on screen
-        if (l is MuzoLoad.Ready || load !is MuzoLoad.Ready) load = l
+        if (l is MuzoLoad.Ready<*> || load !is MuzoLoad.Ready<*>) load = l
     }
 
     MuzoPage {
@@ -128,41 +128,42 @@ fun MuzoProfileScreen(navController: NavController, username: String) {
                 modifier = Modifier.padding(horizontal = 64.dp),
             )
         }
-        // loading -> content crossfades; a follow or reload inside Ready doesn't replay it
+        // loading -> content crossfades on the phase only (loading, failed, ready), so a follow or reload inside Ready
+        // doesn't re-fade or recreate the list
+        val phase = when (load) { MuzoLoad.Loading -> 0; is MuzoLoad.Failed -> 1; is MuzoLoad.Ready<*> -> 2 }
         Crossfade(
-            targetState = load,
+            targetState = phase,
             animationSpec = muzoTween(MuzoMotion.Enter),
             label = "profileLoad",
-            contentKey = { when (it) { MuzoLoad.Loading -> 0; is MuzoLoad.Failed -> 1; is MuzoLoad.Ready -> 2 } },
-        ) { state ->
-        when (val l = state) {
-            MuzoLoad.Loading -> MuzoNote(stringResource(R.string.muzo_loading))
-            is MuzoLoad.Failed -> MuzoNote(stringResource(R.string.muzo_load_failed, l.error))
-            is MuzoLoad.Ready -> {
-                val self = me != null && me.equals(l.value.username, ignoreCase = true)
+        ) { p ->
+            when (p) {
+                0 -> MuzoNote(stringResource(R.string.muzo_loading))
+                1 -> MuzoNote(stringResource(R.string.muzo_load_failed, (load as? MuzoLoad.Failed)?.error.orEmpty()))
+                else -> (load as? MuzoLoad.Ready<MuzoProfile>)?.let { l ->
+                    val self = me != null && me.equals(l.value.username, ignoreCase = true)
                     val playlistCantOpen = stringResource(R.string.muzo_playlist_cant_open)
-                LazyColumn(contentPadding = muzoBottomPadding()) {
-                    item {
-                        ProfileHeader(l.value, self, navController, onChange = { load = MuzoLoad.Ready(it) })
-                    }
-                    item {
-                        ThreadsTabs(
-                            listOf(
-                                stringResource(R.string.muzo_stat_playlists),
-                                stringResource(R.string.muzo_tab_stats),
-                            ),
-                            tab,
-                            { tab = it },
-                            Modifier.padding(top = Space.xl, bottom = Space.l),
-                        )
-                    }
-                    when (tab) {
-                        0 -> playlistItems(l.value, self, navController, playlistCantOpen)
-                        else -> statItems(l.value)
+                    LazyColumn(contentPadding = muzoBottomPadding()) {
+                        item {
+                            ProfileHeader(l.value, self, navController, onChange = { load = MuzoLoad.Ready(it) })
+                        }
+                        item {
+                            ThreadsTabs(
+                                listOf(
+                                    stringResource(R.string.muzo_stat_playlists),
+                                    stringResource(R.string.muzo_tab_stats),
+                                ),
+                                tab,
+                                { tab = it },
+                                Modifier.padding(top = Space.xl, bottom = Space.l),
+                            )
+                        }
+                        when (tab) {
+                            0 -> playlistItems(l.value, self, navController, playlistCantOpen)
+                            else -> statItems(l.value)
+                        }
                     }
                 }
             }
-        }
         }
     }
 }
