@@ -116,6 +116,10 @@ object LaunchGate {
 // the flight, still then a gentle start then a long settle into the logo, scale leads the move a little so the big mark has shrunk before it crosses the screen
 private const val FlightMillis = 660
 private val MoveEasing = CubicBezierEasing(0.55f, 0f, 0.1f, 1f)
+
+/** how long the mark takes to fade and scale in when the overlay first shows */
+internal const val MarkEntryMillis = 300
+private val EntryEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 private val ScaleEasing = CubicBezierEasing(0.45f, 0f, 0.1f, 1f)
 
 // the skeleton: each piece rises a little after the one above it
@@ -311,6 +315,10 @@ fun LaunchIntroOverlay(state: LaunchIntroState, essentialsReady: Boolean, hold: 
 
     // the same colour the system splash uses (res/values/colors.xml), so the handoff never flashes
     val splashColor = androidx.compose.ui.res.colorResource(com.mochyy.mochymusic.R.color.splash_background)
+    // the mark's entry: fades in and scales 0.92 to 1 over MarkEntryMillis; calm motion (or animator scale 0) fades only
+    val calmEntry = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    val entry = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { entry.animateTo(1f, tween(MarkEntryMillis, easing = EntryEasing)) }
     Box(modifier = Modifier.fillMaxSize()) {
         // the splash's background, fading off the skeleton; it also keeps taps off the skeleton
         Spacer(
@@ -349,6 +357,16 @@ fun LaunchIntroOverlay(state: LaunchIntroState, essentialsReady: Boolean, hold: 
         // fixed-size layer scaled by graphicsLayer so skia reuses one fbo instead of allocating ~50 scratch render targets across the flight
         Spacer(
             modifier = Modifier
+                // the entry, around the screen centre where the system splash put the mark; the flight's own layer is below
+                .graphicsLayer {
+                    val e = entry.value
+                    alpha = e
+                    if (!calmEntry) {
+                        val s = 0.92f + 0.08f * e
+                        scaleX = s
+                        scaleY = s
+                    }
+                }
                 .layout { measurable, constraints ->
                     val placement = placementAt(state, IntSize(constraints.maxWidth, constraints.maxHeight))
                     val baseUnit = SplashIconSize.toPx() / SplashViewport

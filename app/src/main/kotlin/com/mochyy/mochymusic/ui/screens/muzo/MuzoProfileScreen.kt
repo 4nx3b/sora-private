@@ -67,6 +67,7 @@ import kotlinx.coroutines.launch
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.mochyy.mochymusic.constants.MuzoLocalBioKey
 
 @Composable
 fun MuzoProfileScreen(navController: NavController, username: String) {
@@ -115,14 +116,14 @@ fun MuzoProfileScreen(navController: NavController, username: String) {
                         ProfileHeader(l.value, self, navController, onChange = { load = MuzoLoad.Ready(it) })
                     }
                     item {
-                        MuzoSegmented(
+                        ThreadsTabs(
                             listOf(
                                 stringResource(R.string.muzo_stat_playlists),
                                 stringResource(R.string.muzo_tab_stats),
                             ),
                             tab,
                             { tab = it },
-                            Modifier.padding(horizontal = MuzoGutter).padding(top = Space.xxl, bottom = Space.l),
+                            Modifier.padding(top = Space.xl, bottom = Space.l),
                         )
                     }
                     when (tab) {
@@ -173,48 +174,43 @@ private fun ProfileHeader(profile: MuzoProfile, self: Boolean, navController: Na
         }
     }
 
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(top = Space.xl)) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = MuzoGutter)) {
-            MuzoAvatar(profile.avatarUrl, com.mochyy.mochymusic.constants.AvatarL)
-            Spacer(Modifier.width(Space.l))
-            Column(Modifier.weight(1f)) {
-                Text(profile.name, color = MuzoColors.Text, style = MaterialTheme.typography.displaySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(
-                    if (joined != null) stringResource(R.string.muzo_handle_joined, profile.username, joined) else "@${profile.username}",
-                    color = MuzoColors.Muted,
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+    // Threads-style top: name and handle left, avatar right, then the bio (own profile, stored on this device), the counts
+    // line, and two equal buttons
+    val localBio by com.mochyy.mochymusic.utils.rememberPreference(MuzoLocalBioKey, "")
+    Column(modifier = Modifier.fillMaxWidth().padding(top = Space.l)) {
+        ThreadsProfileTop(
+            name = profile.name,
+            handle = if (joined != null) stringResource(R.string.muzo_handle_joined, profile.username, joined) else "@${profile.username}",
+            avatarUrl = profile.avatarUrl,
+            bio = if (self) localBio else "",
+            counts = stringResource(R.string.muzo_threads_counts, profile.followers, profile.following, profile.friends),
+        )
+        if (self) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = MuzoGutter).padding(top = Space.l)) {
+                ThreadsButton(
+                    stringResource(R.string.muzo_edit_profile),
+                    filled = false,
+                    onClick = { navController.navigate(MuzoEditProfileRoute) },
+                    modifier = Modifier.weight(1f),
                 )
             }
         }
-        Spacer(Modifier.height(Space.xl))
-        androidx.compose.material3.HorizontalDivider(modifier = Modifier.padding(horizontal = MuzoGutter), thickness = com.mochyy.mochymusic.ui.theme.Size.hairline, color = MuzoColors.Divider)
-        Spacer(Modifier.height(Space.l))
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = Space.s)) {
-            val labelSize = if (maxWidth < 400.dp) 13.sp else 16.sp
-            Row(Modifier.fillMaxWidth()) {
-                Stat(profile.followers, stringResource(R.string.muzo_stat_followers), labelSize)
-                Stat(profile.following, stringResource(R.string.muzo_stat_following), labelSize)
-                Stat(profile.playlistCount, stringResource(R.string.muzo_stat_playlists), labelSize)
-                Stat(profile.friends, stringResource(R.string.muzo_stat_friends), labelSize)
-            }
-        }
-        Spacer(Modifier.height(Space.l))
-        androidx.compose.material3.HorizontalDivider(modifier = Modifier.padding(horizontal = MuzoGutter), thickness = com.mochyy.mochymusic.ui.theme.Size.hairline, color = MuzoColors.Divider)
         if (!self) {
             Spacer(Modifier.height(Space.xl))
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = MuzoGutter)) {
-                MuzoPillButton(
+                ThreadsButton(
                     stringResource(if (profile.isFollowing) R.string.muzo_following_button else R.string.muzo_follow),
-                    primary = !profile.isFollowing,
+                    filled = !profile.isFollowing,
                     onClick = { toggleFollow() },
+                    modifier = Modifier.weight(1f),
                 )
-                Spacer(Modifier.width(Space.m))
-                MuzoPillButton(stringResource(R.string.muzo_message), false, {
-                    navController.navigate(muzoChatRoute(profile.id, profile.name, profile.username, profile.avatarUrl))
-                })
-                Spacer(Modifier.weight(1f))
+                Spacer(Modifier.width(Space.s))
+                ThreadsButton(
+                    stringResource(R.string.muzo_message),
+                    filled = false,
+                    onClick = { navController.navigate(muzoChatRoute(profile.id, profile.name, profile.username, profile.avatarUrl)) },
+                    modifier = Modifier.weight(1f),
+                )
                 Box {
                     val more = stringResource(R.string.muzo_more)
                     Box(

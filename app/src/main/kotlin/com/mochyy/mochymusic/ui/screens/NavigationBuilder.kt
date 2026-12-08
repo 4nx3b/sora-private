@@ -602,6 +602,13 @@ fun NavGraphBuilder.navigationBuilder(
         }
     }
 
+    // Threads-style Edit profile, opened from your own Muzo profile
+    composable(com.mochyy.mochymusic.ui.screens.muzo.MuzoEditProfileRoute) {
+        com.mochyy.mochymusic.ui.screens.muzo.MuzoGate(navController) {
+            com.mochyy.mochymusic.ui.screens.muzo.MuzoEditProfileScreen(navController)
+        }
+    }
+
     // a Muzo playlist opened from a profile: its song list (playback starts only on a song, Play or Shuffle)
     composable(
         route = com.mochyy.mochymusic.ui.screens.muzo.MuzoPlaylistRoute,

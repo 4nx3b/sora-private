@@ -71,6 +71,9 @@ import com.mochyy.mochymusic.utils.rememberPreference
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
 
 private val MuzoProblemColor = Color(0xFFFF8A80)
 private val MuzoDangerColor = Color(0xFFE5484D)
@@ -807,17 +810,21 @@ private fun MuzoModeRow(mode: MuzoAuthMode, onMode: (MuzoAuthMode) -> Unit) {
 
 @Composable
 private fun MuzoModePill(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    // Threads-style choice: 10 dp corners, the picked one filled white, the others outlined; same onClick as before
+    val shape = RoundedCornerShape(com.mochyy.mochymusic.ui.screens.muzo.MuzoThreads.ButtonRadius)
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .clip(RoundedCornerShape(percent = 50))
-            .background(if (selected) Color.White.copy(alpha = 0.16f) else Color.Transparent)
-            .clickable(onClick = onClick)
+            .heightIn(min = 48.dp)
+            .clip(shape)
+            .background(if (selected) com.mochyy.mochymusic.ui.screens.muzo.MuzoThreads.Accent else Color.Transparent)
+            .border(1.dp, if (selected) com.mochyy.mochymusic.ui.screens.muzo.MuzoThreads.Accent else com.mochyy.mochymusic.ui.screens.muzo.MuzoThreads.ControlOutline, shape)
+            .selectable(selected = selected, role = androidx.compose.ui.semantics.Role.Tab, onClick = onClick)
             .padding(vertical = 10.dp, horizontal = Space.s),
     ) {
         Text(
             text,
-            color = if (selected) SearchColors.Primary else SearchColors.Secondary,
+            color = if (selected) com.mochyy.mochymusic.ui.screens.muzo.MuzoThreads.OnAccent else com.mochyy.mochymusic.ui.screens.muzo.MuzoThreads.Text,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             maxLines = 1,

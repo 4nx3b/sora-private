@@ -60,6 +60,31 @@ object MuzoSocialService {
     suspend fun profile(context: Context, username: String): Answer<MuzoProfile> =
         call(context, "GET", "/api/users/${enc(username)}/profile") { MuzoSocialParse.profile(it) ?: error("no profile") }
 
+    /**
+     * Saves the signed-in user's profile to the server, so other people see it (PUT /api/user/profile; the only
+     * profile-write route the Muzo backend has). Fields the server doesn't store are ignored by it; the app keeps
+     * them on the device until the server returns them in GET /api/users/{u}/profile.
+     */
+    suspend fun updateProfile(
+        context: Context,
+        name: String? = null,
+        bio: String? = null,
+        links: String? = null,
+        interests: String? = null,
+        featured: String? = null,
+        badge: Boolean? = null,
+        isPrivate: Boolean? = null,
+    ): Answer<Unit> =
+        call(context, "PUT", "/api/user/profile", buildJsonObject {
+            name?.let { put("name", it) }
+            bio?.let { put("bio", it) }
+            links?.let { put("links", it) }
+            interests?.let { put("interests", it) }
+            featured?.let { put("featured", it) }
+            badge?.let { put("badge", it) }
+            isPrivate?.let { put("private", it) }
+        }) {}
+
     suspend fun searchUsers(context: Context, query: String): Answer<List<MuzoPerson>> =
         call(context, "GET", "/api/users/search?q=${enc(query)}") { MuzoSocialParse.people(it) }
 

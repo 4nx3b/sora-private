@@ -67,6 +67,45 @@ object MuzoColors {
 val MuzoGutter = 16.dp
 val MuzoMaxWidth = 600.dp
 
+/** the Threads-style profile palette as raw ARGB, so the contrast test needs no Compose */
+internal object MuzoThreadsArgb {
+    const val Surface = 0xFF101010L
+    const val Raised = 0xFF1E1E1EL
+    // thin dividers only (about 1.6:1, like Threads); borders of controls use ControlOutline
+    const val Outline = 0xFF333638L
+    // button and field borders: at least 3:1 against the surface
+    const val ControlOutline = 0xFF6B6E70L
+    const val Text = 0xFFF3F5F7L
+    const val Muted = 0xFF999999L
+    const val Accent = 0xFFFFFFFFL
+    const val Danger = 0xFFFF3040L
+}
+
+/** Threads-style tokens for the Muzo profile, edit-profile and sign-in screens; screens use these, never literals */
+object MuzoThreads {
+    val Surface = Color(MuzoThreadsArgb.Surface)
+    val Raised = Color(MuzoThreadsArgb.Raised)
+    val Outline = Color(MuzoThreadsArgb.Outline)
+    val ControlOutline = Color(MuzoThreadsArgb.ControlOutline)
+    val Text = Color(MuzoThreadsArgb.Text)
+    val Muted = Color(MuzoThreadsArgb.Muted)
+    val Accent = Color(MuzoThreadsArgb.Accent)
+    val OnAccent = Color(MuzoThreadsArgb.Surface)
+    val Danger = Color(MuzoThreadsArgb.Danger)
+
+    val ButtonRadius = 10.dp
+    val CardRadius = 16.dp
+    val ButtonHeight = 36.dp
+    val Avatar = 84.dp
+
+    val Name = androidx.compose.ui.text.TextStyle(fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold, color = Text)
+    val Handle = androidx.compose.ui.text.TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Normal, color = Muted)
+    val Body = androidx.compose.ui.text.TextStyle(fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Normal, color = Text)
+    val Button = androidx.compose.ui.text.TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Text)
+    val Tab = androidx.compose.ui.text.TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+    val Label = androidx.compose.ui.text.TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Text)
+}
+
 @Composable
 fun MuzoPage(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Box(modifier.fillMaxSize().background(MuzoColors.Surface), contentAlignment = Alignment.TopCenter) {

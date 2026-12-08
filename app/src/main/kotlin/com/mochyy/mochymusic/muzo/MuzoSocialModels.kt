@@ -45,7 +45,22 @@ data class MuzoProfile(
     val topSongs: List<MuzoTopSong>,
     val topArtists: List<MuzoTopArtist>,
     val room: String? = null,
+    // the Threads-style fields: null when the server doesn't store or return them yet (then the own profile falls back
+    // to this device's copy, and other people's profiles simply don't show them)
+    val bio: String? = null,
+    val links: String? = null,
+    val interests: String? = null,
+    val featured: String? = null,
+    val badge: Boolean? = null,
+    val isPrivate: Boolean? = null,
 )
+
+/**
+ * Whether this device's saved value should be pushed to the server once: only when the server has nothing for that
+ * field, the device has something, and the one-time migration hasn't run.
+ */
+fun muzoShouldPushLocal(serverValue: String?, localValue: String, migrated: Boolean): Boolean =
+    !migrated && localValue.isNotBlank() && serverValue.isNullOrBlank()
 
 data class MuzoSharedSong(val videoId: String, val title: String, val artist: String, val thumbnail: String?)
 
@@ -144,6 +159,13 @@ internal object MuzoSocialParse {
             topArtists = stats.arr("topArtists").mapNotNull { o ->
                 MuzoTopArtist(o.str("name") ?: return@mapNotNull null, o.str("thumbnail"), o.int("playCount"))
             },
+            // only when the server sends them; absent in today's responses, so they stay null
+            bio = p.str("bio", "about", "description"),
+            links = p.str("links", "link", "website"),
+            interests = p.str("interests"),
+            featured = p.str("featured"),
+            badge = p.bool("badge", "showBadge", "show_badge"),
+            isPrivate = p.bool("private", "isPrivate", "is_private"),
         )
     }
 
