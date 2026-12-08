@@ -1691,5 +1691,7 @@ val MuzoConnectVerifierKey = stringPreferencesKey("muzoConnectVerifier")
 val MuzoDataApiKey = stringPreferencesKey("muzoDataApiKey")
 val MuzoDataNameKey = stringPreferencesKey("muzoDataName")
 val MuzoDataEmailKey = stringPreferencesKey("muzoDataEmail")
+/** the WorkOS refresh token from "Sign in with Muzo" (POST /api/auth/workos/refresh renews the session with it) */
+val MuzoRefreshTokenKey = stringPreferencesKey("muzoRefreshToken")
 /** the navigation bar's tab order, comma-separated tab ids (ui/component/NavBarOrder.kt) */
 val NavBarOrderKey = stringPreferencesKey("navBarOrder")

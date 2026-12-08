@@ -1383,6 +1383,10 @@
     <string name="menu_choose_version_desc">Wrong recording? Pick the right one from a list</string>
     <string name="external_downloader_handed_off">Handed to the downloader app</string>
     <string name="muzo_connect_button">Connect with Muzo</string>
+    <string name="muzo_workos_button">Sign in with Muzo</string>
+    <string name="muzo_workos_explainer">Sign in on Muzo\'s own page with Google, GitHub or email. Playlists, sync, chats and friends then work like in the Muzo app.</string>
+    <string name="muzo_workos_title">Sign in to Muzo</string>
+    <string name="muzo_workos_close">Close</string>
     <string name="muzo_connect_redirect">Redirect URI: %1$s</string>
     <string name="muzo_connect_explainer">Sign in with your Muzo account in the browser. The first time, an account is made from your name and verified email; later, the same account comes back.</string>
     <string name="muzo_connect_waiting">Finish signing in in the browser, then come back to Sora.</string>

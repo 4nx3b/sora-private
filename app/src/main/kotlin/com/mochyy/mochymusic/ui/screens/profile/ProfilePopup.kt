@@ -1,11 +1,12 @@
 package com.mochyy.mochymusic.ui.screens.profile
 
-// The home profile menu: a small, solid dropdown that drops from the avatar in the top-end corner, like the Muzo app's
-// account menu. Opaque Raised card (20 dp corners, soft shadow), a header with avatar, name and @handle, then 48 dp rows.
-// Open: fade + scale 0.92 -> 1 over 180 ms from the top-end corner; close: fade + scale to 0.96 over 120 ms; snaps with
-// motion off. No glass and no backdrop blur.
+// The home profile menu: a small dropdown that drops from the avatar in the top-end corner, like the Muzo app's account
+// menu. Frosted card (lightweightGlass over Raised, 20 dp corners, soft shadow), a header with avatar, name and @handle,
+// then 48 dp rows; the page behind blurs with profilePopupBackdropBlur(). Open: fade + scale 0.92 -> 1 over 180 ms from
+// the top-end corner; close: fade + scale to 0.96 over 120 ms; snaps with motion off.
 
 import com.mochyy.mochymusic.ui.theme.Space
+import com.mochyy.mochymusic.ui.component.liquid.lightweightGlass
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
@@ -50,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -161,13 +163,16 @@ fun ProfilePopupHost(navController: NavController) {
             val cardWidth = minOf(264.dp, maxWidth - 32.dp)
             val opening = state.targetState
             Surface(
-                color = MuzoColors.Raised,
+                // frosted with the app's own glass (falls back to solid Raised when glass is off); 4 dp shadow so it doesn't
+                // show through the translucent fill as a dark halo
+                color = androidx.compose.ui.graphics.Color.Transparent,
                 shape = RoundedCornerShape(20.dp),
-                shadowElevation = 8.dp,
+                shadowElevation = 4.dp,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(top = Space.s, end = 12.dp)
                     .width(cardWidth)
+                    .lightweightGlass(RoundedCornerShape(20.dp), MuzoColors.Raised)
                     .graphicsLayer {
                         val p = progress.value.coerceIn(0f, 1f)
                         val from = if (opening) 0.92f else 0.96f
@@ -264,6 +269,25 @@ private fun MenuRow(icon: Int, label: Int, onClick: () -> Unit) {
     }
 }
 
-/** kept for MainActivity, which applies it to the page behind the menu; the menu is solid now, so nothing is blurred */
+/**
+ * MainActivity applies this to the page behind the menu: a 32 dp blur that follows the open/close progress (API 31+), a
+ * dark dim below that. Nothing when Element blur is off, like the other element blurs.
+ */
 @Composable
-fun profilePopupBackdropBlur(): Modifier = Modifier
+fun profilePopupBackdropBlur(): Modifier {
+    val (elementBlur) = rememberPreference(com.mochyy.mochymusic.constants.ElementBlurKey, true)
+    if (!elementBlur) return Modifier
+    return if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+        Modifier.graphicsLayer {
+            val p = ProfilePopup.morph.coerceIn(0f, 1f)
+            val radius = (32f * p).dp.toPx()
+            renderEffect = if (p > 0f) androidx.compose.ui.graphics.BlurEffect(radius, radius, androidx.compose.ui.graphics.TileMode.Decal) else null
+        }
+    } else {
+        Modifier.drawWithContent {
+            drawContent()
+            val p = ProfilePopup.morph.coerceIn(0f, 1f)
+            if (p > 0f) drawRect(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f * p))
+        }
+    }
+}
