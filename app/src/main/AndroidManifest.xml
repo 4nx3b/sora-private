@@ -141,6 +141,8 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="sora-muzo" android:host="connect" />
+                <!-- the host in the Muzo Data docs' Android sample -->
+                <data android:scheme="sora-muzo" android:host="muzo-connect" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

@@ -1687,5 +1687,9 @@ val MuzoProfileMigratedKey = booleanPreferencesKey("muzoProfileMigrated")
 /** Muzo Data Connect: the pending sign-in's state and PKCE verifier, so a process death in the browser survives */
 val MuzoConnectStateKey = stringPreferencesKey("muzoConnectState")
 val MuzoConnectVerifierKey = stringPreferencesKey("muzoConnectVerifier")
+/** Muzo Data Connect's apiKey (a data.kouzu.in key, never the Muzo session) and who it belongs to */
+val MuzoDataApiKey = stringPreferencesKey("muzoDataApiKey")
+val MuzoDataNameKey = stringPreferencesKey("muzoDataName")
+val MuzoDataEmailKey = stringPreferencesKey("muzoDataEmail")
 /** the navigation bar's tab order, comma-separated tab ids (ui/component/NavBarOrder.kt) */
 val NavBarOrderKey = stringPreferencesKey("navBarOrder")

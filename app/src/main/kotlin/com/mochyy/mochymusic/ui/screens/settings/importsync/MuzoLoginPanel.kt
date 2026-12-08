@@ -132,7 +132,7 @@ fun rememberMuzoRowStatus(): Pair<Boolean, String> {
 // ------------------------------------------------------------------ signed out
 
 // Muzo Data Connect in place of the old email/password forms: one button opens the Muzo Data sign-in in the browser,
-// the browser returns to sora-muzo://connect (MainActivity) and the session is saved only once Muzo accepts the key
+// the browser returns to MuzoConnectCore.REDIRECT_URI (MainActivity) and the session is saved only once Muzo accepts the key
 @Composable
 private fun MuzoSignedOutContent() {
     val context = LocalContext.current
@@ -140,6 +140,10 @@ private fun MuzoSignedOutContent() {
     val status by com.mochyy.mochymusic.muzo.MuzoConnect.status.collectAsState()
     val busy = status is com.mochyy.mochymusic.muzo.MuzoConnect.Status.Working
     val waiting = status is com.mochyy.mochymusic.muzo.MuzoConnect.Status.Waiting
+    // Muzo Data connected without a Muzo session (its key is not a Muzo account session)
+    val dataKey by rememberPreference(com.mochyy.mochymusic.constants.MuzoDataApiKey, "")
+    val dataName by rememberPreference(com.mochyy.mochymusic.constants.MuzoDataNameKey, "")
+    val dataEmail by rememberPreference(com.mochyy.mochymusic.constants.MuzoDataEmailKey, "")
 
     Column {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
@@ -165,6 +169,15 @@ private fun MuzoSignedOutContent() {
             style = MaterialTheme.typography.bodyMedium,
             lineHeight = 20.sp,
         )
+        // the exact redirect, selectable, in case it has to be registered in the Muzo Data console
+        androidx.compose.foundation.text.selection.SelectionContainer {
+            Text(
+                stringResource(R.string.muzo_connect_redirect, com.mochyy.mochymusic.muzo.MuzoConnectCore.REDIRECT_URI),
+                color = SearchColors.Secondary,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
         Spacer(Modifier.height(18.dp))
         com.mochyy.mochymusic.ui.screens.muzo.MuzoPillButton(
             text = stringResource(R.string.muzo_connect_button),
@@ -173,6 +186,32 @@ private fun MuzoSignedOutContent() {
             onClick = { scope.launch { com.mochyy.mochymusic.muzo.MuzoConnect.start(context) } },
             modifier = Modifier.fillMaxWidth(),
         )
+        if (dataKey.isNotBlank()) {
+            val who = dataName.ifBlank { dataEmail }
+            Spacer(Modifier.height(16.dp))
+            Text(
+                if (who.isBlank()) stringResource(R.string.muzo_connect_data_connected)
+                else stringResource(R.string.muzo_connect_data_connected_as, who),
+                color = SearchColors.Primary,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                stringResource(R.string.muzo_connect_data_only),
+                color = SearchColors.Secondary,
+                style = MaterialTheme.typography.bodyMedium,
+                lineHeight = 20.sp,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            Spacer(Modifier.height(12.dp))
+            com.mochyy.mochymusic.ui.screens.muzo.MuzoPillButton(
+                text = stringResource(R.string.muzo_connect_disconnect),
+                primary = false,
+                enabled = !busy,
+                onClick = { scope.launch { com.mochyy.mochymusic.muzo.MuzoConnect.disconnectData(context) } },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         MuzoNotes(
             busy = busy,
             problem = (status as? com.mochyy.mochymusic.muzo.MuzoConnect.Status.Failed)?.message,
