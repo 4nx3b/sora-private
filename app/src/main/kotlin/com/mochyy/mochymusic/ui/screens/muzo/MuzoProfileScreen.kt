@@ -71,8 +71,10 @@ import com.mochyy.mochymusic.constants.MuzoLocalBioKey
 import com.mochyy.mochymusic.constants.MuzoLocalInterestsKey
 import com.mochyy.mochymusic.constants.MuzoLocalLinksKey
 import com.mochyy.mochymusic.muzo.muzoShownField
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
+import com.mochyy.mochymusic.constants.MuzoLocalFeaturedKey
+import androidx.compose.animation.Crossfade
+import androidx.compose.runtime.collectAsState
+import kotlinx.coroutines.flow.MutableStateFlow
 
 @Composable
 fun MuzoProfileScreen(navController: NavController, username: String) {
@@ -81,17 +83,25 @@ fun MuzoProfileScreen(navController: NavController, username: String) {
     var me by remember { mutableStateOf<String?>(null) }
     var tab by rememberSaveable(key = "muzoProfileTabNoUploads") { mutableIntStateOf(0) }
 
-    // bumped when the page resumes with a profile already shown (e.g. back from Edit profile), so the server's new values show
+    // bumped when Edit profile saved (it sets MuzoProfileChangedKey on this entry), so the server's new values show
     var reloads by remember(username) { mutableIntStateOf(0) }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        if (load is MuzoLoad.Ready) reloads++
+    val entry = remember { navController.currentBackStackEntry }
+    val changedFlow = remember(entry) {
+        entry?.savedStateHandle?.getStateFlow(MuzoProfileChangedKey, false) ?: MutableStateFlow(false)
+    }
+    val profileChanged by changedFlow.collectAsState()
+    LaunchedEffect(profileChanged) {
+        if (profileChanged) {
+            entry?.savedStateHandle?.set(MuzoProfileChangedKey, false)
+            reloads++
+        }
     }
 
     LaunchedEffect(username, reloads) {
         me = muzoCachedUser(context)?.username
         val l = MuzoSocialService.profile(context, username).orSignIn(navController)
         // a failed refresh keeps the profile already on screen
-        if (l is MuzoLoad.Ready || load !is MuzoLoad.Ready) load = l
+        if (l is MuzoLoad.Ready<*> || load !is MuzoLoad.Ready<*>) load = l
     }
 
     MuzoPage {
@@ -201,6 +211,7 @@ private fun ProfileHeader(profile: MuzoProfile, self: Boolean, navController: Na
     val localBio by com.mochyy.mochymusic.utils.rememberPreference(MuzoLocalBioKey, "")
     val localLinks by com.mochyy.mochymusic.utils.rememberPreference(MuzoLocalLinksKey, "")
     val localInterests by com.mochyy.mochymusic.utils.rememberPreference(MuzoLocalInterestsKey, "")
+    val localFeatured by com.mochyy.mochymusic.utils.rememberPreference(MuzoLocalFeaturedKey, "")
     val extra = listOf(
         muzoShownField(profile.links, localLinks, self),
         muzoShownField(profile.interests, localInterests, self),
@@ -213,6 +224,7 @@ private fun ProfileHeader(profile: MuzoProfile, self: Boolean, navController: Na
             bio = muzoShownField(profile.bio, localBio, self),
             counts = stringResource(R.string.muzo_threads_counts, profile.followers, profile.following, profile.friends),
             extra = extra,
+            featured = muzoShownField(profile.featured, localFeatured, self),
         )
         if (self) {
             Row(Modifier.fillMaxWidth().padding(horizontal = MuzoGutter).padding(top = Space.l)) {

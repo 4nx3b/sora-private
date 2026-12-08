@@ -50,12 +50,22 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 
-// bio and extra (links · interests) arrive already chosen by muzoShownField: the server's value, which everyone sees, or
-// on your own profile this device's copy when the server has none
+// bio, extra (links · interests) and featured arrive already chosen by muzoShownField: the server's value (the "Sora
+// profile" card, which everyone sees) or, on your own profile, this device's copy when the server has none
 
-/** name and handle on the left, the avatar on the right, then the bio, the links and interests line, and a muted counts line */
+/** name and handle on the left, the avatar on the right, then bio, links and interests, featured, and the counts */
 @Composable
-internal fun ThreadsProfileTop(name: String, handle: String, avatarUrl: String?, bio: String, counts: String, extra: String = "") {
+internal fun ThreadsProfileTop(
+    name: String,
+    handle: String,
+    avatarUrl: String?,
+    bio: String,
+    counts: String,
+    extra: String = "",
+    featured: String = "",
+) {
+    val slide = muzoTween<IntOffset>(MuzoMotion.State)
+    val fade = muzoTween<Float>(MuzoMotion.State)
     Column(Modifier.fillMaxWidth().padding(horizontal = MuzoGutter)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -66,14 +76,9 @@ internal fun ThreadsProfileTop(name: String, handle: String, avatarUrl: String?,
             Spacer(Modifier.width(12.dp))
             MuzoAvatar(avatarUrl, MuzoThreads.Avatar)
         }
-        if (bio.isNotBlank()) {
-            Spacer(Modifier.height(12.dp))
-            Text(bio, style = MuzoThreads.Body)
-        }
-        if (extra.isNotBlank()) {
-            Spacer(Modifier.height(8.dp))
-            Text(extra, style = MuzoThreads.Handle, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
+        ProfileLine(bio, MuzoThreads.Body, 12.dp, Int.MAX_VALUE)
+        ProfileLine(extra, MuzoThreads.Handle, 8.dp, 2)
+        ProfileLine(featured, MuzoThreads.Handle, 8.dp, 2)
         Spacer(Modifier.height(12.dp))
         // a changed number (Follow, a new friend) slides in instead of jumping
         AnimatedContent(
