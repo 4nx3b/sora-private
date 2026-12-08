@@ -63,10 +63,6 @@ internal fun ThreadsProfileTop(
     counts: String,
     extra: String = "",
     featured: String = "",
-    // your own profile passes its own avatar (camera badge, upload ring); others get the plain avatar
-    avatar: (@Composable () -> Unit)? = null,
-    // tap the handle to copy it
-    onHandleClick: (() -> Unit)? = null,
 ) {
     val slide = muzoTween<IntOffset>(MuzoMotion.State)
     val fade = muzoTween<Float>(MuzoMotion.State)
@@ -86,7 +82,7 @@ internal fun ThreadsProfileTop(
                 )
             }
             Spacer(Modifier.width(12.dp))
-            if (avatar != null) avatar() else MuzoAvatar(avatarUrl, MuzoThreads.Avatar)
+            MuzoAvatar(avatarUrl, MuzoThreads.Avatar)
         }
         ProfileLine(bio, MuzoThreads.Body, 12.dp, Int.MAX_VALUE)
         ProfileLine(extra, MuzoThreads.Handle, 8.dp, 2)
