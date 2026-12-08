@@ -47,7 +47,6 @@ const val NavigationBarSettingsRoute = "customisation_settings/navigation_bar"
 fun NavigationBarSettingsScreen(navController: NavController) {
     val (glow, onGlow) = rememberPreference(NavBarGlassGlowKey, false)
     val (labels, onLabels) = rememberPreference(NavBarShowLabelsKey, false)
-    val (listenTab, onListenTab) = rememberPreference(com.mochyy.mochymusic.constants.NavBarListenTogetherKey, false)
     val (settingsBars, onSettingsBars) = rememberPreference(com.mochyy.mochymusic.constants.SettingsShowBarsKey, false)
 
     SubSettingsScaffold(
@@ -56,6 +55,9 @@ fun NavigationBarSettingsScreen(navController: NavController) {
         backLabel = stringResource(R.string.settings_customisation_category),
     ) {
         com.mochyy.mochymusic.ui.screens.gesture.PortedPreviewHeader { com.mochyy.mochymusic.ui.screens.gesture.NavBarStylePreview() }
+        androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(16.dp))
+        // tab order and the Listen together tab, with a live preview (also in Blur customisation)
+        NavBarLayoutEditor()
         androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(16.dp))
         SettingsSection(
             stringResource(R.string.navigation_bar_general),
@@ -75,14 +77,6 @@ fun NavigationBarSettingsScreen(navController: NavController) {
                     icon = painterResource(R.drawable.tune),
                     checked = labels,
                     onCheckedChange = onLabels,
-                ),
-                switchItem(
-                    key = "Listen Together tab",
-                    title = stringResource(R.string.navigation_bar_listen_together),
-                    description = stringResource(R.string.navigation_bar_listen_together_desc),
-                    icon = painterResource(R.drawable.connect_people),
-                    checked = listenTab,
-                    onCheckedChange = onListenTab,
                 ),
                 switchItem(
                     key = "Bars in Settings",

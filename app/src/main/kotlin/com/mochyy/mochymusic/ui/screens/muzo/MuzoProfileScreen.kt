@@ -216,6 +216,8 @@ private fun ProfileHeader(profile: MuzoProfile, self: Boolean, navController: Na
         muzoShownField(profile.links, localLinks, self),
         muzoShownField(profile.interests, localInterests, self),
     ).filter { it.isNotBlank() }.joinToString(" · ")
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    val copiedText = stringResource(R.string.muzo_copied_handle, profile.username)
     Column(modifier = Modifier.fillMaxWidth().padding(top = Space.l)) {
         ThreadsProfileTop(
             name = profile.name,
@@ -234,6 +236,8 @@ private fun ProfileHeader(profile: MuzoProfile, self: Boolean, navController: Na
                     onClick = { navController.navigate(MuzoEditProfileRoute) },
                     modifier = Modifier.weight(1f),
                 )
+                Spacer(Modifier.width(Space.s))
+                MuzoLogOutPill(navController, Modifier.weight(1f))
             }
         }
         if (!self) {
@@ -329,7 +333,8 @@ private fun LazyListScope.playlistItems(
 ) {
     if (p.playlists.isEmpty()) item { MuzoNote(stringResource(R.string.muzo_no_playlists)) }
     items(p.playlists.chunked(2), key = { "pr" + it.first().id }, contentType = { "playlistRow" }) { row ->
-        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = MuzoGutter, vertical = Space.s)) {
+        // tab switches fade the rows in and out (snaps with motion off)
+        Row(modifier = Modifier.fillMaxWidth().animateItem(fadeInSpec = muzoEase(MuzoMotion.Base), placementSpec = muzoEase(MuzoMotion.Base), fadeOutSpec = muzoEase(MuzoMotion.Fast)).padding(horizontal = MuzoGutter, vertical = Space.s)) {
             row.forEachIndexed { i, it ->
                 if (i > 0) Spacer(Modifier.width(Space.m))
                 PlaylistCell(it.cover, it.name, pluralStringResource(R.plurals.muzo_song_count, it.songCount, it.songCount), Modifier.weight(1f)) {
@@ -359,33 +364,37 @@ private fun LazyListScope.statItems(p: MuzoProfile) {
             pluralStringResource(R.plurals.muzo_play_count, p.totalPlays, p.totalPlays),
             color = MuzoColors.Text,
             style = MaterialTheme.typography.displaySmall,
-            modifier = Modifier.padding(horizontal = MuzoGutter, vertical = Space.s),
+            modifier = Modifier.animateItem(fadeInSpec = muzoEase(MuzoMotion.Base), placementSpec = muzoEase(MuzoMotion.Base), fadeOutSpec = muzoEase(MuzoMotion.Fast)).padding(horizontal = MuzoGutter, vertical = Space.s),
         )
     }
     if (p.topSongs.isNotEmpty()) {
-        item(key = "topSongsHeader", contentType = "header") { StatHeading(stringResource(R.string.muzo_top_songs)) }
+        item(key = "topSongsHeader", contentType = "header") { androidx.compose.foundation.layout.Box(Modifier.animateItem(fadeInSpec = muzoEase(MuzoMotion.Base), placementSpec = muzoEase(MuzoMotion.Base), fadeOutSpec = muzoEase(MuzoMotion.Fast))) { StatHeading(stringResource(R.string.muzo_top_songs)) } }
         itemsIndexed(p.topSongs, key = { _, it -> "s" + it.videoId }, contentType = { _, _ -> "s" }) { i, s ->
             val player = LocalPlayerConnection.current
-            com.mochyy.mochymusic.ui.design.TrackRow(
-                cover = s.thumbnail,
-                title = "${i + 1}. ${s.title}",
-                meta = "${s.artist} · " + pluralStringResource(R.plurals.muzo_play_count, s.playCount, s.playCount),
-                onClick = { player?.playQueue(YouTubeQueue(WatchEndpoint(videoId = s.videoId))) },
-                showDivider = i < p.topSongs.lastIndex,
-            )
+            androidx.compose.foundation.layout.Box(Modifier.animateItem(fadeInSpec = muzoEase(MuzoMotion.Base), placementSpec = muzoEase(MuzoMotion.Base), fadeOutSpec = muzoEase(MuzoMotion.Fast))) {
+                com.mochyy.mochymusic.ui.design.TrackRow(
+                    cover = s.thumbnail,
+                    title = "${i + 1}. ${s.title}",
+                    meta = "${s.artist} · " + pluralStringResource(R.plurals.muzo_play_count, s.playCount, s.playCount),
+                    onClick = { player?.playQueue(YouTubeQueue(WatchEndpoint(videoId = s.videoId))) },
+                    showDivider = i < p.topSongs.lastIndex,
+                )
+            }
         }
     }
     if (p.topArtists.isNotEmpty()) {
-        item(key = "topArtistsHeader", contentType = "header") { StatHeading(stringResource(R.string.muzo_top_artists)) }
+        item(key = "topArtistsHeader", contentType = "header") { androidx.compose.foundation.layout.Box(Modifier.animateItem(fadeInSpec = muzoEase(MuzoMotion.Base), placementSpec = muzoEase(MuzoMotion.Base), fadeOutSpec = muzoEase(MuzoMotion.Fast))) { StatHeading(stringResource(R.string.muzo_top_artists)) } }
         itemsIndexed(p.topArtists, key = { _, it -> "a" + it.name }, contentType = { _, _ -> "a" }) { i, a ->
-            com.mochyy.mochymusic.ui.design.TrackRow(
-                cover = a.thumbnail,
-                title = "${i + 1}. ${a.name}",
-                meta = pluralStringResource(R.plurals.muzo_play_count, a.playCount, a.playCount),
-                // a top artist carries no id, so there's no page to open: the row shows the stat and isn't tappable
-                onClick = null,
-                showDivider = i < p.topArtists.lastIndex,
-            )
+            androidx.compose.foundation.layout.Box(Modifier.animateItem(fadeInSpec = muzoEase(MuzoMotion.Base), placementSpec = muzoEase(MuzoMotion.Base), fadeOutSpec = muzoEase(MuzoMotion.Fast))) {
+                com.mochyy.mochymusic.ui.design.TrackRow(
+                    cover = a.thumbnail,
+                    title = "${i + 1}. ${a.name}",
+                    meta = pluralStringResource(R.plurals.muzo_play_count, a.playCount, a.playCount),
+                    // a top artist carries no id, so there's no page to open: the row shows the stat and isn't tappable
+                    onClick = null,
+                    showDivider = i < p.topArtists.lastIndex,
+                )
+            }
         }
     }
 }

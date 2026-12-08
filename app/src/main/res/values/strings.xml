@@ -603,7 +603,7 @@
     <string name="work_out_genres_off_desc">The stats genre chart keeps to iTunes\' own answers while this is off</string>
     <string name="debug_crash_now">Crash now</string>
     <string name="debug_crash_now_desc">Debug builds only: throws on the main thread so a crash log is written, then saved to Download/Mochy on the next launch</string>
-    <string name="customise_liquid_glass">Acrylic blur</string>
+    <string name="customise_liquid_glass">Blur customisation</string>
     <string name="customise_acrylic_on">Acrylic on</string>
     <string name="customise_liquid_glass_desc">Acrylic blur behind the bars, the mini player and the pills</string>
     <string name="crash_log_saved_one">Crash log saved to %1$s</string>

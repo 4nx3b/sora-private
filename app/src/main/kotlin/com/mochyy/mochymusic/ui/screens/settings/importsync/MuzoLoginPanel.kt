@@ -29,6 +29,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -82,8 +83,6 @@ private val MuzoProblemColor = Color(0xFFFF8A80)
 private val MuzoDangerColor = Color(0xFFE5484D)
 private val muzoJson = Json { ignoreUnknownKeys = true; isLenient = true }
 
-/** the three ways in, plus reset's second step, the reference's own two halves */
-private enum class MuzoAuthMode { Login, SignUp, Reset }
 
 /**
  * The panel the Muzo row expands into. Every option lives on one dark card: the auth forms while
@@ -132,67 +131,17 @@ fun rememberMuzoRowStatus(): Pair<Boolean, String> {
 
 // ------------------------------------------------------------------ signed out
 
+// Muzo Data Connect in place of the old email/password forms: one button opens the Muzo Data sign-in in the browser,
+// the browser returns to sora-muzo://connect (MainActivity) and the session is saved only once Muzo accepts the key
 @Composable
 private fun MuzoSignedOutContent() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val keyboard = LocalSoftwareKeyboardController.current
-
-    var mode by rememberSaveable { mutableStateOf(MuzoAuthMode.Login) }
-    var busy by remember { mutableStateOf(false) }
-    var problem by remember { mutableStateOf<String?>(null) }
-    var info by remember { mutableStateOf<String?>(null) }
-
-    // login / reset share the email-or-username line, like the reference's own login route
-    var emailOrUsername by rememberSaveable { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    // passwords stay out of the saved screen state on purpose, like the scrobble sheet
-    var signupUsername by rememberSaveable { mutableStateOf("") }
-    var signupEmail by rememberSaveable { mutableStateOf("") }
-    var signupPassword by remember { mutableStateOf("") }
-    var signupName by rememberSaveable { mutableStateOf("") }
-    var signupReferral by rememberSaveable { mutableStateOf("") }
-    var resetToken by rememberSaveable { mutableStateOf("") }
-    var newPassword by remember { mutableStateOf("") }
-    var resetSent by rememberSaveable { mutableStateOf(false) }
-    val backend by rememberPreference(MuzoBackendUrl, "")
-
-    /** one coroutine per press: nothing else runs until the finger's question is answered */
-    fun attempt(block: suspend () -> Unit) {
-        if (busy) return
-        keyboard?.hide()
-        busy = true
-        problem = null
-        info = null
-        scope.launch {
-            try {
-                block()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                problem = context.getString(R.string.muzo_unreachable)
-            } finally {
-                busy = false
-            }
-        }
-    }
-
-    fun submitLogin() {
-        if (emailOrUsername.isBlank() || password.isEmpty()) return
-        attempt {
-            when (val answer = MuzoAuthService.login(backend, emailOrUsername.trim(), password)) {
-                is MuzoAuthService.Answer.Ok -> {
-                    val (token, user) = answer.value
-                    saveMuzoSession(context, token, user)
-                    TopToaster.show(context.getString(R.string.muzo_signed_in_as, user.name ?: user.username), iconRes = R.drawable.account)
-                }
-                is MuzoAuthService.Answer.Fail -> problem = answer.error
-            }
-        }
-    }
+    val status by com.mochyy.mochymusic.muzo.MuzoConnect.status.collectAsState()
+    val busy = status is com.mochyy.mochymusic.muzo.MuzoConnect.Status.Working
+    val waiting = status is com.mochyy.mochymusic.muzo.MuzoConnect.Status.Waiting
 
     Column {
-        // centred mark and 24 sp title above the choice row (signed out only; visual change, no logic)
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
             Icon(
                 painterResource(R.drawable.ic_mochy_mark),
@@ -211,224 +160,24 @@ private fun MuzoSignedOutContent() {
         }
         Spacer(Modifier.height(24.dp))
         Text(
-            stringResource(R.string.muzo_panel_intro),
+            stringResource(R.string.muzo_connect_explainer),
             color = SearchColors.Secondary,
             style = MaterialTheme.typography.bodyMedium,
             lineHeight = 20.sp,
         )
-        Spacer(Modifier.height(14.dp))
-
-        MuzoModeRow(mode = mode, onMode = {
-            mode = it
-            problem = null
-            info = null
-            resetSent = false
-        })
-
-        when (mode) {
-            MuzoAuthMode.Login -> {
-                Spacer(Modifier.height(18.dp))
-                MuzoField(
-                    label = stringResource(R.string.muzo_email_or_username),
-                    value = emailOrUsername,
-                    onValueChange = { emailOrUsername = it; problem = null },
-                    placeholder = stringResource(R.string.muzo_email_or_username_hint),
-                    keyboardOptions = KeyboardOptions(
-                        autoCorrectEnabled = false,
-                        keyboardType = KeyboardType.Email,
-                        imeAction = ImeAction.Next,
-                    ),
-                    contentType = ContentType.Username,
-                )
-                Spacer(Modifier.height(14.dp))
-                MuzoField(
-                    label = stringResource(R.string.muzo_password),
-                    value = password,
-                    onValueChange = { password = it; problem = null },
-                    placeholder = stringResource(R.string.muzo_password_hint),
-                    keyboardOptions = KeyboardOptions(
-                        autoCorrectEnabled = false,
-                        keyboardType = KeyboardType.Password,
-                        imeAction = ImeAction.Done,
-                    ),
-                    secret = true,
-                    contentType = ContentType.Password,
-                    onSubmit = ::submitLogin,
-                )
-                Spacer(Modifier.height(20.dp))
-                SheetPillButton(
-                    text = stringResource(if (busy) R.string.muzo_working else R.string.muzo_login_button),
-                    enabled = emailOrUsername.isNotBlank() && password.isNotEmpty() && !busy,
-                    onClick = ::submitLogin,
-                )
-            }
-
-            MuzoAuthMode.SignUp -> {
-                Spacer(Modifier.height(18.dp))
-                MuzoField(
-                    label = stringResource(R.string.muzo_signup_username),
-                    value = signupUsername,
-                    onValueChange = { signupUsername = it; problem = null },
-                    placeholder = stringResource(R.string.muzo_signup_username_hint),
-                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Next),
-                )
-                Spacer(Modifier.height(14.dp))
-                MuzoField(
-                    label = stringResource(R.string.muzo_signup_email),
-                    value = signupEmail,
-                    onValueChange = { signupEmail = it; problem = null },
-                    placeholder = stringResource(R.string.muzo_signup_email_hint),
-                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-                    contentType = ContentType.EmailAddress,
-                )
-                Spacer(Modifier.height(14.dp))
-                MuzoField(
-                    label = stringResource(R.string.muzo_password),
-                    value = signupPassword,
-                    onValueChange = { signupPassword = it; problem = null },
-                    placeholder = stringResource(R.string.muzo_signup_password_hint),
-                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
-                    secret = true,
-                    contentType = ContentType.NewPassword,
-                )
-                Spacer(Modifier.height(14.dp))
-                MuzoField(
-                    label = stringResource(R.string.muzo_signup_name),
-                    value = signupName,
-                    onValueChange = { signupName = it },
-                    placeholder = stringResource(R.string.muzo_signup_name_hint),
-                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Text, imeAction = ImeAction.Next),
-                )
-                Spacer(Modifier.height(14.dp))
-                MuzoField(
-                    label = stringResource(R.string.muzo_signup_referral),
-                    value = signupReferral,
-                    onValueChange = { signupReferral = it },
-                    placeholder = stringResource(R.string.muzo_signup_referral_hint),
-                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Done),
-                )
-                Spacer(Modifier.height(20.dp))
-                SheetPillButton(
-                    text = stringResource(if (busy) R.string.muzo_working else R.string.muzo_signup_button),
-                    enabled = signupUsername.isNotBlank() && signupEmail.isNotBlank() && signupPassword.isNotEmpty() && !busy,
-                    onClick = {
-                        attempt {
-                            when (val answer = MuzoAuthService.signup(backend, signupUsername.trim(), signupEmail.trim(), signupPassword, signupName.trim().ifBlank { null }, signupReferral.trim().ifBlank { null })) {
-                                is MuzoAuthService.Answer.Ok -> {
-                                    val (token, user) = answer.value
-                                    saveMuzoSession(context, token, user)
-                                    TopToaster.show(context.getString(R.string.muzo_signed_in_as, user.name ?: user.username), iconRes = R.drawable.account)
-                                }
-                                is MuzoAuthService.Answer.Fail -> problem = answer.error
-                            }
-                        }
-                    },
-                )
-            }
-
-            MuzoAuthMode.Reset -> {
-                Spacer(Modifier.height(18.dp))
-                AnimatedVisibility(visible = !resetSent, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-                    Column {
-                        MuzoField(
-                            label = stringResource(R.string.muzo_reset_email),
-                            value = emailOrUsername,
-                            onValueChange = { emailOrUsername = it; problem = null },
-                            placeholder = stringResource(R.string.muzo_email_or_username_hint),
-                            keyboardOptions = KeyboardOptions(
-                                autoCorrectEnabled = false,
-                                keyboardType = KeyboardType.Email,
-                                imeAction = ImeAction.Done,
-                            ),
-                        )
-                        Spacer(Modifier.height(20.dp))
-                        SheetPillButton(
-                            text = stringResource(if (busy) R.string.muzo_working else R.string.muzo_reset_send),
-                            enabled = emailOrUsername.isNotBlank() && !busy,
-                            onClick = {
-                                attempt {
-                                    when (val answer = MuzoAuthService.forgotPassword(backend, emailOrUsername.trim())) {
-                                        is MuzoAuthService.Answer.Ok -> {
-                                            info = answer.value.ifBlank { context.getString(R.string.muzo_reset_sent) }
-                                            resetSent = true
-                                        }
-                                        is MuzoAuthService.Answer.Fail -> problem = answer.error
-                                    }
-                                }
-                            },
-                        )
-                    }
-                }
-                AnimatedVisibility(visible = resetSent, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-                    Column {
-                        MuzoField(
-                            label = stringResource(R.string.muzo_reset_token),
-                            value = resetToken,
-                            onValueChange = { resetToken = it; problem = null },
-                            placeholder = stringResource(R.string.muzo_reset_token_hint),
-                            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Next),
-                        )
-                        Spacer(Modifier.height(14.dp))
-                        MuzoField(
-                            label = stringResource(R.string.muzo_reset_new_password),
-                            value = newPassword,
-                            onValueChange = { newPassword = it; problem = null },
-                            placeholder = stringResource(R.string.muzo_reset_new_password_hint),
-                            keyboardOptions = KeyboardOptions(
-                                autoCorrectEnabled = false,
-                                keyboardType = KeyboardType.Password,
-                                imeAction = ImeAction.Done,
-                            ),
-                            secret = true,
-                            contentType = ContentType.NewPassword,
-                        )
-                        Spacer(Modifier.height(20.dp))
-                        SheetPillButton(
-                            text = stringResource(if (busy) R.string.muzo_working else R.string.muzo_reset_button),
-                            enabled = resetToken.isNotBlank() && newPassword.length >= 6 && !busy,
-                            onClick = {
-                                attempt {
-                                    when (val answer = MuzoAuthService.resetPassword(backend, resetToken.trim(), newPassword)) {
-                                        is MuzoAuthService.Answer.Ok -> {
-                                            info = answer.value.ifBlank { context.getString(R.string.muzo_reset_done) }
-                                            resetSent = false
-                                            resetToken = ""
-                                            newPassword = ""
-                                            mode = MuzoAuthMode.Login
-                                        }
-                                        is MuzoAuthService.Answer.Fail -> problem = answer.error
-                                    }
-                                }
-                            },
-                        )
-                        Text(
-                            stringResource(R.string.muzo_reset_verify_hint),
-                            color = SearchColors.Secondary,
-                            style = MaterialTheme.typography.bodyMedium,
-                            lineHeight = 18.sp,
-                            modifier = Modifier.padding(top = 10.dp),
-                        )
-                        SheetPillButton(
-                            text = stringResource(R.string.muzo_reset_check_token),
-                            enabled = resetToken.isNotBlank() && !busy,
-                            onClick = {
-                                attempt {
-                                    when (val answer = MuzoAuthService.verifyResetToken(backend, resetToken.trim())) {
-                                        is MuzoAuthService.Answer.Ok ->
-                                            info = answer.value.takeIf { it.isNotBlank() }
-                                                ?.let { context.getString(R.string.muzo_reset_token_for, it) }
-                                                ?: context.getString(R.string.muzo_reset_token_valid)
-                                        is MuzoAuthService.Answer.Fail -> problem = answer.error
-                                    }
-                                }
-                            },
-                        )
-                    }
-                }
-            }
-        }
-
-        MuzoNotes(busy = busy, problem = problem, info = info)
+        Spacer(Modifier.height(18.dp))
+        com.mochyy.mochymusic.ui.screens.muzo.MuzoPillButton(
+            text = stringResource(R.string.muzo_connect_button),
+            primary = true,
+            enabled = !busy,
+            onClick = { scope.launch { com.mochyy.mochymusic.muzo.MuzoConnect.start(context) } },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        MuzoNotes(
+            busy = busy,
+            problem = (status as? com.mochyy.mochymusic.muzo.MuzoConnect.Status.Failed)?.message,
+            info = if (waiting) stringResource(R.string.muzo_connect_waiting) else null,
+        )
     }
 }
 
@@ -805,57 +554,6 @@ private fun MuzoField(
 }
 
 /** the three ways in, as one row of pills */
-@Composable
-private fun MuzoModeRow(mode: MuzoAuthMode, onMode: (MuzoAuthMode) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-        MuzoModePill(
-            text = stringResource(R.string.muzo_mode_login),
-            selected = mode == MuzoAuthMode.Login,
-            onClick = { onMode(MuzoAuthMode.Login) },
-            modifier = Modifier.weight(1f),
-        )
-        MuzoModePill(
-            text = stringResource(R.string.muzo_mode_signup),
-            selected = mode == MuzoAuthMode.SignUp,
-            onClick = { onMode(MuzoAuthMode.SignUp) },
-            modifier = Modifier.weight(1f),
-        )
-        MuzoModePill(
-            text = stringResource(R.string.muzo_mode_reset),
-            selected = mode == MuzoAuthMode.Reset,
-            onClick = { onMode(MuzoAuthMode.Reset) },
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-@Composable
-private fun MuzoModePill(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    // Threads-style choice: 10 dp corners, the picked one filled white, the others outlined; same onClick as before
-    val shape = RoundedCornerShape(com.mochyy.mochymusic.ui.screens.muzo.MuzoThreads.ButtonRadius)
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .heightIn(min = 48.dp)
-            .clip(shape)
-            .background(if (selected) com.mochyy.mochymusic.ui.screens.muzo.MuzoThreads.Accent else Color.Transparent)
-            .border(1.dp, if (selected) com.mochyy.mochymusic.ui.screens.muzo.MuzoThreads.Accent else com.mochyy.mochymusic.ui.screens.muzo.MuzoThreads.ControlOutline, shape)
-            .selectable(selected = selected, role = androidx.compose.ui.semantics.Role.Tab, onClick = onClick)
-            .padding(vertical = 10.dp, horizontal = Space.s),
-    ) {
-        Text(
-            text,
-            color = if (selected) com.mochyy.mochymusic.ui.screens.muzo.MuzoThreads.OnAccent else com.mochyy.mochymusic.ui.screens.muzo.MuzoThreads.Text,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
-/** a section that folds open, worded like the settings rows it sits under */
 @Composable
 private fun MuzoDisclosureRow(label: String, open: Boolean, onClick: () -> Unit, danger: Boolean = false) {
     Row(

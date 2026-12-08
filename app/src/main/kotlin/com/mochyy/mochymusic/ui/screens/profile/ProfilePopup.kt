@@ -110,6 +110,8 @@ fun ProfilePopupHost(navController: NavController) {
     var user by remember { mutableStateOf<MuzoAuthService.MuzoUser?>(null) }
     var profile by remember { mutableStateOf<MuzoProfile?>(null) }
     val (localPicture) = rememberPreference(ProfilePicUriKey, "")
+    // Listen together already in the navigation bar: the popup doesn't repeat it
+    val (listenInBar) = rememberPreference(com.mochyy.mochymusic.constants.NavBarListenTogetherKey, false)
     LaunchedEffect(token) {
         user = if (token != null) muzoCachedUser(context) else null
         profile = user?.username?.takeIf { it.isNotBlank() }?.let { name ->
@@ -184,7 +186,7 @@ fun ProfilePopupHost(navController: NavController) {
                         translationX = (from.left - to.left) * (1f - p)
                         translationY = (from.top - to.top) * (1f - p)
                         alpha = (p * 3f).coerceIn(0f, 1f)
-                        shape = RoundedCornerShape(lerpDp((from.width / 2f).toDp(), 28.dp, p.coerceIn(0f, 1f)))
+                        shape = RoundedCornerShape(lerpDp((from.width / 2f).toDp(), 24.dp, p.coerceIn(0f, 1f)))
                         clip = true
                     },
             ) {
@@ -192,25 +194,33 @@ fun ProfilePopupHost(navController: NavController) {
                     modifier = Modifier
                         .width(cardWidth)
                         .graphicsLayer { alpha = ((morph.value - 0.55f) / 0.45f).coerceIn(0f, 1f) }
-                        .clip(RoundedCornerShape(28.dp))
+                        .clip(RoundedCornerShape(24.dp))
                         // the popup itself is glass now: liquid or acrylic per the app's
                         // material setting, a flat field only when glass is off entirely
-                        .lightweightGlass(RoundedCornerShape(28.dp), MuzoColors.Field)
+                        .lightweightGlass(RoundedCornerShape(24.dp), MuzoColors.Field)
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
                         .padding(vertical = Space.l),
                 ) {
                     val signedIn = token != null
+                    // the header: avatar, name, @handle; signed in, it opens your Muzo profile
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = Space.l),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = Space.s)
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable(enabled = signedIn && user?.username != null, role = androidx.compose.ui.semantics.Role.Button) {
+                                user?.username?.let { go(com.mochyy.mochymusic.ui.screens.muzo.muzoProfileRoute(it)) }
+                            }
+                            .padding(horizontal = Space.s, vertical = 8.dp),
                     ) {
-                        MuzoAvatar(profile?.avatarUrl ?: user?.avatar_url ?: user?.avatar ?: localPicture.ifBlank { null }, 56.dp)
+                        MuzoAvatar(user?.avatar_url ?: user?.avatar ?: profile?.avatarUrl ?: localPicture.ifBlank { null }, 48.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
                                 profile?.name?.ifBlank { null } ?: user?.name?.ifBlank { null } ?: user?.username ?: stringResource(R.string.sora_popup_guest),
                                 color = MuzoColors.Text,
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -220,43 +230,31 @@ fun ProfilePopupHost(navController: NavController) {
                             }
                         }
                     }
-                    Spacer(Modifier.height(10.dp))
-                    if (signedIn) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = Space.s)) {
-                            PopupStat(profile?.followers, R.string.muzo_stat_followers, Modifier.weight(1f))
-                            PopupStat(profile?.following, R.string.muzo_stat_following, Modifier.weight(1f))
-                            PopupStat(profile?.playlistCount, R.string.muzo_stat_playlists, Modifier.weight(1f))
-                            PopupStat(profile?.friends, R.string.muzo_stat_friends, Modifier.weight(1f))
-                        }
-                    } else {
+                    if (!signedIn) {
+                        Spacer(Modifier.height(10.dp))
                         Box(Modifier.fillMaxWidth().padding(horizontal = Space.l)) {
                             MuzoPillButton(stringResource(R.string.sora_popup_sign_in), true, { go(YouTubeSyncRoute) }, Modifier.fillMaxWidth())
                         }
                     }
                     Spacer(Modifier.height(10.dp))
-                    val pills = buildList<Triple<Int, Int, () -> Unit>> {
+                    Box(Modifier.fillMaxWidth().padding(horizontal = Space.l).height(1.dp).background(MuzoColors.Raised))
+                    Spacer(Modifier.height(6.dp))
+                    val rows = buildList<Triple<Int, Int, () -> Unit>> {
                         add(Triple(R.drawable.person, R.string.sora_popup_profile) {
                             val name = user?.username
                             if (name != null) go(com.mochyy.mochymusic.ui.screens.muzo.muzoProfileRoute(name)) else go("settings")
                         })
-                        if (signedIn) {
-                            add(Triple(R.drawable.group_outlined, R.string.sora_popup_friends) { go(MuzoFriendsRoute) })
-                            add(Triple(R.drawable.chat_msg, R.string.sora_popup_messages) { go(MuzoFriendsRoute) })
-                        }
-                        add(Triple(R.drawable.connect_people, R.string.ported_listen_together) { go("listen_together") })
+                        if (signedIn) add(Triple(R.drawable.chat_msg, R.string.sora_popup_messages) { go(MuzoFriendsRoute) })
+                        if (!listenInBar) add(Triple(R.drawable.connect_people, R.string.ported_listen_together) { go("listen_together") })
                         add(Triple(R.drawable.settings, R.string.settings) { go("mochy_settings") })
                         add(Triple(R.drawable.person, R.string.sora_popup_device_profile) { go("settings") })
-                        if (signedIn) add(Triple(R.drawable.logout, R.string.sora_popup_account) { go(YouTubeSyncRoute) })
                     }
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(Space.s),
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = Space.m),
-                    ) {
-                        pills.chunked(2).forEach { pair ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                                pair.forEach { (icon, label, action) -> PopupPill(icon, label, action, Modifier.weight(1f)) }
-                                if (pair.size == 1) Spacer(Modifier.weight(1f))
-                            }
+                    Column(Modifier.fillMaxWidth().padding(horizontal = Space.s)) {
+                        rows.forEachIndexed { i, (icon, label, action) ->
+                            // each row fades in a little after the one above as the card opens (snaps with motion off)
+                            PopupRow(icon, label, action, Modifier.graphicsLayer {
+                                alpha = ((morph.value - 0.6f - i * 0.05f) / 0.3f).coerceIn(0f, 1f)
+                            })
                         }
                     }
                 }
@@ -265,29 +263,22 @@ fun ProfilePopupHost(navController: NavController) {
     }
 }
 
+/** one popup entry: a 56 dp full-width row, 20 dp icon and a bodyLarge label, pressing in slightly */
 @Composable
-private fun PopupStat(value: Int?, label: Int, modifier: Modifier = Modifier) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
-        Text(value?.toString() ?: "–", color = MuzoColors.Text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
-        Text(stringResource(label), color = MuzoColors.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-@Composable
-private fun PopupPill(icon: Int, label: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun PopupRow(icon: Int, label: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
-            .heightIn(min = 44.dp)
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
             .pressDepth()
-            .clip(RoundedCornerShape(percent = 50))
-            .background(MuzoColors.Raised)
-            .clickable(onClick = onClick)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(horizontal = Space.m),
     ) {
-        Icon(painterResource(icon), null, tint = MuzoColors.Text, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(stringResource(label), color = MuzoColors.Text, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Icon(painterResource(icon), null, tint = MuzoColors.Text, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(16.dp))
+        Text(stringResource(label), color = MuzoColors.Text, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

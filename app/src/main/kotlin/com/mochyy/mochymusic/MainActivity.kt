@@ -699,8 +699,14 @@ class MainActivity : ComponentActivity() {
                 val (previousTab, setPreviousTab) = rememberSaveable { mutableStateOf("home") }
 
                 val (navListenTogether) = rememberPreference(com.mochyy.mochymusic.constants.NavBarListenTogetherKey, defaultValue = false)
-                val navigationItems = remember(navListenTogether) {
-                    com.mochyy.mochymusic.ui.screens.settings.layout.navBarTabs(navListenTogether).map {
+                // the tab order picked in Navigation bar settings / Blur customisation (NavBarLayoutEditor)
+                val (navOrder) = rememberPreference(com.mochyy.mochymusic.constants.NavBarOrderKey, defaultValue = "")
+                val navigationItems = remember(navListenTogether, navOrder) {
+                    com.mochyy.mochymusic.ui.component.orderNavItems(
+                        com.mochyy.mochymusic.ui.screens.settings.layout.navBarTabs(navListenTogether),
+                        navOrder,
+                        { com.mochyy.mochymusic.ui.screens.settings.navTabId(it) },
+                    ).map {
                         when (it) {
                             com.mochyy.mochymusic.ui.screens.settings.layout.NavTab.Home -> Screens.Home
                             com.mochyy.mochymusic.ui.screens.settings.layout.NavTab.Search -> Screens.Search
@@ -1722,6 +1728,15 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleDeepLinkIntent(intent: Intent, navController: NavHostController) {
+        // Muzo Data Connect: the browser came back with the sign-in code; nothing else handles this link
+        if (com.mochyy.mochymusic.muzo.MuzoConnect.isConnectUri(intent.data)) {
+            val connectUri = intent.data!!
+            intent.data = null
+            lifecycle.coroutineScope.launch {
+                com.mochyy.mochymusic.muzo.MuzoConnect.complete(applicationContext, connectUri)
+            }
+            return
+        }
         // the device link's notification opens its sheet
         if (intent.action == com.mochyy.mochymusic.link.phone.PhoneLinkService.ActionOpenTvLink) {
             intent.action = null

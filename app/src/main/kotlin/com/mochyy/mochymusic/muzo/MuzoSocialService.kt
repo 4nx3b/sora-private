@@ -133,6 +133,37 @@ object MuzoSocialService {
             shareListeningActivity?.let { put("shareListeningActivity", it) }
         }) {}
 
+    /**
+     * PUT /api/user/avatar as multipart/form-data with the image file. The docs don't name the file field, so it is sent
+     * as "avatar" and retried once as "image" when Muzo answers 400 (no image file). Returns the new avatar URL.
+     */
+    suspend fun uploadAvatar(context: Context, bytes: ByteArray, mime: String): Answer<String> {
+        suspend fun send(field: String): Raw = withContext(Dispatchers.IO) {
+            runCatching {
+                val base = muzoBackendUrl(context).trim().trimEnd('/')
+                val body = okhttp3.MultipartBody.Builder()
+                    .setType(okhttp3.MultipartBody.FORM)
+                    .addFormDataPart(field, "avatar.jpg", bytes.toRequestBody(mime.toMediaType()))
+                    .build()
+                val builder = Request.Builder().url("$base/api/user/avatar").header("Accept", "application/json").put(body)
+                MuzoSession.token(context)?.let { builder.header("Authorization", "Bearer $it") }
+                MuzoAuthService.client.newCall(builder.build()).execute().use { r ->
+                    Raw(r.code, r.body.string().takeIf { it.isNotBlank() })
+                }
+            }.getOrElse { Raw(0, null) }
+        }
+        var raw = send("avatar")
+        if (raw.code == 400) raw = send("image")
+        val obj = raw.body?.let { runCatching { json.parseToJsonElement(it) as? JsonObject }.getOrNull() }
+        fun text(o: JsonObject?, k: String) = (o?.get(k) as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
+        if (raw.code !in 200..299) {
+            return Answer.Fail(text(obj, "error") ?: if (raw.code == 0) "Unreachable" else "HTTP ${raw.code}", raw.code)
+        }
+        val user = obj?.get("user") as? JsonObject
+        val url = text(obj, "avatar_url") ?: text(obj, "avatar") ?: text(user, "avatar_url") ?: text(user, "avatar")
+        return if (url != null) Answer.Ok(url) else Answer.Fail("Unexpected answer", raw.code)
+    }
+
     suspend fun searchUsers(context: Context, query: String): Answer<List<MuzoPerson>> =
         call(context, "GET", "/api/users/search?q=${enc(query)}") { MuzoSocialParse.people(it) }
 

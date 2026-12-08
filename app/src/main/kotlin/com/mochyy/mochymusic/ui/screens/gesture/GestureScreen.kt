@@ -140,7 +140,6 @@ private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List
     BLUR(R.string.appearance_blur, listOf("Blur", "Progressive blur", "Blur quality", "Blur strength", "Acrylic blur", "Frosted blur", "Frosted glass", "Grain amount", "Grain size"), "blur acrylic glass frosted progressive flat quality low high strength px grain tint saturation nav bar miniplayer slider toggle switch liquid glass"),
     NAVIGATION_BAR(R.string.navigation_bar_settings_title, listOf("Navigation bar"), "navigation bar nav tabs labels glow width height opacity transparency corner radius spacing dimensions"),
     AOD(R.string.aod_title, listOf("AOD custom"), "aod always on display screen saver dream bedside clock battery dim brightness pixel shift"),
-    ELEMENT_BLUR(R.string.customise_element_blur, listOf("Element blur"), "element blur lyrics lines cover zoom titles menus page swipes"),
     ANIMATION(R.string.appearance_animation, listOf("Animation", "Animation speed"), "animation speed motion transitions off faster slower"),
     LYRICS(R.string.appearance_lyrics_animation, listOf("Lyrics animation"), "lyrics animation style 1 2 boring plain shader glow wave"),
     TOP_BAR(R.string.customise_top_bar, listOf(TopBarHighlightKey), "top bar status bar player clock battery icons hide"),
@@ -347,7 +346,6 @@ private fun CustomiseSectionContent(
         CustomiseSection.NAVIGATION_BAR -> NavigationBarSection(onOpen = onOpenNavigationBar)
         CustomiseSection.FONT -> FontSection(onOpen = onOpenFont)
         CustomiseSection.AOD -> AodSection(onOpen = onOpenAod)
-        CustomiseSection.ELEMENT_BLUR -> ElementBlurSection()
         CustomiseSection.ANIMATION -> AnimationSection()
         CustomiseSection.LYRICS -> LyricsStyleSection(modifier = pagerBleed)
         CustomiseSection.TOP_BAR -> TopBarSection()

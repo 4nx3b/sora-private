@@ -1369,4 +1369,13 @@
     <string name="menu_choose_version">Choose different version</string>
     <string name="menu_choose_version_desc">Wrong recording? Pick the right one from a list</string>
     <string name="external_downloader_handed_off">Handed to the downloader app</string>
+    <string name="muzo_connect_button">Connect with Muzo</string>
+    <string name="muzo_connect_explainer">Sign in with your Muzo account in the browser. The first time, an account is made from your name and verified email; later, the same account comes back.</string>
+    <string name="muzo_connect_waiting">Finish signing in in the browser, then come back to Sora.</string>
+    <string name="muzo_connect_no_browser">No browser could open the Muzo sign-in.</string>
+    <string name="muzo_connect_no_code">Muzo didn\'t send a sign-in code back. Try again.</string>
+    <string name="muzo_connect_state_mismatch">This sign-in wasn\'t started here or has expired. Tap Connect with Muzo again.</string>
+    <string name="muzo_connect_failed">Muzo Data refused the sign-in (HTTP %1$d).</string>
+    <string name="muzo_connect_no_key">Muzo Data answered without a key.</string>
+    <string name="muzo_connect_key_refused">Muzo Data signed you in, but the Muzo server didn\'t accept the key.</string>
 </resources>
