@@ -89,7 +89,7 @@ fun LiveprogEditorScreen(
         backLabel = stringResource(R.string.mixer_card_title),
         onBack = { navController.navigateUp() },
     ) {
-        if (slot == null) return@SubSettingsScaffold
+        if (slot == null) return@MuzoSettingsPage
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val minEditorHeight = if (maxWidth >= 600.dp) 420.dp else 280.dp
             LabCard(padding = 14.dp) {
