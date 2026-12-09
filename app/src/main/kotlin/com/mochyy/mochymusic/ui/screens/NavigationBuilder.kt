@@ -681,9 +681,6 @@ fun NavGraphBuilder.navigationBuilder(
     composable("customisation_settings") {
         com.mochyy.mochymusic.ui.screens.gesture.CustomisationScreen(navController = navController)
     }
-    composable(com.mochyy.mochymusic.ui.screens.settings.AppearanceSettingsRoute) {
-        com.mochyy.mochymusic.ui.screens.settings.AppearanceSettingsScreen(navController = navController)
-    }
     composable(com.mochyy.mochymusic.ui.screens.settings.GlassSettingsRoute) {
         com.mochyy.mochymusic.ui.screens.settings.GlassSettingsScreen(navController = navController)
     }
