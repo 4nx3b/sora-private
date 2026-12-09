@@ -317,6 +317,18 @@ private fun SettingsGroupedList(layout: SettingsLayout, open: (String) -> Unit) 
     // feel, then every other category in the saved order, so no destination the old home opened is lost
     val (quality) = rememberPreference(com.mochyy.mochymusic.constants.AudioQualityKey, "")
     val (material) = rememberPreference(com.mochyy.mochymusic.ui.chrome.ChromeMaterialKey, "")
+    // the equalizer is on while EQProfileRepository has an active profile (its own SharedPreferences file)
+    val eqContext = androidx.compose.ui.platform.LocalContext.current
+    val eqOnState = androidx.compose.runtime.produceState(initialValue = false, eqContext) {
+        val prefs = eqContext.getSharedPreferences(com.mochyy.mochymusic.eq.data.EqProfilesPrefsName, android.content.Context.MODE_PRIVATE)
+        value = !prefs.getString(com.mochyy.mochymusic.eq.data.EqActiveProfileIdKey, null).isNullOrBlank()
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { p, key ->
+            if (key == com.mochyy.mochymusic.eq.data.EqActiveProfileIdKey) value = !p.getString(key, null).isNullOrBlank()
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        awaitDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    val eqValue = stringResource(if (eqOnState.value) R.string.muzo_settings_on else R.string.muzo_settings_off)
     // the active transport effect, shown by its label (stored as the enum name; a label is accepted too)
     val (effect) = rememberPreference(com.mochyy.mochymusic.constants.TransportEffectKey, "")
     val effectName = com.mochyy.mochymusic.constants.TransportEffect.entries
@@ -335,7 +347,7 @@ private fun SettingsGroupedList(layout: SettingsLayout, open: (String) -> Unit) 
         com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSectionHeading(stringResource(R.string.muzo_settings_section_playback))
         com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup(listOf<@Composable () -> Unit>(
             { com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(stringResource(R.string.settings_playback_category), { open(PlaybackSettingsRoute) }, icon = icons[PlaybackSettingsRoute] ?: R.drawable.settings, value = qualityName) },
-            { com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(stringResource(R.string.muzo_settings_equalizer), { open("equalizer") }, icon = icons["audio_lab"] ?: R.drawable.settings) },
+            { com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(stringResource(R.string.muzo_settings_equalizer), { open("equalizer") }, icon = icons["audio_lab"] ?: R.drawable.settings, value = eqValue) },
             { com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(stringResource(R.string.muzo_settings_effects), { open("audio_fx") }, icon = icons["audio_lab"] ?: R.drawable.settings, value = effectName) },
         ))
         com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSectionHeading(stringResource(R.string.muzo_settings_section_look))

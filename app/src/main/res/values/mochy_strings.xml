@@ -1391,6 +1391,8 @@
     <string name="muzo_settings_appearance">Appearance</string>
     <string name="muzo_settings_section_more">More</string>
     <string name="muzo_settings_section_services">Services</string>
+    <string name="muzo_settings_on">On</string>
+    <string name="muzo_settings_off">Off</string>
     <string name="muzo_appearance_section_theme">Theme</string>
     <string name="muzo_appearance_pure_black_desc">Dark theme on true black, for OLED screens</string>
     <string name="muzo_appearance_section_size">Size &amp; shape</string>

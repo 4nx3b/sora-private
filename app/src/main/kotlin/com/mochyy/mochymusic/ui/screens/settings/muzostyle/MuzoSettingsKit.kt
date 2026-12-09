@@ -38,9 +38,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import com.mochyy.mochymusic.ui.component.reveal
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,6 +64,8 @@ internal fun MuzoSettingsPage(
     modifier: Modifier = Modifier,
     largeTitle: String? = null,
     explainer: String? = null,
+    /** the page this one sits under, written beside the back arrow ("‹ Customisation") */
+    backLabel: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
@@ -81,6 +90,9 @@ internal fun MuzoSettingsPage(
                 ) {
                     Icon(painterResource(R.drawable.arrow_back), contentDescription = null, tint = T.Text, modifier = Modifier.size(24.dp))
                 }
+            }
+            if (backLabel != null) {
+                Text(backLabel, color = T.Secondary, style = TextStyle(fontSize = T.RowValue), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = 8.dp))
             }
             Text(title, color = T.Text, style = TextStyle(fontSize = T.RowTitle, fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -135,6 +147,41 @@ internal fun MuzoGroup(rows: List<@Composable () -> Unit>, modifier: Modifier = 
     }
 }
 
+/**
+ * the settings-search flash the old rows had: the row whose title matches SettingsHighlight.pending claims it, scrolls
+ * into view and fades a soft highlight in and out (same 320 ms / 2400 ms timing as SettingsGroup's rows)
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun muzoHighlight(key: String): Modifier {
+    val requester = androidx.compose.runtime.remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    val placement = androidx.compose.runtime.remember { com.mochyy.mochymusic.ui.component.SettingsPlacement() }
+    val settingsScroll = com.mochyy.mochymusic.ui.component.LocalSettingsScroll.current
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.LaunchedEffect(key) {
+        androidx.compose.runtime.snapshotFlow { com.mochyy.mochymusic.ui.component.SettingsHighlight.pending }.collect { pending ->
+            if (pending != key) return@collect
+            com.mochyy.mochymusic.ui.component.SettingsHighlight.pending = null
+            com.mochyy.mochymusic.ui.component.SettingsHighlight.active = key
+            kotlinx.coroutines.delay(320)
+            val target = placement.coords
+            if (settingsScroll != null && target != null) settingsScroll.reveal(target, density) else requester.bringIntoView()
+            kotlinx.coroutines.delay(2400)
+            if (com.mochyy.mochymusic.ui.component.SettingsHighlight.active == key) com.mochyy.mochymusic.ui.component.SettingsHighlight.active = null
+        }
+    }
+    val alpha = androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (com.mochyy.mochymusic.ui.component.SettingsHighlight.active == key) 1f else 0f,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 450),
+        label = "muzoHighlight",
+    )
+    val color = T.Text
+    return Modifier
+        .bringIntoViewRequester(requester)
+        .onPlaced { placement.coords = it }
+        .drawBehind { if (alpha.value > 0.01f) drawRect(color.copy(alpha = 0.12f * alpha.value)) }
+}
+
 @Composable
 private fun RowLead(icon: Int?) {
     if (icon != null) {
@@ -166,11 +213,14 @@ internal fun MuzoRow(
     value: String? = null,
     showChevron: Boolean = true,
     enabled: Boolean = true,
+    /** the settings-search key this row answers to; null (most rows) means no highlight machinery at all */
+    searchKey: String? = null,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .then(if (searchKey != null) muzoHighlight(searchKey) else Modifier)
             .heightIn(min = T.RowHeight)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
     ) {
@@ -198,11 +248,14 @@ internal fun MuzoSwitchRow(
     icon: Int? = null,
     description: String? = null,
     enabled: Boolean = true,
+    /** the settings-search key this row answers to; null (most rows) means no highlight machinery at all */
+    searchKey: String? = null,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .then(if (searchKey != null) muzoHighlight(searchKey) else Modifier)
             .heightIn(min = T.RowHeight)
             .clickable(enabled = enabled, role = Role.Switch) { onCheckedChange(!checked) },
     ) {
@@ -294,8 +347,10 @@ internal fun MuzoSliderRow(
     icon: Int? = null,
     description: String? = null,
     steps: Int = 0,
+    /** the settings-search key this row answers to; null means no highlight machinery */
+    searchKey: String? = null,
 ) {
-    Column(Modifier.fillMaxWidth().heightIn(min = T.RowHeight).padding(vertical = 6.dp)) {
+    Column(Modifier.fillMaxWidth().then(if (searchKey != null) muzoHighlight(searchKey) else Modifier).heightIn(min = T.RowHeight).padding(vertical = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp)) {
             RowLead(icon)
             RowText(title, description, Modifier.weight(1f))
@@ -314,7 +369,11 @@ internal fun MuzoSliderRow(
                 activeTickColor = T.Page,
                 inactiveTickColor = T.Icon,
             ),
-            modifier = Modifier.fillMaxWidth().padding(start = T.TitleStart, end = 16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = T.TitleStart, end = 16.dp)
+                // announced as an adjustable control with its title and current value
+                .semantics { contentDescription = title; stateDescription = valueText },
         )
     }
 }
