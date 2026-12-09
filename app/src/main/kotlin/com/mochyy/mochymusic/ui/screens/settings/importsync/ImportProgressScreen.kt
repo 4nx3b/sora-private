@@ -28,7 +28,6 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.SettingsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.viewmodels.ImportSyncViewModel
 
@@ -48,7 +47,7 @@ fun ImportProgressScreen(
     }
 
     val resync = progress.resync
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title =
             when {
                 resync != null -> stringResource(R.string.import_progress_title_resync)

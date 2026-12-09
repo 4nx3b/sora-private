@@ -56,7 +56,6 @@ import com.mochyy.mochymusic.lyrics.LyricsProviderRegistry
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.SubSettingsSearchBar
 import com.mochyy.mochymusic.ui.player.LarpLevel
 import com.mochyy.mochymusic.utils.AiMusicFilter
@@ -71,7 +70,7 @@ import kotlinx.coroutines.launch
 fun AppBehaviourSettingsScreen(navController: NavController) {
     var query by remember { mutableStateOf("") }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.settings_app_behaviour),
         onBack = { navController.navigateUp() },
         searchBar = { SubSettingsSearchBar(query = query, onQueryChange = { query = it }) },

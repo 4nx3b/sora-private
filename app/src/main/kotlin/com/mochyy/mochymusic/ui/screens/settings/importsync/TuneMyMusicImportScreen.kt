@@ -18,18 +18,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.ui.component.SettingsGroup
-import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
-import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
-import com.mochyy.mochymusic.ui.theme.CircleShape
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage
 import com.mochyy.mochymusic.viewmodels.ImportSyncViewModel
 
 private const val TUNEMYMUSIC_URL = "https://www.tunemymusic.com/transfer"
@@ -45,7 +42,7 @@ fun TuneMyMusicImportScreen(
             if (uri != null) viewModel.loadFile(uri, sourceLabel = "TuneMyMusic")
         }
 
-    SubSettingsScaffold(
+    MuzoSettingsPage(
         title = stringResource(R.string.import_sync_tunemymusic_title),
         onBack = { navController.navigateUp() },
     ) {
@@ -65,14 +62,12 @@ fun TuneMyMusicImportScreen(
 
         Spacer(Modifier.height(16.dp))
 
-        SettingsGroup(
-            style = SettingsGroupStyle.Grouped,
-            items =
-                listOf(
-                    SettingsItem(
-                        title = { Text(stringResource(R.string.tunemymusic_open_site)) },
-                        icon = painterResource(R.drawable.web_link),
-                        iconShape = CircleShape,
+        MuzoGroup(
+            listOf(
+                {
+                    MuzoRow(
+                        title = stringResource(R.string.tunemymusic_open_site),
+                        icon = R.drawable.web_link,
                         onClick = {
                             try {
                                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TUNEMYMUSIC_URL)))
@@ -80,18 +75,20 @@ fun TuneMyMusicImportScreen(
                                 Toast.makeText(context, context.getString(R.string.tunemymusic_no_browser), Toast.LENGTH_SHORT).show()
                             }
                         },
-                    ),
-                    SettingsItem(
-                        title = { Text(stringResource(R.string.tunemymusic_choose_file)) },
-                        icon = painterResource(R.drawable.playlist_add),
-                        iconShape = CircleShape,
+                    )
+                },
+                {
+                    MuzoRow(
+                        title = stringResource(R.string.tunemymusic_choose_file),
+                        icon = R.drawable.playlist_add,
                         onClick = {
                             csvPicker.launch(
                                 arrayOf("text/*", "application/csv", "application/vnd.ms-excel", "application/octet-stream"),
                             )
                         },
-                    ),
-                ),
+                    )
+                },
+            ),
         )
     }
 

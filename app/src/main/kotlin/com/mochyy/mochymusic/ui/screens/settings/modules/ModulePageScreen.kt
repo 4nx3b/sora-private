@@ -91,7 +91,6 @@ import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.component.LocalPlayerBottomSheetState
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.ProgressiveGlassBackground
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.ui.component.onChrome
 import com.mochyy.mochymusic.ui.menu.AddToPlaylistDialog
@@ -147,7 +146,7 @@ fun ModulePageScreen(navController: NavController, id: String, pageId: String, v
     // a page only shows while its module is on, the same as everything else a module adds
     val page = skin?.pages?.firstOrNull { it.id == pageId }?.takeIf { entry?.enabled == true }
     if (skin == null || page == null || entry == null) {
-        SubSettingsScaffold(title = entry?.module?.info?.name.orEmpty(), backLabel = entry?.module?.info?.name, onBack = { navController.navigateUp() }) {
+        com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(title = entry?.module?.info?.name.orEmpty(), backLabel = entry?.module?.info?.name, onBack = { navController.navigateUp() }) {
             Text(
                 stringResource(R.string.module_page_missing),
                 fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp, color = LabColors.Secondary,
@@ -273,7 +272,7 @@ internal fun ModulePage(
             Box(Modifier.fillMaxSize().glassRoot(glass))
         }
         if (page.header) {
-            SubSettingsScaffold(title = subject.fill(page.title, entry.values, playing), backLabel = backLabel, onBack = { navController.navigateUp() }) {
+            com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(title = subject.fill(page.title, entry.values, playing), backLabel = backLabel, onBack = { navController.navigateUp() }) {
                 ScaledContent(scale) { Column { PageBlocks(page.blocks, blocks, glass) } }
                 Spacer(Modifier.height(120.dp))
             }

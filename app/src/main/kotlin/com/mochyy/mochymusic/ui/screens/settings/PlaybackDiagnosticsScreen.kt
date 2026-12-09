@@ -27,12 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.ui.component.SettingsGroup
-import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
-import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.backend.CatalogBackend
-import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.utils.PlaybackLogEntry
 import com.mochyy.mochymusic.utils.PlaybackLogLevel
 import com.mochyy.mochymusic.utils.PlaybackLogManager
@@ -50,7 +45,7 @@ fun PlaybackDiagnosticsScreen(navController: NavController) {
     val lastValidated = remember(logs) { logs.lastOrNull { it.message == "Stream validated" } }
     val hasPoToken = CatalogBackend.hasSessionToken
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.playback_diagnostics_title),
         onBack = { navController.navigateUp() },
     ) {
@@ -89,26 +84,26 @@ fun PlaybackDiagnosticsScreen(navController: NavController) {
             }
         }
 
-        SettingsGroup(
-            style = SettingsGroupStyle.Grouped,
-            items =
-                listOf(
-                    SettingsItem(
-                        title = { Text(stringResource(R.string.playback_copy_logs_title)) },
-                        icon = painterResource(R.drawable.key),
-                        iconShape = CircleShape,
+        com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup(
+            listOf(
+                {
+                    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(
+                        title = stringResource(R.string.playback_copy_logs_title),
+                        icon = R.drawable.key,
                         onClick = {
                             copyLogs(context, logs)
                             Toast.makeText(context, context.getString(R.string.playback_logs_copied_toast), Toast.LENGTH_SHORT).show()
                         },
-                    ),
-                    SettingsItem(
-                        title = { Text(stringResource(R.string.playback_clear_logs_title)) },
-                        icon = painterResource(R.drawable.delete),
-                        iconShape = CircleShape,
+                    )
+                },
+                {
+                    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(
+                        title = stringResource(R.string.playback_clear_logs_title),
+                        icon = R.drawable.delete,
                         onClick = { PlaybackLogManager.clearLogs() },
-                    ),
-                ),
+                    )
+                },
+            ),
         )
 
         if (recent.isEmpty()) {

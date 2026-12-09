@@ -48,7 +48,6 @@ import com.mochyy.mochymusic.ui.component.DefaultDialog
 import com.mochyy.mochymusic.ui.component.SettingsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.TextFieldDialog
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.utils.AppProxy
@@ -94,7 +93,7 @@ fun ProxySettingsScreen(navController: NavController) {
     // a changed setting makes the last check's answer stale
     LaunchedEffect(config) { check = ProxyCheck.Idle }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.proxy),
         onBack = { navController.navigateUp() },
     ) {

@@ -37,7 +37,6 @@ import com.mochyy.mochymusic.crossmix.CrossmixStyle
 import com.mochyy.mochymusic.crossmix.StyleUse
 import com.mochyy.mochymusic.ui.component.SettingsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCollapsible
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
@@ -93,7 +92,7 @@ fun CrossmixSettingsScreen(navController: NavController) {
     // the crossmix picture glows with the music
     ListenToAudio()
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.transition_title),
         backLabel = stringResource(R.string.xmix_back),
         onBack = { navController.navigateUp() },

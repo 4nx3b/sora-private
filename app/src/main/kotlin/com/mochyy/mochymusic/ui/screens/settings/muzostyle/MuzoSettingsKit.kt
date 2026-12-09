@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
@@ -66,15 +67,25 @@ internal fun MuzoSettingsPage(
     explainer: String? = null,
     /** the page this one sits under, written beside the back arrow ("‹ Customisation") */
     backLabel: String? = null,
+    /** an optional search field under the title and explainer (the pages that had SubSettingsScaffold's searchBar) */
+    searchBar: (@Composable () -> Unit)? = null,
+    /** a small mark beside the page name, like a beta tag (SubSettingsScaffold's titleBadge) */
+    titleBadge: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
+    val scrollState = rememberScrollState()
+    // the header scrolls with the page, so a highlighted row only needs to clear the status bar
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val settingsScroll = androidx.compose.runtime.remember(scrollState, statusTop) {
+        com.mochyy.mochymusic.ui.component.SettingsScroll(scrollState, statusTop + 8.dp)
+    }
     Column(
         modifier
             .fillMaxSize()
             .background(T.Page)
             .windowInsetsPadding(WindowInsets.statusBars)
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(scrollState),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -95,6 +106,10 @@ internal fun MuzoSettingsPage(
                 Text(backLabel, color = T.Secondary, style = TextStyle(fontSize = T.RowValue), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = 8.dp))
             }
             Text(title, color = T.Text, style = TextStyle(fontSize = T.RowTitle, fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (titleBadge != null) {
+                Spacer(Modifier.width(8.dp))
+                titleBadge()
+            }
         }
         if (largeTitle != null) {
             Text(
@@ -112,7 +127,13 @@ internal fun MuzoSettingsPage(
                 modifier = Modifier.padding(horizontal = T.GroupInset).padding(top = 8.dp, bottom = 8.dp),
             )
         }
-        content()
+        if (searchBar != null) {
+            Box(Modifier.fillMaxWidth().padding(vertical = 8.dp)) { searchBar() }
+        }
+        // the scroll the settings-search highlight reveals rows in, as SubSettingsScaffold provides it
+        androidx.compose.runtime.CompositionLocalProvider(com.mochyy.mochymusic.ui.component.LocalSettingsScroll provides settingsScroll) {
+            content()
+        }
         Spacer(Modifier.height(bottom + 16.dp))
     }
 }
@@ -375,5 +396,34 @@ internal fun MuzoSliderRow(
                 // announced as an adjustable control with its title and current value
                 .semantics { contentDescription = title; stateDescription = valueText },
         )
+    }
+}
+
+/** one of several choices: icon, title, optional description and a check on the selected one */
+@Composable
+internal fun MuzoChoiceRow(
+    title: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    icon: Int? = null,
+    description: String? = null,
+    enabled: Boolean = true,
+    /** the settings-search key this row answers to; null means no highlight machinery */
+    searchKey: String? = null,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (searchKey != null) muzoHighlight(searchKey) else Modifier)
+            .heightIn(min = T.RowHeight)
+            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick),
+    ) {
+        RowLead(icon)
+        RowText(title, description, Modifier.weight(1f))
+        if (selected) {
+            Icon(painterResource(R.drawable.check), contentDescription = null, tint = T.Text, modifier = Modifier.padding(start = 8.dp).size(22.dp))
+        }
+        Spacer(Modifier.width(16.dp))
     }
 }

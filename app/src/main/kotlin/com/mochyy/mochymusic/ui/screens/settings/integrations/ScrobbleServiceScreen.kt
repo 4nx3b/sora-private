@@ -1,4 +1,4 @@
-// the last.fm or libre.fm page: every song that counts is scrobbled, and offline plays wait for a network
+// the last.fm or libre.fm page: every song that counts is scrobbled, and offline plays wait for a network. On the muzostyle kit.
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations
 
@@ -6,15 +6,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.widget.Toast
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -28,14 +25,13 @@ import com.mochyy.mochymusic.constants.ScrobbleDelaySecondsKey
 import com.mochyy.mochymusic.constants.ScrobbleMinSongDurationKey
 import com.mochyy.mochymusic.scrobble.ScrobbleTimer
 import com.mochyy.mochymusic.scrobble.ScrobbleSite
-import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.PopupSheetHandle
-import com.mochyy.mochymusic.ui.component.SettingsGroup
-import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
-import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
-import com.mochyy.mochymusic.ui.theme.CircleShape
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSectionHeading
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSwitchRow
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.viewmodels.IntegrationsViewModel
 
@@ -81,7 +77,7 @@ fun ScrobbleServiceScreen(
         }
     }
 
-    SubSettingsScaffold(
+    MuzoSettingsPage(
         title = site.label,
         onBack = { navController.navigateUp() },
         backLabel = stringResource(R.string.integrations),
@@ -98,42 +94,40 @@ fun ScrobbleServiceScreen(
         // shared by both services, so it reads the same on either page
         val nowPlayingTitle = stringResource(R.string.scrobble_now_playing)
         val sendLikesTitle = stringResource(R.string.scrobble_send_likes)
-        SettingsGroup(
-            title = stringResource(R.string.scrobble_while_listening),
-            style = SettingsGroupStyle.Grouped,
-            items = listOfNotNull(
-                SettingsItem(
-                    title = { Text(nowPlayingTitle) },
-                    highlightKey = "Now Playing",
-                    searchText = nowPlayingTitle,
-                    icon = painterResource(R.drawable.music_note),
-                    iconShape = CircleShape,
-                    onClick = { onNowPlayingChange(!nowPlaying) },
-                    trailingContent = { AppSwitch(checked = nowPlaying, onCheckedChange = onNowPlayingChange) },
-                ),
-                SettingsItem(
-                    title = { Text(sendLikesTitle) },
-                    highlightKey = "Send likes",
-                    searchText = sendLikesTitle,
-                    icon = painterResource(R.drawable.favorite),
-                    iconShape = CircleShape,
-                    onClick = { onSendLikesChange(!sendLikes) },
-                    trailingContent = { AppSwitch(checked = sendLikes, onCheckedChange = onSendLikesChange) },
-                ),
-                if (pending > 0) {
-                    val waiting = pluralStringResource(R.plurals.scrobble_plays_waiting, pending, pending)
-                    SettingsItem(
-                        title = { Text(waiting) },
-                        icon = painterResource(R.drawable.cloud),
-                        iconShape = CircleShape,
-                        onClick = viewModel::sendNow,
+        MuzoSectionHeading(stringResource(R.string.scrobble_while_listening))
+        MuzoGroup(
+            listOfNotNull(
+                @Composable {
+                    MuzoSwitchRow(
+                        title = nowPlayingTitle,
+                        checked = nowPlaying,
+                        onCheckedChange = onNowPlayingChange,
+                        icon = R.drawable.music_note,
+                        searchKey = "Now Playing",
                     )
+                },
+                @Composable {
+                    MuzoSwitchRow(
+                        title = sendLikesTitle,
+                        checked = sendLikes,
+                        onCheckedChange = onSendLikesChange,
+                        icon = R.drawable.favorite,
+                        searchKey = "Send likes",
+                    )
+                },
+                if (pending > 0) {
+                    @Composable {
+                        MuzoRow(
+                            title = pluralStringResource(R.plurals.scrobble_plays_waiting, pending, pending),
+                            icon = R.drawable.cloud,
+                            onClick = viewModel::sendNow,
+                        )
+                    }
                 } else null,
             ),
         )
 
-        // the rule a play must meet before it counts, Last.fm's own; ListenBrainz needs no
-        // rule but shares the page family, so its sliders live on its own page
+        // the rule a play must meet before it counts, Last.fm's own; ListenBrainz shares the same sliders
         ScrobbleTimingGroup(
             minDuration = minDuration,
             onMinDuration = onMinDurationChange,
@@ -157,45 +151,51 @@ private fun ScrobbleAccountGroup(
 ) {
     val (enabled, onEnabledChange) = rememberPreference(site.enabledKey, defaultValue = true)
     val uriHandler = LocalUriHandler.current
-    val items = if (username == null) {
+    val rows: List<@Composable () -> Unit> = if (username == null) {
         listOf(
-            SettingsItem(
-                title = { Text(stringResource(R.string.scrobble_sign_in_title, site.label)) },
-                highlightKey = site.label,
-                descriptionText = if (site.backend.isConfigured) null else stringResource(R.string.scrobble_not_set_up),
-                icon = painterResource(R.drawable.login),
-                iconShape = CircleShape,
-                enabled = site.backend.isConfigured,
-                onClick = onSignIn,
-            ),
+            {
+                MuzoRow(
+                    title = stringResource(R.string.scrobble_sign_in_title, site.label),
+                    description = if (site.backend.isConfigured) null else stringResource(R.string.scrobble_not_set_up),
+                    icon = R.drawable.login,
+                    enabled = site.backend.isConfigured,
+                    searchKey = site.label,
+                    onClick = onSignIn,
+                )
+            },
         )
     } else {
         listOf(
-            SettingsItem(
-                title = { Text(stringResource(R.string.scrobble_to, site.label)) },
-                highlightKey = site.label,
-                descriptionText = stringResource(
-                    if (enabled) R.string.scrobble_signed_in_as else R.string.scrobble_paused_signed_in_as,
-                    username,
-                ),
-                icon = painterResource(R.drawable.music_history),
-                iconShape = CircleShape,
-                onClick = { onEnabledChange(!enabled) },
-                trailingContent = { AppSwitch(checked = enabled, onCheckedChange = onEnabledChange) },
-            ),
-            SettingsItem(
-                title = { Text(stringResource(R.string.scrobble_open_profile)) },
-                icon = painterResource(R.drawable.web_link),
-                iconShape = CircleShape,
-                onClick = { uriHandler.openUri(site.profileUrl(username)) },
-            ),
-            SettingsItem(
-                title = { Text(stringResource(R.string.scrobble_sign_out)) },
-                icon = painterResource(R.drawable.logout),
-                iconShape = CircleShape,
-                onClick = onSignOut,
-            ),
+            {
+                MuzoSwitchRow(
+                    title = stringResource(R.string.scrobble_to, site.label),
+                    description = stringResource(
+                        if (enabled) R.string.scrobble_signed_in_as else R.string.scrobble_paused_signed_in_as,
+                        username,
+                    ),
+                    checked = enabled,
+                    onCheckedChange = onEnabledChange,
+                    icon = R.drawable.music_history,
+                    searchKey = site.label,
+                )
+            },
+            {
+                MuzoRow(
+                    title = stringResource(R.string.scrobble_open_profile),
+                    icon = R.drawable.web_link,
+                    onClick = { uriHandler.openUri(site.profileUrl(username)) },
+                )
+            },
+            {
+                MuzoRow(
+                    title = stringResource(R.string.scrobble_sign_out),
+                    icon = R.drawable.logout,
+                    showChevron = false,
+                    onClick = onSignOut,
+                )
+            },
         )
     }
-    SettingsGroup(title = stringResource(R.string.scrobble_account), style = SettingsGroupStyle.Grouped, items = items)
+    MuzoSectionHeading(stringResource(R.string.scrobble_account))
+    MuzoGroup(rows)
 }

@@ -62,7 +62,6 @@ import com.mochyy.mochymusic.module.IntegrationPlaylist
 import com.mochyy.mochymusic.module.IntegrationTrack
 import com.mochyy.mochymusic.ui.component.DefaultDialog
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.screens.settings.importsync.PendingImportHost
 import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordCard
 import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordCardTitle
@@ -131,7 +130,7 @@ internal fun ServiceIntegrationPage(
 
     val isSignedIn = state.installed && state.accountState is AccountState.SignedIn
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = title,
         backLabel = stringResource(R.string.integrations),
         onBack = { navController.navigateUp() },

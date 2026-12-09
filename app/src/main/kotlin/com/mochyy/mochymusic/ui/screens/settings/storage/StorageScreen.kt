@@ -53,7 +53,6 @@ import com.mochyy.mochymusic.playback.StoredKind
 import com.mochyy.mochymusic.module.AccountState
 import com.mochyy.mochymusic.module.ModuleFeature
 import com.mochyy.mochymusic.ui.component.LocalMenuState
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.screens.audiolab.ProviderOrder
 import com.mochyy.mochymusic.ui.screens.audiolab.providerLogo
 import com.mochyy.mochymusic.ui.screens.library.showConfirm
@@ -90,7 +89,7 @@ fun StorageScreen(
     // songs removed from the Manage downloads sheet change the numbers here too
     LaunchedEffect(downloads?.size) { viewModel.measure() }
 
-    SubSettingsScaffold(title = stringResource(R.string.storage), onBack = { navController.navigateUp() }) {
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(title = stringResource(R.string.storage), onBack = { navController.navigateUp() }) {
         // one overall card per drive mochy keeps things on, the phone first
         val drives = usage?.drives
         if (drives == null) {

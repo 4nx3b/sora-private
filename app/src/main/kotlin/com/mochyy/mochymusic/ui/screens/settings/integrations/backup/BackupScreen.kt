@@ -39,7 +39,6 @@ import com.mochyy.mochymusic.ui.component.PopupSheetHandle
 import com.mochyy.mochymusic.ui.component.SettingsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationPageSubtitle
 import com.mochyy.mochymusic.ui.screens.settings.storage.StorageDanger
 import com.mochyy.mochymusic.ui.screens.settings.storage.StorageMuted
@@ -129,7 +128,7 @@ fun BackupScreen(
         overlay.show { RestoreBackupContent(viewModel) }
     }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.integration_backup_name),
         onBack = { navController.navigateUp() },
         backLabel = stringResource(R.string.integrations),
