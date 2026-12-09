@@ -48,7 +48,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.eq.mixer.MixerNative
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.screens.audiolab.LabTextAction
@@ -85,7 +84,7 @@ fun LiveprogEditorScreen(
         }
     }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.liveprog_page_title),
         backLabel = stringResource(R.string.mixer_card_title),
         onBack = { navController.navigateUp() },

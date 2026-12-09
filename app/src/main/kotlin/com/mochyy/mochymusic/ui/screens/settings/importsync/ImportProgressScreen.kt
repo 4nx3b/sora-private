@@ -26,6 +26,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
 import com.mochyy.mochymusic.ui.theme.CircleShape
@@ -153,7 +154,7 @@ fun ImportProgressScreen(
 
         Spacer(Modifier.height(16.dp))
 
-        SettingsGroup(
+        MuzoItemsGroup(
             style = SettingsGroupStyle.Grouped,
             items =
                 buildList {
@@ -212,7 +213,7 @@ fun ImportProgressScreen(
         if (progress.unmatched.isNotEmpty() && !progress.isRunning) {
             val fallbackName = stringResource(R.string.import_progress_liked_songs_fallback)
             Spacer(Modifier.height(16.dp))
-            SettingsGroup(
+            MuzoItemsGroup(
                 title = stringResource(R.string.import_progress_not_found),
                 style = SettingsGroupStyle.Grouped,
                 items =

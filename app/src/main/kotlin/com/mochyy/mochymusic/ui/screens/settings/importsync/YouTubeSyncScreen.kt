@@ -80,6 +80,7 @@ import com.mochyy.mochymusic.ui.component.DefaultDialog
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.TopToaster
 import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
 import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationPageSubtitle
@@ -198,7 +199,7 @@ fun YouTubeSyncScreen(
         Spacer(Modifier.height(12.dp))
 
         // the Muzo login, just below the YouTube Music one, expanding in place
-        SettingsGroup(
+        MuzoItemsGroup(
             title = stringResource(R.string.muzo_title),
             style = SettingsGroupStyle.Grouped,
             items =

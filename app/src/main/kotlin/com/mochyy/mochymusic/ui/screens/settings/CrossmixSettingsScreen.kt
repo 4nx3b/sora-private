@@ -36,6 +36,7 @@ import com.mochyy.mochymusic.constants.CrossmixAlwaysMixKey
 import com.mochyy.mochymusic.crossmix.CrossmixStyle
 import com.mochyy.mochymusic.crossmix.StyleUse
 import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCollapsible
@@ -143,7 +144,7 @@ fun CrossmixSettingsScreen(navController: NavController) {
                     CrossmixControls()
                     LabCollapsible(crossmixTools.any { it.isVisible }) {
                         Spacer(Modifier.height(8.dp))
-                        SettingsGroup(style = SettingsGroupStyle.Grouped, items = crossmixTools)
+                        MuzoItemsGroup(style = SettingsGroupStyle.Grouped, items = crossmixTools)
                     }
                 }
             }

@@ -458,7 +458,7 @@ private fun DownloadsRulesCard() {
             ?.isActiveNetworkMetered == true
     }
     var editPackage by remember { androidx.compose.runtime.mutableStateOf(false) }
-    com.mochyy.mochymusic.ui.component.SettingsGroup(
+    com.mochyy.mochymusic.ui.component.MuzoItemsGroup(
         style = com.mochyy.mochymusic.ui.component.SettingsGroupStyle.Grouped,
         items = listOf(
             com.mochyy.mochymusic.ui.screens.settings.wifiOnlyItem(

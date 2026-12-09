@@ -382,3 +382,50 @@ private fun SettingsRowIcon(icon: Painter, tint: Boolean, color: Color) {
         )
     }
 }
+
+/**
+ * SettingsItem rows drawn as one muzostyle group: a section heading, then a single 20 dp rounded card holding the same
+ * rows (search keys, hold-to-read toasts, badges, trailing controls, sub-option clusters and show/hide animation all
+ * kept, through ClusterRows). Same signature as SettingsGroup, so calls swap by name. Muzo colours only on a dark palette.
+ */
+@Composable
+fun MuzoItemsGroup(
+    title: String? = null,
+    items: List<SettingsItem>,
+    @Suppress("UNUSED_PARAMETER") style: SettingsGroupStyle = SettingsGroupStyle.Grouped,
+) {
+    val t = com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsTokens
+    val fold = LocalSettingsScroll.current
+    val clearTopPx = with(androidx.compose.ui.platform.LocalDensity.current) { fold?.clearTop?.toPx() ?: 0f }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (fold != null) Modifier.columnFold(fold.state, clearTopPx) else Modifier)
+    ) {
+        title?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = t.SectionHeading),
+                color = com.mochyy.mochymusic.ui.screens.settings.muzostyle.muzoOr(t.Secondary, MaterialTheme.colorScheme.primary),
+                modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp),
+            )
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(t.GroupRadius))
+                .background(com.mochyy.mochymusic.ui.screens.settings.muzostyle.muzoOr(t.Group, LookTheme.cardFill(com.mochyy.mochymusic.ui.screens.search.SearchColors.Field)))
+                .padding(vertical = 6.dp)
+        ) {
+            clusterItems(items).forEach { cluster ->
+                AnimatedVisibility(
+                    visible = cluster.parent.isVisible,
+                    enter = expandVertically(animationSpec = tween(300)) + fadeIn(animationSpec = tween(300)),
+                    exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
+                ) {
+                    ClusterRows(cluster)
+                }
+            }
+        }
+    }
+}

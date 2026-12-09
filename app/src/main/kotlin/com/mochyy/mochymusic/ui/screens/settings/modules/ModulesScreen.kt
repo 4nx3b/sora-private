@@ -176,7 +176,7 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
         Spacer(Modifier.height(12.dp))
         DashedSlot(stringResource(R.string.modules_add_more), onClick = findMore, compact = true)
         Spacer(Modifier.height(28.dp))
-        com.mochyy.mochymusic.ui.component.SettingsGroup(
+        com.mochyy.mochymusic.ui.component.MuzoItemsGroup(
             title = null,
             style = com.mochyy.mochymusic.ui.component.SettingsGroupStyle.Grouped,
             items = listOf(

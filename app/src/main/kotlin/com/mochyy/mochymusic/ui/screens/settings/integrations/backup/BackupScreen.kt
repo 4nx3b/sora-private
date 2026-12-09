@@ -37,6 +37,7 @@ import com.mochyy.mochymusic.backup.CloudLogin
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.PopupSheetHandle
 import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
 import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationPageSubtitle
@@ -202,7 +203,7 @@ private fun CloudGroup(
             onClick = onDisconnect,
         )
     }
-    SettingsGroup(
+    MuzoItemsGroup(
         title = stringResource(R.string.backup_group_where),
         style = SettingsGroupStyle.Grouped,
         items = clouds + listOfNotNull(disconnect),
@@ -235,7 +236,7 @@ private fun BackupsGroup(
         )
         else -> stringResource(R.string.backup_never)
     }
-    SettingsGroup(
+    MuzoItemsGroup(
         title = stringResource(R.string.backup_group_backups),
         style = SettingsGroupStyle.Grouped,
         items = listOf(

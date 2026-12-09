@@ -36,6 +36,7 @@ import com.mochyy.mochymusic.constants.MusicHapticsEnabledKey
 import com.mochyy.mochymusic.constants.MusicHapticsSensitivityKey
 import com.mochyy.mochymusic.constants.SetupCompletedKey
 import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
 import com.mochyy.mochymusic.utils.dataStore
@@ -91,7 +92,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
         title = stringResource(R.string.experimental_settings_title),
         onBack = { navController.navigateUp() },
     ) {
-            SettingsGroup(
+            MuzoItemsGroup(
                 style = SettingsGroupStyle.Grouped,
                 items = buildList {
                     if (com.mochyy.mochymusic.BuildConfig.DEBUG) {
