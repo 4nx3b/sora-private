@@ -211,7 +211,9 @@ fun BottomSheet(
             modifier = modifier
                 .graphicsLayer {
 
-                    alpha = (1.4f * (state.progress.coerceAtLeast(0.1f) - 0.1f).pow(0.5f)).coerceIn(0f, 1f)
+                    // continuous fade (SheetFade.kt): the old sqrt curve cut the background to 0 at progress 0.1 and flashed
+                    // the page behind just before the mini player settled
+                    alpha = com.mochyy.mochymusic.ui.component.sheetBackgroundAlpha(state.progress)
                 }
                 .fillMaxSize(),
             content = background
