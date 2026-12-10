@@ -92,7 +92,7 @@ fun MornyeSwitch(
                     onHorizontalDrag = { change, amount ->
                         change.consume()
                         dragPosition = (dragPosition + amount / travelPx).coerceIn(0f, 1f)
-                        thumb.snapTo(dragPosition)
+                        scope.launch { thumb.snapTo(dragPosition) }
                     },
                     onDragEnd = {
                         val target = if (dragPosition >= 0.5f) 1f else 0f
