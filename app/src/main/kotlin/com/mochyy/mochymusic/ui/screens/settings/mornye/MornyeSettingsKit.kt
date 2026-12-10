@@ -118,7 +118,7 @@ fun MornyeSettingsPage(
     val scroll = rememberMornyeScrollState()
     val scrolling: Modifier = if (scrollState != null) {
         // a page that drives an outside scroll state (a preview that hides when scrolled past)
-        verticalScroll(scrollState)
+        Modifier.verticalScroll(scrollState)
     } else {
         Modifier.mornyeVerticalScroll(scroll)
     }

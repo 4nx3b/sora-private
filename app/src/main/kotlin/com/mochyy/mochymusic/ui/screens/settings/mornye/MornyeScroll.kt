@@ -161,7 +161,7 @@ private class MornyeBounceNode(
  * either end it follows the finger and springs back on the reference's BouncingScrollPhysics
  * spring. Use in place of a bare `verticalScroll`.
  */
-class MornyeScrollState(
+class MornyeScrollState internal constructor(
     internal val scrollState: ScrollState,
     internal val bounce: MornyeBounceEffect,
 )
