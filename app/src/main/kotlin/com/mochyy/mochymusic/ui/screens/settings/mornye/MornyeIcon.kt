@@ -29,7 +29,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.toSp
 
 /**
  * One Cupertino glyph at [size], tinted [tint]: the way Mornye draws its icons — the glyph's ink,
