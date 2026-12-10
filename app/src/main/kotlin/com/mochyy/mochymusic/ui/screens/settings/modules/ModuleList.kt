@@ -287,7 +287,7 @@ private fun UpdatePill(updating: Boolean, onClick: () -> Unit) {
             androidx.compose.material3.CircularProgressIndicator(color = Color.Black, strokeWidth = 1.5.dp, modifier = Modifier.size(11.dp))
         } else {
             androidx.compose.material3.Icon(
-                androidx.compose.ui.res.painterResource(R.drawable.download), null, tint = Color.Black, modifier = Modifier.size(12.dp),
+                com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.download), null, tint = Color.Black, modifier = Modifier.size(12.dp),
             )
         }
         Spacer(Modifier.width(5.dp))

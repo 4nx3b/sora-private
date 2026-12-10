@@ -53,7 +53,6 @@ import com.mochyy.mochymusic.playback.StoredKind
 import com.mochyy.mochymusic.module.AccountState
 import com.mochyy.mochymusic.module.ModuleFeature
 import com.mochyy.mochymusic.ui.component.LocalMenuState
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.screens.audiolab.ProviderOrder
 import com.mochyy.mochymusic.ui.screens.audiolab.providerLogo
 import com.mochyy.mochymusic.ui.screens.library.showConfirm
@@ -90,7 +89,7 @@ fun StorageScreen(
     // songs removed from the Manage downloads sheet change the numbers here too
     LaunchedEffect(downloads?.size) { viewModel.measure() }
 
-    SubSettingsScaffold(title = stringResource(R.string.storage), onBack = { navController.navigateUp() }) {
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(title = stringResource(R.string.storage), onBack = { navController.navigateUp() }) {
         // one overall card per drive mochy keeps things on, the phone first
         val drives = usage?.drives
         if (drives == null) {
@@ -154,7 +153,7 @@ fun StorageScreen(
 
 @Composable
 private fun SectionText(text: String) {
-    Text(text, style = storageText(17f, FontWeight.SemiBold), modifier = Modifier.padding(horizontal = 2.dp))
+    Text(text, style = storageText(17f, FontWeight.SemiBold), modifier = Modifier.padding(start = 32.dp, end = 16.dp))
 }
 
 // the download order card, as it stood on the audio quality page: youtube always there for downloads
@@ -303,7 +302,7 @@ private fun SmartHint(usage: StorageUsage, downloadCount: Int) {
     Text(
         text,
         style = storageText(13f, FontWeight.Medium, StorageMuted, -0.2f),
-        modifier = Modifier.padding(start = 2.dp, end = 2.dp, top = 6.dp),
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp),
     )
 }
 
@@ -318,7 +317,7 @@ private fun CacheLimitCard(limit: Int, onLimitChange: (Int) -> Unit, appliesLate
                     .clip(CircleShape)
                     .background(Color(0xFFDADADA)),
             ) {
-                Icon(painterResource(R.drawable.cached), contentDescription = null, tint = StorageCard, modifier = Modifier.size(16.dp))
+                Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.cached), contentDescription = null, tint = StorageCard, modifier = Modifier.size(16.dp))
             }
             Spacer(Modifier.width(12.dp))
             Text(stringResource(R.string.storage_cache_limit), style = storageText(15f, FontWeight.SemiBold), modifier = Modifier.weight(1f))
@@ -459,7 +458,7 @@ private fun DownloadsRulesCard() {
             ?.isActiveNetworkMetered == true
     }
     var editPackage by remember { androidx.compose.runtime.mutableStateOf(false) }
-    com.mochyy.mochymusic.ui.component.SettingsGroup(
+    com.mochyy.mochymusic.ui.component.MuzoItemsGroup(
         style = com.mochyy.mochymusic.ui.component.SettingsGroupStyle.Grouped,
         items = listOf(
             com.mochyy.mochymusic.ui.screens.settings.wifiOnlyItem(
@@ -504,7 +503,7 @@ private fun DownloadSpeedCard() {
                     .clip(CircleShape)
                     .background(Color(0xFFDADADA)),
             ) {
-                Icon(painterResource(R.drawable.download), contentDescription = null, tint = StorageCard, modifier = Modifier.size(16.dp))
+                Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.download), contentDescription = null, tint = StorageCard, modifier = Modifier.size(16.dp))
             }
             Spacer(Modifier.width(12.dp))
             Text(stringResource(R.string.storage_download_speed), style = storageText(15f, FontWeight.SemiBold), modifier = Modifier.weight(1f))
@@ -566,7 +565,7 @@ private fun CanvasCacheCard() {
                     .clip(CircleShape)
                     .background(Color(0xFFDADADA)),
             ) {
-                Icon(painterResource(R.drawable.sparks), contentDescription = null, tint = StorageCard, modifier = Modifier.size(16.dp))
+                Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.sparks), contentDescription = null, tint = StorageCard, modifier = Modifier.size(16.dp))
             }
             Spacer(Modifier.width(12.dp))
             Text(stringResource(R.string.storage_canvas_cache), style = storageText(15f, FontWeight.SemiBold), modifier = Modifier.weight(1f))

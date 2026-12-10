@@ -37,9 +37,9 @@ import com.mochyy.mochymusic.backup.CloudLogin
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.PopupSheetHandle
 import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationPageSubtitle
 import com.mochyy.mochymusic.ui.screens.settings.storage.StorageDanger
 import com.mochyy.mochymusic.ui.screens.settings.storage.StorageMuted
@@ -129,12 +129,11 @@ fun BackupScreen(
         overlay.show { RestoreBackupContent(viewModel) }
     }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.integration_backup_name),
         onBack = { navController.navigateUp() },
         backLabel = stringResource(R.string.integrations),
     ) {
-        com.mochyy.mochymusic.ui.screens.gesture.PortedPreviewHeader { BackupPreview() }
         androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(16.dp))
         IntegrationPageSubtitle(stringResource(R.string.backup_page_subtitle))
         CloudGroup(
@@ -150,7 +149,7 @@ fun BackupScreen(
             Text(
                 stringResource(R.string.backup_last_failed, viewModel.messageOf(problem)),
                 style = storageText(13f, FontWeight.Medium, StorageDanger, -0.2f),
-                modifier = Modifier.padding(start = Space.xs, end = Space.xs, top = Space.s),
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = Space.s),
             )
         }
         Spacer(Modifier.height(16.dp))
@@ -189,7 +188,7 @@ private fun CloudGroup(
             // tapping the connected one signs in again, to switch accounts or fix a login that stopped working
             onClick = { onSignIn(kind) },
             trailingContent = if (connected) {
-                { Icon(painterResource(R.drawable.check), contentDescription = null) }
+                { Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.check), contentDescription = null) }
             } else {
                 null
             },
@@ -198,12 +197,12 @@ private fun CloudGroup(
     val disconnect = account?.let {
         SettingsItem(
             title = { Text(stringResource(R.string.backup_disconnect)) },
-            icon = painterResource(R.drawable.logout),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.logout),
             iconShape = CircleShape,
             onClick = onDisconnect,
         )
     }
-    SettingsGroup(
+    MuzoItemsGroup(
         title = stringResource(R.string.backup_group_where),
         style = SettingsGroupStyle.Grouped,
         items = clouds + listOfNotNull(disconnect),
@@ -213,7 +212,7 @@ private fun CloudGroup(
         Text(
             stringResource(R.string.backup_dropbox_notice),
             style = storageText(13f, FontWeight.Medium, StorageMuted, -0.2f),
-            modifier = Modifier.padding(start = Space.xs, end = Space.xs, top = Space.s),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = Space.s),
         )
     }
 }
@@ -236,7 +235,7 @@ private fun BackupsGroup(
         )
         else -> stringResource(R.string.backup_never)
     }
-    SettingsGroup(
+    MuzoItemsGroup(
         title = stringResource(R.string.backup_group_backups),
         style = SettingsGroupStyle.Grouped,
         items = listOf(
@@ -244,7 +243,7 @@ private fun BackupsGroup(
                 title = { Text(stringResource(R.string.backup_now)) },
                 highlightKey = "Back up now",
                 descriptionText = status,
-                icon = painterResource(R.drawable.backup),
+                icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.backup),
                 iconShape = CircleShape,
                 enabled = account != null && resting,
                 onClick = onBackUp,
@@ -252,7 +251,7 @@ private fun BackupsGroup(
             SettingsItem(
                 title = { Text(stringResource(R.string.backup_restore_title)) },
                 highlightKey = "Restore a backup",
-                icon = painterResource(R.drawable.restore),
+                icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.restore),
                 iconShape = CircleShape,
                 enabled = account != null && resting,
                 onClick = onRestore,

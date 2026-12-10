@@ -166,7 +166,7 @@ internal fun ModulePages(entry: ModuleEntry, viewModel: ModulesViewModel, onOpen
                     Text(page.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = if (entry.enabled) 1f else 0.45f))
                     if (page.inSettings) Text(stringResource(R.string.module_page_in_settings), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = PageSoftText)
                 }
-                Icon(painterResource(R.drawable.navigate_next), null, tint = PageSoftText, modifier = Modifier.size(18.dp))
+                Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.navigate_next), null, tint = PageSoftText, modifier = Modifier.size(18.dp))
             }
         }
     }

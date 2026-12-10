@@ -21,11 +21,12 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.ui.component.AppSwitch
-import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSwitch
+import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.text.TextStyle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.ui.res.stringResource
 
@@ -34,11 +35,22 @@ import androidx.compose.ui.res.stringResource
 internal fun SettingsSection(title: String?, items: List<SettingsItem>) {
     if (items.isEmpty()) return
     if (title != null) {
+        // the Mornye section header: bodyLarge w600 in the secondary colour, its start at the
+        // rows' own text start (32dp) and 16dp from the sheet's right edge — never the screen border
         Text(
             text = title,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(bottom = Space.s, start = Space.xs),
+            style = TextStyle(
+                fontSize = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.SectionHeading,
+                fontWeight = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.SectionWeight,
+                fontFamily = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily,
+            ),
+            color = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.Secondary,
+            modifier = Modifier.padding(
+                start = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.SectionStart,
+                end = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.GroupInset,
+                top = Space.xl,
+                bottom = Space.s,
+            ),
         )
     }
     val runs = mutableListOf<List<SettingsItem>>()
@@ -51,7 +63,7 @@ internal fun SettingsSection(title: String?, items: List<SettingsItem>) {
         val card = run.first()
         val end = i == runs.lastIndex
         if (card.preview == null) {
-            SettingsGroup(style = SettingsGroupStyle.Grouped, items = run)
+            MuzoItemsGroup(style = SettingsGroupStyle.Grouped, items = run)
             Spacer(Modifier.height(if (end) 18.dp else 12.dp))
         } else if (card.isVisible) {
             com.mochyy.mochymusic.ui.screens.gesture.PreviewCard(
@@ -111,9 +123,10 @@ internal fun switchItem(
     iconShape = CircleShape,
     isVisible = visible && subOptionOf != false,
     isSubOption = subOptionOf != null,
+    isSwitchRow = true,
     onClick = { onCheckedChange(!checked) },
     trailingContent = {
-        AppSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = subOptionOf != false)
+        MornyeSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = subOptionOf != false)
     },
 )
 
@@ -139,15 +152,15 @@ internal fun linkItem(
     isVisible = visible,
     isSubOption = isSubOption,
     onClick = onClick,
-    trailingContent = { NextArrow() },
     preview = preview,
     previewCategory = category,
 )
 
+// the pages that build their own trailing arrow can still use the glyph
 @Composable
-private fun NextArrow() {
+internal fun NextArrow() {
     Icon(
-        painter = painterResource(R.drawable.navigate_next),
+        painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.navigate_next),
         contentDescription = null,
         tint = Color.White.copy(alpha = 0.5f),
         modifier = Modifier.size(20.dp),
@@ -170,11 +183,12 @@ internal fun wifiOnlyItem(
         highlightKey = "Download only on Wi-Fi",
         searchText = title,
         descriptionText = description,
-        icon = painterResource(R.drawable.wifi),
+        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.wifi),
         iconShape = CircleShape,
+        isSwitchRow = true,
         onClick = { onCheckedChange(!checked) },
         trailingContent = {
-            AppSwitch(checked = checked, onCheckedChange = onCheckedChange)
+            MornyeSwitch(checked = checked, onCheckedChange = onCheckedChange)
         },
     )
 }
@@ -199,7 +213,7 @@ internal fun externalDownloaderItem(
             packageName.isBlank() -> noPackage
             else -> packageName
         },
-        icon = painterResource(R.drawable.download),
+        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.download),
         iconShape = CircleShape,
         onClick = { if (checked) onEdit() else onCheckedChange(true) },
         trailingContent = {
@@ -208,7 +222,7 @@ internal fun externalDownloaderItem(
                     Text(stringResource(R.string.edit))
                 }
             } else {
-                AppSwitch(checked = false, onCheckedChange = onCheckedChange)
+                MornyeSwitch(checked = false, onCheckedChange = onCheckedChange)
             }
         },
     )

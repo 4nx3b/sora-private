@@ -43,7 +43,6 @@ import com.mochyy.mochymusic.telegram.TelegramClient
 import com.mochyy.mochymusic.ui.component.SettingsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.rememberSettingsHaptics
 import com.mochyy.mochymusic.ui.screens.muzo.MuzoColors
 import com.mochyy.mochymusic.ui.screens.muzo.MuzoPillButton
@@ -90,7 +89,7 @@ fun TelegramSettingsScreen(navController: NavController) {
         onDispose { TelegramClient.releaseIfSignedOut() }
     }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.telegram_title),
         onBack = { navController.navigateUp() },
     ) {
@@ -209,7 +208,7 @@ private fun Signed(onOpen: (TelegramChannel) -> Unit, onLogOut: () -> Unit, onSy
                 stringResource(R.string.telegram_folder_groups),
                 stringResource(R.string.telegram_folder_joined),
             )
-            MuzoSegmented(folders, folder.ordinal, { haptics.tick(); folder = TelegramFolder.entries[it] })
+            com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSegmentedControl(folders, folder.ordinal, { haptics.tick(); folder = TelegramFolder.entries[it] })
             val shown = filterChats(results, folder, joined)
             if (shown.isEmpty()) {
                 Text(stringResource(R.string.telegram_no_results), color = MuzoColors.Muted)

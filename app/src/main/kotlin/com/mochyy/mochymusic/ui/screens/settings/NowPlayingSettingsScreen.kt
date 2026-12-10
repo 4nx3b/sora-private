@@ -1,7 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
 import com.mochyy.mochymusic.ui.theme.Space
-import com.mochyy.mochymusic.ui.screens.settings.previews.NowPlayingPreview
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -53,7 +52,6 @@ import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.screens.settings.showLyricsSourcesSheet
 import com.mochyy.mochymusic.ui.component.SettingsHighlight
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.SubSettingsSearchBar
 import com.mochyy.mochymusic.ui.player.SoftLightSupported
 import com.mochyy.mochymusic.ui.player.forgetKeptCanvases
@@ -78,13 +76,11 @@ fun NowPlayingSettingsScreen(navController: NavController) {
     var query by remember { mutableStateOf("") }
     var showCanvasCheck by remember { mutableStateOf(false) }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.settings_now_playing),
         onBack = { navController.navigateUp() },
         searchBar = { SubSettingsSearchBar(query = query, onQueryChange = { query = it }) },
     ) {
-        com.mochyy.mochymusic.ui.screens.gesture.PortedPreviewHeader { NowPlayingPreview() }
-        androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(16.dp))
         SettingsSection(stringResource(R.string.settings_on_the_player), badgeItems().matching(query))
         SettingsSection(stringResource(R.string.settings_section_lyrics), lyricsItems().matching(query))
         SettingsSection(stringResource(R.string.settings_section_videos), videoItems().matching(query))
@@ -105,14 +101,14 @@ private fun badgeItems(): List<SettingsItem> {
         switchItem(
             key = "Audio format badge",
             title = stringResource(R.string.appearance_format_badge),
-            icon = painterResource(R.drawable.graphic_eq),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.graphic_eq),
             checked = formatBadge,
             onCheckedChange = onFormatBadgeChange,
         ),
         switchItem(
             key = "Show sample rate",
             title = stringResource(R.string.appearance_sample_rate),
-            icon = painterResource(R.drawable.speed),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.speed),
             checked = formatSampleRate,
             onCheckedChange = onFormatSampleRateChange,
             subOptionOf = formatBadge,
@@ -138,27 +134,27 @@ private fun lyricsItems(): List<SettingsItem> {
             key = "Lyrics sources",
             title = stringResource(R.string.lyrics_sources_title),
             description = stringResource(R.string.lyrics_sources_row_desc),
-            icon = painterResource(R.drawable.lyrics),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.lyrics),
             onClick = { overlay.showLyricsSourcesSheet() },
         ),
         switchItem(
             key = "Translations from YouTube",
             title = stringResource(R.string.settings_youtube_translations),
-            icon = painterResource(R.drawable.translate),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.translate),
             checked = youtubeTranslations,
             onCheckedChange = onYoutubeTranslationsChange,
         ),
         switchItem(
             key = "Sync lyrics to music videos",
             title = stringResource(R.string.settings_sync_lyrics_video),
-            icon = painterResource(R.drawable.lyrics),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.lyrics),
             checked = syncLyricsToVideo,
             onCheckedChange = onSyncLyricsToVideoChange,
         ),
         switchItem(
             key = "Romanisation as the main line",
             title = stringResource(R.string.settings_romanize_as_main),
-            icon = painterResource(R.drawable.lyrics),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.lyrics),
             checked = romanizeAsMain,
             onCheckedChange = onRomanizeAsMainChange,
         ),
@@ -166,7 +162,7 @@ private fun lyricsItems(): List<SettingsItem> {
         switchItem(
             key = "High quality bloom",
             title = stringResource(R.string.appearance_bloom),
-            icon = painterResource(R.drawable.sparks),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.sparks),
             checked = highBloom,
             onCheckedChange = onHighBloomChange,
             visible = lyricsStyle.shaded,
@@ -175,7 +171,7 @@ private fun lyricsItems(): List<SettingsItem> {
         switchItem(
             key = "Tinted lyrics",
             title = stringResource(R.string.appearance_lyrics_soft_light),
-            icon = painterResource(R.drawable.palette),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.palette),
             checked = softLight,
             onCheckedChange = onSoftLightChange,
             visible = SoftLightSupported,
@@ -183,21 +179,21 @@ private fun lyricsItems(): List<SettingsItem> {
         switchItem(
             key = "Floating lyrics overlay bubble",
             title = stringResource(R.string.settings_floating_lyrics),
-            icon = painterResource(R.drawable.lyrics),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.lyrics),
             checked = floatingLyrics,
             onCheckedChange = onFloatingLyricsChange,
         ),
         switchItem(
             key = "Lyrics in the notification",
             title = stringResource(R.string.settings_notification_lyrics),
-            icon = painterResource(R.drawable.lyrics),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.lyrics),
             checked = notificationLyrics,
             onCheckedChange = onNotificationLyricsChange,
         ),
         switchItem(
             key = "Lyrics on the island",
             title = stringResource(R.string.settings_island_lyrics),
-            icon = painterResource(R.drawable.lyrics),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.lyrics),
             checked = islandLyrics,
             onCheckedChange = onIslandLyricsChange,
             visible = islandLyricsSupported(LocalContext.current),
@@ -215,7 +211,7 @@ private fun videoItems(): List<SettingsItem> {
         switchItem(
             key = "Always enable Youtube background",
             title = stringResource(R.string.appearance_youtube_background),
-            icon = painterResource(R.drawable.slow_motion_video),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.slow_motion_video),
             checked = playVideoBackground,
             onCheckedChange = onPlayVideoBackgroundChange,
         ),
@@ -223,7 +219,7 @@ private fun videoItems(): List<SettingsItem> {
         switchItem(
             key = "Timestamp matching",
             title = stringResource(R.string.appearance_timestamp_matching),
-            icon = painterResource(R.drawable.lyrics),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.lyrics),
             checked = lyricsSync,
             onCheckedChange = onLyricsSyncChange,
             subOptionOf = playVideoBackground,
@@ -232,14 +228,14 @@ private fun videoItems(): List<SettingsItem> {
         switchItem(
             key = "Disable auto-playing YouTube video",
             title = stringResource(R.string.settings_disable_video_autoplay),
-            icon = painterResource(R.drawable.slow_motion_video),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.slow_motion_video),
             checked = disableVideoAutoplay,
             onCheckedChange = onDisableVideoAutoplayChange,
         ),
         switchItem(
             key = "Studio version for music videos",
             title = stringResource(R.string.settings_studio_for_videos),
-            icon = painterResource(R.drawable.music_note),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.music_note),
             checked = studioForVideos,
             onCheckedChange = onStudioForVideosChange,
         ),
@@ -282,7 +278,7 @@ private fun canvasItems(navController: NavController, onCanvasCheck: () -> Unit)
         switchItem(
             key = "Enable animated canvas",
             title = stringResource(R.string.appearance_canvas),
-            icon = painterResource(R.drawable.sparks),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.sparks),
             checked = canvasEnabled,
             onCheckedChange = onCanvasEnabledChange,
         ),
@@ -299,7 +295,7 @@ private fun canvasItems(navController: NavController, onCanvasCheck: () -> Unit)
                     modifier = Modifier.padding(top = Space.s),
                 )
             },
-            icon = painterResource(R.drawable.sparks),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.sparks),
             iconShape = CircleShape,
             isVisible = canvasEnabled,
             isSubOption = true,
@@ -308,7 +304,7 @@ private fun canvasItems(navController: NavController, onCanvasCheck: () -> Unit)
             key = "Spotify canvas",
             title = stringResource(R.string.spotify_canvas),
             value = stringResource(if (spotifyCanvas) R.string.spotify_canvas_row_on else R.string.spotify_canvas_row_off),
-            icon = painterResource(R.drawable.sparks),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.sparks),
             onClick = { navController.navigate(SpotifyRoute) },
             visible = canvasEnabled,
             isSubOption = true,
@@ -316,7 +312,7 @@ private fun canvasItems(navController: NavController, onCanvasCheck: () -> Unit)
         switchItem(
             key = "Canvas on Wi-Fi only",
             title = stringResource(R.string.appearance_canvas_wifi),
-            icon = painterResource(R.drawable.wifi_proxy),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.wifi_proxy),
             checked = canvasWifiOnly,
             onCheckedChange = onCanvasWifiOnlyChange,
             subOptionOf = canvasEnabled,
@@ -334,7 +330,7 @@ private fun canvasItems(navController: NavController, onCanvasCheck: () -> Unit)
             key = "Canvas check",
             title = stringResource(R.string.canvas_check),
             description = stringResource(R.string.canvas_check_desc),
-            icon = painterResource(R.drawable.sparks),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.sparks),
             onClick = onCanvasCheck,
             visible = canvasEnabled,
             isSubOption = true,
@@ -342,7 +338,7 @@ private fun canvasItems(navController: NavController, onCanvasCheck: () -> Unit)
         switchItem(
             key = "Keep animated covers",
             title = stringResource(R.string.canvas_keep),
-            icon = painterResource(R.drawable.cached),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.cached),
             checked = keepCanvases,
             onCheckedChange = { on ->
                 onKeepCanvasesChange(on)
@@ -365,19 +361,19 @@ private fun relatedItems(navController: NavController): List<SettingsItem> {
         linkItem(
             key = "Lyrics animation style",
             title = stringResource(R.string.appearance_lyrics_animation),
-            icon = painterResource(R.drawable.lyrics),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.lyrics),
             onClick = { openCustomise("Lyrics animation") },
         ),
         linkItem(
             key = "Hide Top Bar status bar player",
             title = stringResource(R.string.settings_hide_top_bar),
-            icon = painterResource(R.drawable.tune),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.tune),
             onClick = { openCustomise(TopBarHighlightKey) },
         ),
         linkItem(
             key = "Hide Bottom Bar navigation bar player",
             title = stringResource(R.string.settings_hide_bottom_bar),
-            icon = painterResource(R.drawable.tune),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.tune),
             onClick = { openCustomise(BottomBarHighlightKey) },
         ),
     )

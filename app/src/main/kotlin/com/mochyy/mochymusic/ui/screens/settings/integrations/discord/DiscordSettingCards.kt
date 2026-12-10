@@ -76,7 +76,7 @@ import com.mochyy.mochymusic.discord.PresenceButtonTarget
 import com.mochyy.mochymusic.discord.PresenceImage
 import com.mochyy.mochymusic.discord.PresenceSettings
 import com.mochyy.mochymusic.discord.SpinStyle
-import com.mochyy.mochymusic.ui.component.AppSwitch
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSwitch
 import com.mochyy.mochymusic.ui.component.sliderDragScrollLock
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
@@ -85,24 +85,24 @@ import com.mochyy.mochymusic.ui.theme.squarable
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
-/** the mock's colours, read straight off it */
+/** the Discord cards' colours, on the Mornye settings palette (the sheet's groups and hairlines) */
 internal object DiscordColors {
-    val Card: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1F1F1F), Color(0xFF1C1E22))
-    val ToggleCard: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF232323), Color(0xFF262930))
-    val Field: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF171717), Color(0xFF1C1E22))
-    val FieldSelected: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2B2B2B), Color(0xFF262930))
-    val Profile: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF0D0D0D), Color(0xFF131417))
-    val Activity: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1E1E1E), Color(0xFF1C1E22))
-    val Cover: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF0C0C0C), Color(0xFF131417))
+    val Card: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2C2C2E), Color(0xFF2C2C2E))
+    val ToggleCard: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2C2C2E), Color(0xFF2C2C2E))
+    val Field: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF232325), Color(0xFF262930))
+    val FieldSelected: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF3A3A3C), Color(0xFF3A3A3C))
+    val Profile: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2C2C2E), Color(0xFF2C2C2E))
+    val Activity: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2C2C2E), Color(0xFF2C2C2E))
+    val Cover: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1C1C1E), Color(0xFF131417))
     val Banner = Color(0xFF3C3C3C)
     val Primary = Color.White
-    val Secondary = Color.White.copy(alpha = 0.55f)
-    val Hint = Color.White.copy(alpha = 0.32f)
-    val Menu: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1E1F23), Color(0xFF262930))
+    val Secondary = Color(0xFF98989F)
+    val Hint = Color(0xFF98989F).copy(alpha = 0.7f)
+    val Menu: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF232325), Color(0xFF262930))
     val Blurple = Color(0xFF5865F2)
 }
 
-private val CardShape = RoundedCornerShape(Radius.l)
+private val CardShape = RoundedCornerShape(28.dp)
 private val FieldHeight = 38.dp
 
 /** how long the dropdown takes to unfold and fold */
@@ -113,12 +113,14 @@ internal fun DiscordSectionTitle(
     text: String,
     modifier: Modifier = Modifier,
 ) {
+    // the Mornye section header: bodyLarge w600 in the secondary colour
     Text(
         text = text,
-        color = Color.White.copy(alpha = 0.5f),
+        color = Color(0xFF98989F),
         style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
-        modifier = modifier.padding(start = Space.xs, top = 22.dp, bottom = 10.dp),
+        fontFamily = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily,
+        fontWeight = FontWeight.W600,
+        modifier = modifier.padding(start = 32.dp, top = 24.dp, bottom = 8.dp),
     )
 }
 
@@ -128,20 +130,24 @@ internal fun DiscordCard(
     color: Color = DiscordColors.Card,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    // the Mornye group: one 28dp rounded surface of the group fill, its content 20dp in —
+    // inset 16dp from the sheet's edges like every group, never touching the screen border
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
+                .padding(horizontal = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.GroupInset)
                 .clip(CardShape)
                 .background(color)
-                .padding(horizontal = 14.dp, vertical = 13.dp),
+                .padding(horizontal = 20.dp, vertical = 12.dp),
         content = content,
     )
 }
 
 @Composable
 internal fun DiscordCardTitle(text: String) {
-    Text(text, color = DiscordColors.Primary, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+    // a Mornye row title: 16sp w400 on Google Sans Flex
+    Text(text, color = DiscordColors.Primary, style = MaterialTheme.typography.titleSmall, fontFamily = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp)
 }
 
 /** a card that turns one behaviour on or off, with a line saying what it does */
@@ -174,7 +180,7 @@ internal fun DiscordSwitchCard(
                     modifier = Modifier.padding(top = 2.dp),
                 )
             }
-            AppSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+            MornyeSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
         }
     }
 }
@@ -282,7 +288,7 @@ internal fun <T> DiscordDropdown(
             onClick = { open = !open },
         ) {
             Icon(
-                painter = painterResource(R.drawable.expand_more),
+                painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.expand_more),
                 contentDescription = if (open) stringResource(R.string.discord_cd_close) else stringResource(R.string.discord_cd_open),
                 tint = Color.White,
                 modifier =

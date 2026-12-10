@@ -105,6 +105,7 @@ internal fun StorageCardColumn(modifier: Modifier = Modifier, content: @Composab
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .padding(horizontal = 16.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(StorageCard)
             .padding(horizontal = 20.dp, vertical = 18.dp),
@@ -297,6 +298,7 @@ internal fun StorageActionButton(
         modifier = modifier
             .pressBounce(interaction, pressedScale = 0.97f)
             .fillMaxWidth()
+            .padding(horizontal = 16.dp)
             .heightIn(min = 50.dp)
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
             .clip(CircleShape)

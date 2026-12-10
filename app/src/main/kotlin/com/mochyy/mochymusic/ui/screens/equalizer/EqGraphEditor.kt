@@ -172,7 +172,7 @@ fun EqGraphSection(
                         .clickable { onAdd(freeFrequency(nodes), 0.0) },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(painterResource(R.drawable.add), stringResource(R.string.eqx_add_band), tint = Color.White, modifier = Modifier.size(18.dp))
+                    Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.add), stringResource(R.string.eqx_add_band), tint = Color.White, modifier = Modifier.size(18.dp))
                 }
             }
         },

@@ -61,9 +61,9 @@ import com.mochyy.mochymusic.constants.SYSTEM_DEFAULT
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.DefaultDialog
 import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.TextFieldDialog
 import com.mochyy.mochymusic.utils.AppDns
 import com.mochyy.mochymusic.utils.NetMetered
@@ -109,11 +109,10 @@ fun InternetSettingsScreen(navController: NavController) {
         }
     }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.internet),
         onBack = { navController.navigateUp() },
     ) {
-        com.mochyy.mochymusic.ui.screens.gesture.PortedPreviewHeader { InternetPreview() }
         androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(16.dp))
         Column(
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -121,14 +120,14 @@ fun InternetSettingsScreen(navController: NavController) {
             InternetWarningCard()
 
             // ── the region the YouTube Music requests pin themselves to ──
-            SettingsGroup(
+            MuzoItemsGroup(
                 title = stringResource(R.string.youtube_music_region),
                 style = SettingsGroupStyle.Grouped,
                 items = listOf(
                     SettingsItem(
                         title = { Text(stringResource(R.string.youtube_music_region)) },
                         descriptionText = stringResource(R.string.youtube_music_region_desc),
-                        icon = painterResource(R.drawable.music_note),
+                        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.music_note),
                         iconShape = CircleShape,
                         onClick = { dialog = InternetDialog.Region },
                         trailingContent = {
@@ -143,14 +142,14 @@ fun InternetSettingsScreen(navController: NavController) {
             )
 
             // ── the quality ceilings, one per connection, the one in force badged ──
-            SettingsGroup(
+            MuzoItemsGroup(
                 title = stringResource(R.string.audio_quality),
                 style = SettingsGroupStyle.Grouped,
                 items = listOf(
                     SettingsItem(
                         title = { Text(stringResource(R.string.on_wifi)) },
                         descriptionText = if (metered == false) stringResource(R.string.in_use) else null,
-                        icon = painterResource(R.drawable.wifi),
+                        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.wifi),
                         iconShape = CircleShape,
                         onClick = { dialog = InternetDialog.WifiQuality },
                         trailingContent = { QualityLabel(wifiQuality) },
@@ -158,7 +157,7 @@ fun InternetSettingsScreen(navController: NavController) {
                     SettingsItem(
                         title = { Text(stringResource(R.string.on_mobile_data)) },
                         descriptionText = if (metered == true) stringResource(R.string.in_use) else null,
-                        icon = painterResource(R.drawable.cellular),
+                        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.cellular),
                         iconShape = CircleShape,
                         onClick = { dialog = InternetDialog.CellularQuality },
                         trailingContent = { QualityLabel(cellularQuality) },
@@ -167,7 +166,7 @@ fun InternetSettingsScreen(navController: NavController) {
             )
 
             // ── DNS over HTTPS, and the provider that answers it ──
-            SettingsGroup(
+            MuzoItemsGroup(
                 title = stringResource(R.string.dns_over_https),
                 style = SettingsGroupStyle.Grouped,
                 items = buildList {
@@ -175,7 +174,7 @@ fun InternetSettingsScreen(navController: NavController) {
                         SettingsItem(
                             title = { Text(stringResource(R.string.dns_over_https)) },
                             descriptionText = stringResource(R.string.dns_over_https_desc),
-                            icon = painterResource(R.drawable.dns),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.dns),
                             iconShape = CircleShape,
                             onClick = { setDohEnabled(!dohEnabled) },
                             trailingContent = {
@@ -187,7 +186,7 @@ fun InternetSettingsScreen(navController: NavController) {
                         add(
                             SettingsItem(
                                 title = { Text(stringResource(R.string.dns_provider)) },
-                                icon = painterResource(R.drawable.language),
+                                icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.language),
                                 iconShape = CircleShape,
                                 onClick = { dialog = InternetDialog.DnsProvider },
                                 trailingContent = {
@@ -204,7 +203,7 @@ fun InternetSettingsScreen(navController: NavController) {
                                 SettingsItem(
                                     title = { Text(stringResource(R.string.dns_custom_url)) },
                                     descriptionText = dohCustomUrl,
-                                    icon = painterResource(R.drawable.link),
+                                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.link),
                                     iconShape = CircleShape,
                                     onClick = { dialog = InternetDialog.CustomDnsUrl },
                                 ),
@@ -215,13 +214,13 @@ fun InternetSettingsScreen(navController: NavController) {
             )
 
             // ── the proxy: its switch here, its own page for the details ──
-            SettingsGroup(
+            MuzoItemsGroup(
                 title = stringResource(R.string.proxy),
                 style = SettingsGroupStyle.Grouped,
                 items = listOf(
                     SettingsItem(
                         title = { Text(stringResource(R.string.enable_proxy)) },
-                        icon = painterResource(R.drawable.wifi_proxy),
+                        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.wifi_proxy),
                         iconShape = CircleShape,
                         onClick = { setProxyEnabled(!proxyEnabled) },
                         trailingContent = {
@@ -231,7 +230,7 @@ fun InternetSettingsScreen(navController: NavController) {
                     SettingsItem(
                         title = { Text(stringResource(R.string.proxy_settings)) },
                         descriptionText = stringResource(R.string.proxy_settings_desc),
-                        icon = painterResource(R.drawable.network_node),
+                        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.network_node),
                         iconShape = CircleShape,
                         onClick = { navController.navigate(ProxySettingsRoute) },
                     ),
@@ -413,14 +412,14 @@ private fun InternetWarningCard() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Space.xs)
+            .padding(horizontal = 16.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(Color(0xFFB3261E).copy(alpha = 0.42f))
             .padding(horizontal = Space.l, vertical = 14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                painter = painterResource(R.drawable.warning),
+                painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.warning),
                 contentDescription = null,
                 tint = Color(0xFFFFB4AB),
                 modifier = Modifier.size(20.dp),

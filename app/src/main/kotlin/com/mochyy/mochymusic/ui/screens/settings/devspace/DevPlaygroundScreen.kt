@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -21,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.BuildConfig
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.screens.settings.CategoryBubble
 
 const val DevPlaygroundRoute = "developer_playground"
@@ -35,12 +35,12 @@ fun DevPlaygroundScreen(navController: NavController) {
     LaunchedEffect(reload) { DevSpaceRepository.refresh(BuildConfig.BUILD_TIME_MILLIS, force = reload > 0) }
     val settled = stats != null || !loading
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.dev_playground_title),
-        backLabel = stringResource(R.string.dev_spaces_back_label),
         onBack = { navController.navigateUp() },
+        backLabel = stringResource(R.string.dev_spaces_back_label),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.m), modifier = Modifier.padding(horizontal = 16.dp)) {
             RepoFiguresCard(
                 title = stringResource(R.string.dev_since_this_build),
                 subtitle = stringResource(R.string.dev_since_build_subtitle),

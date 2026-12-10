@@ -249,7 +249,7 @@ internal fun UpdatesRow(pending: List<PendingUpdate>, onClick: () -> Unit, modif
             .padding(start = 23.dp, end = Space.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(R.drawable.sync), null, tint = Color.White, modifier = Modifier.size(24.dp))
+        Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.sync), null, tint = Color.White, modifier = Modifier.size(24.dp))
         Spacer(Modifier.width(18.dp))
         Text(
             pluralStringResource(R.plurals.module_updates_available, pending.size, pending.size),

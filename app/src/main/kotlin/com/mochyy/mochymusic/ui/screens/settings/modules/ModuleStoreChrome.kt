@@ -286,7 +286,7 @@ private fun StoreSearch(open: Boolean, query: String, onQuery: (String) -> Unit,
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(R.drawable.search_outline), stringResource(R.string.module_browser_search), tint = Color.White, modifier = Modifier.size(24.dp))
+        Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.search_outline), stringResource(R.string.module_browser_search), tint = Color.White, modifier = Modifier.size(24.dp))
         if (open) {
             Box(Modifier.weight(1f).padding(start = 10.dp).graphicsLayer { alpha = shown.value }, contentAlignment = Alignment.CenterStart) {
                 if (query.isEmpty()) {
@@ -304,7 +304,7 @@ private fun StoreSearch(open: Boolean, query: String, onQuery: (String) -> Unit,
             }
             Spacer(Modifier.width(6.dp))
             Icon(
-                painterResource(R.drawable.close), stringResource(R.string.module_store_close_search), tint = Color.White,
+                com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.close), stringResource(R.string.module_store_close_search), tint = Color.White,
                 modifier = Modifier.size(22.dp).graphicsLayer { alpha = shown.value }.clip(CircleShape).clickable(onClick = onClose),
             )
         }

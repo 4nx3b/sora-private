@@ -36,8 +36,8 @@ import com.mochyy.mochymusic.constants.CrossmixAlwaysMixKey
 import com.mochyy.mochymusic.crossmix.CrossmixStyle
 import com.mochyy.mochymusic.crossmix.StyleUse
 import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCollapsible
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
@@ -93,11 +93,13 @@ fun CrossmixSettingsScreen(navController: NavController) {
     // the crossmix picture glows with the music
     ListenToAudio()
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.transition_title),
         backLabel = stringResource(R.string.xmix_back),
         onBack = { navController.navigateUp() },
     ) {
+        // the page's own 16dp: every card and heading on the sheet sits inside it, never on the border
+        Column(Modifier.padding(horizontal = 16.dp)) {
         TransitionHeading(stringResource(R.string.transition_music_heading))
         LabCard(padding = 10.dp) {
             LabToggleRow(
@@ -144,7 +146,7 @@ fun CrossmixSettingsScreen(navController: NavController) {
                     CrossmixControls()
                     LabCollapsible(crossmixTools.any { it.isVisible }) {
                         Spacer(Modifier.height(8.dp))
-                        SettingsGroup(style = SettingsGroupStyle.Grouped, items = crossmixTools)
+                        MuzoItemsGroup(style = SettingsGroupStyle.Grouped, items = crossmixTools)
                     }
                 }
             }
@@ -163,6 +165,7 @@ fun CrossmixSettingsScreen(navController: NavController) {
 
         TransportFadeSection()
         Spacer(Modifier.height(120.dp))
+        }
     }
 }
 
@@ -177,7 +180,7 @@ internal fun TransitionHeading(text: String, modifier: Modifier = Modifier) {
         lineHeight = 22.sp,
         letterSpacing = (-0.2).sp,
         color = HeadingColor,
-        modifier = modifier.padding(start = Space.xs, end = Space.l, bottom = 10.dp),
+        modifier = modifier.padding(start = 16.dp, end = Space.l, bottom = 10.dp),
     )
 }
 

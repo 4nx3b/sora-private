@@ -64,7 +64,6 @@ import com.mochyy.mochymusic.telegram.detailLine
 import com.mochyy.mochymusic.telegram.sortTracks
 import com.mochyy.mochymusic.telegram.telegramArtworkModel
 import com.mochyy.mochymusic.telegram.toMediaMetadata
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.TelegramChatAvatar
 import com.mochyy.mochymusic.ui.component.rememberSettingsHaptics
 import com.mochyy.mochymusic.ui.screens.muzo.MuzoColors
@@ -145,7 +144,7 @@ fun TelegramChatScreen(navController: NavController, chatId: Long) {
         player?.playQueue(ListQueue(title = title, items = items, startIndex = if (shuffle) 0 else start))
     }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = channel?.title ?: stringResource(R.string.telegram_title),
         onBack = { navController.navigateUp() },
     ) {

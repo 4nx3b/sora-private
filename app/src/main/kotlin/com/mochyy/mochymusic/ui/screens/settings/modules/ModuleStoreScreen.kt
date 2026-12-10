@@ -285,7 +285,7 @@ private fun UpdateNotice(module: FeedModule, installed: String?, fetching: Boole
         Modifier.fillMaxWidth().clip(CardShape).background(PageCard).padding(start = 20.dp, end = 14.dp, top = 14.dp, bottom = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(R.drawable.update), null, tint = Color.White, modifier = Modifier.size(20.dp))
+        Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.update), null, tint = Color.White, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.module_store_update_title), color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)

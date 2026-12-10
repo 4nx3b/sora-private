@@ -33,7 +33,6 @@ import com.mochyy.mochymusic.constants.AppFont
 import com.mochyy.mochymusic.constants.AppFontKey
 import com.mochyy.mochymusic.constants.CustomFontNameKey
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.theme.AppFontLoader
 import com.mochyy.mochymusic.ui.theme.SfProFontCatalog
 import com.mochyy.mochymusic.ui.theme.SfProFontPreview
@@ -62,7 +61,9 @@ fun FontCatalogScreen(navController: NavController) {
         loading = false
     }
 
-    SubSettingsScaffold(
+    // page shell on the Muzo kit; the font rows keep SettingsItem because each draws a specimen in its own font with a
+    // download spinner or check, which the kit rows don't offer
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.sf_pro_fonts),
         onBack = { navController.navigateUp() },
         backLabel = stringResource(R.string.font),
@@ -85,7 +86,7 @@ fun FontCatalogScreen(navController: NavController) {
                         SettingsItem(
                             title = { Text(stringResource(R.string.sf_pro_error)) },
                             descriptionText = stringResource(R.string.sf_pro_error_subtitle),
-                            icon = painterResource(R.drawable.refresh),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.refresh),
                             onClick = { attempt++ },
                         ),
                     ),
@@ -120,7 +121,7 @@ fun FontCatalogScreen(navController: NavController) {
                             trailingContent = {
                                 when {
                                     downloading == entry.name -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-                                    applied -> Icon(painterResource(R.drawable.check), contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+                                    applied -> Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.check), contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
                                 }
                             },
                             enabled = downloading == null,

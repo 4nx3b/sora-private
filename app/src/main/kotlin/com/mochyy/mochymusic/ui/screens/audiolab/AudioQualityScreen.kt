@@ -307,7 +307,7 @@ internal fun QualityRow(title: String, description: String, selected: Boolean, e
             modifier = Modifier.size(22.dp).graphicsLayer { scaleX = check; scaleY = check; this.alpha = check },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(R.drawable.check), null, tint = Color.White, modifier = Modifier.size(20.dp))
+            Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.check), null, tint = Color.White, modifier = Modifier.size(20.dp))
         }
     }
 }

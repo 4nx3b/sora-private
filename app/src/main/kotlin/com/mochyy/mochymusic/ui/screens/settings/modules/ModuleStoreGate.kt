@@ -177,7 +177,7 @@ internal fun ForkNote(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     Column(modifier.fillMaxWidth().padding(top = 26.dp).clip(RoundedCornerShape(30.dp)).background(BrowserCard).padding(22.dp)) {
         Icon(
-            painter = painterResource(R.drawable.warning),
+            painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.warning),
             contentDescription = null,
             tint = Color.White,
             modifier = Modifier.size(48.dp),

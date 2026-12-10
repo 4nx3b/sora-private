@@ -43,12 +43,12 @@ import com.mochyy.mochymusic.constants.ProxyTypeKey
 import com.mochyy.mochymusic.constants.ProxyUrlKey
 import com.mochyy.mochymusic.constants.ProxyUsernameKey
 import com.mochyy.mochymusic.extensions.toEnum
-import com.mochyy.mochymusic.ui.component.AppSwitch
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSwitch
 import com.mochyy.mochymusic.ui.component.DefaultDialog
 import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.TextFieldDialog
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.utils.AppProxy
@@ -94,51 +94,50 @@ fun ProxySettingsScreen(navController: NavController) {
     // a changed setting makes the last check's answer stale
     LaunchedEffect(config) { check = ProxyCheck.Idle }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.proxy),
         onBack = { navController.navigateUp() },
     ) {
-        com.mochyy.mochymusic.ui.screens.gesture.PortedPreviewHeader { ProxyPreview() }
         androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(16.dp))
         Text(
             text = stringResource(R.string.proxy_intro),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.White.copy(alpha = 0.6f),
-            modifier = Modifier.padding(start = Space.xs, end = Space.xs, bottom = 14.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
         )
 
-        SettingsGroup(
+        MuzoItemsGroup(
             style = SettingsGroupStyle.Grouped,
             items = listOf(
                 SettingsItem(
                     title = { Text(stringResource(R.string.proxy_use)) },
                     descriptionText = if (config == null) stringResource(R.string.proxy_use_needs_address) else null,
-                    icon = painterResource(R.drawable.wifi_proxy),
+                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.wifi_proxy),
                     iconShape = CircleShape,
                     enabled = config != null,
                     onClick = { enabled = !enabled },
                     trailingContent = {
-                        AppSwitch(checked = enabled && config != null, onCheckedChange = { enabled = it }, enabled = config != null)
+                        MornyeSwitch(checked = enabled && config != null, onCheckedChange = { enabled = it }, enabled = config != null)
                     },
                 ),
                 SettingsItem(
                     title = { Text(stringResource(R.string.proxy_address)) },
                     descriptionText = config?.let { AppProxy.addressLabel(it.address) } ?: stringResource(R.string.proxy_address_not_set),
-                    icon = painterResource(R.drawable.link),
+                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.link),
                     iconShape = CircleShape,
                     onClick = { dialog = ProxyDialog.Address },
                 ),
                 SettingsItem(
                     title = { Text(stringResource(R.string.proxy_type)) },
                     descriptionText = stringResource(type.labelRes()),
-                    icon = painterResource(R.drawable.network_node),
+                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.network_node),
                     iconShape = CircleShape,
                     onClick = { dialog = ProxyDialog.Type },
                 ),
                 SettingsItem(
                     title = { Text(stringResource(R.string.proxy_login)) },
                     descriptionText = if (username.isEmpty()) stringResource(R.string.proxy_login_none) else stringResource(R.string.proxy_login_set, username),
-                    icon = painterResource(R.drawable.key),
+                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.key),
                     iconShape = CircleShape,
                     onClick = { dialog = ProxyDialog.Login },
                 ),
@@ -147,7 +146,7 @@ fun ProxySettingsScreen(navController: NavController) {
 
         Spacer(Modifier.height(18.dp))
 
-        SettingsGroup(
+        MuzoItemsGroup(
             style = SettingsGroupStyle.Grouped,
             items = listOf(
                 SettingsItem(
@@ -157,7 +156,7 @@ fun ProxySettingsScreen(navController: NavController) {
                         is ProxyCheck.Failed -> stringResource(result.reason)
                         else -> null
                     },
-                    icon = painterResource(R.drawable.network_update),
+                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.network_update),
                     iconShape = CircleShape,
                     enabled = config != null && check != ProxyCheck.Running,
                     onClick = {

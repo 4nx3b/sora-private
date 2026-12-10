@@ -35,7 +35,7 @@ fun crossmixTestItems(isVisible: Boolean = true): List<SettingsItem> {
         SettingsItem(
             title = { Text(stringResource(R.string.xmix_test_title)) },
             highlightKey = "Test on this song",
-            icon = painterResource(R.drawable.fast_forward),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.fast_forward),
             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
             enabled = playerConnection != null,
             isVisible = isVisible,

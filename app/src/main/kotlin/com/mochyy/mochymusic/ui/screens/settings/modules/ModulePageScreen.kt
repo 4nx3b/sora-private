@@ -91,7 +91,6 @@ import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.component.LocalPlayerBottomSheetState
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.ProgressiveGlassBackground
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.ui.component.onChrome
 import com.mochyy.mochymusic.ui.menu.AddToPlaylistDialog
@@ -147,7 +146,7 @@ fun ModulePageScreen(navController: NavController, id: String, pageId: String, v
     // a page only shows while its module is on, the same as everything else a module adds
     val page = skin?.pages?.firstOrNull { it.id == pageId }?.takeIf { entry?.enabled == true }
     if (skin == null || page == null || entry == null) {
-        SubSettingsScaffold(title = entry?.module?.info?.name.orEmpty(), backLabel = entry?.module?.info?.name, onBack = { navController.navigateUp() }) {
+        com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(title = entry?.module?.info?.name.orEmpty(), backLabel = entry?.module?.info?.name, onBack = { navController.navigateUp() }) {
             Text(
                 stringResource(R.string.module_page_missing),
                 fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp, color = LabColors.Secondary,
@@ -222,7 +221,7 @@ internal fun ModulePageSheetContent(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.size(32.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f)).clickable(onClick = onDismiss),
             ) {
-                Icon(painterResource(R.drawable.close), null, tint = Color.White, modifier = Modifier.size(16.dp))
+                Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.close), null, tint = Color.White, modifier = Modifier.size(16.dp))
             }
         }
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
@@ -273,7 +272,7 @@ internal fun ModulePage(
             Box(Modifier.fillMaxSize().glassRoot(glass))
         }
         if (page.header) {
-            SubSettingsScaffold(title = subject.fill(page.title, entry.values, playing), backLabel = backLabel, onBack = { navController.navigateUp() }) {
+            com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(title = subject.fill(page.title, entry.values, playing), backLabel = backLabel, onBack = { navController.navigateUp() }) {
                 ScaledContent(scale) { Column { PageBlocks(page.blocks, blocks, glass) } }
                 Spacer(Modifier.height(120.dp))
             }
@@ -750,7 +749,7 @@ private fun PageShaderBlock(block: PageBlock.Shader, skin: ModuleSkin, values: M
         Spacer(Modifier.height(6.dp))
         Text(
             stringResource(R.string.module_page_shader_problem, it.why), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall,
-            lineHeight = 17.sp, color = LabColors.Secondary, modifier = Modifier.padding(horizontal = 4.dp),
+            lineHeight = 17.sp, color = LabColors.Secondary, modifier = Modifier.padding(horizontal = 16.dp),
         )
     }
 }
@@ -776,11 +775,11 @@ private fun PageBlockView(block: PageBlock, page: PageContext) {
     when (block) {
         is PageBlock.Heading -> Text(
             page.subject.fill(block.text, page.entry.values, playing), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
-            modifier = Modifier.padding(top = 8.dp, start = 4.dp),
+            modifier = Modifier.padding(top = 8.dp, start = 16.dp, end = 16.dp),
         )
         is PageBlock.Paragraph -> Text(
             page.subject.fill(block.text, page.entry.values, playing), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp, color = LabColors.Secondary,
-            modifier = Modifier.padding(horizontal = 4.dp),
+            modifier = Modifier.padding(horizontal = 16.dp),
         )
         is PageBlock.Picture -> AsyncImage(
             model = skin.resolve(block.image),
@@ -848,6 +847,6 @@ private fun PageRow(@DrawableRes icon: Int, title: String, subtitle: String?, on
                 Text(it, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        Icon(painterResource(R.drawable.navigate_next), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
+        Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.navigate_next), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
     }
 }

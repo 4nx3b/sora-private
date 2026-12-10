@@ -128,7 +128,7 @@ private fun BackupRow(backup: CloudBackupFile, isPicked: Boolean, onClick: () ->
             )
         }
         if (isPicked) {
-            Icon(painterResource(R.drawable.check), contentDescription = null, tint = SearchColors.Primary, modifier = Modifier.size(20.dp))
+            Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.check), contentDescription = null, tint = SearchColors.Primary, modifier = Modifier.size(20.dp))
         }
     }
 }

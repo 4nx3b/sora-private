@@ -78,9 +78,9 @@ import com.mochyy.mochymusic.constants.YtSyncPlaylistsKey
 import com.mochyy.mochymusic.constants.YtmSyncKey
 import com.mochyy.mochymusic.ui.component.DefaultDialog
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.TopToaster
 import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
 import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationPageSubtitle
@@ -170,7 +170,7 @@ fun YouTubeSyncScreen(
         }
     }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.module_youtube_name),
         backLabel = stringResource(R.string.integrations),
         onBack = { navController.navigateUp() },
@@ -199,7 +199,7 @@ fun YouTubeSyncScreen(
         Spacer(Modifier.height(12.dp))
 
         // the Muzo login, just below the YouTube Music one, expanding in place
-        SettingsGroup(
+        MuzoItemsGroup(
             title = stringResource(R.string.muzo_title),
             style = SettingsGroupStyle.Grouped,
             items =
@@ -207,7 +207,7 @@ fun YouTubeSyncScreen(
                     SettingsItem(
                         title = { Text(stringResource(R.string.muzo_title)) },
                         descriptionText = muzoLabel,
-                        icon = painterResource(R.drawable.person),
+                        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.person),
                         iconShape = CircleShape,
                         highlightKey = "Muzo",
                         onClick = { muzoExpanded = !muzoExpanded },
@@ -224,7 +224,7 @@ fun YouTubeSyncScreen(
                         SettingsItem(
                             title = { Text(stringResource(R.string.muzo_friends_title)) },
                             descriptionText = stringResource(R.string.muzo_friends_row_desc),
-                            icon = painterResource(R.drawable.group_outlined),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.group_outlined),
                             iconShape = CircleShape,
                             onClick = { navController.navigate(com.mochyy.mochymusic.ui.screens.muzo.MuzoFriendsRoute) },
                         )
@@ -306,12 +306,14 @@ fun YouTubeSyncScreen(
             }
         }
 
-        // Quick actions when signed in
+        // Quick actions when signed in, inset with the page's own 16dp
         if (signedIn) {
             Spacer(Modifier.height(12.dp))
             Row(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.GroupInset),
             ) {
                 QuickActionCard(
                     title = stringResource(R.string.yt_integration_quick_history),
@@ -609,7 +611,7 @@ private fun YouTubeAccountHeroCard(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Image(
-                painter = painterResource(R.drawable.provider_youtube_music),
+                painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.provider_youtube_music),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
@@ -648,7 +650,7 @@ private fun YouTubeAccountHeroCard(
             if (signedIn && accountHandle.isNotBlank()) {
                 IconButton(onClick = { onCopyChannel(accountHandle) }) {
                     Icon(
-                        painter = painterResource(R.drawable.link),
+                        painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.link),
                         contentDescription = stringResource(R.string.copy_link),
                         tint = DiscordColors.Secondary,
                         modifier = Modifier.size(20.dp),
@@ -788,6 +790,11 @@ private fun StatusPill(text: String, dotColor: Color?) {
     }
 }
 
+/**
+ * The page's primary action, drawn as the reference's filled button (mornye_theme.dart's
+ * filledButtonTheme): the accent fill, white 17sp label, the 12dp control radius, 22dp sides —
+ * inset from the screen edges with the page's own 16dp, never touching them.
+ */
 @Composable
 private fun PrimaryPillButton(
     text: String,
@@ -795,30 +802,33 @@ private fun PrimaryPillButton(
     loading: Boolean = false,
     enabled: Boolean = true,
 ) {
+    val accent = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.Check
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.GroupInset)
             .height(50.dp)
-            .clip(CircleShape)
-            .background(if (enabled) Color.White else Color.White.copy(alpha = 0.55f))
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+            .background(if (enabled) accent else accent.copy(alpha = 0.55f))
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 22.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (loading) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(16.dp),
                     strokeWidth = 2.dp,
-                    color = Color.Black,
+                    color = Color.White,
                 )
                 Spacer(Modifier.width(10.dp))
             }
             Text(
                 text = text,
-                color = Color.Black,
-                fontSize = 15.sp,
+                color = Color.White,
+                fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold,
+                fontFamily = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -826,28 +836,35 @@ private fun PrimaryPillButton(
     }
 }
 
+/**
+ * The page's secondary action: the reference's tonal control — the sheet's group fill with a
+ * white label, the 12dp radius, inset with the page's own 16dp.
+ */
 @Composable
 private fun SecondaryPillButton(
     text: String,
     onClick: () -> Unit,
     enabled: Boolean = true,
 ) {
+    val mt = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = mt.GroupInset)
             .height(40.dp)
-            .clip(CircleShape)
-            .background(DiscordColors.Field)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+            .background(mt.Group)
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 14.dp),
     ) {
         Text(
             text = text,
-            color = Color.White,
-            fontSize = 13.sp,
+            color = mt.Text,
+            fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
+            fontFamily = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

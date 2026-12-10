@@ -3,7 +3,6 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
 import com.mochyy.mochymusic.ui.theme.Space
-import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,17 +25,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.backend.CatalogBackend
-import com.mochyy.mochymusic.ui.component.SettingsGroup
-import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
-import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
-import com.mochyy.mochymusic.ui.theme.CircleShape
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -50,10 +46,11 @@ fun CipherSettingsScreen(navController: NavController) {
     var isRefreshing by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
 
-    SubSettingsScaffold(
+    MuzoSettingsPage(
         title = stringResource(R.string.cipher_settings_title),
         onBack = { navController.navigateUp() },
     ) {
+        // the backend status card is custom content, kept inside the page shell
         Card(
             modifier =
                 Modifier
@@ -92,44 +89,40 @@ fun CipherSettingsScreen(navController: NavController) {
             )
         }
 
-        SettingsGroup(
-            style = SettingsGroupStyle.Grouped,
-            items = listOf(
-                SettingsItem(
-                    title = {
-                        Text(
-                            if (isRefreshing) stringResource(R.string.cipher_refreshing)
-                            else stringResource(R.string.cipher_refresh_now),
-                        )
-                    },
-                    descriptionText = stringResource(R.string.cipher_downloading_script),
-                    icon = painterResource(R.drawable.refresh),
-                    iconShape = CircleShape,
-                    onClick = {
-                        if (isRefreshing || !hasBackend) return@SettingsItem
-                        isRefreshing = true
-                        message = null
-                        coroutineScope.launch {
-                            withContext(Dispatchers.IO) {
-                                CatalogBackend.trimMemory()
-                                CatalogBackend.prewarm()
+        MuzoGroup(
+            listOf(
+                {
+                    MuzoRow(
+                        title = if (isRefreshing) stringResource(R.string.cipher_refreshing) else stringResource(R.string.cipher_refresh_now),
+                        description = stringResource(R.string.cipher_downloading_script),
+                        icon = R.drawable.refresh,
+                        onClick = onClick@{
+                            if (isRefreshing || !hasBackend) return@onClick
+                            isRefreshing = true
+                            message = null
+                            coroutineScope.launch {
+                                withContext(Dispatchers.IO) {
+                                    CatalogBackend.trimMemory()
+                                    CatalogBackend.prewarm()
+                                }
+                                message = context.getString(R.string.cipher_byos_refresh_done)
+                                isRefreshing = false
                             }
-                            message = context.getString(R.string.cipher_byos_refresh_done)
-                            isRefreshing = false
-                        }
-                    },
-                ),
-                SettingsItem(
-                    title = { Text(stringResource(R.string.cipher_clear_cached_title)) },
-                    icon = painterResource(R.drawable.restore),
-                    iconShape = CircleShape,
-                    onClick = {
-                        coroutineScope.launch {
-                            withContext(Dispatchers.IO) { CatalogBackend.trimMemory() }
-                            message = context.getString(R.string.cipher_byos_cleared)
-                        }
-                    },
-                ),
+                        },
+                    )
+                },
+                {
+                    MuzoRow(
+                        title = stringResource(R.string.cipher_clear_cached_title),
+                        icon = R.drawable.restore,
+                        onClick = {
+                            coroutineScope.launch {
+                                withContext(Dispatchers.IO) { CatalogBackend.trimMemory() }
+                                message = context.getString(R.string.cipher_byos_cleared)
+                            }
+                        },
+                    )
+                },
             ),
         )
     }

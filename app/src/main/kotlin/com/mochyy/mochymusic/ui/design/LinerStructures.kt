@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.ui.theme.ActivePalette
 import com.mochyy.mochymusic.ui.theme.Radius
@@ -243,7 +244,7 @@ fun SettingsGroup(
             Spacer(Modifier.height(Space.l))
         }
         Column(
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.m)).background(palette.field),
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(palette.field),
             content = content,
         )
     }
@@ -270,16 +271,12 @@ fun SettingsRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Space.m),
         ) {
-            Box(
-                modifier = Modifier.size(Size.iconCircle).clip(CircleShape).background(palette.raised),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(icon, contentDescription = null, tint = palette.text, modifier = Modifier.size(Size.settingsIcon))
-            }
+            // a plain 24 dp icon in the text colour, like the reference rows
+            Icon(icon, contentDescription = null, tint = palette.text, modifier = Modifier.size(24.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = palette.text,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -298,7 +295,7 @@ fun SettingsRow(
         }
         if (showDivider) {
             HorizontalDivider(
-                modifier = Modifier.padding(start = Space.l + Size.iconCircle + Space.m),
+                modifier = Modifier.padding(start = Space.l + 24.dp + Space.m),
                 thickness = Size.hairline,
                 color = palette.divider,
             )

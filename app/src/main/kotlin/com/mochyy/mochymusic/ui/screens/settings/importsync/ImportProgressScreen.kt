@@ -26,9 +26,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.viewmodels.ImportSyncViewModel
 
@@ -48,7 +48,7 @@ fun ImportProgressScreen(
     }
 
     val resync = progress.resync
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title =
             when {
                 resync != null -> stringResource(R.string.import_progress_title_resync)
@@ -154,7 +154,7 @@ fun ImportProgressScreen(
 
         Spacer(Modifier.height(16.dp))
 
-        SettingsGroup(
+        MuzoItemsGroup(
             style = SettingsGroupStyle.Grouped,
             items =
                 buildList {
@@ -162,7 +162,7 @@ fun ImportProgressScreen(
                         add(
                             SettingsItem(
                                 title = { Text(stringResource(R.string.import_progress_stop_import)) },
-                                icon = painterResource(R.drawable.close),
+                                icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.close),
                                 iconShape = CircleShape,
                                 onClick = viewModel::cancelImport,
                             ),
@@ -171,7 +171,7 @@ fun ImportProgressScreen(
                         add(
                             SettingsItem(
                                 title = { Text(stringResource(R.string.import_progress_done_btn)) },
-                                icon = painterResource(R.drawable.check),
+                                icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.check),
                                 iconShape = CircleShape,
                                 onClick = {
                                     viewModel.clearFinishedImport()
@@ -184,7 +184,7 @@ fun ImportProgressScreen(
                         add(
                             SettingsItem(
                                 title = { Text(stringResource(R.string.import_progress_copy_not_found)) },
-                                icon = painterResource(R.drawable.share),
+                                icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.share),
                                 iconShape = CircleShape,
                                 onClick = {
                                     val text =
@@ -213,7 +213,7 @@ fun ImportProgressScreen(
         if (progress.unmatched.isNotEmpty() && !progress.isRunning) {
             val fallbackName = stringResource(R.string.import_progress_liked_songs_fallback)
             Spacer(Modifier.height(16.dp))
-            SettingsGroup(
+            MuzoItemsGroup(
                 title = stringResource(R.string.import_progress_not_found),
                 style = SettingsGroupStyle.Grouped,
                 items =

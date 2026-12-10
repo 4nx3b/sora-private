@@ -2,8 +2,6 @@ package com.mochyy.mochymusic.ui.screens.settings
 
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.screens.settings.previews.TransitionsPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.NowPlayingPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.ModulesPreview
 import com.mochyy.mochymusic.ui.screens.settings.previews.AudioPassPreview
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -39,7 +37,6 @@ import com.mochyy.mochymusic.constants.StopPlaybackOnTaskRemovedKey
 import com.mochyy.mochymusic.constants.StreamFailureTimeoutKey
 import com.mochyy.mochymusic.ui.component.DefaultPlayerSeekBarSlider
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.SubSettingsSearchBar
 import com.mochyy.mochymusic.ui.screens.settings.modules.ModulesRoute
 import com.mochyy.mochymusic.ui.theme.CircleShape
@@ -52,7 +49,7 @@ const val PlaybackSettingsRoute = "playback_settings"
 fun PlaybackSettingsScreen(navController: NavController) {
     var query by remember { mutableStateOf("") }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.settings_playback_category),
         onBack = { navController.navigateUp() },
         searchBar = { SubSettingsSearchBar(query = query, onQueryChange = { query = it }) },
@@ -74,19 +71,17 @@ private fun playerPageItems(navController: NavController): List<SettingsItem> = 
         key = "Now playing",
         title = stringResource(R.string.settings_now_playing),
         description = stringResource(R.string.settings_now_playing_link_desc),
-        icon = painterResource(R.drawable.lyrics),
+        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.lyrics),
         onClick = { navController.navigate(NowPlayingSettingsRoute) },
         category = androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.preview_cat_player),
-        preview = { NowPlayingPreview() },
     ),
     linkItem(
         key = "Modules",
         title = stringResource(R.string.settings_modules_category),
         description = stringResource(R.string.settings_modules_link_desc),
-        icon = painterResource(R.drawable.library_add),
+        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.library_add),
         onClick = { navController.navigate(ModulesRoute) },
         category = androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.preview_cat_addons),
-        preview = { ModulesPreview() },
     ),
 )
 
@@ -106,35 +101,35 @@ private fun listeningItems(): List<SettingsItem> {
         switchItem(
             key = "Keep playing even when closed",
             title = stringResource(R.string.playback_keep_playing),
-            icon = painterResource(R.drawable.clear_all),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.clear_all),
             checked = !stopOnTaskRemoved,
             onCheckedChange = { onStopOnTaskRemoved(!it) },
         ),
         switchItem(
             key = "Play alongside other apps",
             title = stringResource(R.string.playback_mix_other_apps),
-            icon = painterResource(R.drawable.volume_up),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.volume_up),
             checked = mixWithOtherApps,
             onCheckedChange = onMixWithOtherAppsChange,
         ),
         switchItem(
             key = "Resume on Bluetooth connection",
             title = stringResource(R.string.playback_resume_bluetooth),
-            icon = painterResource(R.drawable.bluetooth),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.bluetooth),
             checked = resumeOnBluetooth,
             onCheckedChange = onResumeOnBluetoothChange,
         ),
         switchItem(
             key = "Pause when muted",
             title = stringResource(R.string.pause_music_when_media_is_muted),
-            icon = painterResource(R.drawable.volume_off),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.volume_off),
             checked = pauseOnMute,
             onCheckedChange = onPauseOnMuteChange,
         ),
         switchItem(
             key = "Save Player's last state",
             title = stringResource(R.string.playback_save_state),
-            icon = painterResource(R.drawable.cached),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.cached),
             checked = persistentQueue,
             onCheckedChange = onPersistentQueueChange,
         ),
@@ -143,7 +138,7 @@ private fun listeningItems(): List<SettingsItem> {
             key = "Keep CPU awake",
             title = stringResource(R.string.playback_keep_cpu_awake),
             description = stringResource(R.string.playback_keep_cpu_awake_desc),
-            icon = painterResource(R.drawable.bolt),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.bolt),
             checked = keepCpuAwake,
             onCheckedChange = onKeepCpuAwakeChange,
         ),
@@ -151,14 +146,14 @@ private fun listeningItems(): List<SettingsItem> {
         switchItem(
             key = "Keep shuffle on",
             title = stringResource(R.string.settings_persistent_shuffle),
-            icon = painterResource(R.drawable.shuffle),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.shuffle),
             checked = persistentShuffle,
             onCheckedChange = onPersistentShuffleChange,
         ),
         switchItem(
             key = "Skip Silence",
             title = stringResource(R.string.playback_skip_silence),
-            icon = painterResource(R.drawable.skip_next),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.skip_next),
             checked = skipSilence,
             onCheckedChange = onSkipSilenceChange,
         ),
@@ -176,7 +171,7 @@ private fun listeningItems(): List<SettingsItem> {
                     modifier = Modifier.padding(top = Space.s),
                 )
             },
-            icon = painterResource(R.drawable.history),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.history),
             iconShape = CircleShape,
         ),
         // upcoming songs found and their first seconds cached ahead, so the next one starts at once (Neiro's preload)
@@ -201,7 +196,7 @@ private fun listeningItems(): List<SettingsItem> {
                 )
                 }
             },
-            icon = painterResource(R.drawable.speed),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.speed),
             iconShape = CircleShape,
         ),
     )
@@ -219,17 +214,17 @@ private fun contentItems(): List<SettingsItem> {
     val (studioForVideos, onStudioForVideos) = rememberPreference(com.mochyy.mochymusic.constants.StudioForVideosKey, defaultValue = false)
     return listOf(
         switchItem(key = "Studio version for music videos", title = stringResource(R.string.settings_studio_for_videos), description = stringResource(R.string.settings_studio_for_videos_desc),
-            icon = painterResource(R.drawable.music_note), checked = studioForVideos, onCheckedChange = onStudioForVideos),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.music_note), checked = studioForVideos, onCheckedChange = onStudioForVideos),
         switchItem(key = "Hide videos", title = stringResource(R.string.hide_videos), description = stringResource(R.string.hide_videos_desc),
-            icon = painterResource(R.drawable.volume_off), checked = hideVideos, onCheckedChange = onHideVideos),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.volume_off), checked = hideVideos, onCheckedChange = onHideVideos),
         switchItem(key = "Hide Recents", title = stringResource(R.string.hide_recents), description = stringResource(R.string.hide_recents_desc),
-            icon = painterResource(R.drawable.history), checked = hideRecents, onCheckedChange = onHideRecents),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.history), checked = hideRecents, onCheckedChange = onHideRecents),
         switchItem(key = "Hide Top Picks for You", title = stringResource(R.string.hide_top_picks), description = stringResource(R.string.hide_top_picks_desc),
-            icon = painterResource(R.drawable.speed), checked = hideTopPicks, onCheckedChange = onHideTopPicks),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.speed), checked = hideTopPicks, onCheckedChange = onHideTopPicks),
         switchItem(key = "Hide Find Your Mood", title = stringResource(R.string.hide_home_moods), description = stringResource(R.string.hide_home_moods_desc),
-            icon = painterResource(R.drawable.clear_all), checked = hideMoods, onCheckedChange = onHideMoods),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.clear_all), checked = hideMoods, onCheckedChange = onHideMoods),
         switchItem(key = "Square video thumbnails", title = stringResource(R.string.square_video_thumbnails), description = stringResource(R.string.square_video_thumbnails_desc),
-            icon = painterResource(R.drawable.library_music), checked = squareVideos, onCheckedChange = onSquareVideos),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.library_music), checked = squareVideos, onCheckedChange = onSquareVideos),
     )
 }
 
@@ -255,9 +250,9 @@ private fun localMusicItems(): List<SettingsItem> {
     }
     return listOf(
         linkItem(key = "Local music folder", title = stringResource(R.string.local_music_folder), description = folderSummary,
-            icon = painterResource(R.drawable.library_music), onClick = { picker.launch(null) }),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.library_music), onClick = { picker.launch(null) }),
         switchItem(key = "Filter non-music audio", title = stringResource(R.string.filter_non_music_audio), description = stringResource(R.string.filter_non_music_audio_desc),
-            icon = painterResource(R.drawable.clear_all), checked = filterNonMusic, onCheckedChange = onFilterNonMusic),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.clear_all), checked = filterNonMusic, onCheckedChange = onFilterNonMusic),
     )
 }
 
@@ -269,7 +264,7 @@ private fun failureItems(): List<SettingsItem> {
         switchItem(
             key = "Don't skip on failure",
             title = stringResource(R.string.settings_dont_skip_failure),
-            icon = painterResource(R.drawable.skip_next),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.skip_next),
             checked = dontSkipOnFailure,
             onCheckedChange = onDontSkipOnFailureChange,
         ),
@@ -286,7 +281,7 @@ private fun failureItems(): List<SettingsItem> {
                     modifier = Modifier.padding(top = Space.s),
                 )
             },
-            icon = painterResource(R.drawable.speed),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.speed),
             iconShape = CircleShape,
             isVisible = !dontSkipOnFailure,
             isSubOption = true,
@@ -300,7 +295,7 @@ private fun relatedItems(navController: NavController): List<SettingsItem> = lis
     linkItem(
         key = "Transition crossfade",
         title = stringResource(R.string.transition_title),
-        icon = painterResource(R.drawable.linear_scale),
+        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.linear_scale),
         onClick = { navController.navigate("crossmix_settings") },
     ),
     linkItem(

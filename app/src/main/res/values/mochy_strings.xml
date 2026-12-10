@@ -1383,6 +1383,17 @@
     <string name="menu_choose_version_desc">Wrong recording? Pick the right one from a list</string>
     <string name="external_downloader_handed_off">Handed to the downloader app</string>
     <string name="muzo_connect_button">Connect with Muzo</string>
+    <string name="muzo_show_password">Show password</string>
+    <string name="muzo_workos_button">Continue with Google or GitHub</string>
+    <string name="muzo_workos_explainer">Sign in on Muzo\'s own page. Google may refuse sign-in inside the app; GitHub and email work.</string>
+    <string name="muzo_workos_title">Sign in to Muzo</string>
+    <string name="muzo_workos_close">Close</string>
+    <string name="sora_popup_notifications">Notifications</string>
+    <string name="integrations_explainer">Sync your library, scrobble what you play and show it on your profile.</string>
+    <string name="blur_preview_desc">Preview of the bars in the chosen blur material. Drag to move the sample.</string>
+    <string name="blur_preview_lyric_now">And the lights go down</string>
+    <string name="blur_preview_lyric_next">Every color fades away</string>
+    <string name="muzo_hide_password">Hide password</string>
     <string name="muzo_connect_redirect">Redirect URI: %1$s</string>
     <string name="muzo_connect_explainer">Sign in with your Muzo account in the browser. The first time, an account is made from your name and verified email; later, the same account comes back.</string>
     <string name="muzo_connect_waiting">Finish signing in in the browser, then come back to Sora.</string>

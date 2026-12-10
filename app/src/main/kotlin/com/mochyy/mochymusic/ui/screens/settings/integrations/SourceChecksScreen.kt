@@ -42,7 +42,6 @@ import com.mochyy.mochymusic.sources.check.poolDecryptCheck
 import com.mochyy.mochymusic.sources.check.poolKeyCheck
 import com.mochyy.mochymusic.sources.check.poolStatusChecks
 import com.mochyy.mochymusic.sources.check.summarize
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.screens.muzo.MuzoColors
 import com.mochyy.mochymusic.utils.AppProxy
 import com.mochyy.mochymusic.utils.dataStore
@@ -161,7 +160,7 @@ fun SourceChecksScreen(navController: NavController, viewModel: SourceChecksView
     val groups by viewModel.groups.collectAsStateWithLifecycle()
     androidx.compose.runtime.LaunchedEffect(Unit) { if (groups.isEmpty()) viewModel.runAll() }
     val summary = summarize(groups.flatMap { it.rows })
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = "Source checks",
         onBack = { navController.navigateUp() },
     ) {

@@ -93,7 +93,7 @@ internal fun EnableCard(entry: ModuleEntry, onChange: (Boolean) -> Unit) {
                 Modifier.size(24.dp).clip(CircleShape).background(Color.White.copy(alpha = if (on) 0.9f else 0.35f)),
                 contentAlignment = Alignment.Center,
             ) {
-                if (on) Icon(painterResource(R.drawable.check), null, tint = Color.Black, modifier = Modifier.size(15.dp))
+                if (on) Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.check), null, tint = Color.Black, modifier = Modifier.size(15.dp))
             }
             Spacer(Modifier.width(12.dp))
             Text(
@@ -222,7 +222,7 @@ internal fun DataSaverCard(entry: ModuleEntry) {
     PageCard(padding = 14) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(24.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.85f)), contentAlignment = Alignment.Center) {
-                Icon(painterResource(R.drawable.speed), null, tint = Color.Black, modifier = Modifier.size(14.dp))
+                Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.speed), null, tint = Color.Black, modifier = Modifier.size(14.dp))
             }
             Spacer(Modifier.width(12.dp))
             Text(stringResource(R.string.module_data_saver_on), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
@@ -242,7 +242,7 @@ internal fun LocalNetworkCard(on: Boolean, onChange: (Boolean) -> Unit) {
     PageCard(padding = 14) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { onChange(!on) }) {
             Box(Modifier.size(24.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.85f)), contentAlignment = Alignment.Center) {
-                Icon(painterResource(R.drawable.network_node), null, tint = Color.Black, modifier = Modifier.size(14.dp))
+                Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.network_node), null, tint = Color.Black, modifier = Modifier.size(14.dp))
             }
             Spacer(Modifier.width(12.dp))
             Text(

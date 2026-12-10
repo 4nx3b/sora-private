@@ -56,7 +56,6 @@ import com.mochyy.mochymusic.eq.mixer.MixerNative
 import com.mochyy.mochymusic.eq.mixer.MixerState
 import com.mochyy.mochymusic.eq.mixer.MixerStore
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.TextFieldDialog
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
 import com.mochyy.mochymusic.ui.screens.audiolab.LabChip
@@ -88,7 +87,7 @@ fun BusScreen(
     val current = bus ?: return
     val label = busLabel(current)
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = label,
         backLabel = stringResource(R.string.mixer_card_title),
         onBack = { navController.navigateUp() },
@@ -247,7 +246,7 @@ private fun ChannelEffectsChain(
                 .clickable(onClick = openAddSheet)
                 .padding(vertical = 22.dp, horizontal = Space.l),
         ) {
-            Icon(painterResource(R.drawable.add), null, tint = accent, modifier = Modifier.size(20.dp))
+            Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.add), null, tint = accent, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
             Text(
                 stringResource(R.string.mixer_add_effect),
@@ -299,7 +298,7 @@ private fun BusSettingsCard(
                     .clickable { expanded = !expanded }
                     .padding(horizontal = 6.dp, vertical = 6.dp),
             ) {
-                Icon(painterResource(R.drawable.tune), null, tint = busColor(bus), modifier = Modifier.size(18.dp))
+                Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.tune), null, tint = busColor(bus), modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(10.dp))
                 Text(
                     stringResource(R.string.mixer_bus_settings),

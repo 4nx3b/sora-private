@@ -7,14 +7,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -22,8 +18,11 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.AppFont
 import com.mochyy.mochymusic.constants.AppFontKey
 import com.mochyy.mochymusic.constants.CustomFontNameKey
-import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoChoiceRow
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSectionHeading
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage
 import com.mochyy.mochymusic.ui.theme.AppFontLoader
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
@@ -40,68 +39,68 @@ fun FontSettingsScreen(navController: NavController) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch { AppFontLoader.applyPicked(context, uri) }
     }
-    val icon = painterResource(R.drawable.tune)
 
-    @Composable
-    fun choice(value: AppFont, title: Int, subtitle: String, onClick: () -> Unit = { onFont(value) }) = SettingsItem(
-        title = { Text(stringResource(title)) },
-        descriptionText = subtitle,
-        icon = icon,
-        highlightKey = stringResource(title),
-        trailingContent = {
-            if (font == value) {
-                Icon(painterResource(R.drawable.check), contentDescription = null, tint = com.mochyy.mochymusic.ui.theme.ActivePalette.current.accent, modifier = Modifier.size(22.dp))
-            }
-        },
-        onClick = onClick,
-    )
+    // one font choice; the row's title is its settings-search key, as on the old page
+    fun choice(value: AppFont, title: Int, subtitle: @Composable () -> String, onClick: () -> Unit = { onFont(value) }): @Composable () -> Unit = {
+        val label = stringResource(title)
+        MuzoChoiceRow(
+            title = label,
+            selected = font == value,
+            onClick = onClick,
+            icon = R.drawable.tune,
+            description = subtitle(),
+            searchKey = label,
+        )
+    }
 
-    SubSettingsScaffold(
+    MuzoSettingsPage(
         title = stringResource(R.string.font),
         onBack = { navController.navigateUp() },
         backLabel = stringResource(R.string.settings_customisation_category),
     ) {
-        com.mochyy.mochymusic.ui.screens.gesture.PortedPreviewHeader { com.mochyy.mochymusic.ui.screens.gesture.FontPreview(com.mochyy.mochymusic.ui.screens.gesture.rememberFontName()) }
-        com.mochyy.mochymusic.ui.design.SectionHeader(title = stringResource(R.string.font))
-        SettingsSection(
-            null,
+        MuzoSectionHeading(stringResource(R.string.font))
+        MuzoGroup(
             listOf(
-                choice(AppFont.DEFAULT, R.string.font_sora_default, stringResource(R.string.font_sora_default_subtitle)),
-                choice(AppFont.SF_PRO, R.string.font_sf_pro, stringResource(R.string.font_sf_pro_subtitle)),
-                choice(AppFont.SYSTEM, R.string.font_system, stringResource(R.string.font_system_subtitle)),
+                choice(AppFont.DEFAULT, R.string.font_sora_default, { stringResource(R.string.font_sora_default_subtitle) }),
+                choice(AppFont.SF_PRO, R.string.font_sf_pro, { stringResource(R.string.font_sf_pro_subtitle) }),
+                choice(AppFont.SYSTEM, R.string.font_system, { stringResource(R.string.font_system_subtitle) }),
                 choice(
                     AppFont.CUSTOM,
                     R.string.font_custom,
-                    customName.ifBlank { stringResource(R.string.custom_font_none_subtitle) },
+                    { customName.ifBlank { stringResource(R.string.custom_font_none_subtitle) } },
                     // the file is the choice: picking one copies it in and turns it on, and a bad one changes nothing
                     onClick = { picker.launch(AppFontLoader.supportedMimeTypes) },
                 ),
             ),
         )
-        SettingsSection(
-            null,
+        Spacer(Modifier.height(16.dp))
+        MuzoGroup(
             listOf(
-                linkItem(
-                    key = "Use the new default fonts",
-                    title = stringResource(R.string.font_use_new_default),
-                    description = stringResource(R.string.font_use_new_default_desc),
-                    icon = icon,
-                    onClick = {
-                        onFont(AppFont.DEFAULT)
-                        scope.launch {
-                            for (role in com.mochyy.mochymusic.ui.theme.FontRole.entries) {
-                                com.mochyy.mochymusic.ui.theme.AppFonts.resetRole(context, role)
+                {
+                    MuzoRow(
+                        title = stringResource(R.string.font_use_new_default),
+                        description = stringResource(R.string.font_use_new_default_desc),
+                        icon = R.drawable.tune,
+                        searchKey = "Use the new default fonts",
+                        onClick = {
+                            onFont(AppFont.DEFAULT)
+                            scope.launch {
+                                for (role in com.mochyy.mochymusic.ui.theme.FontRole.entries) {
+                                    com.mochyy.mochymusic.ui.theme.AppFonts.resetRole(context, role)
+                                }
                             }
-                        }
-                    },
-                ),
-                linkItem(
-                    key = "SF Pro fonts",
-                    title = stringResource(R.string.sf_pro_fonts),
-                    description = stringResource(R.string.sf_pro_fonts_subtitle),
-                    icon = painterResource(R.drawable.download),
-                    onClick = { navController.navigate(FontCatalogRoute) },
-                ),
+                        },
+                    )
+                },
+                {
+                    MuzoRow(
+                        title = stringResource(R.string.sf_pro_fonts),
+                        description = stringResource(R.string.sf_pro_fonts_subtitle),
+                        icon = R.drawable.download,
+                        searchKey = "SF Pro fonts",
+                        onClick = { navController.navigate(FontCatalogRoute) },
+                    )
+                },
             ),
         )
         Spacer(Modifier.height(40.dp))

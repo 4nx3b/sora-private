@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Checkbox
@@ -46,9 +47,9 @@ import com.mochyy.mochymusic.ui.component.DefaultDialog
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.PopupSheetHandle
 import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.menu.ResyncLinkDialog
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProviderSquircle
 import com.mochyy.mochymusic.ui.theme.CircleShape
@@ -363,7 +364,7 @@ fun AccountImportScreen(
     }
 
     val current = state
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = service.label,
         onBack = { navController.navigateUp() },
     ) {
@@ -389,13 +390,13 @@ fun AccountImportScreen(
                     )
                 }
                 Spacer(Modifier.height(16.dp))
-                SettingsGroup(
+                MuzoItemsGroup(
                     style = SettingsGroupStyle.Grouped,
                     items =
                         listOf(
                             SettingsItem(
                                 title = { Text(stringResource(R.string.yt_sync_sign_in_title)) },
-                                icon = painterResource(R.drawable.login),
+                                icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.login),
                                 iconShape = CircleShape,
                                 onClick = { overlay.showYouTubeSignInSheet() },
                             ),
@@ -419,13 +420,13 @@ fun AccountImportScreen(
                     fraction = current.done.toFloat() / current.total.coerceAtLeast(1),
                 )
                 Spacer(Modifier.height(16.dp))
-                SettingsGroup(
+                MuzoItemsGroup(
                     style = SettingsGroupStyle.Grouped,
                     items =
                         listOf(
                             SettingsItem(
                                 title = { Text(stringResource(R.string.account_import_stop)) },
-                                icon = painterResource(R.drawable.close),
+                                icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.close),
                                 iconShape = CircleShape,
                                 onClick = viewModel::cancelReading,
                             ),
@@ -438,7 +439,7 @@ fun AccountImportScreen(
                     Text(current.message, style = MaterialTheme.typography.bodyLarge)
                 }
                 Spacer(Modifier.height(16.dp))
-                SettingsGroup(
+                MuzoItemsGroup(
                     style = SettingsGroupStyle.Grouped,
                     items =
                         buildList {
@@ -446,7 +447,7 @@ fun AccountImportScreen(
                                 add(
                                     SettingsItem(
                                         title = { Text(stringResource(R.string.account_import_try_again)) },
-                                        icon = painterResource(R.drawable.refresh),
+                                        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.refresh),
                                         iconShape = CircleShape,
                                         onClick = viewModel::retry,
                                     ),
@@ -455,7 +456,7 @@ fun AccountImportScreen(
                             add(
                                 SettingsItem(
                                     title = { Text(stringResource(R.string.account_import_signin_again)) },
-                                    icon = painterResource(R.drawable.login),
+                                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.login),
                                     iconShape = CircleShape,
                                     onClick = {
                                         if (service == AccountService.YOUTUBE_MUSIC) {
@@ -541,13 +542,13 @@ private fun PickForResyncContent(
         )
     }
     Spacer(Modifier.height(16.dp))
-    SettingsGroup(
+    MuzoItemsGroup(
         style = SettingsGroupStyle.Grouped,
         items =
             listOf(
                 SettingsItem(
                     title = { Text(stringResource(R.string.account_import_not_in_account)) },
-                    icon = painterResource(R.drawable.link),
+                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.link),
                     iconShape = CircleShape,
                     onClick = onPasteLink,
                 ),
@@ -555,7 +556,7 @@ private fun PickForResyncContent(
     )
     if (state.playlists.isEmpty()) return
     Spacer(Modifier.height(16.dp))
-    SettingsGroup(
+    MuzoItemsGroup(
         title = stringResource(R.string.account_import_in_library_count, state.playlists.size),
         style = SettingsGroupStyle.Grouped,
         items =
@@ -575,7 +576,7 @@ private fun PickForResyncContent(
                             },
                             playlist.subtitle,
                         ).joinToString(" · ").ifEmpty { null },
-                    icon = playlist.coverUrl?.let { rememberAsyncImagePainter(it) } ?: painterResource(R.drawable.playlist_play),
+                    icon = playlist.coverUrl?.let { rememberAsyncImagePainter(it) } ?: com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.playlist_play),
                     tintIcon = playlist.coverUrl == null,
                     iconShape = CircleShape,
                     onClick = { onPick(playlist.id) },
@@ -616,7 +617,7 @@ private fun ChoosingContent(
     val selectedCount = state.selected.size
     val allSelected = selectedCount == state.playlists.size && selectedCount > 0
 
-    SettingsGroup(
+    MuzoItemsGroup(
         style = SettingsGroupStyle.Grouped,
         items =
             listOf(
@@ -627,7 +628,7 @@ private fun ChoosingContent(
                                 ?: stringResource(R.string.account_import_signed_in_service, service.label),
                         )
                     },
-                    icon = painterResource(R.drawable.account),
+                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.account),
                     iconShape = CircleShape,
                     onClick = onSwitchAccount,
                 ),
@@ -641,7 +642,7 @@ private fun ChoosingContent(
                             },
                         )
                     },
-                    icon = painterResource(R.drawable.playlist_add),
+                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.playlist_add),
                     iconShape = CircleShape,
                     enabled = selectedCount > 0,
                     onClick = onImport,
@@ -658,7 +659,7 @@ private fun ChoosingContent(
                             },
                         )
                     },
-                    icon = painterResource(R.drawable.check),
+                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.check),
                     iconShape = CircleShape,
                     onClick = if (allSelected) onSelectNone else onSelectAll,
                 ),
@@ -671,6 +672,7 @@ private fun ChoosingContent(
             stringResource(R.string.account_import_ytm_sync_on_notice),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp),
         )
     }
 
@@ -683,7 +685,7 @@ private fun ChoosingContent(
         return
     }
 
-    SettingsGroup(
+    MuzoItemsGroup(
         title = stringResource(R.string.account_import_in_library_count, state.playlists.size),
         style = SettingsGroupStyle.Grouped,
         items =

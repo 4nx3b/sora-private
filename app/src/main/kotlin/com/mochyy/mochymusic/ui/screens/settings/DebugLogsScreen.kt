@@ -47,8 +47,7 @@ import com.mochyy.mochymusic.BuildConfig
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.DebugLogsCapacityKey
 import com.mochyy.mochymusic.constants.DebugLogsEnabledKey
-import com.mochyy.mochymusic.ui.component.AppSwitch
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSwitch
 import com.mochyy.mochymusic.ui.component.rememberSettingsHaptics
 import com.mochyy.mochymusic.ui.motion.pressScale
 import com.mochyy.mochymusic.ui.screens.muzo.MuzoColors
@@ -111,7 +110,7 @@ fun DebugLogsScreen(navController: NavController) {
 
     fun stamp() = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.debug_logs_title),
         onBack = { navController.navigateUp() },
     ) {
@@ -124,7 +123,7 @@ fun DebugLogsScreen(navController: NavController) {
                     Text(stringResource(R.string.debug_logs_capture), color = MuzoColors.Text, style = MaterialTheme.typography.bodyLarge)
                     Text(stringResource(R.string.debug_logs_capture_desc), color = MuzoColors.Muted, style = MaterialTheme.typography.bodyMedium)
                 }
-                AppSwitch(checked = enabled, onCheckedChange = { setEnabled(it) })
+                MornyeSwitch(checked = enabled, onCheckedChange = { setEnabled(it) })
             }
             Text(stringResource(R.string.debug_logs_keep), color = MuzoColors.Muted, style = MaterialTheme.typography.bodyMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {

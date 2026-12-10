@@ -1,8 +1,8 @@
 // NavBarLayoutEditor.kt
-// The navigation bar's tabs: a live miniature bar (its blur and tint simulated from the blur settings, never drawBackdrop
-// or glassChrome, which crash inside routed content) and a reorderable list: long-press a handle to drag, or use the up
-// and down buttons. Every change writes NavBarOrderKey at once, so the real bar and the preview follow live. Shown in
-// Navigation bar settings and in Blur customisation.
+// The navigation bar's tabs: a live miniature bar that follows only the Navigation bar page's own settings (labels,
+// width, height, opacity, transparency, corner radius, label spacing, tab order, Listen together), and a reorderable
+// list: long-press a handle to drag, or use the up and down buttons. Shown in Navigation bar settings only; Blur
+// customisation has its own blur preview. Never drawBackdrop or glassChrome (they crash inside routed content).
 
 package com.mochyy.mochymusic.ui.screens.settings
 
@@ -106,27 +106,36 @@ fun NavBarLayoutEditor(modifier: Modifier = Modifier) {
     }
 }
 
-/** a miniature bar over a sample backdrop; tabs slide to their new places, blur and tint follow the blur sliders */
+/** a miniature bar over a sample backdrop; it follows only this page's settings, and every change animates */
 @Composable
 private fun NavBarMiniPreview(shown: List<String>) {
     val scheme = MaterialTheme.colorScheme
-    val blur by rememberPreference(GlassValues.FrostBlur.key, GlassValues.FrostBlur.default)
-    val tint by rememberPreference(GlassValues.FrostTint.key, GlassValues.FrostTint.default)
+    val (labels) = rememberPreference(com.mochyy.mochymusic.constants.NavBarShowLabelsKey, false)
+    val (widthPref) = rememberPreference(com.mochyy.mochymusic.constants.NavBarWidthKey, com.mochyy.mochymusic.constants.NavBarWidthDefault)
+    val (heightPref) = rememberPreference(com.mochyy.mochymusic.constants.NavBarHeightKey, com.mochyy.mochymusic.constants.NavBarHeightDefault)
+    val (opacityPref) = rememberPreference(com.mochyy.mochymusic.constants.NavBarOpacityKey, com.mochyy.mochymusic.constants.NavBarOpacityDefault)
+    val (transparencyPref) = rememberPreference(com.mochyy.mochymusic.constants.NavBarTransparencyKey, com.mochyy.mochymusic.constants.NavBarTransparencyDefault)
+    val (cornerPref) = rememberPreference(com.mochyy.mochymusic.constants.NavBarCornerRadiusKey, com.mochyy.mochymusic.constants.NavBarCornerRadiusDefault)
+    val (spacingPref) = rememberPreference(com.mochyy.mochymusic.constants.NavBarLabelSpacingKey, com.mochyy.mochymusic.constants.NavBarLabelSpacingDefault)
+    val widthF by androidx.compose.animation.core.animateFloatAsState(widthPref.coerceIn(0.5f, 1f), muzoEase<Float>(), label = "navPreviewWidth")
+    val heightF by androidx.compose.animation.core.animateFloatAsState(heightPref.coerceIn(0.8f, 1.4f), muzoEase<Float>(), label = "navPreviewHeight")
+    val fill by androidx.compose.animation.core.animateFloatAsState(
+        (opacityPref.coerceIn(0.2f, 1f) * (1f - transparencyPref.coerceIn(0f, 0.95f))).coerceIn(0.05f, 1f),
+        muzoEase<Float>(),
+        label = "navPreviewFill",
+    )
+    val corner by androidx.compose.animation.core.animateFloatAsState(cornerPref.coerceIn(0f, 48f), muzoEase<Float>(), label = "navPreviewCorner")
+    val spacing by androidx.compose.animation.core.animateFloatAsState(spacingPref.coerceIn(0f, 16f), muzoEase<Float>(), label = "navPreviewSpacing")
+    val labelAlpha by androidx.compose.animation.core.animateFloatAsState(if (labels) 1f else 0f, muzoEase<Float>(), label = "navPreviewLabels")
+    val barHeight = (52f * heightF).dp
     val backdrop = Brush.linearGradient(listOf(scheme.primaryContainer, scheme.tertiaryContainer, scheme.secondaryContainer))
-    val barShape = RoundedCornerShape(percent = 50)
+    val barShape = RoundedCornerShape(minOf(corner, 52f * heightF / 2f).dp)
     Box(
         contentAlignment = Alignment.BottomCenter,
-        modifier = Modifier.fillMaxWidth().height(120.dp).clip(RoundedCornerShape(16.dp)).background(backdrop),
+        modifier = Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(16.dp)).background(backdrop),
     ) {
-        Box(Modifier.padding(12.dp).fillMaxWidth().height(52.dp).clip(barShape)) {
-            // a blurred copy of the backdrop under the bar stands in for the real blur
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .then(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Modifier.blur((blur * 0.5f).dp) else Modifier)
-                    .background(backdrop),
-            )
-            Box(Modifier.matchParentSize().background(scheme.surface.copy(alpha = (0.35f + tint).coerceIn(0f, 0.95f))))
+        Box(Modifier.padding(12.dp).fillMaxWidth(widthF).height(barHeight).clip(barShape)) {
+            Box(Modifier.matchParentSize().background(scheme.surface.copy(alpha = fill)))
             BoxWithConstraints(Modifier.matchParentSize()) {
                 val slot: Dp = maxWidth / shown.size.coerceAtLeast(1)
                 shown.forEachIndexed { i, id ->
@@ -139,13 +148,17 @@ private fun NavBarMiniPreview(shown: List<String>) {
                             modifier = Modifier.offset(x = x).width(slot).fillMaxHeight(),
                         ) {
                             Icon(painterResource(l.icon), null, tint = scheme.onSurface, modifier = Modifier.size(18.dp))
-                            Text(
-                                stringResource(l.label),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = scheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                            if (labelAlpha > 0f) {
+                                Spacer(Modifier.height((spacing * 0.5f).dp))
+                                Text(
+                                    stringResource(l.label),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = scheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.graphicsLayer { alpha = labelAlpha },
+                                )
+                            }
                         }
                     }
                 }
@@ -185,7 +198,7 @@ private fun NavOrderList(order: List<String>, listen: Boolean, onListen: (Boolea
                         .background(if (lifted) scheme.surfaceVariant else Color.Transparent),
                 ) {
                     Icon(
-                        painterResource(R.drawable.drag_handle),
+                        com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.drag_handle),
                         contentDescription = stringResource(R.string.nav_editor_drag, label),
                         tint = scheme.onSurfaceVariant,
                         modifier = Modifier
@@ -224,10 +237,10 @@ private fun NavOrderList(order: List<String>, listen: Boolean, onListen: (Boolea
                     )
                     if (id == ListenId) Switch(checked = listen, onCheckedChange = onListen)
                     IconButton(onClick = { write(moveNavTab(current, i, i - 1)) }, enabled = i > 0) {
-                        Icon(painterResource(R.drawable.arrow_upward), contentDescription = stringResource(R.string.nav_editor_move_up, label))
+                        Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.arrow_upward), contentDescription = stringResource(R.string.nav_editor_move_up, label))
                     }
                     IconButton(onClick = { write(moveNavTab(current, i, i + 1)) }, enabled = i < order.lastIndex) {
-                        Icon(painterResource(R.drawable.arrow_downward), contentDescription = stringResource(R.string.nav_editor_move_down, label))
+                        Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.arrow_downward), contentDescription = stringResource(R.string.nav_editor_move_down, label))
                     }
                 }
             }

@@ -49,7 +49,7 @@ import com.mochyy.mochymusic.module.ModuleField
 import com.mochyy.mochymusic.module.StreamOption
 import com.mochyy.mochymusic.modules.ModuleEntry
 import com.mochyy.mochymusic.modules.web.FieldRange
-import com.mochyy.mochymusic.ui.component.AppSwitch
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSwitch
 import com.mochyy.mochymusic.ui.screens.audiolab.LabSlider
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
@@ -137,7 +137,7 @@ private fun OptionList(options: List<StreamOption>, picked: String, onPick: (Str
                     option.label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium,
                     color = if (lit) Color.Black else Color.White, modifier = Modifier.weight(1f),
                 )
-                if (lit) Icon(painterResource(R.drawable.check), null, tint = Color.Black, modifier = Modifier.size(16.dp))
+                if (lit) Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.check), null, tint = Color.Black, modifier = Modifier.size(16.dp))
             }
         }
         options.firstOrNull { it.id == picked }?.description?.takeIf { it.isNotBlank() }?.let {
@@ -157,7 +157,7 @@ private fun ToggleField(field: ModuleField, on: Boolean, onChange: (Boolean) -> 
                 }
             }
             Spacer(Modifier.width(12.dp))
-            AppSwitch(checked = on, onCheckedChange = onChange)
+            MornyeSwitch(checked = on, onCheckedChange = onChange)
         }
     }
 }

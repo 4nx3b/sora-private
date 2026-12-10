@@ -313,20 +313,22 @@ private fun SettingsGroupedList(layout: SettingsLayout, open: (String) -> Unit) 
     val icons = remember {
         com.mochyy.mochymusic.ui.screens.settings.SettingsCategoriesCatalog.associate { it.route to it.iconRes }
     }
+    // main's groups and rows in main's order, drawn on the Muzo kit
     Column {
         groups.forEachIndexed { index, group ->
             androidx.compose.runtime.key("group_$index") {
-                com.mochyy.mochymusic.ui.design.SettingsGroup(title = null, horizontalPadding = Space.xs) {
-                    group.forEachIndexed { i, spec ->
-                        com.mochyy.mochymusic.ui.design.SettingsRow(
-                            icon = painterResource(icons[spec.route] ?: R.drawable.settings),
-                            title = stringResource(spec.title),
-                            summary = stringResource(spec.summary),
-                            onClick = { open(spec.route) },
-                            showDivider = i < group.lastIndex,
-                        )
-                    }
-                }
+                com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup(
+                    rows = group.map { spec ->
+                        @Composable {
+                            com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(
+                                title = stringResource(spec.title),
+                                onClick = { open(spec.route) },
+                                icon = icons[spec.route] ?: R.drawable.settings,
+                                description = stringResource(spec.summary),
+                            )
+                        }
+                    },
+                )
             }
         }
     }
@@ -528,7 +530,7 @@ private fun Chevron(chevron: ChevronStyle) {
             .then(if (chevron == ChevronStyle.Circle) Modifier.clip(CircleShape).background(MuzoColors.Raised) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(R.drawable.navigate_next), null, tint = MuzoColors.Muted, modifier = Modifier.size(20.dp))
+        Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.navigate_next), null, tint = MuzoColors.Muted, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -590,7 +592,7 @@ private fun PageStyleCard(layout: SettingsLayout, onChange: (SettingsLayout) -> 
             }
             val turn by animateFloatAsState(if (expanded) 180f else 0f, SoraMotion.move(), label = "page-style-chevron")
             Icon(
-                painterResource(R.drawable.expand_more),
+                com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.expand_more),
                 stringResource(if (expanded) R.string.sora_collapse else R.string.sora_expand),
                 tint = MuzoColors.Text,
                 modifier = Modifier.graphicsLayer { rotationZ = turn },
@@ -739,7 +741,7 @@ internal fun SoraChip(text: String, selected: Boolean, onClick: () -> Unit) {
             exit = scaleOut(SoraMotion.move(), targetScale = 0.6f) + fadeOut(SoraMotion.fade()),
         ) {
             Row {
-                Icon(painterResource(R.drawable.check), null, tint = MuzoColors.Text, modifier = Modifier.size(18.dp))
+                Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.check), null, tint = MuzoColors.Text, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(10.dp))
             }
         }
@@ -816,7 +818,7 @@ internal fun SoraEditorBar(
                     .clickable { sHaptics.confirm(); onDone() }
                     .padding(horizontal = Space.l),
             ) {
-                Icon(painterResource(R.drawable.check), null, tint = MuzoColors.OnPrimary, modifier = Modifier.size(16.dp))
+                Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.check), null, tint = MuzoColors.OnPrimary, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.sora_done), color = MuzoColors.OnPrimary, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
