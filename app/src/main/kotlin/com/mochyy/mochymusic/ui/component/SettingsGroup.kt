@@ -82,7 +82,8 @@ fun SettingsGroup(
             Text(
                 text = it,
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+                // the measured Muzo grey on a dark palette, the theme's accent otherwise
+                color = com.mochyy.mochymusic.ui.screens.settings.muzostyle.muzoOr(com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsTokens.Secondary, MaterialTheme.colorScheme.primary),
                 modifier = Modifier.padding(bottom = Space.s, top = Space.s)
             )
         }
@@ -108,7 +109,7 @@ private fun ClassicItems(items: List<SettingsItem>) {
                 exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
             ) {
 
-                val shape = RoundedCornerShape(Radius.l)
+                val shape = RoundedCornerShape(com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsTokens.GroupRadius)
 
                 Card(
                     modifier = Modifier
@@ -116,7 +117,7 @@ private fun ClassicItems(items: List<SettingsItem>) {
                         .padding(bottom = Space.s),
                     shape = shape,
                     colors = CardDefaults.cardColors(
-                        containerColor = LookTheme.cardFill(com.mochyy.mochymusic.ui.screens.search.SearchColors.Field)
+                        containerColor = com.mochyy.mochymusic.ui.screens.settings.muzostyle.muzoOr(com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsTokens.Group, LookTheme.cardFill(com.mochyy.mochymusic.ui.screens.search.SearchColors.Field))
                     ),
                     border = LookTheme.border,
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
@@ -151,9 +152,9 @@ private fun GroupedItems(items: List<SettingsItem>) {
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsTokens.GroupRadius),
         colors = CardDefaults.cardColors(
-            containerColor = LookTheme.cardFill(com.mochyy.mochymusic.ui.screens.search.SearchColors.Field)
+            containerColor = com.mochyy.mochymusic.ui.screens.settings.muzostyle.muzoOr(com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsTokens.Group, LookTheme.cardFill(com.mochyy.mochymusic.ui.screens.search.SearchColors.Field))
         ),
         border = LookTheme.border,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
@@ -267,14 +268,15 @@ private fun SettingsItemRow(
                     { TopToaster.show(full, iconRes = R.drawable.info) }
                 },
             )
-            .heightIn(min = 56.dp)
+            .heightIn(min = com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsTokens.RowHeight)
             .padding(horizontal = 20.dp, vertical = com.mochyy.mochymusic.ui.screens.settings.sora.RowVerticalPaddingDp.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
 
         item.icon?.let { icon ->
             // a plain 24 dp icon in the text colour, like the reference rows (no tinted circle behind it)
-            val iconTint = if (!item.enabled) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f) else MaterialTheme.colorScheme.onSurface
+            // the measured Muzo icon grey (raised to 3:1) on a dark palette, the theme's text colour otherwise
+            val iconTint = if (!item.enabled) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f) else com.mochyy.mochymusic.ui.screens.settings.muzostyle.muzoOr(com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsTokens.Icon, MaterialTheme.colorScheme.onSurface)
             Box(modifier = Modifier.size(24.dp), contentAlignment = Alignment.Center) {
                 if (item.showBadge) {
                     BadgedBox(badge = { Badge(containerColor = MaterialTheme.colorScheme.error) }) {
@@ -298,17 +300,16 @@ private fun SettingsItemRow(
             }
             val titleColor = when {
                 !item.enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                style == SettingsGroupStyle.Grouped -> MaterialTheme.colorScheme.onSurface
-                else -> MaterialTheme.colorScheme.onSurface
+                else -> com.mochyy.mochymusic.ui.screens.settings.muzostyle.muzoOr(com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsTokens.Text, MaterialTheme.colorScheme.onSurface)
             }
-            ProvideTextStyle(titleBaseStyle.copy(color = titleColor)) {
+            ProvideTextStyle(titleBaseStyle.copy(color = titleColor, fontSize = com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsTokens.RowTitle)) {
                 item.title()
             }
 
             val descColor = if (!item.enabled) {
                 MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
             } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
+                com.mochyy.mochymusic.ui.screens.settings.muzostyle.muzoOr(com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsTokens.Secondary, MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             if (item.descriptionText != null) {
@@ -379,5 +380,52 @@ private fun SettingsRowIcon(icon: Painter, tint: Boolean, color: Color) {
             modifier = Modifier.size(24.dp).clip(com.mochyy.mochymusic.ui.theme.CircleShape),
             contentScale = ContentScale.Crop,
         )
+    }
+}
+
+/**
+ * SettingsItem rows drawn as one muzostyle group: a section heading, then a single 20 dp rounded card holding the same
+ * rows (search keys, hold-to-read toasts, badges, trailing controls, sub-option clusters and show/hide animation all
+ * kept, through ClusterRows). Same signature as SettingsGroup, so calls swap by name. Muzo colours only on a dark palette.
+ */
+@Composable
+fun MuzoItemsGroup(
+    title: String? = null,
+    items: List<SettingsItem>,
+    @Suppress("UNUSED_PARAMETER") style: SettingsGroupStyle = SettingsGroupStyle.Grouped,
+) {
+    val t = com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsTokens
+    val fold = LocalSettingsScroll.current
+    val clearTopPx = with(androidx.compose.ui.platform.LocalDensity.current) { fold?.clearTop?.toPx() ?: 0f }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (fold != null) Modifier.columnFold(fold.state, clearTopPx) else Modifier)
+    ) {
+        title?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = t.SectionHeading),
+                color = com.mochyy.mochymusic.ui.screens.settings.muzostyle.muzoOr(t.Secondary, MaterialTheme.colorScheme.primary),
+                modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp),
+            )
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(t.GroupRadius))
+                .background(com.mochyy.mochymusic.ui.screens.settings.muzostyle.muzoOr(t.Group, LookTheme.cardFill(com.mochyy.mochymusic.ui.screens.search.SearchColors.Field)))
+                .padding(vertical = 6.dp)
+        ) {
+            clusterItems(items).forEach { cluster ->
+                AnimatedVisibility(
+                    visible = cluster.parent.isVisible,
+                    enter = expandVertically(animationSpec = tween(300)) + fadeIn(animationSpec = tween(300)),
+                    exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
+                ) {
+                    ClusterRows(cluster)
+                }
+            }
+        }
     }
 }

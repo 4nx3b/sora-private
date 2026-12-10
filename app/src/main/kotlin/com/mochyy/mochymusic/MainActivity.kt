@@ -1475,7 +1475,9 @@ class MainActivity : ComponentActivity() {
                                     Modifier
                                         .align(Alignment.BottomStart)
                                         .padding(start = miniPill.start)
-                                        .offset { androidx.compose.ui.unit.IntOffset(0, -steerPillLift.value.roundToPx()) },
+                                        .offset { androidx.compose.ui.unit.IntOffset(0, -steerPillLift.value.roundToPx()) }
+                                        // fades out over progress 0-0.2, so it is invisible when the 0.2 gate removes it (no pop)
+                                        .graphicsLayer { alpha = (1f - playerBottomSheetState.progress / 0.2f).coerceIn(0f, 1f) },
                                 )
                             }
                         }
@@ -1730,15 +1732,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleDeepLinkIntent(intent: Intent, navController: NavHostController) {
-        // Muzo Data Connect: the browser came back with the sign-in code; nothing else handles this link
-        if (com.mochyy.mochymusic.muzo.MuzoConnect.isConnectUri(intent.data)) {
-            val connectUri = intent.data!!
-            intent.data = null
-            lifecycle.coroutineScope.launch {
-                com.mochyy.mochymusic.muzo.MuzoConnect.complete(applicationContext, connectUri)
-            }
-            return
-        }
         // the device link's notification opens its sheet
         if (intent.action == com.mochyy.mochymusic.link.phone.PhoneLinkService.ActionOpenTvLink) {
             intent.action = null

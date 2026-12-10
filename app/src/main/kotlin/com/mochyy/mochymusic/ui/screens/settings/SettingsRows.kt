@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
 import androidx.compose.material3.MaterialTheme
@@ -52,7 +53,7 @@ internal fun SettingsSection(title: String?, items: List<SettingsItem>) {
         val card = run.first()
         val end = i == runs.lastIndex
         if (card.preview == null) {
-            SettingsGroup(style = SettingsGroupStyle.Grouped, items = run)
+            MuzoItemsGroup(style = SettingsGroupStyle.Grouped, items = run)
             Spacer(Modifier.height(if (end) 18.dp else 12.dp))
         } else if (card.isVisible) {
             com.mochyy.mochymusic.ui.screens.gesture.PreviewCard(

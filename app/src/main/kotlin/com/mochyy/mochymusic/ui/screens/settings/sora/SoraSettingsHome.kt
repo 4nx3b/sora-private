@@ -313,20 +313,22 @@ private fun SettingsGroupedList(layout: SettingsLayout, open: (String) -> Unit) 
     val icons = remember {
         com.mochyy.mochymusic.ui.screens.settings.SettingsCategoriesCatalog.associate { it.route to it.iconRes }
     }
+    // main's groups and rows in main's order, drawn on the Muzo kit
     Column {
         groups.forEachIndexed { index, group ->
             androidx.compose.runtime.key("group_$index") {
-                com.mochyy.mochymusic.ui.design.SettingsGroup(title = null, horizontalPadding = Space.xs) {
-                    group.forEachIndexed { i, spec ->
-                        com.mochyy.mochymusic.ui.design.SettingsRow(
-                            icon = painterResource(icons[spec.route] ?: R.drawable.settings),
-                            title = stringResource(spec.title),
-                            summary = stringResource(spec.summary),
-                            onClick = { open(spec.route) },
-                            showDivider = i < group.lastIndex,
-                        )
-                    }
-                }
+                com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup(
+                    rows = group.map { spec ->
+                        @Composable {
+                            com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(
+                                title = stringResource(spec.title),
+                                onClick = { open(spec.route) },
+                                icon = icons[spec.route] ?: R.drawable.settings,
+                                description = stringResource(spec.summary),
+                            )
+                        }
+                    },
+                )
             }
         }
     }

@@ -34,7 +34,6 @@ import com.mochyy.mochymusic.module.AccountState
 import com.mochyy.mochymusic.module.ServiceIds
 import com.mochyy.mochymusic.scrobble.ScrobbleSite
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.screens.devices.rememberDevicesLink
 import com.mochyy.mochymusic.ui.screens.settings.importsync.YouTubeSyncRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordRoute
@@ -105,7 +104,7 @@ fun IntegrationsScreen(navController: NavController) {
         else -> stringResource(R.string.integration_navidrome_desc)
     }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.integrations),
         onBack = { navController.navigateUp() },
     ) {

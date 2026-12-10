@@ -31,7 +31,7 @@ class EQProfileRepository @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
     private val prefs: SharedPreferences = context.getSharedPreferences(
-        "nanosonic_eq_profiles",
+        EqProfilesPrefsName,
         Context.MODE_PRIVATE
     )
 
@@ -48,7 +48,7 @@ class EQProfileRepository @Inject constructor(
 
     companion object {
         private const val KEY_PROFILES = "eq_profiles"
-        private const val KEY_ACTIVE_PROFILE_ID = "active_profile_id"
+        private const val KEY_ACTIVE_PROFILE_ID = EqActiveProfileIdKey
     }
 
     init {
@@ -155,3 +155,7 @@ class EQProfileRepository @Inject constructor(
             .sortedByDescending { it.addedTimestamp }
     }
 }
+
+// the active EQ profile lives in its own SharedPreferences file; the settings home reads it for its On/Off value
+const val EqProfilesPrefsName = "nanosonic_eq_profiles"
+const val EqActiveProfileIdKey = "active_profile_id"

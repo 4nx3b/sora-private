@@ -118,7 +118,7 @@ fun AudioLabPage(
         modifier = modifier
             .fillMaxSize()
             // what shows round the backdrop's edges as it shrinks back
-            .background(com.mochyy.mochymusic.ui.theme.ActivePalette.current.page),
+            .background(com.mochyy.mochymusic.ui.screens.settings.muzostyle.muzoOr(com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsTokens.Page, com.mochyy.mochymusic.ui.theme.ActivePalette.current.page)),
     ) {
         val wide = maxWidth > ContentMaxWidth + SideMargin * 2
         // on a tablet the title lines up with the sheet's content, not the screen's edge

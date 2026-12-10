@@ -182,10 +182,10 @@ private fun MuzoSignedOutContent() {
     fun submitLogin() {
         if (emailOrUsername.isBlank() || password.isEmpty()) return
         attempt {
-            when (val answer = MuzoAuthService.login(backend, emailOrUsername.trim(), password)) {
+            when (val answer = com.mochyy.mochymusic.muzo.cloud.MuzoCloudClient.login(emailOrUsername.trim(), password).asSession()) {
                 is MuzoAuthService.Answer.Ok -> {
                     val (token, user) = answer.value
-                    saveMuzoSession(context, token, user)
+                    com.mochyy.mochymusic.muzo.cloud.MuzoCloudClient.awaitSessionBridge() // the client's bridge is the one writer of MuzoSession
                     TopToaster.show(context.getString(R.string.muzo_signed_in_as, user.name ?: user.username), iconRes = R.drawable.account)
                 }
                 is MuzoAuthService.Answer.Fail -> problem = answer.error
@@ -297,10 +297,10 @@ private fun MuzoSignedOutContent() {
                     enabled = signupUsername.isNotBlank() && signupEmail.isNotBlank() && signupPassword.isNotEmpty() && !busy,
                     onClick = {
                         attempt {
-                            when (val answer = MuzoAuthService.signup(backend, signupUsername.trim(), signupEmail.trim(), signupPassword, signupName.trim().ifBlank { null }, signupReferral.trim().ifBlank { null })) {
+                            when (val answer = com.mochyy.mochymusic.muzo.cloud.MuzoCloudClient.signup(signupUsername.trim(), signupEmail.trim(), signupPassword, signupName.trim().ifBlank { null }, signupReferral.trim().ifBlank { null }).asSession()) {
                                 is MuzoAuthService.Answer.Ok -> {
                                     val (token, user) = answer.value
-                                    saveMuzoSession(context, token, user)
+                                    com.mochyy.mochymusic.muzo.cloud.MuzoCloudClient.awaitSessionBridge() // the client's bridge is the one writer of MuzoSession
                                     TopToaster.show(context.getString(R.string.muzo_signed_in_as, user.name ?: user.username), iconRes = R.drawable.account)
                                 }
                                 is MuzoAuthService.Answer.Fail -> problem = answer.error
@@ -331,7 +331,7 @@ private fun MuzoSignedOutContent() {
                             enabled = emailOrUsername.isNotBlank() && !busy,
                             onClick = {
                                 attempt {
-                                    when (val answer = MuzoAuthService.forgotPassword(backend, emailOrUsername.trim())) {
+                                    when (val answer = com.mochyy.mochymusic.muzo.cloud.MuzoCloudClient.forgotPassword(emailOrUsername.trim()).asAnswer()) {
                                         is MuzoAuthService.Answer.Ok -> {
                                             info = answer.value.ifBlank { context.getString(R.string.muzo_reset_sent) }
                                             resetSent = true
@@ -372,7 +372,7 @@ private fun MuzoSignedOutContent() {
                             enabled = resetToken.isNotBlank() && newPassword.length >= 6 && !busy,
                             onClick = {
                                 attempt {
-                                    when (val answer = MuzoAuthService.resetPassword(backend, resetToken.trim(), newPassword)) {
+                                    when (val answer = com.mochyy.mochymusic.muzo.cloud.MuzoCloudClient.resetPassword(resetToken.trim(), newPassword).asAnswer()) {
                                         is MuzoAuthService.Answer.Ok -> {
                                             info = answer.value.ifBlank { context.getString(R.string.muzo_reset_done) }
                                             resetSent = false
@@ -410,6 +410,40 @@ private fun MuzoSignedOutContent() {
                     }
                 }
             }
+        }
+
+        // Google or GitHub: the Muzo server's own WorkOS sign-in in an in-app sheet (MuzoWorkosSheet)
+        Spacer(Modifier.height(18.dp))
+        Text(
+            stringResource(R.string.muzo_workos_explainer),
+            color = SearchColors.Secondary,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Spacer(Modifier.height(10.dp))
+        var showSignIn by remember { mutableStateOf(false) }
+        SheetPillButton(
+            text = stringResource(R.string.muzo_workos_button),
+            onClick = { problem = null; info = null; showSignIn = true },
+            enabled = !busy,
+        )
+        if (showSignIn) {
+            MuzoWorkosSheet(
+                loginUrl = com.mochyy.mochymusic.muzo.cloud.MuzoWorkosCore.loginUrl(com.mochyy.mochymusic.muzo.cloud.MuzoCloudClient.baseUrl),
+                onResult = { result ->
+                    showSignIn = false
+                    attempt {
+                        val r = com.mochyy.mochymusic.muzo.cloud.MuzoWorkos.completeSignIn(result)
+                        val u = r.getOrNull()
+                        if (u != null) {
+                            com.mochyy.mochymusic.muzo.cloud.MuzoCloudClient.awaitSessionBridge()
+                            TopToaster.show(context.getString(R.string.muzo_signed_in_as, u.name ?: u.username), iconRes = R.drawable.account)
+                        } else {
+                            problem = r.exceptionOrNull()?.message ?: context.getString(R.string.muzo_unreachable)
+                        }
+                    }
+                },
+                onClose = { showSignIn = false },
+            )
         }
 
         MuzoNotes(busy = busy, problem = problem, info = info)
@@ -520,7 +554,7 @@ private fun MuzoSignedInContent(token: String, user: MuzoAuthService.MuzoUser?) 
             SheetPillButton(
                 text = stringResource(R.string.muzo_sign_out),
                 enabled = !busy,
-                onClick = { scope.launch { clearMuzoSession(context) } },
+                onClick = { scope.launch { com.mochyy.mochymusic.muzo.cloud.MuzoCloudClient.logout(); clearMuzoSession(context) } },
                 modifier = Modifier.weight(1f),
             )
         }
@@ -631,7 +665,7 @@ private fun MuzoSignedInContent(token: String, user: MuzoAuthService.MuzoUser?) 
                         enabled = deleteEmail.isNotBlank() && deletePassword.isNotEmpty() && !busy,
                         onClick = {
                             attempt {
-                                when (val answer = MuzoAuthService.deleteRequest(backend, deleteEmail.trim(), deletePassword)) {
+                                when (val answer = com.mochyy.mochymusic.muzo.cloud.MuzoCloudClient.requestDeleteOtp(deleteEmail.trim(), deletePassword).asAnswer()) {
                                     is MuzoAuthService.Answer.Ok -> {
                                         info = answer.value.ifBlank { context.getString(R.string.muzo_delete_code_sent) }
                                         deleteStep = 2
@@ -657,7 +691,10 @@ private fun MuzoSignedInContent(token: String, user: MuzoAuthService.MuzoUser?) 
                             enabled = deleteOtp.isNotBlank() && !busy,
                             onClick = {
                                 attempt {
-                                    when (val answer = MuzoAuthService.deleteVerify(backend, deleteEmail.trim(), deletePassword, deleteOtp.trim())) {
+                                    when (val answer = com.mochyy.mochymusic.muzo.cloud.MuzoCloudClient.verifyDeleteOtp(deleteEmail.trim(), deletePassword, deleteOtp.trim()).map { r ->
+                                        val s = r.dataSummary
+                                        MuzoAuthService.MuzoDeleteSummary(s?.username.orEmpty(), s?.playlistsCount ?: 0, s?.historyCount ?: 0, s?.favoritesCount ?: 0, s?.followedCount ?: 0)
+                                    }.asAnswer()) {
                                         is MuzoAuthService.Answer.Ok -> deleteSummary = answer.value
                                         is MuzoAuthService.Answer.Fail -> problem = answer.error
                                     }
@@ -685,7 +722,7 @@ private fun MuzoSignedInContent(token: String, user: MuzoAuthService.MuzoUser?) 
                             enabled = deleteOtp.isNotBlank() && !busy,
                             onClick = {
                                 attempt {
-                                    when (val answer = MuzoAuthService.deleteConfirm(backend, deleteEmail.trim(), deleteOtp.trim())) {
+                                    when (val answer = com.mochyy.mochymusic.muzo.cloud.MuzoCloudClient.confirmDelete(deleteEmail.trim(), deleteOtp.trim()).asAnswer()) {
                                         is MuzoAuthService.Answer.Ok -> {
                                             clearMuzoSession(context)
                                             TopToaster.show(answer.value.ifBlank { context.getString(R.string.muzo_deleted) }, iconRes = R.drawable.delete)
@@ -947,3 +984,29 @@ private fun MuzoNotes(busy: Boolean, problem: String?, info: String?) {
         )
     }
 }
+
+// MuzoCloudClient answers kotlin.Result; the forms above read MuzoAuthService.Answer, so only the calls changed
+private fun <T> Result<T>.asAnswer(): MuzoAuthService.Answer<T> = fold(
+    onSuccess = { MuzoAuthService.Answer.Ok(it) },
+    onFailure = { MuzoAuthService.Answer.Fail(it.message ?: "Something went wrong") },
+)
+
+/** a login or signup answer as the token and Sora's account, which the forms write into MuzoSession at once */
+private fun Result<com.mochyy.mochymusic.muzo.cloud.AuthSessionResponse>.asSession(): MuzoAuthService.Answer<Pair<String, MuzoAuthService.MuzoUser>> =
+    mapCatching { r ->
+        val u = r.user ?: error("Muzo did not return the account")
+        r.token to MuzoAuthService.MuzoUser(
+            id = u.id,
+            username = u.username,
+            name = u.name,
+            email = u.email,
+            avatar = u.avatar,
+            avatar_url = u.avatarUrl,
+            has_password = u.hasPassword,
+            has_google = u.hasGoogle,
+            premium = kotlinx.serialization.json.JsonPrimitive(u.premium),
+            premium_until = u.premiumUntil,
+            is_lifetime = u.isLifetime,
+            referral_code = u.referralCode,
+        )
+    }.asAnswer()

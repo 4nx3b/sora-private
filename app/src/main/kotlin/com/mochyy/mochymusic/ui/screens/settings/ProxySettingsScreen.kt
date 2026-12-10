@@ -46,9 +46,9 @@ import com.mochyy.mochymusic.extensions.toEnum
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.DefaultDialog
 import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.TextFieldDialog
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.utils.AppProxy
@@ -94,7 +94,7 @@ fun ProxySettingsScreen(navController: NavController) {
     // a changed setting makes the last check's answer stale
     LaunchedEffect(config) { check = ProxyCheck.Idle }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.proxy),
         onBack = { navController.navigateUp() },
     ) {
@@ -107,7 +107,7 @@ fun ProxySettingsScreen(navController: NavController) {
             modifier = Modifier.padding(start = Space.xs, end = Space.xs, bottom = 14.dp),
         )
 
-        SettingsGroup(
+        MuzoItemsGroup(
             style = SettingsGroupStyle.Grouped,
             items = listOf(
                 SettingsItem(
@@ -147,7 +147,7 @@ fun ProxySettingsScreen(navController: NavController) {
 
         Spacer(Modifier.height(18.dp))
 
-        SettingsGroup(
+        MuzoItemsGroup(
             style = SettingsGroupStyle.Grouped,
             items = listOf(
                 SettingsItem(

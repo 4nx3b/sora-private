@@ -56,7 +56,6 @@ import com.mochyy.mochymusic.eq.mixer.MixerNative
 import com.mochyy.mochymusic.eq.mixer.MixerState
 import com.mochyy.mochymusic.eq.mixer.MixerStore
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.TextFieldDialog
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
 import com.mochyy.mochymusic.ui.screens.audiolab.LabChip
@@ -88,7 +87,7 @@ fun BusScreen(
     val current = bus ?: return
     val label = busLabel(current)
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = label,
         backLabel = stringResource(R.string.mixer_card_title),
         onBack = { navController.navigateUp() },

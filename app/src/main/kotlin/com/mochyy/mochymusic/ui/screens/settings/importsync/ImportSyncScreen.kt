@@ -11,10 +11,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -22,13 +20,12 @@ import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.DefaultDialog
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
-import com.mochyy.mochymusic.ui.component.SettingsGroup
-import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
-import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.screens.devices.rememberDevicesLink
 import com.mochyy.mochymusic.ui.screens.devices.showDeviceIntegration
-import com.mochyy.mochymusic.ui.theme.CircleShape
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSectionHeading
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage
 import com.mochyy.mochymusic.viewmodels.ImportSyncViewModel
 import java.time.LocalDate
 
@@ -48,7 +45,7 @@ fun ImportSyncScreen(
         if (uri != null) viewModel.export(uri)
     }
 
-    SubSettingsScaffold(
+    MuzoSettingsPage(
         title = stringResource(R.string.import_sync_title),
         onBack = { navController.navigateUp() },
     ) {
@@ -90,68 +87,71 @@ fun ImportSyncScreen(
                 }
             }
             Spacer(Modifier.height(8.dp))
-            SettingsGroup(
-                style = SettingsGroupStyle.Grouped,
-                items = listOf(
-                    SettingsItem(
-                        title = { Text(if (progress.isRunning) "See progress" else "See results") },
-                        icon = painterResource(R.drawable.playlist_play),
-                        iconShape = CircleShape,
-                        onClick = { navController.navigate(ImportProgressRoute) { launchSingleTop = true } },
-                    )
+            MuzoGroup(
+                listOf(
+                    {
+                        MuzoRow(
+                            title = if (progress.isRunning) "See progress" else "See results",
+                            icon = R.drawable.playlist_play,
+                            onClick = { navController.navigate(ImportProgressRoute) { launchSingleTop = true } },
+                        )
+                    },
                 ),
             )
             Spacer(Modifier.height(16.dp))
         }
 
-        SettingsGroup(
-            style = SettingsGroupStyle.Grouped,
-            items = listOf(
-                SettingsItem(
-                    title = { Text(stringResource(R.string.import_sync_import_title)) },
-                    highlightKey = "Import",
-                    icon = painterResource(R.drawable.playlist_add),
-                    iconShape = CircleShape,
-                    onClick = { navController.navigate(ImportProvidersRoute) },
-                ),
-                SettingsItem(
-                    title = { Text(stringResource(R.string.import_sync_sync_title)) },
-                    highlightKey = "Sync",
-                    descriptionText = if (signedIn) stringResource(R.string.import_sync_sync_desc_connected) else null,
-                    icon = painterResource(R.drawable.sync),
-                    iconShape = CircleShape,
-                    onClick = { navController.navigate(YouTubeSyncRoute) },
-                ),
-                SettingsItem(
-                    title = { Text(stringResource(R.string.devices_title)) },
-                    highlightKey = "Device integration",
-                    icon = painterResource(R.drawable.smartphone),
-                    iconShape = CircleShape,
-                    onClick = { sheets.showDeviceIntegration(devices) },
-                ),
-                SettingsItem(
-                    title = { Text(stringResource(R.string.import_sync_tunemymusic_title)) },
-                    highlightKey = "TuneMyMusic CSV",
-                    icon = painterResource(R.drawable.web_link),
-                    iconShape = CircleShape,
-                    onClick = { navController.navigate(ImportTuneMyMusicRoute) },
-                ),
+        MuzoGroup(
+            listOf(
+                {
+                    MuzoRow(
+                        title = stringResource(R.string.import_sync_import_title),
+                        icon = R.drawable.playlist_add,
+                        searchKey = "Import",
+                        onClick = { navController.navigate(ImportProvidersRoute) },
+                    )
+                },
+                {
+                    MuzoRow(
+                        title = stringResource(R.string.import_sync_sync_title),
+                        description = if (signedIn) stringResource(R.string.import_sync_sync_desc_connected) else null,
+                        icon = R.drawable.sync,
+                        searchKey = "Sync",
+                        onClick = { navController.navigate(YouTubeSyncRoute) },
+                    )
+                },
+                {
+                    MuzoRow(
+                        title = stringResource(R.string.devices_title),
+                        icon = R.drawable.smartphone,
+                        searchKey = "Device integration",
+                        onClick = { sheets.showDeviceIntegration(devices) },
+                    )
+                },
+                {
+                    MuzoRow(
+                        title = stringResource(R.string.import_sync_tunemymusic_title),
+                        icon = R.drawable.web_link,
+                        searchKey = "TuneMyMusic CSV",
+                        onClick = { navController.navigate(ImportTuneMyMusicRoute) },
+                    )
+                },
             ),
         )
 
         Spacer(Modifier.height(16.dp))
 
-        SettingsGroup(
-            title = stringResource(R.string.import_sync_backup_title),
-            style = SettingsGroupStyle.Grouped,
-            items = listOf(
-                SettingsItem(
-                    title = { Text(stringResource(R.string.import_sync_export_csv_title)) },
-                    highlightKey = "Export to Mochy CSV",
-                    icon = painterResource(R.drawable.backup),
-                    iconShape = CircleShape,
-                    onClick = { exportLauncher.launch("mochy-library-${LocalDate.now()}.csv") },
-                ),
+        MuzoSectionHeading(stringResource(R.string.import_sync_backup_title))
+        MuzoGroup(
+            listOf(
+                {
+                    MuzoRow(
+                        title = stringResource(R.string.import_sync_export_csv_title),
+                        icon = R.drawable.backup,
+                        searchKey = "Export to Mochy CSV",
+                        onClick = { exportLauncher.launch("mochy-library-${LocalDate.now()}.csv") },
+                    )
+                },
             ),
         )
     }

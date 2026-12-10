@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.BuildConfig
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.screens.settings.CategoryBubble
 
 const val DevPlaygroundRoute = "developer_playground"
@@ -35,10 +34,10 @@ fun DevPlaygroundScreen(navController: NavController) {
     LaunchedEffect(reload) { DevSpaceRepository.refresh(BuildConfig.BUILD_TIME_MILLIS, force = reload > 0) }
     val settled = stats != null || !loading
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.dev_playground_title),
-        backLabel = stringResource(R.string.dev_spaces_back_label),
         onBack = { navController.navigateUp() },
+        backLabel = stringResource(R.string.dev_spaces_back_label),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
             RepoFiguresCard(

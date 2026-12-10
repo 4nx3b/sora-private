@@ -56,7 +56,6 @@ import com.mochyy.mochymusic.discord.PresenceConnection
 import com.mochyy.mochymusic.discord.PresenceImage
 import com.mochyy.mochymusic.discord.PresenceKind
 import com.mochyy.mochymusic.discord.PresenceSettings
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationPageSubtitle
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.viewmodels.DiscordViewModel
@@ -123,7 +122,7 @@ fun DiscordScreen(
     val bottomInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
 
     Box(Modifier.fillMaxSize()) {
-        SubSettingsScaffold(
+        com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
             title = stringResource(R.string.discord_settings_title),
             onBack = { navController.navigateUp() },
         ) {

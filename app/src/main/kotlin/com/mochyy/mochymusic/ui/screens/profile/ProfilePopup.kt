@@ -10,6 +10,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.draw.drawWithContent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -132,15 +135,49 @@ fun ProfilePopupHost(navController: NavController) {
 
     val motion = com.mochyy.mochymusic.ui.utils.AppMotion.enabled
     val progress = remember { Animatable(0f) }
-    LaunchedEffect(state.targetState, motion) {
+    // Glasmio's spring morph (ui/screens/profile/motion): the card grows out of the avatar and folds back into it.
+    // With motion off, or before the card has been measured, the plain fade below is used.
+    val morphMotion = remember { com.mochyy.mochymusic.ui.screens.profile.motion.PopupMorphMotion() }
+    var morphFrame by remember { mutableStateOf<com.mochyy.mochymusic.ui.screens.profile.motion.PopupMorphFrame?>(null) }
+    var cardRect by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+    val density = androidx.compose.ui.platform.LocalDensity.current.density
+    LaunchedEffect(state.targetState, motion, cardRect) {
         val target = if (state.targetState) 1f else 0f
-        if (motion) {
-            progress.animateTo(
-                target,
-                if (state.targetState) tween(OpenMs, easing = MenuEase) else tween(CloseMs, easing = MenuEase),
-            ) { ProfilePopup.morph = value }
-        } else {
-            progress.snapTo(target)
+        val card = cardRect
+        if (!motion || card == null || card.width <= 0f || card.height <= 0f) {
+            morphFrame = null
+            if (motion) {
+                progress.animateTo(
+                    target,
+                    if (state.targetState) tween(OpenMs, easing = MenuEase) else tween(CloseMs, easing = MenuEase),
+                ) { ProfilePopup.morph = value }
+            } else {
+                progress.snapTo(target)
+            }
+            ProfilePopup.morph = target
+            return@LaunchedEffect
+        }
+        if (!morphMotion.initialized) {
+            val a = ProfilePopup.anchor?.takeIf { it.width > 0f && it.height > 0f }
+                ?: androidx.compose.ui.geometry.Rect(card.right - 40f * density, card.top - 48f * density, card.right, card.top - 8f * density)
+            morphMotion.initialize(
+                com.mochyy.mochymusic.ui.screens.profile.motion.MorphRect(a.left, a.top, a.right, a.bottom),
+                com.mochyy.mochymusic.ui.screens.profile.motion.MorphRect(card.left, card.top, card.right, card.bottom),
+                20f * density,
+                density,
+            )
+        }
+        morphMotion.retarget(state.targetState)
+        morphFrame = morphMotion.frame
+        var last = withFrameNanos { it }
+        while (true) {
+            val now = withFrameNanos { it }
+            val settled = morphMotion.advanceBy((now - last) / 1_000_000_000f)
+            last = now
+            morphFrame = morphMotion.frame
+            // the page behind blurs with the card's content progress
+            ProfilePopup.morph = morphMotion.frame.contentProgress
+            if (settled) break
         }
         ProfilePopup.morph = target
     }
@@ -171,13 +208,30 @@ fun ProfilePopupHost(navController: NavController) {
                     .align(Alignment.TopEnd)
                     .padding(top = 32.dp, end = 36.dp)
                     .width(cardWidth)
+                    // resting bounds, measured before the morph transform below
+                    .onGloballyPositioned { cardRect = it.boundsInWindow() }
                     .graphicsLayer {
-                        val p = progress.value.coerceIn(0f, 1f)
-                        val from = if (opening) 0.92f else 0.96f
-                        alpha = p
-                        scaleX = from + (1f - from) * p
-                        scaleY = from + (1f - from) * p
-                        transformOrigin = TransformOrigin(1f, 0f)
+                        val f = morphFrame
+                        val c = cardRect
+                        if (f != null && c != null && c.width > 0f && c.height > 0f) {
+                            val sx = (f.bounds.width / c.width).coerceAtLeast(0.001f)
+                            val sy = (f.bounds.height / c.height).coerceAtLeast(0.001f)
+                            transformOrigin = TransformOrigin(0f, 0f)
+                            scaleX = sx
+                            scaleY = sy
+                            translationX = f.bounds.left - c.left
+                            translationY = f.bounds.top - c.top
+                            shape = RoundedCornerShape((f.radiusX / sx).coerceAtLeast(0f))
+                            clip = true
+                            alpha = 1f
+                        } else {
+                            val p = progress.value.coerceIn(0f, 1f)
+                            val from = if (opening) 0.92f else 0.96f
+                            alpha = p
+                            scaleX = from + (1f - from) * p
+                            scaleY = from + (1f - from) * p
+                            transformOrigin = TransformOrigin(1f, 0f)
+                        }
                     }
                     .pointerInput(Unit) {
                         var dragged = 0f
@@ -190,7 +244,7 @@ fun ProfilePopupHost(navController: NavController) {
                     // taps on the card stay on the card
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
             ) {
-                Column(Modifier.padding(vertical = 8.dp)) {
+                Column(Modifier.graphicsLayer { alpha = morphFrame?.contentProgress ?: 1f }.padding(vertical = 8.dp)) {
                     val signedIn = token != null
                     val username = user?.username?.takeIf { it.isNotBlank() }
                     // header: avatar, name, @handle; signed in, it opens your Muzo profile
@@ -278,11 +332,11 @@ private fun MenuRow(icon: Int, label: Int, onClick: () -> Unit) {
 
 /**
  * MainActivity applies this to the page behind the menu: a 32 dp blur that follows the open/close progress (API 31+), a
- * dark dim below that. Nothing when Element blur is off, like the other element blurs.
+ * dark dim below that. It always applies while the menu is open, independent of the Element blur switch: gating it on
+ * that switch left users with Element blur off seeing no blur at all.
  */
 @Composable
 fun profilePopupBackdropBlur(): Modifier {
-    // always on: the popup's backdrop blur no longer follows the Element blur switch (with it off, nothing blurred)
     return if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
         Modifier.graphicsLayer {
             val p = ProfilePopup.morph.coerceIn(0f, 1f)

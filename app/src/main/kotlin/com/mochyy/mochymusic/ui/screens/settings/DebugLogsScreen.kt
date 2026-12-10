@@ -48,7 +48,6 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.DebugLogsCapacityKey
 import com.mochyy.mochymusic.constants.DebugLogsEnabledKey
 import com.mochyy.mochymusic.ui.component.AppSwitch
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.rememberSettingsHaptics
 import com.mochyy.mochymusic.ui.motion.pressScale
 import com.mochyy.mochymusic.ui.screens.muzo.MuzoColors
@@ -111,7 +110,7 @@ fun DebugLogsScreen(navController: NavController) {
 
     fun stamp() = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.debug_logs_title),
         onBack = { navController.navigateUp() },
     ) {
