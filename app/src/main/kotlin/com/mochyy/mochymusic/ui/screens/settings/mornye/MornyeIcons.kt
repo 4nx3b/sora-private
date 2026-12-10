@@ -1,26 +1,13 @@
 // MornyeIcons.kt
-// The Cupertino icon face Mornye draws its settings and shared UI with, ported from
-// Flutter's cupertino_icons (the SF Symbols-derived glyphs Mornye renders through
-// mornyeIconFor in lib/theme/mornye_icons.dart). Each constant is its exact code point
-// in the bundled res/font/mornye_cupertino_icons.ttf. Draw them with [MornyeIcon].
+// The Cupertino icon glyph set Mornye draws its settings and shared UI with, ported from
+// Flutter's cupertino_icons (the SF Symbols-derived glyphs Mornye renders through mornyeIconFor
+// in lib/theme/mornye_icons.dart). Each constant is its exact code point in the bundled
+// res/raw/mornye_cupertino_icons.ttf, whose own outlines [MornyeIcon] draws — parsed straight
+// from the face, so no text stack ever resolves them.
 
 package com.mochyy.mochymusic.ui.screens.settings.mornye
 
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontWeight
-import com.mochyy.mochymusic.R
-
-/** The bundled Cupertino icon face (the cupertino_icons.ttf Mornye draws with). */
-val MornyeIconFont: FontFamily = FontFamily(
-    Font(R.font.mornye_cupertino_icons, weight = FontWeight.Normal),
-    Font(R.font.mornye_cupertino_icons, weight = FontWeight.W400),
-    Font(R.font.mornye_cupertino_icons, weight = FontWeight.W500),
-    Font(R.font.mornye_cupertino_icons, weight = FontWeight.W600),
-    Font(R.font.mornye_cupertino_icons, weight = FontWeight.Bold),
-)
-
-/** One glyph of [MornyeIconFont], by its code point. */
+/** One glyph of the Cupertino face, by its code point. */
 fun mornyeGlyph(codePoint: Int): String = String(Character.toChars(codePoint))
 
 object MornyeIcons {

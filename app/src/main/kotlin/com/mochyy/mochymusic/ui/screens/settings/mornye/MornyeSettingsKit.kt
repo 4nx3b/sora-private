@@ -110,12 +110,14 @@ fun MornyeSettingsPage(
     searchBar: (@Composable () -> Unit)? = null,
     titleBadge: (@Composable () -> Unit)? = null,
     scrollState: androidx.compose.foundation.ScrollState? = null,
+    /** a page that brings its own bounce scroll (the audio lab's preview watches its offset) */
+    mornyeScroll: MornyeScrollState? = null,
     /** the room to leave under the content (the app's own bars); pure dp, no app dependency */
     bottomInset: Dp = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    val scroll = rememberMornyeScrollState()
+    val scroll = mornyeScroll ?: rememberMornyeScrollState()
     val scrolling: Modifier = if (scrollState != null) {
         // a page that drives an outside scroll state (a preview that hides when scrolled past)
         Modifier.verticalScroll(scrollState)
