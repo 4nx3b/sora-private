@@ -72,6 +72,7 @@ import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeRowDivider
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsGroup
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens as MT
 import com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog
+import com.mochyy.mochymusic.ui.screens.devices.showDeviceIntegration
 import com.mochyy.mochymusic.ui.screens.settings.sora.SettingsTileSpecs
 
 private data class SettingsRow(
@@ -425,7 +426,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                             onClick = { open(spec.route) },
                             selected = selected == spec.route,
                         )
-                        if (index < SettingsTileSpecs.values.lastIndex) MornyeRowDivider()
+                        if (index < SettingsTileSpecs.size - 1) MornyeRowDivider()
                     }
                 }
                 com.mochyy.mochymusic.ui.screens.settings.modules.ModuleSettingsPages(open = open, selected = selected)

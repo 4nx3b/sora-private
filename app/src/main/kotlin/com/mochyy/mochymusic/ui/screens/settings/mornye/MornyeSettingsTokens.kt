@@ -24,7 +24,7 @@ internal object MornyeSettingsTokens {
     val SwitchOn = Color(0xFF30D158)        // CupertinoColors.systemGreen, dark (pixel: #30D158)
     val SwitchOff = Color(0xFF39393D)       // the Mornye off track
     val SwitchThumb = Color(0xFFFFFFFF)     // the white wide oval thumb
-    val Check = Color(0xFF30D158)           // colorScheme.primary of the #1DB954 seed, dark (a SettingsChoiceMark tint)
+    val Check = Color(0xFF0A84FF)            // the choice mark's iOS blue (pixel: #0A84FF on the reference screenshot)
 
     // the settings sheet's shape (MornyePageSheet)
     val SheetTopGap = 10.dp                  // air between the status bar and the sheet

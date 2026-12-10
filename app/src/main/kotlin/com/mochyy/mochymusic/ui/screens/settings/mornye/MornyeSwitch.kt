@@ -13,25 +13,27 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens as T
 
 /** how far the thumb travels, from off to on (app_switch.dart: _travel) */
@@ -51,6 +53,7 @@ fun MornyeSwitch(
     val density = LocalDensity.current
     val travelPx = with(density) { ThumbTravel.toPx() }
     val haptics = com.mochyy.mochymusic.ui.component.rememberSettingsHaptics()
+    val scope = rememberCoroutineScope()
 
     // the thumb's position, from off (0) to on (1); a drag places it under the finger
     val thumb = remember { Animatable(if (checked) 1f else 0f) }
@@ -62,6 +65,10 @@ fun MornyeSwitch(
         dampingRatio = 0.62f,
         stiffness = 500f,
     )
+
+    fun snapThumbTo(target: Float) {
+        scope.launch { thumb.animateTo(target, snap) }
+    }
 
     LaunchedEffect(checked) {
         if (dragging == 0f) thumb.animateTo(if (checked) 1f else 0f, snap)
@@ -91,11 +98,11 @@ fun MornyeSwitch(
                         val target = if (dragPosition >= 0.5f) 1f else 0f
                         dragging = 0f
                         onCheckedChange(target == 1f)
-                        thumb.animateTo(target, snap)
+                        snapThumbTo(target)
                     },
                     onDragCancel = {
                         dragging = 0f
-                        thumb.animateTo(if (checked) 1f else 0f, snap)
+                        snapThumbTo(if (checked) 1f else 0f)
                     },
                 )
             }
@@ -108,7 +115,7 @@ fun MornyeSwitch(
                 onClick = {
                     val next = !checked
                     haptics.toggle(next)
-                    thumb.animateTo(if (next) 1f else 0f, snap)
+                    snapThumbTo(if (next) 1f else 0f)
                     onCheckedChange?.invoke(next)
                 },
             )
@@ -117,7 +124,7 @@ fun MornyeSwitch(
     ) {
         Box(
             modifier = Modifier
-                .offset(x = thumb.value * ThumbTravel)
+                .offset(x = ThumbTravel * thumb.value)
                 .size(T.SwitchThumbWidth, T.SwitchThumbHeight)
                 .clip(RoundedCornerShape(T.SwitchThumbRadius))
                 .background(T.SwitchThumb),
