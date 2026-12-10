@@ -25,14 +25,14 @@ import com.mochyy.mochymusic.ui.player.info.describeSignal
 import com.mochyy.mochymusic.ui.player.info.findSignal
 import com.mochyy.mochymusic.ui.player.info.rememberPassFacts
 import com.mochyy.mochymusic.ui.player.info.rememberStatsInput
-import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
+import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.utils.rememberPreference
 
 /** the signal path switch on dac's stuff, with the playing song's integrity check right under it while it's on */
 @Composable
 internal fun SignalPathCard(service: MusicService?) {
     val (on, onChange) = rememberPreference(SignalPathKey, defaultValue = true)
-    LabCard {
+    LabCard(padding = 10.dp) {
         LabToggleRow(
             title = stringResource(R.string.signal_path_option),
             checked = on,
@@ -41,11 +41,11 @@ internal fun SignalPathCard(service: MusicService?) {
         )
         Text(
             text = stringResource(R.string.signal_path_option_desc),
-            fontFamily = MornyeFontFamily,
+            fontFamily = InterFontFamily,
             fontSize = 12.sp,
             lineHeight = 16.sp,
             color = LabColors.Secondary,
-            modifier = Modifier.padding(horizontal = 20.dp),
+            modifier = Modifier.padding(horizontal = 6.dp),
         )
         LabCollapsible(on && service != null) {
             Spacer(Modifier.height(10.dp))
@@ -64,7 +64,7 @@ private fun LiveIntegrity(service: MusicService) {
         if (input == null) {
             Text(
                 text = stringResource(R.string.signal_path_idle),
-                fontFamily = MornyeFontFamily,
+                fontFamily = InterFontFamily,
                 fontSize = 12.sp,
                 lineHeight = 16.sp,
                 color = LabColors.Secondary,

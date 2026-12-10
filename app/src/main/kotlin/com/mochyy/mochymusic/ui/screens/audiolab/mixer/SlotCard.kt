@@ -56,6 +56,7 @@ import com.mochyy.mochymusic.eq.mixer.MixerLabels
 import com.mochyy.mochymusic.eq.mixer.MixerNative
 import com.mochyy.mochymusic.eq.mixer.MixerState
 import com.mochyy.mochymusic.eq.mixer.MixerStore
+import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
 import com.mochyy.mochymusic.ui.screens.audiolab.LabChip
 import com.mochyy.mochymusic.ui.screens.audiolab.LabChips
@@ -64,8 +65,6 @@ import com.mochyy.mochymusic.ui.screens.audiolab.LabSegmented
 import com.mochyy.mochymusic.ui.screens.audiolab.LabSelect
 import com.mochyy.mochymusic.ui.screens.audiolab.LabTextAction
 import com.mochyy.mochymusic.ui.screens.audiolab.animatedDim
-import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
-import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSwitch
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
@@ -160,14 +159,14 @@ private fun SlotHeader(
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(name, fontFamily = MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp, color = LabColors.Primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (origin != null) Text(origin, fontFamily = MornyeFontFamily, fontSize = 12.sp, color = LabColors.Secondary, maxLines = 1)
+            Text(name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium, color = LabColors.Primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (origin != null) Text(origin, fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, color = LabColors.Secondary, maxLines = 1)
         }
         HeaderIcon(R.drawable.arrow_upward, stringResource(R.string.mixer_move_up), onUp)
         HeaderIcon(R.drawable.arrow_downward, stringResource(R.string.mixer_move_down), onDown)
         HeaderIcon(R.drawable.close, stringResource(R.string.mixer_remove_effect), onRemove)
         Spacer(Modifier.width(4.dp))
-        MornyeSwitch(checked = on, onCheckedChange = onToggle)
+        AppSwitch(checked = on, onCheckedChange = onToggle)
     }
 }
 
@@ -194,12 +193,12 @@ private fun SlotKnobs(kind: FxKind, values: () -> List<Float>, accent: Color, on
         val value = values().getOrElse(i) { knob.default }
         if (knob.scale == KnobScale.Toggle) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = Space.xs), verticalAlignment = Alignment.CenterVertically) {
-                Text(fxText(knob.name), fontFamily = MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp, color = LabColors.Primary, modifier = Modifier.weight(1f))
-                MornyeSwitch(checked = value > 0.5f, onCheckedChange = { onChange(i, if (it) 1f else 0f) })
+                Text(fxText(knob.name), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = LabColors.Primary, modifier = Modifier.weight(1f))
+                AppSwitch(checked = value > 0.5f, onCheckedChange = { onChange(i, if (it) 1f else 0f) })
             }
         } else {
             val labels = knob.choices.map { fxText(it) }
-            Text(fxText(knob.name), fontFamily = MornyeFontFamily, fontWeight = FontWeight.W600, fontSize = 12.sp, color = LabColors.Secondary, modifier = Modifier.padding(start = 6.dp, top = Space.xs, bottom = 6.dp))
+            Text(fxText(knob.name), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium, color = LabColors.Secondary, modifier = Modifier.padding(start = 6.dp, top = Space.xs, bottom = 6.dp))
             // three or fewer fit side by side; longer lists unroll under a field
             if (labels.size in 2..3) {
                 LabSegmented(labels, value.toInt().coerceIn(0, labels.lastIndex), { onChange(i, it.toFloat()) }, height = 40.dp)
@@ -242,7 +241,7 @@ private fun SlotMeters(uid: Long, kind: FxKind, accent: Color) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         kind.meters.take(MixerNative.MaxMeters).forEachIndexed { i, meter ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(fxText(meter.name), fontFamily = MornyeFontFamily, fontSize = 12.sp, color = LabColors.Secondary, modifier = Modifier.width(84.dp))
+                Text(fxText(meter.name), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, modifier = Modifier.width(84.dp))
                 Canvas(Modifier.weight(1f).height(8.dp)) {
                     tick.longValue
                     val v = readings[1 + i]
@@ -267,10 +266,10 @@ private fun MeterValue(tick: androidx.compose.runtime.MutableLongState, readings
     val text = remember(bucket, unit) { "%.1f %s".format(readings[index], unit).trim() }
     Text(
         text = text,
-        fontFamily = MornyeFontFamily,
-        fontWeight = FontWeight.W600,
-        fontSize = 15.sp,
-        color = LabColors.Secondary,
+        fontFamily = InterFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        style = MaterialTheme.typography.labelMedium,
+        color = LabColors.Primary,
         modifier = Modifier.width(58.dp),
     )
 }
@@ -310,7 +309,7 @@ private fun ScriptFooter(uid: Long, onEdit: () -> Unit) {
 
 @Composable
 private fun SlotNote(text: String) {
-    Text(text, fontFamily = MornyeFontFamily, fontSize = 14.sp, lineHeight = 18.sp, color = LabColors.Secondary, modifier = Modifier.padding(6.dp))
+    Text(text, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 17.sp, color = LabColors.Secondary, modifier = Modifier.padding(6.dp))
 }
 
 @Composable
@@ -332,7 +331,7 @@ private fun ProblemNote(code: String, onResume: () -> Unit) {
             .background(Color(0x33F26B6B))
             .padding(Space.m),
     ) {
-        Text(text, fontFamily = MornyeFontFamily, fontSize = 14.sp, lineHeight = 18.sp, color = LabColors.Primary)
+        Text(text, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 17.sp, color = LabColors.Primary)
         if (code == "too_slow") {
             Spacer(Modifier.height(6.dp))
             LabTextAction(stringResource(R.string.mixer_problem_resume), onClick = onResume)

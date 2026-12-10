@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -156,9 +158,14 @@ private fun SettingsItemRow(
     // a row whose action cannot run now greys out, as Mornye's SettingsDimmed draws it at half
     val dimmed = Modifier.alpha(if (item.enabled) 1f else 0.5f)
 
+    // the press highlight Mornye's rows take: MornyeTheme.controlFill (onSurface at 0.10 dark)
+    val pressInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by pressInteraction.collectIsPressedAsState()
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = MT.RowMinHeight)
             .then(dimmed)
             .bringIntoViewRequester(requester)
             .onPlaced { placement.coords = it }
@@ -166,8 +173,13 @@ private fun SettingsItemRow(
                 if (highlightAlpha > 0.01f) {
                     drawRect(color = highlightColor.copy(alpha = 0.12f * highlightAlpha))
                 }
+                if (pressed) {
+                    drawRect(color = MT.Text.copy(alpha = 0.10f))
+                }
             }
             .combinedClickable(
+                interactionSource = pressInteraction,
+                indication = null,
                 enabled = item.enabled && (item.onClick != null || item.descriptionText != null),
                 onClick = { if (item.onClick != null) rowHaptics.tap(); item.onClick?.invoke() },
                 // holding a row shows its whole description, since the line under it is cut to one

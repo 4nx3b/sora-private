@@ -4,6 +4,7 @@ package com.mochyy.mochymusic.ui.screens.audiolab.mixer
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.Alignment
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -46,11 +46,12 @@ import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
 import com.mochyy.mochymusic.ui.screens.audiolab.LabChip
 import com.mochyy.mochymusic.ui.screens.audiolab.LabChips
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
+import com.mochyy.mochymusic.ui.screens.audiolab.LabSectionLabel
 import com.mochyy.mochymusic.ui.screens.audiolab.LabStage
 import com.mochyy.mochymusic.ui.screens.audiolab.LabTextAction
 import com.mochyy.mochymusic.ui.screens.audiolab.LabToggleRow
 import com.mochyy.mochymusic.ui.screens.audiolab.animatedDim
-import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
+import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.viewmodels.MixerViewModel
 
 @Composable
@@ -85,7 +86,7 @@ fun MixerScreen(
                         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
-                        LabCard(Modifier.weight(0.85f).fillMaxHeight()) {
+                        LabCard(Modifier.weight(0.85f).fillMaxHeight(), padding = 10.dp) {
                             LabToggleRow(
                                 title = stringResource(R.string.mixer_switch),
                                 subtitle = null,
@@ -95,9 +96,7 @@ fun MixerScreen(
                             )
                         }
                         LabCard(Modifier.weight(1.35f).fillMaxHeight(), padding = 12.dp) {
-                            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(stringResource(R.string.mixer_mixes), fontFamily = MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp, color = LabColors.Primary)
-                                Spacer(Modifier.weight(1f))
+                            LabSectionLabel(stringResource(R.string.mixer_mixes), Modifier.padding(horizontal = 6.dp)) {
                                 LabTextAction(stringResource(R.string.mixer_reset_mix)) { store.resetMix() }
                             }
                             LabChips(
@@ -116,11 +115,7 @@ fun MixerScreen(
                     ) {
                         Column(Modifier.weight(1.05f)) {
                             LabCard(padding = 12.dp) {
-                                Text(
-                                    stringResource(R.string.mixer_buses),
-                                    fontFamily = MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp, color = LabColors.Primary,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-                                )
+                                LabSectionLabel(stringResource(R.string.mixer_buses), Modifier.padding(horizontal = 6.dp))
                                 MixerStrips(
                                     state = state,
                                     meters = meters,
@@ -148,7 +143,7 @@ fun MixerScreen(
                 }
             } else {
                 Column(Modifier.fillMaxWidth()) {
-                    LabCard {
+                    LabCard(padding = 10.dp) {
                         LabToggleRow(
                             title = stringResource(R.string.mixer_switch),
                             subtitle = null,
@@ -160,9 +155,7 @@ fun MixerScreen(
                     Spacer(Modifier.height(12.dp))
                     Column(Modifier.fillMaxWidth().graphicsLayer { alpha = dim }) {
                         LabCard(padding = 14.dp) {
-                            Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(stringResource(R.string.mixer_mixes), fontFamily = MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp, color = LabColors.Primary)
-                                Spacer(Modifier.weight(1f))
+                            LabSectionLabel(stringResource(R.string.mixer_mixes), Modifier.padding(horizontal = 6.dp)) {
                                 LabTextAction(stringResource(R.string.mixer_reset_mix)) { store.resetMix() }
                             }
                             LabChips(
@@ -175,11 +168,7 @@ fun MixerScreen(
                         }
                         Spacer(Modifier.height(14.dp))
                         LabCard(padding = 12.dp) {
-                            Text(
-                                stringResource(R.string.mixer_buses),
-                                fontFamily = MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp, color = LabColors.Primary,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-                            )
+                            LabSectionLabel(stringResource(R.string.mixer_buses), Modifier.padding(horizontal = 6.dp))
                             MixerStrips(
                                 state = state,
                                 meters = meters,
@@ -224,9 +213,7 @@ fun MixerScreen(
 private fun LoudnessCard(meters: MixerMeterState, wide: Boolean) {
     val reading by remember { derivedStateOf { meters.tick.longValue / 8 } }
     LabCard(padding = 14.dp) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.mixer_loudness), fontFamily = MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp, color = LabColors.Primary)
-            Spacer(Modifier.weight(1f))
+        LabSectionLabel(stringResource(R.string.mixer_loudness), Modifier.padding(horizontal = 6.dp)) {
             LabTextAction(stringResource(R.string.mixer_loudness_reset)) { meters.resetLoudness() }
         }
         val values = remember(reading) { meters.loudness.copyOf() }
@@ -276,11 +263,11 @@ private fun LoudnessCard(meters: MixerMeterState, wide: Boolean) {
 @Composable
 private fun Reading(name: String, value: String, unit: String) {
     Column {
-        Text(name, fontFamily = MornyeFontFamily, fontSize = 12.sp, color = LabColors.Secondary)
+        Text(name, fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, color = LabColors.Secondary)
         Row {
-            Text(value, fontFamily = MornyeFontFamily, fontWeight = FontWeight.W600, fontSize = 15.sp, color = LabColors.Secondary)
+            Text(value, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = LabColors.Primary)
             Spacer(Modifier.padding(start = 3.dp))
-            Text(unit, fontFamily = MornyeFontFamily, fontSize = 12.sp, color = LabColors.Secondary, modifier = Modifier.padding(top = 4.dp))
+            Text(unit, fontFamily = InterFontFamily, fontSize = 10.sp, color = LabColors.Secondary, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }

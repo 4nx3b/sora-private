@@ -5,6 +5,7 @@ package com.mochyy.mochymusic.ui.screens.audiolab
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -13,7 +14,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
@@ -71,7 +74,6 @@ import com.mochyy.mochymusic.ui.component.pressBounce
 import com.mochyy.mochymusic.ui.motion.dragTilt
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
-import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
@@ -200,7 +202,7 @@ fun AudioLabScreen(
 /** the effects status line, first names then "and 2 more" as in the mock */
 @Composable
 private fun effectsStatus(effects: List<ActiveEffect>): String {
-    val names = effects.map { stringResource(effectLabelRes(it.key)) }
+    val names = effects.map { stringResource(effectLabelRes(it.key)).uppercase() }
     return when {
         names.isEmpty() -> stringResource(R.string.lab_status_all_off)
         names.size <= 2 -> names.joinToString(", ")
@@ -214,7 +216,7 @@ private fun equalizerStatus(eq: EqSettings, userPresets: Map<String, String>): S
     val custom = stringResource(R.string.lab_status_custom)
     val curve = eq.presetId?.let { id -> EqPresets.BuiltIn.firstOrNull { it.id == id }?.name ?: userPresets[id] } ?: custom
     val correction = eq.correction?.takeIf { eq.correctionEnabled }?.model
-    return (if (correction != null) "$curve · $correction" else curve)
+    return (if (correction != null) "$curve · $correction" else curve).uppercase()
 }
 
 @Composable
@@ -263,11 +265,10 @@ private fun BigHubCard(
         Column(Modifier.padding(start = Space.xl, end = Space.xl, top = 20.dp, bottom = 18.dp)) {
             StatusLine(status, on, Modifier.fillMaxWidth(0.66f))
             Spacer(Modifier.height(30.dp))
-            // the Mornye row title type: 16sp w400 on Google Sans Flex
             Text(
                 title,
-                fontFamily = MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp,
-                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+                fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineLarge,
+                letterSpacing = (-0.03).em, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             )
         }
     }
@@ -296,10 +297,10 @@ private fun SmallHubCard(
     ) {
         Box(Modifier.matchParentSize()) { sketch() }
         Column(Modifier.padding(horizontal = 20.dp, vertical = Space.m).fillMaxWidth(0.62f)) {
-            Text(title, fontFamily = MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
+            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
             Text(
-                status,
-                fontFamily = MornyeFontFamily, fontSize = 14.sp, color = Color(0xFF8A8A8E),
+                status.uppercase(),
+                fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = Color(0xFF8A8A8E),
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
@@ -316,7 +317,7 @@ private fun StatusLine(status: String, on: Boolean, modifier: Modifier = Modifie
         Spacer(Modifier.width(8.dp))
         Text(
             status,
-            fontFamily = MornyeFontFamily, fontSize = 14.sp, color = Color(0xFF8A8A8E),
+            fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = Color(0xFF8A8A8E),
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }

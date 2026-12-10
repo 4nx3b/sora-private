@@ -3,14 +3,18 @@
 package com.mochyy.mochymusic.ui.screens.audiolab
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -22,11 +26,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.theme.CircleShape
+import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.viewmodels.AudioLabViewModel
 
 @Composable
@@ -46,8 +54,16 @@ internal fun FxPresetsSection(viewModel: AudioLabViewModel) {
         )
     }
 
-    // the Mornye section header over the chips, with the edit action at its end
-    LabSectionLabel(stringResource(R.string.fx_presets)) {
+    Row(Modifier.fillMaxWidth().height(34.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.fx_presets),
+            fontFamily = InterFontFamily,
+            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleLarge,
+            letterSpacing = (-0.02).em,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+            modifier = Modifier.weight(1f),
+        )
         pickedId?.let { id -> LabTextAction(stringResource(R.string.edit), R.drawable.edit) { edit(id) } }
     }
     Spacer(Modifier.height(10.dp))

@@ -71,12 +71,12 @@ import com.mochyy.mochymusic.playback.audio.pass.AudioPass
 import com.mochyy.mochymusic.playback.audio.pass.PassBlocker
 import com.mochyy.mochymusic.playback.audio.pass.UsbDriver
 import com.mochyy.mochymusic.playback.audio.pass.usesAAudio
+import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
-import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSwitch
 import com.mochyy.mochymusic.ui.player.info.FullVolume
 import com.mochyy.mochymusic.ui.player.rememberMusicVolume
 import com.mochyy.mochymusic.ui.theme.CircleShape
-import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
+import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
@@ -152,7 +152,7 @@ fun AudioPassScreen(navController: NavController) {
         Spacer(Modifier.height(24.dp))
         LabSheetTitle(stringResource(R.string.audiopass_exclusive))
         val (resampler, onResampler) = rememberPreference(HiFiResamplerKey, defaultValue = false)
-        LabCard {
+        LabCard(padding = 10.dp) {
             LabToggleRow(
                 title = stringResource(R.string.audiopass_resampler),
                 checked = resampler,
@@ -237,13 +237,13 @@ private fun StatusCard(shown: Shown, mixerRate: Int?, onPermission: () -> Unit) 
     LabCard(padding = 20.dp) {
         Text(
             stringResource(R.string.audiopass_status_label),
-            fontFamily = MornyeFontFamily, fontWeight = FontWeight.W600, fontSize = 12.sp,
-            color = Color(0xFF8E8E93),
+            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge,
+            letterSpacing = (-0.02).em, color = Color(0xFF8E8E93),
         )
         Text(
             stringResource(status),
-            fontFamily = MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp,
-            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineLarge, lineHeight = 38.sp,
+            letterSpacing = (-0.03).em, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         )
         Spacer(Modifier.height(14.dp))
         Box(Modifier.fillMaxWidth().height(1.dp).background(LabColors.StageLine))
@@ -393,7 +393,7 @@ private fun InfoRows(rows: List<Pair<String, String>>) {
 
 @Composable
 private fun Note(text: String, color: Color = LabColors.Secondary) {
-    Text(text, fontFamily = MornyeFontFamily, fontSize = 14.sp, lineHeight = 18.sp, color = color)
+    Text(text, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp, color = color)
 }
 
 @Composable
@@ -406,7 +406,7 @@ private fun PillButton(text: String, enabled: Boolean = true, onClick: () -> Uni
             .padding(horizontal = 14.dp, vertical = Space.s),
     ) {
         Text(
-            text, fontFamily = MornyeFontFamily, fontWeight = FontWeight.W600, fontSize = 14.sp,
+            text, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium,
             color = if (enabled) Color.White else LabColors.Faint,
         )
     }
@@ -422,11 +422,11 @@ private fun OptionTile(title: String, checked: Boolean, onChange: (Boolean) -> U
             .clip(RoundedCornerShape(26.dp))
             .background(LabColors.Card)
             .clickable { onChange(!checked) }
-            .padding(horizontal = 20.dp, vertical = Space.l),
+            .padding(horizontal = 18.dp, vertical = Space.l),
     ) {
-        Text(title, fontFamily = MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp, lineHeight = 19.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
+        Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, lineHeight = 19.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
         Spacer(Modifier.weight(1f).heightIn(min = 12.dp))
-        MornyeSwitch(checked = checked, onCheckedChange = onChange)
+        AppSwitch(checked = checked, onCheckedChange = onChange)
     }
 }
 
@@ -440,7 +440,7 @@ private fun PassthroughCard(
     onMode: (AudioPassMode) -> Unit,
     status: AudioPass.Status?,
 ) {
-    LabCard {
+    LabCard(padding = 10.dp) {
         LabToggleRow(
             title = stringResource(R.string.audiopass_passthrough),
             checked = on,
@@ -450,8 +450,8 @@ private fun PassthroughCard(
             Spacer(Modifier.height(8.dp))
             LabPanel {
                 Text(
-                    stringResource(R.string.audiopass_modes),
-                    fontFamily = MornyeFontFamily, fontWeight = FontWeight.W600, fontSize = 12.sp,
+                    stringResource(R.string.audiopass_modes).uppercase(),
+                    fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelSmall, letterSpacing = 1.3.sp,
                     color = LabColors.Secondary,
                 )
                 AudioPassMode.entries.forEach { option ->
@@ -466,7 +466,7 @@ private fun PassthroughCard(
             }
             statusLine(status)?.let { line ->
                 Spacer(Modifier.height(10.dp))
-                Box(Modifier.padding(horizontal = 20.dp)) { Note(line, color = Color(0xFFD1D1D6)) }
+                Box(Modifier.padding(horizontal = 6.dp)) { Note(line, color = Color(0xFFD1D1D6)) }
                 Spacer(Modifier.height(4.dp))
             }
         }
@@ -511,12 +511,11 @@ private fun DirectUsbCard(
     onVolume: (Double) -> Unit,
 ) {
     val (fixedVolume, onFixedVolume) = rememberPreference(AudioPassFixedVolumeKey, defaultValue = false)
-    LabCard {
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
+    LabCard(padding = 10.dp) {
+        Column(Modifier.padding(horizontal = 6.dp, vertical = 6.dp)) {
             Text(
                 stringResource(R.string.audiopass_usb_title),
-                fontFamily = MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp,
-                color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+                fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
             )
             Spacer(Modifier.height(4.dp))
             when (permitted) {
@@ -571,11 +570,10 @@ private fun UsbDriverPicker() {
     val (driverName, onDriver) = rememberPreference(UsbDriverKey, defaultValue = UsbDriver.MOCHY.name)
     val drivers = UsbDriver.entries
     val picked = drivers.indexOfFirst { it.name == driverName }.coerceAtLeast(0)
-    Column(Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
+    Column(Modifier.padding(horizontal = 6.dp, vertical = 6.dp)) {
         Text(
             stringResource(R.string.audiopass_usb_driver),
-            fontFamily = MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp,
-            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+            fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         )
         Spacer(Modifier.height(8.dp))
         LabSelect(
@@ -623,7 +621,7 @@ private fun BlockersCard(active: Set<PassBlocker>, lossyToo: Boolean, canRestore
         Row(verticalAlignment = Alignment.Top) {
             Text(
                 stringResource(if (active.isEmpty()) R.string.audiopass_blockers_clear_title else R.string.audiopass_blockers_title),
-                fontFamily = MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp,
+                fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, lineHeight = 21.sp,
                 color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(10.dp))
@@ -637,7 +635,7 @@ private fun BlockersCard(active: Set<PassBlocker>, lossyToo: Boolean, canRestore
                 Spacer(Modifier.width(10.dp))
                 Text(
                     stringResource(blocker.label),
-                    fontFamily = MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp,
+                    fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium,
                     color = if (on) Color.White else LabColors.Faint,
                 )
             }

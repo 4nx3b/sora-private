@@ -4,6 +4,7 @@ package com.mochyy.mochymusic.ui.screens.audiolab
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -32,7 +33,7 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.eq.ReverbPresets
 import com.mochyy.mochymusic.eq.ReverbSettings
 import com.mochyy.mochymusic.eq.audio.AudioTap
-import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
+import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.viewmodels.AudioLabViewModel
 import kotlin.math.exp
 import kotlin.math.log10
@@ -93,7 +94,7 @@ private fun reverbPresetName(preset: ReverbPresets.Preset): String = when (prese
 private fun FineTuneLabel() {
     Text(
         stringResource(R.string.fx_fine_tune),
-        fontFamily = MornyeFontFamily, fontWeight = FontWeight.W600, fontSize = 12.sp,
+        fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelSmall, letterSpacing = 1.3.sp,
         color = LabColors.Secondary, modifier = Modifier.padding(top = Space.s, bottom = 2.dp),
     )
 }

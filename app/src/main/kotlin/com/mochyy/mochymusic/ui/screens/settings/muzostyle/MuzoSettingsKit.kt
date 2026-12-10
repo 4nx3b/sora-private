@@ -11,6 +11,7 @@ package com.mochyy.mochymusic.ui.screens.settings.muzostyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeChoiceMark
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeChevron
@@ -176,12 +178,16 @@ internal fun MuzoRow(
     /** the settings-search key this row answers to; null (most rows) means no highlight machinery at all */
     searchKey: String? = null,
 ) {
+    val interaction = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = MT.RowMinHeight)
             .then(if (searchKey != null) muzoHighlight(searchKey) else Modifier)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .drawBehind { if (pressed) drawRect(color = T.Text.copy(alpha = 0.10f)) }
+            .clickable(interactionSource = interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = MT.RowPaddingH, vertical = MT.RowPaddingV),
     ) {
         RowText(title, description, Modifier.weight(1f))
@@ -214,12 +220,16 @@ internal fun MuzoSwitchRow(
     /** the settings-search key this row answers to; null (most rows) means no highlight machinery at all */
     searchKey: String? = null,
 ) {
+    val interaction = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = MT.RowMinHeight)
             .then(if (searchKey != null) muzoHighlight(searchKey) else Modifier)
-            .clickable(enabled = enabled, role = Role.Switch) { onCheckedChange(!checked) }
+            .drawBehind { if (pressed) drawRect(color = T.Text.copy(alpha = 0.10f)) }
+            .clickable(interactionSource = interaction, indication = null, enabled = enabled, role = Role.Switch) { onCheckedChange(!checked) }
             .padding(horizontal = MT.RowPaddingH, vertical = MT.RowPaddingVCompact),
     ) {
         RowText(title, description, Modifier.weight(1f), MT.RowSubtitleMedium)
@@ -255,33 +265,14 @@ internal fun MuzoFooterNote(text: String) {
     )
 }
 
-/** the search field at the bottom of the settings home */
+/** the search field at the bottom of the settings home: the kit's glass pill (AppSearchField) */
 @Composable
 internal fun MuzoSearchField(value: String, onValueChange: (String) -> Unit, placeholder: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = MT.GroupInset, vertical = 12.dp)
-            .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(T.Group)
-            .padding(horizontal = 16.dp),
-    ) {
-        Icon(painterResource(R.drawable.search_outline), contentDescription = null, tint = T.Secondary, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(10.dp))
-        Box(Modifier.weight(1f)) {
-            if (value.isEmpty()) Text(placeholder, color = T.Secondary, style = TextStyle(fontSize = T.RowTitle, fontFamily = MornyeFontFamily), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                singleLine = true,
-                textStyle = TextStyle(fontSize = T.RowTitle, color = T.Text, fontFamily = MornyeFontFamily),
-                cursorBrush = SolidColor(T.Text),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-    }
+    com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSearchField(
+        query = value,
+        onQueryChange = onValueChange,
+        hint = placeholder,
+    )
 }
 
 /** icon, title, optional description and the current value, with a full-width slider under it */
@@ -308,21 +299,13 @@ internal fun MuzoSliderRow(
             RowText(title, description, Modifier.weight(1f))
             Text(valueText, color = T.Secondary, style = TextStyle(fontSize = T.RowValue, fontFamily = MornyeFontFamily), maxLines = 1, modifier = Modifier.padding(start = 8.dp))
         }
-        Slider(
-            value = value.coerceIn(valueRange.start, valueRange.endInclusive),
-            onValueChange = onValueChange,
-            valueRange = valueRange,
-            steps = steps,
-            colors = SliderDefaults.colors(
-                thumbColor = T.Text,
-                activeTrackColor = T.Text,
-                inactiveTrackColor = T.SwitchOffTrack,
-                activeTickColor = T.Page,
-                inactiveTickColor = T.Icon,
-            ),
+        // the iOS 27 slider of the Mornye style: a 6dp track, the accent active part, the white
+        // 37x24 capsule thumb (lib/widgets/mornye_slider.dart)
+        com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSlider(
+            value = ((value - valueRange.start) / (valueRange.endInclusive - valueRange.start)).coerceIn(0f, 1f),
+            onValueChange = { fraction -> onValueChange(lerp(valueRange.start, valueRange.endInclusive, fraction)) },
             modifier = Modifier
                 .fillMaxWidth()
-                // announced as an adjustable control with its title and current value
                 .semantics { contentDescription = title; stateDescription = valueText },
         )
     }

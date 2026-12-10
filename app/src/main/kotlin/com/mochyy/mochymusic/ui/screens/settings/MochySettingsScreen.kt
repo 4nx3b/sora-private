@@ -1,8 +1,10 @@
 // MochySettingsScreen.kt
 // The main settings page, redrawn in the Mornye style ported one to one from
 // https://github.com/mornyeapp/Mornye (lib/screens/settings/settings_tab.dart, _buildList): the
-// plain black page, the 22sp w600 "Settings" name at its head, the glass search field under it,
-// and the categories as one inset group of tinted-icon rows parted by hairlines. Search results
+// settings sheet — 10dp under the status bar, 38dp top corners, #1c1c1e — with its PINNED root
+// header (MornyePageSheetHeader root: the 22sp w600 name at the leading edge and the round glass
+// control at the trailing end) over the scrolling list, the glass search pill under it, and the
+// categories as one inset group of tinted Cupertino-glyph rows parted by hairlines. Search results
 // fall in the same group shape, and the module pages a module brings ride under the categories.
 
 package com.mochyy.mochymusic.ui.screens.settings
@@ -23,6 +25,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -68,8 +71,16 @@ import com.mochyy.mochymusic.ui.screens.settings.integrations.scrobbleServiceRou
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeChevron
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeChoiceMark
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeGlass
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeIcon
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeIcons
+import com.mochyy.mochymusic.ui.screens.settings.mornye.mornyeGlass
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeRowDivider
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsGroup
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSheetRootHeader
+import com.mochyy.mochymusic.ui.screens.settings.mornye.mornyeGlyph
+import com.mochyy.mochymusic.ui.screens.settings.mornye.mornyeVerticalScroll
+import com.mochyy.mochymusic.ui.screens.settings.mornye.rememberMornyeScrollState
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens as MT
 import com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog
 import com.mochyy.mochymusic.ui.screens.devices.showDeviceIntegration
@@ -266,6 +277,18 @@ private val CategoryTints = mapOf(
     SettingsCatalog.Integrations to Color(0xFF4DD0E1), // cyan300
 )
 
+// the Cupertino glyph each category's row draws, as mornyeIconFor maps the reference's own
+// category icons (lib/theme/mornye_icons.dart): the equalizer's sliders, the playback gauge,
+// the app gear, the appearance paintbrush, the storage tray, the integrations link
+private val CategoryGlyphs = mapOf(
+    SettingsCatalog.AudioLab to MornyeIcons.sliderHorizontal3,
+    SettingsCatalog.Playback to MornyeIcons.gauge,
+    SettingsCatalog.Behaviour to MornyeIcons.gearAlt,
+    SettingsCatalog.Customisation to MornyeIcons.paintbrush,
+    SettingsCatalog.Storage to MornyeIcons.tray,
+    SettingsCatalog.Integrations to MornyeIcons.link,
+)
+
 @Composable
 fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null) {
     val focusManager = LocalFocusManager.current
@@ -280,7 +303,9 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
         }
     }
     val selected = pane?.selectedRoute
-    val scrollState = rememberScrollState()
+    // the list scrolls with Android's glide and springs back past both ends, as the reference's
+    // AndroidGlideScrollPhysics does
+    val scrollState = rememberMornyeScrollState()
 
     var query by remember { mutableStateOf(TextFieldValue()) }
     BackHandler(enabled = query.text.isNotBlank()) {
@@ -319,29 +344,33 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
     }
 
     val bottomInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
-    val bottomSpacerHeight = maxOf(340.dp, bottomInset + 160.dp)
+    val bottomSpacerHeight = bottomInset + 24.dp
 
-    // the page itself: Mornye's black settings page, its name at the head, the search field under it
-    Column(
+    // the page itself: Mornye's settings sheet — the pinned root header over the scrolling list
+    // (the 22sp name at the leading edge, the glass back disc at the trailing end), the glass
+    // search pill under it, then the categories
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    androidx.compose.foundation.layout.Box(
         modifier = Modifier
             .fillMaxSize()
             .background(MT.Scrim)
-            .windowInsetsPadding(WindowInsets.statusBars)
-            .verticalScroll(scrollState),
+            .padding(top = statusTop + MT.SheetTopGap),
     ) {
-        // the sheet-root header's title: 22sp w600, 16dp in from the edge
-        Text(
-            text = stringResource(R.string.settings),
-            color = MT.Text,
-            style = TextStyle(fontSize = MT.RootTitle, fontWeight = FontWeight.W600, fontFamily = MornyeFontFamily),
-            modifier = Modifier.padding(start = MT.GroupInset, top = 16.dp, bottom = 12.dp),
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(RoundedCornerShape(topStart = MT.SheetRadius, topEnd = MT.SheetRadius))
+                .background(MT.Sheet)
+                .mornyeVerticalScroll(scrollState),
+        ) {
+            // the header's room: content starts under the pinned root header
+            Spacer(Modifier.height(MT.SheetHeaderTop + MT.SheetHeaderButton + MT.SheetHeaderBottom))
 
-        MornyeSettingsSearchField(
-            value = query,
-            onValueChange = { query = it },
-            placeholder = stringResource(R.string.settings_search_placeholder),
-        )
+            MornyeSettingsSearchField(
+                value = query,
+                onValueChange = { query = it },
+                placeholder = stringResource(R.string.settings_search_placeholder),
+            )
 
         // Search results when the user types, as Mornye's one group of search rows
         AnimatedVisibility(
@@ -389,6 +418,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                             MornyeCategoryRow(
                                 iconRes = categoryIcon(entry.page),
                                 tint = CategoryTints[entry.page] ?: MT.Text,
+                                glyph = categoryGlyph(entry.page),
                                 title = (entry.titleRes ?: LocalizedRowTitles[entry.title])?.let { stringResource(it) } ?: entry.title,
                                 subtitle = (entry.pageRes ?: LocalizedRowPages[entry.page])?.let { stringResource(it) } ?: entry.page,
                                 onClick = {
@@ -422,6 +452,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         MornyeCategoryRow(
                             iconRes = categoryIconOf(spec.id),
                             tint = CategoryTints[spec.id] ?: MT.Text,
+                            glyph = CategoryGlyphs[spec.id],
                             title = stringResource(spec.title),
                             onClick = { open(spec.route) },
                             selected = selected == spec.route,
@@ -433,8 +464,15 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
             }
         }
 
-        // Headroom spacer for smooth scrolling past collapse threshold and bottom bar
+        // Headroom spacer for the app's own bars
         Spacer(modifier = Modifier.height(bottomSpacerHeight))
+        }
+        // the pinned root header over the scrolling list: the name at the leading edge, the
+        // round glass back disc at the trailing end (MornyePageSheetHeader's root row)
+        MornyeSheetRootHeader(
+            title = stringResource(R.string.settings),
+            onBack = { navController.popBackStack() },
+        )
     }
 }
 
@@ -449,7 +487,10 @@ private fun categoryIcon(page: String): Int {
     return found?.iconRes ?: R.drawable.settings
 }
 
-/** the glass search field Mornye's settings list carries, 44dp tall, rounded 28 */
+// the Cupertino glyph that category's rows draw, by the category id
+private fun categoryGlyph(page: String): Int = CategoryGlyphs[page] ?: MornyeIcons.gearAlt
+
+/** the glass search field Mornye's settings list carries: 44dp tall, rounded 28, the panel tint */
 @Composable
 private fun MornyeSettingsSearchField(
     value: TextFieldValue,
@@ -461,18 +502,20 @@ private fun MornyeSettingsSearchField(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = MT.GroupInset, vertical = 8.dp)
-            .height(44.dp)
-            .clip(RoundedCornerShape(MT.SheetRadius))
-            .background(MT.Group)
-            .padding(horizontal = 16.dp),
+            .height(MT.SearchHeight)
+            .mornyeGlass(
+                radius = MT.SearchRadius,
+                fill = MornyeGlass.panelTint(dark = true),
+                dark = true,
+            )
+            .padding(horizontal = MT.SearchContentH),
     ) {
-        Icon(
-            painter = painterResource(R.drawable.search_outline),
-            contentDescription = null,
+        MornyeIcon(
+            glyph = mornyeGlyph(MornyeIcons.search),
+            size = MT.SearchIcon,
             tint = MT.Secondary,
-            modifier = Modifier.size(20.dp),
         )
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(8.dp))
         Box(Modifier.weight(1f)) {
             if (value.text.isEmpty()) {
                 Text(
@@ -493,22 +536,21 @@ private fun MornyeSettingsSearchField(
             )
         }
         if (value.text.isNotEmpty()) {
-            Icon(
-                painter = painterResource(R.drawable.close),
-                contentDescription = stringResource(R.string.settings_clear_search),
+            MornyeIcon(
+                glyph = mornyeGlyph(MornyeIcons.clearCircledSolid),
+                size = 24.dp,
                 tint = MT.Secondary,
-                modifier = Modifier
-                    .size(20.dp)
-                    .clip(CircleShape)
-                    .clickable { onValueChange(TextFieldValue()) },
+                modifier = Modifier.clickable { onValueChange(TextFieldValue()) },
             )
         }
     }
 }
 
 /**
- * One row of the settings list: a tinted glyph, a title, an optional subtitle and the forward
- * chevron, 20dp in and 16dp tall, as Mornye's own destinations read (settings_group.dart).
+ * One row of the settings list: a tinted Cupertino glyph 24dp, a title in bodyLarge, an optional
+ * subtitle in bodySmall and the forward chevron, as Mornye's own destinations read
+ * (settings_tab.dart's _itemFor over SettingsItem: icon 24 in the category colour, 12dp gap,
+ * 16dp sides, 10dp tall, the row at least 28dp).
  */
 @Composable
 internal fun MornyeCategoryRow(
@@ -519,20 +561,30 @@ internal fun MornyeCategoryRow(
     selected: Boolean = false,
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
+    glyph: Int? = null,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = MT.RowMinHeight)
             .clickable(enabled = enabled && onClick != null, onClick = { onClick?.invoke() })
             .padding(horizontal = MT.RowPaddingH, vertical = MT.RowPaddingV),
     ) {
-        Icon(
-            painter = painterResource(iconRes),
-            contentDescription = null,
-            tint = tint,
-            modifier = Modifier.size(24.dp),
-        )
+        if (glyph != null) {
+            MornyeIcon(
+                glyph = mornyeGlyph(glyph),
+                size = 24.dp,
+                tint = tint,
+            )
+        } else {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                tint = tint,
+                modifier = Modifier.size(24.dp),
+            )
+        }
         Spacer(Modifier.width(MT.RowIconGap))
         Column(Modifier.weight(1f)) {
             Text(

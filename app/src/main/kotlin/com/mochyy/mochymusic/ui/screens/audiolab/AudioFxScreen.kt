@@ -52,7 +52,6 @@ import com.mochyy.mochymusic.eq.ReverbPresets
 import com.mochyy.mochymusic.eq.audio.SpatialMode
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
-import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.viewmodels.AudioLabViewModel
@@ -175,7 +174,7 @@ private fun LoudnessCard(viewModel: AudioLabViewModel) {
                     { v -> viewModel.updateLoudness { it.copy(compression = (v * 100).roundToInt() / 100f) } }, 0f..1f)
                 Text(
                     stringResource(R.string.fx_compression_note),
-                    fontFamily = MornyeFontFamily, fontSize = 14.sp, lineHeight = 18.sp, color = LabColors.Secondary,
+                    fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp, color = LabColors.Secondary,
                     modifier = Modifier.padding(top = Space.xs),
                 )
             }
@@ -193,7 +192,7 @@ private fun LoudnessCard(viewModel: AudioLabViewModel) {
                 LabPanel {
                     Text(
                         stringResource(R.string.fx_replaygain),
-                        fontFamily = MornyeFontFamily, fontWeight = FontWeight.W600, fontSize = 12.sp,
+                        fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelSmall, letterSpacing = 1.3.sp,
                         color = LabColors.Secondary,
                     )
                     LabChips(
@@ -209,7 +208,7 @@ private fun LoudnessCard(viewModel: AudioLabViewModel) {
                         { v -> viewModel.updateNormalize { it.copy(preampDb = (v * 2).roundToInt() / 2f) } }, -6f..6f)
                     Text(
                         stringResource(R.string.fx_replaygain_note),
-                        fontFamily = MornyeFontFamily, fontSize = 14.sp, lineHeight = 18.sp, color = LabColors.Secondary,
+                        fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp, color = LabColors.Secondary,
                         modifier = Modifier.padding(top = Space.xs),
                     )
                 }
@@ -274,7 +273,7 @@ private fun SpatialCard(viewModel: AudioLabViewModel) {
                         { v -> viewModel.updateSpatial { it.copy(amount = v) } }, 0f..1f)
                     Text(
                         stringResource(R.string.fx_speakers_note),
-                        fontFamily = MornyeFontFamily, fontSize = 14.sp, lineHeight = 18.sp, color = LabColors.Secondary,
+                        fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp, color = LabColors.Secondary,
                         modifier = Modifier.padding(top = Space.xs),
                     )
                 }
@@ -284,7 +283,7 @@ private fun SpatialCard(viewModel: AudioLabViewModel) {
             {
                 Text(
                     stringResource(R.string.stage_spatial_note),
-                    fontFamily = MornyeFontFamily, fontSize = 14.sp, lineHeight = 18.sp, color = LabColors.Secondary,
+                    fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp, color = LabColors.Secondary,
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
                 )
             }
@@ -297,7 +296,7 @@ private fun SpatialCard(viewModel: AudioLabViewModel) {
 @Composable
 private fun MonoCard(viewModel: AudioLabViewModel) {
     val spatial by viewModel.spatial.collectAsStateWithLifecycle()
-    LabCard {
+    LabCard(padding = 10.dp) {
         LabToggleRow(
             title = stringResource(R.string.fx_mono_title),
             checked = spatial.mono,
@@ -331,7 +330,7 @@ private fun AtmosCard(viewModel: AudioLabViewModel) {
         footer = {
             Text(
                 stringResource(R.string.atmos_streaming_note),
-                fontFamily = MornyeFontFamily, fontSize = 14.sp, lineHeight = 18.sp, color = LabColors.Secondary,
+                fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp, color = LabColors.Secondary,
                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
             )
             device?.let { support ->
@@ -369,8 +368,9 @@ private fun spatializerState(context: Context): Int = runCatching {
 @Composable
 private fun SupportPill(label: String, value: String) {
     Column {
-        Text(label, fontFamily = MornyeFontFamily, fontWeight = FontWeight.W600, fontSize = 12.sp, color = LabColors.Faint)
-        Text(value, fontFamily = MornyeFontFamily, fontSize = 14.sp, color = LabColors.Secondary)
+        Text(label.uppercase(), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 10.sp,
+            letterSpacing = 1.sp, color = LabColors.Faint)
+        Text(value, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = LabColors.Secondary)
     }
 }
 
@@ -398,16 +398,16 @@ private fun SpeedCard(viewModel: AudioLabViewModel) {
         header = {
             Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.fx_speed_title), fontFamily = MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
+                    Text(stringResource(R.string.fx_speed_title), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
                     Text(
                         stringResource(if (playback.preservePitch) R.string.fx_pitch_stays else R.string.fx_pitch_follows),
-                        fontFamily = MornyeFontFamily, fontSize = 14.sp, color = LabColors.Secondary,
+                        fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary,
                     )
                 }
                 StepButton("−") { viewModel.updatePlayback { it.copy(speed = ((it.speed - 0.05f) * 100).roundToInt() / 100f) } }
                 Text(
                     String.format("%.2f×", playback.speed),
-                    fontFamily = MornyeFontFamily, fontWeight = FontWeight.W600, fontSize = 15.sp, color = LabColors.Secondary,
+                    fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                     modifier = Modifier.padding(horizontal = 10.dp),
                 )
                 StepButton("+") { viewModel.updatePlayback { it.copy(speed = ((it.speed + 0.05f) * 100).roundToInt() / 100f) } }
@@ -512,7 +512,7 @@ private fun VolumeCard(viewModel: AudioLabViewModel) {
                     { v -> viewModel.updateVolume { it.copy(limit = (v * 100).roundToInt() / 100f) } }, 0.2f..1f)
                 Text(
                     stringResource(R.string.fx_volume_note),
-                    fontFamily = MornyeFontFamily, fontSize = 14.sp, lineHeight = 18.sp, color = LabColors.Secondary,
+                    fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp, color = LabColors.Secondary,
                     modifier = Modifier.padding(top = Space.xs),
                 )
             }

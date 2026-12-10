@@ -3,6 +3,7 @@
 package com.mochyy.mochymusic.ui.screens.audiolab
 
 import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -51,7 +52,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
+import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import kotlin.math.roundToInt
 
@@ -149,7 +150,7 @@ fun ProviderOrder(
                         Spacer(Modifier.width(14.dp))
                         val dim by animateFloatAsState(if (on) 1f else 0.5f, tween(260, easing = RowEasing), label = "rowDim")
                         Column(Modifier.weight(1f).graphicsLayer { alpha = dim }) {
-                            Text(name(id), fontFamily = MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1)
+                            Text(name(id), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1)
                             status(id)?.let { line ->
                                 androidx.compose.animation.AnimatedContent(
                                     targetState = line,
@@ -159,7 +160,7 @@ fun ProviderOrder(
                                     },
                                     label = "rowStatus",
                                 ) { text ->
-                                    Text(text, fontFamily = MornyeFontFamily, fontSize = 12.sp, color = LabColors.Secondary, maxLines = 1)
+                                    Text(text, fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, color = LabColors.Secondary, maxLines = 1)
                                 }
                             }
                         }

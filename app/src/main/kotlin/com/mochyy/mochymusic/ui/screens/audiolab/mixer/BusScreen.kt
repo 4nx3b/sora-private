@@ -4,6 +4,7 @@ package com.mochyy.mochymusic.ui.screens.audiolab.mixer
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -67,8 +68,8 @@ import com.mochyy.mochymusic.ui.screens.audiolab.LabSelect
 import com.mochyy.mochymusic.ui.screens.audiolab.LabSlider
 import com.mochyy.mochymusic.ui.screens.audiolab.LabTextAction
 import com.mochyy.mochymusic.ui.screens.audiolab.LabToggleRow
-import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
 import com.mochyy.mochymusic.ui.theme.CircleShape
+import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.viewmodels.MixerViewModel
 import kotlinx.coroutines.launch
@@ -199,14 +200,14 @@ private fun ChannelEffectsChain(
 
     if (showChannelHeader) {
         LabCard(padding = 12.dp) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = Space.xs), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(12.dp).clip(CircleShape).background(accent))
                 Spacer(Modifier.width(10.dp))
                 Text(
                     label,
-                    fontFamily = MornyeFontFamily,
-                    fontWeight = FontWeight.W400,
-                    fontSize = 16.sp,
+                    fontFamily = InterFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium,
                     color = LabColors.Primary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -249,9 +250,9 @@ private fun ChannelEffectsChain(
             Spacer(Modifier.width(8.dp))
             Text(
                 stringResource(R.string.mixer_add_effect),
-                fontFamily = MornyeFontFamily,
-                fontWeight = FontWeight.W400,
-                fontSize = 16.sp,
+                fontFamily = InterFontFamily,
+                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.bodyMedium,
                 color = LabColors.Primary,
             )
         }
@@ -287,10 +288,7 @@ private fun BusSettingsCard(
     val others by remember(bus.id) { derivedStateOf { state.value.buses.filter { it.id != bus.id } } }
     val focusText = stringResource(focusLabel(bus.focus))
 
-    if (!collapsible) {
-        LabSectionLabel(stringResource(R.string.mixer_bus_settings))
-    }
-    LabCard {
+    LabCard(padding = 14.dp) {
         if (collapsible) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -298,22 +296,22 @@ private fun BusSettingsCard(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
                     .clickable { expanded = !expanded }
-                    .padding(horizontal = 20.dp, vertical = 6.dp),
+                    .padding(horizontal = 6.dp, vertical = 6.dp),
             ) {
                 Icon(painterResource(R.drawable.tune), null, tint = busColor(bus), modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(10.dp))
                 Text(
                     stringResource(R.string.mixer_bus_settings),
-                    fontFamily = MornyeFontFamily,
-                    fontWeight = FontWeight.W400,
-                    fontSize = 16.sp,
+                    fontFamily = InterFontFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleSmall,
                     color = LabColors.Primary,
                     modifier = Modifier.weight(1f),
                 )
                 Text(
                     focusText,
-                    fontFamily = MornyeFontFamily,
-                    fontSize = 12.sp,
+                    fontFamily = InterFontFamily,
+                    style = MaterialTheme.typography.bodySmall,
                     color = LabColors.Secondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -326,6 +324,8 @@ private fun BusSettingsCard(
                     modifier = Modifier.size(20.dp),
                 )
             }
+        } else {
+            LabSectionLabel(stringResource(R.string.mixer_bus_settings), Modifier.padding(horizontal = 6.dp))
         }
 
         LabCollapsible(visible = expanded) {
@@ -337,11 +337,7 @@ private fun BusSettingsCard(
                 onCheckedChange = { store.setSongIn(bus.id, it) },
             )
             Spacer(Modifier.height(8.dp))
-            Text(
-                stringResource(R.string.mixer_bus_focus),
-                fontFamily = MornyeFontFamily, fontWeight = FontWeight.W600, fontSize = 12.sp,
-                color = LabColors.Secondary, modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
-            )
+            LabSectionLabel(stringResource(R.string.mixer_bus_focus), Modifier.padding(horizontal = 6.dp))
             LabSelect(
                 options = focusOptions.map { stringResource(focusLabel(it)) },
                 selectedIndex = focusOptions.indexOf(bus.focus),
@@ -349,11 +345,7 @@ private fun BusSettingsCard(
                 contentDescription = stringResource(R.string.mixer_bus_focus),
             )
             Spacer(Modifier.height(12.dp))
-            Text(
-                stringResource(R.string.mixer_routing),
-                fontFamily = MornyeFontFamily, fontWeight = FontWeight.W600, fontSize = 12.sp,
-                color = LabColors.Secondary, modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
-            )
+            LabSectionLabel(stringResource(R.string.mixer_routing), Modifier.padding(horizontal = 6.dp))
             LabPanel {
                 SendSlider(store, bus, MixerNative.Master, stringResource(R.string.mixer_master))
                 for (other in others) {
@@ -362,19 +354,14 @@ private fun BusSettingsCard(
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Text(
-                stringResource(R.string.mixer_bus_colour),
-                fontFamily = MornyeFontFamily, fontWeight = FontWeight.W600, fontSize = 12.sp,
-                color = LabColors.Secondary, modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
-            )
+            LabSectionLabel(stringResource(R.string.mixer_bus_colour), Modifier.padding(horizontal = 6.dp))
             LabChips(
                 chips = (0 until MixerStore.BusColors).map { LabChip(it.toString(), "", dot = LabColors.node(it)) },
                 selectedKey = bus.color.toString(),
                 onSelect = { store.setBusColor(bus.id, it.toInt()) },
-                modifier = Modifier.padding(horizontal = 20.dp),
             )
             Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)) {
+            Row(Modifier.fillMaxWidth()) {
                 LabTextAction(stringResource(R.string.mixer_bus_name_hint), R.drawable.edit) { renaming = true }
                 Spacer(Modifier.weight(1f))
                 LabTextAction(stringResource(R.string.mixer_remove_bus), R.drawable.delete, enabled = state.value.buses.size > 1) { store.removeBus(bus.id) }

@@ -9,7 +9,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -60,7 +59,7 @@ internal fun StageControlsCard(
     onSelect: (Int?) -> Unit,
 ) {
     val enabled by remember { derivedStateOf { stage.value.enabled } }
-    LabCard {
+    LabCard(padding = 14.dp) {
         LabToggleRow(
             title = stringResource(R.string.stage_card_title),
             checked = enabled,
@@ -89,7 +88,6 @@ private fun SourceChips(stage: State<StageSettings>, selected: Int?, onSelect: (
             else -> selected.toString()
         },
         onSelect = { key -> onSelect(if (key == YouKey) ListenerKey else key.toIntOrNull()) },
-        modifier = Modifier.padding(horizontal = 20.dp),
     )
 }
 
@@ -114,7 +112,7 @@ private fun ObjectControls(viewModel: AudioLabViewModel, stage: State<StageSetti
         }
     }
     Spacer(Modifier.height(10.dp))
-    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
         StagePill(stringResource(R.string.stage_mute), o.muted) { change { it.copy(muted = !it.muted) } }
         StagePill(stringResource(R.string.stage_solo), o.solo) { change { it.copy(solo = !it.solo) } }
         Spacer(Modifier.weight(1f))
