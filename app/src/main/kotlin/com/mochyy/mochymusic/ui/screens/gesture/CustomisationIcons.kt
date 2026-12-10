@@ -2,7 +2,6 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
-import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -57,13 +56,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.pressBounce
 import com.mochyy.mochymusic.ui.component.rememberResourcePainter
 import com.mochyy.mochymusic.ui.player.findActivity
-import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
+import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSectionHeading
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.ui.theme.squarable
@@ -73,7 +79,6 @@ import com.mochyy.mochymusic.utils.AppIconFamily
 import com.mochyy.mochymusic.utils.AppIcons
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import com.mochyy.mochymusic.ui.component.RemoteFocus
 
 private val TileSize = 66.dp
 // close to a launcher's squircle, so the tile reads as the icon it will be
@@ -84,6 +89,9 @@ private val TileRingPicked = Color.White.copy(alpha = 0.9f)
 // the custom colours sit in two rows of six, which fit across any phone
 private val SwatchSize = 30.dp
 private const val SwatchesPerRow = 6
+
+// the Mornye row insets the picker's rows sit at, like every group's rows
+private val RowInset = 20.dp
 
 @Composable
 internal fun IconsSection() {
@@ -109,37 +117,34 @@ internal fun IconsSection() {
         scope.launch(Dispatchers.IO) { AppIcons.apply(context.applicationContext, icon) }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(CardShape)
-            .background(LabColors.Card)
-            .padding(top = CardTextInset, bottom = 20.dp),
-    ) {
-        PickedIcon(icon = picked, art = art, expanded = expanded, onToggle = { expanded = !expanded })
-        AnimatedVisibility(
-            visible = expanded,
-            enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
-            exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
-        ) {
-            Column {
-                AppIconFamily.entries.forEach { family ->
-                    FamilyIcons(
-                        family = family,
-                        picked = picked,
-                        customColor = customColors[family] ?: AppIconColor.entries.first(),
-                        art = art,
-                        customizing = customizing == family,
-                        onPick = ::pick,
-                        onCustomize = { customizing = if (customizing == family) null else family },
+    Column {
+        MuzoSectionHeading(stringResource(R.string.customise_icons))
+        LabCard {
+            PickedIcon(icon = picked, art = art, expanded = expanded, onToggle = { expanded = !expanded })
+            AnimatedVisibility(
+                visible = expanded,
+                enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
+                exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
+            ) {
+                Column {
+                    AppIconFamily.entries.forEach { family ->
+                        FamilyIcons(
+                            family = family,
+                            picked = picked,
+                            customColor = customColors[family] ?: AppIconColor.entries.first(),
+                            art = art,
+                            customizing = customizing == family,
+                            onPick = ::pick,
+                            onCustomize = { customizing = if (customizing == family) null else family },
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.customise_icons_caption),
+                        color = MornyeSettingsTokens.Secondary,
+                        style = TextStyle(fontSize = 12.sp, fontFamily = MornyeFontFamily),
+                        modifier = Modifier.padding(start = RowInset, end = RowInset, top = 16.dp, bottom = 8.dp),
                     )
                 }
-                Text(
-                    text = stringResource(R.string.customise_icons_caption),
-                    style = CaptionStyle,
-                    color = Color.White.copy(alpha = 0.45f),
-                    modifier = Modifier.padding(start = CardTextInset, end = CardTextInset, top = Space.l),
-                )
             }
         }
     }
@@ -157,53 +162,47 @@ private fun rememberIconArt(): Map<Int, Painter> {
 private fun PickedIcon(icon: AppIcon, art: Map<Int, Painter>, expanded: Boolean, onToggle: () -> Unit) {
     val turn by animateFloatAsState(if (expanded) 180f else 0f, tween(260), label = "iconsChevron")
     val interaction = remember { MutableInteractionSource() }
-    Column(
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onToggle)
-            .padding(horizontal = CardTextInset),
+            .padding(horizontal = RowInset, vertical = 12.dp),
     ) {
-        Text(
-            text = stringResource(R.string.customise_icons),
-            style = CardLabelStyle,
-            color = Color.White.copy(alpha = 0.9f),
-        )
-        Spacer(Modifier.height(16.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconArt(icon = icon, art = art, picked = true)
-            Spacer(Modifier.width(16.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(icon.label),
-                    style = CardLabelStyle,
-                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = stringResource(icon.family.title),
-                    style = CaptionStyle,
-                    color = Color.White.copy(alpha = 0.5f),
-                )
-            }
-            Box(
-                contentAlignment = Alignment.Center,
+        IconArt(icon = icon, art = art, picked = true)
+        Spacer(Modifier.width(16.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(icon.label),
+                color = MornyeSettingsTokens.Text,
+                style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.W400, fontFamily = MornyeFontFamily),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = stringResource(icon.family.title),
+                color = MornyeSettingsTokens.Secondary,
+                style = TextStyle(fontSize = 12.sp, fontFamily = MornyeFontFamily),
+                maxLines = 1,
+            )
+        }
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(34.dp)
+                .pressBounce(interaction, pressedScale = 0.9f)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.08f)),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.expand_more),
+                contentDescription = stringResource(if (expanded) R.string.customise_icons_show_less else R.string.customise_icons_show_all),
+                tint = MornyeSettingsTokens.Secondary,
                 modifier = Modifier
-                    .size(34.dp)
-                    .pressBounce(interaction, pressedScale = 0.9f)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.08f)),
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.expand_more),
-                    contentDescription = stringResource(if (expanded) R.string.customise_icons_show_less else R.string.customise_icons_show_all),
-                    tint = Color.White.copy(alpha = 0.8f),
-                    modifier = Modifier
-                        .size(22.dp)
-                        .graphicsLayer { rotationZ = turn },
-                )
-            }
+                    .size(22.dp)
+                    .graphicsLayer { rotationZ = turn },
+            )
         }
     }
 }
@@ -222,18 +221,18 @@ private fun FamilyIcons(
     Spacer(Modifier.height(18.dp))
     Text(
         text = stringResource(family.title),
-        style = CaptionStyle,
-        color = Color.White.copy(alpha = 0.5f),
-        modifier = Modifier.padding(horizontal = CardTextInset),
+        color = MornyeSettingsTokens.Secondary,
+        style = TextStyle(fontSize = 12.sp, fontFamily = MornyeFontFamily),
+        modifier = Modifier.padding(horizontal = RowInset),
     )
     Spacer(Modifier.height(10.dp))
     // swiped sideways: a family's tiles and its custom one don't fit across a phone with their names
     Row(
-        horizontalArrangement = Arrangement.spacedBy(Space.m),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(PaddingValues(horizontal = CardTextInset)),
+            .padding(PaddingValues(horizontal = RowInset)),
     ) {
         AppIcon.presets.filter { it.family == family }.forEach { icon ->
             IconTile(icon = icon, art = art, picked = icon == picked, onClick = { onPick(icon) }) {
@@ -302,8 +301,8 @@ private fun IconArt(icon: AppIcon, art: Map<Int, Painter>, picked: Boolean, modi
 private fun TileLabel(text: String, picked: Boolean) {
     Text(
         text = text,
-        style = CaptionStyle,
-        color = Color.White.copy(alpha = if (picked) 0.95f else 0.6f),
+        color = if (picked) MornyeSettingsTokens.Text else MornyeSettingsTokens.Secondary,
+        style = TextStyle(fontSize = 12.sp, fontFamily = MornyeFontFamily),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
@@ -316,15 +315,15 @@ private fun CustomizeButton(open: Boolean, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     Text(
         text = stringResource(R.string.app_icon_customize),
-        style = CaptionStyle,
-        color = if (open) Color.Black else Color.White.copy(alpha = 0.85f),
+        color = if (open) Color.Black else MornyeSettingsTokens.Text,
+        style = TextStyle(fontSize = 12.sp, fontFamily = MornyeFontFamily),
         maxLines = 1,
         modifier = Modifier
             .pressBounce(interaction, pressedScale = 0.92f)
             .clip(CircleShape)
             .drawBehind { drawRect(fill) }
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-            .padding(horizontal = 9.dp, vertical = Space.xs),
+            .padding(horizontal = 9.dp, vertical = 4.dp),
     )
 }
 
@@ -332,10 +331,10 @@ private fun CustomizeButton(open: Boolean, onClick: () -> Unit) {
 @Composable
 private fun ColorSwatches(selected: AppIconColor, onPick: (AppIconColor) -> Unit) {
     Column(
-        verticalArrangement = Arrangement.spacedBy(Space.m),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = CardTextInset, end = CardTextInset, top = Space.l),
+            .padding(start = RowInset, end = RowInset, top = 16.dp),
     ) {
         AppIconColor.entries.chunked(SwatchesPerRow).forEach { row ->
             Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {

@@ -58,7 +58,6 @@ fun FontSettingsScreen(navController: NavController) {
         onBack = { navController.navigateUp() },
         backLabel = stringResource(R.string.settings_customisation_category),
     ) {
-        com.mochyy.mochymusic.ui.screens.gesture.PortedPreviewHeader { com.mochyy.mochymusic.ui.screens.gesture.FontPreview(com.mochyy.mochymusic.ui.screens.gesture.rememberFontName()) }
         MuzoSectionHeading(stringResource(R.string.font))
         MuzoGroup(
             listOf(

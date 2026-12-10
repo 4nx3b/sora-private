@@ -749,7 +749,7 @@ private fun PageShaderBlock(block: PageBlock.Shader, skin: ModuleSkin, values: M
         Spacer(Modifier.height(6.dp))
         Text(
             stringResource(R.string.module_page_shader_problem, it.why), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall,
-            lineHeight = 17.sp, color = LabColors.Secondary, modifier = Modifier.padding(horizontal = 4.dp),
+            lineHeight = 17.sp, color = LabColors.Secondary, modifier = Modifier.padding(horizontal = 16.dp),
         )
     }
 }
@@ -775,11 +775,11 @@ private fun PageBlockView(block: PageBlock, page: PageContext) {
     when (block) {
         is PageBlock.Heading -> Text(
             page.subject.fill(block.text, page.entry.values, playing), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
-            modifier = Modifier.padding(top = 8.dp, start = 4.dp),
+            modifier = Modifier.padding(top = 8.dp, start = 16.dp, end = 16.dp),
         )
         is PageBlock.Paragraph -> Text(
             page.subject.fill(block.text, page.entry.values, playing), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp, color = LabColors.Secondary,
-            modifier = Modifier.padding(horizontal = 4.dp),
+            modifier = Modifier.padding(horizontal = 16.dp),
         )
         is PageBlock.Picture -> AsyncImage(
             model = skin.resolve(block.image),

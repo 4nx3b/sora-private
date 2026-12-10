@@ -2,8 +2,6 @@ package com.mochyy.mochymusic.ui.screens.settings
 
 import com.mochyy.mochymusic.ui.theme.Space
 import com.mochyy.mochymusic.ui.screens.settings.previews.TransitionsPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.NowPlayingPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.ModulesPreview
 import com.mochyy.mochymusic.ui.screens.settings.previews.AudioPassPreview
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -76,7 +74,6 @@ private fun playerPageItems(navController: NavController): List<SettingsItem> = 
         icon = painterResource(R.drawable.lyrics),
         onClick = { navController.navigate(NowPlayingSettingsRoute) },
         category = androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.preview_cat_player),
-        preview = { NowPlayingPreview() },
     ),
     linkItem(
         key = "Modules",
@@ -85,7 +82,6 @@ private fun playerPageItems(navController: NavController): List<SettingsItem> = 
         icon = painterResource(R.drawable.library_add),
         onClick = { navController.navigate(ModulesRoute) },
         category = androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.preview_cat_addons),
-        preview = { ModulesPreview() },
     ),
 )
 

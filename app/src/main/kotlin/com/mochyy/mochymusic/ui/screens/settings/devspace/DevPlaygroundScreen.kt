@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -39,7 +40,7 @@ fun DevPlaygroundScreen(navController: NavController) {
         onBack = { navController.navigateUp() },
         backLabel = stringResource(R.string.dev_spaces_back_label),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.m), modifier = Modifier.padding(horizontal = 16.dp)) {
             RepoFiguresCard(
                 title = stringResource(R.string.dev_since_this_build),
                 subtitle = stringResource(R.string.dev_since_build_subtitle),

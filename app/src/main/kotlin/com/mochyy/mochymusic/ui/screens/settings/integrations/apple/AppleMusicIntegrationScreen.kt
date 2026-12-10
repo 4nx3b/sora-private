@@ -1,11 +1,8 @@
 package com.mochyy.mochymusic.ui.screens.settings.integrations.apple
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.backend.ServiceLinkResolver
@@ -18,8 +15,9 @@ import com.mochyy.mochymusic.constants.PreferredShareLinkSourceKey
 import com.mochyy.mochymusic.constants.SpotifyClientModeKey
 import com.mochyy.mochymusic.module.ServiceIds
 import com.mochyy.mochymusic.ui.screens.settings.integrations.ServiceIntegrationPage
-import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordSectionTitle
-import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordSwitchCard
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSectionHeading
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSwitchRow
 import com.mochyy.mochymusic.utils.rememberPreference
 
 const val AppleMusicIntegrationRoute = "integrations_settings/apple_music"
@@ -51,54 +49,72 @@ fun AppleMusicIntegrationScreen(navController: NavController) {
         brandTint = AppleMusicPink,
         navController = navController,
         extraContent = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                DiscordSectionTitle(stringResource(R.string.svc_home_search_section))
-                DiscordSwitchCard(
-                    title = stringResource(R.string.svc_use_for_home_search_title, name),
-                    description = stringResource(R.string.svc_use_for_home_search_desc, name),
-                    checked = isAppleHomeActive,
-                    onCheckedChange = { on ->
-                        setHomeProvider(if (on) ServiceIds.APPLE_MUSIC else "")
-                        if (on) setLegacySpotifyMode(false)
-                    },
-                )
-                DiscordSwitchCard(
-                    title = stringResource(R.string.apple_copy_links_title),
-                    description = stringResource(R.string.apple_copy_links_desc),
-                    checked = preferredLinkSource == ServiceLinkResolver.SOURCE_APPLE_MUSIC,
-                    onCheckedChange = { on ->
-                        setPreferredLinkSource(
-                            if (on) ServiceLinkResolver.SOURCE_APPLE_MUSIC else ServiceLinkResolver.SOURCE_AUTO,
+            MuzoSectionHeading(stringResource(R.string.svc_home_search_section))
+            MuzoGroup(
+                listOf(
+                    @Composable {
+                        MuzoSwitchRow(
+                            title = stringResource(R.string.svc_use_for_home_search_title, name),
+                            description = stringResource(R.string.svc_use_for_home_search_desc, name),
+                            checked = isAppleHomeActive,
+                            onCheckedChange = { on ->
+                                setHomeProvider(if (on) ServiceIds.APPLE_MUSIC else "")
+                                if (on) setLegacySpotifyMode(false)
+                            },
                         )
                     },
-                )
+                    @Composable {
+                        MuzoSwitchRow(
+                            title = stringResource(R.string.apple_copy_links_title),
+                            description = stringResource(R.string.apple_copy_links_desc),
+                            checked = preferredLinkSource == ServiceLinkResolver.SOURCE_APPLE_MUSIC,
+                            onCheckedChange = { on ->
+                                setPreferredLinkSource(
+                                    if (on) ServiceLinkResolver.SOURCE_APPLE_MUSIC else ServiceLinkResolver.SOURCE_AUTO,
+                                )
+                            },
+                        )
+                    },
+                ),
+            )
 
-                DiscordSectionTitle(stringResource(R.string.svc_sync_section_title))
-                DiscordSwitchCard(
-                    title = stringResource(R.string.svc_sync_auto_title),
-                    description = stringResource(R.string.svc_sync_auto_desc),
-                    checked = autoSync,
-                    onCheckedChange = setAutoSync,
-                )
-                DiscordSwitchCard(
-                    title = stringResource(R.string.svc_sync_history_title),
-                    description = stringResource(R.string.svc_sync_history_desc),
-                    checked = syncHistory,
-                    onCheckedChange = setSyncHistory,
-                )
-                DiscordSwitchCard(
-                    title = stringResource(R.string.svc_sync_likes_title),
-                    description = stringResource(R.string.svc_sync_likes_desc),
-                    checked = syncLikes,
-                    onCheckedChange = setSyncLikes,
-                )
-                DiscordSwitchCard(
-                    title = stringResource(R.string.svc_sync_playlists_title),
-                    description = stringResource(R.string.svc_sync_playlists_desc),
-                    checked = syncPlaylists,
-                    onCheckedChange = setSyncPlaylists,
-                )
-            }
+            MuzoSectionHeading(stringResource(R.string.svc_sync_section_title))
+            MuzoGroup(
+                listOf(
+                    @Composable {
+                        MuzoSwitchRow(
+                            title = stringResource(R.string.svc_sync_auto_title),
+                            description = stringResource(R.string.svc_sync_auto_desc),
+                            checked = autoSync,
+                            onCheckedChange = setAutoSync,
+                        )
+                    },
+                    @Composable {
+                        MuzoSwitchRow(
+                            title = stringResource(R.string.svc_sync_history_title),
+                            description = stringResource(R.string.svc_sync_history_desc),
+                            checked = syncHistory,
+                            onCheckedChange = setSyncHistory,
+                        )
+                    },
+                    @Composable {
+                        MuzoSwitchRow(
+                            title = stringResource(R.string.svc_sync_likes_title),
+                            description = stringResource(R.string.svc_sync_likes_desc),
+                            checked = syncLikes,
+                            onCheckedChange = setSyncLikes,
+                        )
+                    },
+                    @Composable {
+                        MuzoSwitchRow(
+                            title = stringResource(R.string.svc_sync_playlists_title),
+                            description = stringResource(R.string.svc_sync_playlists_desc),
+                            checked = syncPlaylists,
+                            onCheckedChange = setSyncPlaylists,
+                        )
+                    },
+                ),
+            )
         },
     )
 }

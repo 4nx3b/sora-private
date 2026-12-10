@@ -36,12 +36,13 @@ private val IconShape = RoundedCornerShape(Radius.s)
 /** grey line under a settings page's big title, as in the integrations and discord mocks */
 @Composable
 internal fun IntegrationPageSubtitle(text: String) {
+    // the page's explainer line, as Mornye writes one: secondary colour on Google Sans Flex
     Text(
         text = text,
-        color = Color.White.copy(alpha = 0.5f),
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(start = 2.dp, bottom = 18.dp),
+        color = Color(0xFF98989F),
+        style = MaterialTheme.typography.bodyMedium,
+        fontFamily = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily,
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 18.dp),
     )
 }
 
@@ -149,6 +150,6 @@ internal fun IntegrationSwitchRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        com.mochyy.mochymusic.ui.component.AppSwitch(checked = checked, onCheckedChange = onCheckedChange)
+        com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }

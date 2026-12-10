@@ -76,9 +76,9 @@ fun GlassSettingsScreen(navController: NavController) {
             // Element blur moved here from Customisation: blur on lyric lines, the cover zoom, titles, menus, page swipes
             BoolRow(androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.customise_element_blur), com.mochyy.mochymusic.constants.ElementBlurKey, true, true)
             if (!supported) Text("Blur needs Android 12 or newer.", modifier = Modifier.padding(horizontal = Space.l))
-            com.mochyy.mochymusic.ui.screens.muzo.MuzoSegmented(
-                options = listOf("Off", "Acrylic blur", "Frosted glass"),
-                selected = material,
+            com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSegmentedControl(
+                labels = listOf("Off", "Acrylic blur", "Frosted glass"),
+                selectedIndex = material,
                 onSelect = { picked ->
                     // one edit writes the material and the matching switches (see setChromeMaterial)
                     if (supported) com.mochyy.mochymusic.ui.chrome.setChromeMaterial(

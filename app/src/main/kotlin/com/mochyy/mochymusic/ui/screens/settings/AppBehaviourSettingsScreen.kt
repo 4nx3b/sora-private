@@ -1,9 +1,5 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
-import com.mochyy.mochymusic.ui.screens.settings.previews.ProxyPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.PlaybackCategoryPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.NowPlayingPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.InternetPreview
 import android.widget.Toast
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -226,7 +222,6 @@ private fun networkItems(navController: NavController): List<SettingsItem> {
             icon = painterResource(R.drawable.language),
             onClick = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.InternetSettingsRoute) },
             category = androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.preview_cat_network),
-            preview = { InternetPreview() },
         ),
         linkItem(
             key = "Proxy",
@@ -243,7 +238,6 @@ private fun networkItems(navController: NavController): List<SettingsItem> {
             } else {
                 stringResource(R.string.proxy_status_off)
             },
-            preview = { ProxyPreview() },
         ),
     )
 }

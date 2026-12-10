@@ -69,7 +69,6 @@ fun AodSettingsScreen(navController: NavController) {
         onBack = { navController.navigateUp() },
         backLabel = stringResource(R.string.settings_customisation_category),
     ) {
-        com.mochyy.mochymusic.ui.screens.gesture.PortedPreviewHeader { com.mochyy.mochymusic.ui.screens.gesture.AodPreview() }
         Spacer(Modifier.height(16.dp))
 
         MuzoSectionHeading(stringResource(R.string.aod_title))

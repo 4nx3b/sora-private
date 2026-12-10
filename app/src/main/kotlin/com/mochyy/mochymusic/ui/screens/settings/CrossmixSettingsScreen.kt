@@ -98,6 +98,8 @@ fun CrossmixSettingsScreen(navController: NavController) {
         backLabel = stringResource(R.string.xmix_back),
         onBack = { navController.navigateUp() },
     ) {
+        // the page's own 16dp: every card and heading on the sheet sits inside it, never on the border
+        Column(Modifier.padding(horizontal = 16.dp)) {
         TransitionHeading(stringResource(R.string.transition_music_heading))
         LabCard(padding = 10.dp) {
             LabToggleRow(
@@ -163,6 +165,7 @@ fun CrossmixSettingsScreen(navController: NavController) {
 
         TransportFadeSection()
         Spacer(Modifier.height(120.dp))
+        }
     }
 }
 
@@ -177,7 +180,7 @@ internal fun TransitionHeading(text: String, modifier: Modifier = Modifier) {
         lineHeight = 22.sp,
         letterSpacing = (-0.2).sp,
         color = HeadingColor,
-        modifier = modifier.padding(start = Space.xs, end = Space.l, bottom = 10.dp),
+        modifier = modifier.padding(start = 16.dp, end = Space.l, bottom = 10.dp),
     )
 }
 

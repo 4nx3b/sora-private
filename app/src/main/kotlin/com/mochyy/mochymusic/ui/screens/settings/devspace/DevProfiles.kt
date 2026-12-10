@@ -38,10 +38,12 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.transformations
@@ -52,6 +54,8 @@ import com.mochyy.mochymusic.core.updater.ThreadsUrl
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.pressBounce
 import com.mochyy.mochymusic.ui.screens.donate.showDonateSheet
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.ui.utils.SoftBlurTransformation
@@ -126,7 +130,8 @@ internal fun DevProfilePage(
         Column(Modifier.padding(horizontal = DevSideInset)) {
             Text(
                 person.name,
-                style = devText(40f, tracking = -1.8f),
+                color = MornyeSettingsTokens.Text,
+                style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.W400, fontFamily = MornyeFontFamily),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 10.dp).rise(0),
@@ -135,7 +140,8 @@ internal fun DevProfilePage(
                 Rule(Modifier.padding(top = Space.l))
                 Text(
                     person.bio,
-                    style = devText(15f, FontWeight.SemiBold, DevLinkText, -0.4f),
+                    color = MornyeSettingsTokens.Secondary,
+                    style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.W400, fontFamily = MornyeFontFamily),
                     modifier = Modifier.padding(vertical = 22.dp),
                 )
                 Rule()
@@ -232,7 +238,12 @@ private fun Rule(modifier: Modifier = Modifier) {
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text, style = devText(17f, tracking = -0.6f), modifier = Modifier.padding(bottom = 10.dp))
+    Text(
+        text,
+        color = MornyeSettingsTokens.Secondary,
+        style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.W600, fontFamily = MornyeFontFamily),
+        modifier = Modifier.padding(bottom = 10.dp),
+    )
 }
 
 /** a dark row with a grey label as in the mock, it squishes a little under the finger */
@@ -250,6 +261,11 @@ private fun DevLinkRow(label: String, onClick: () -> Unit) {
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
             .padding(horizontal = 18.dp),
     ) {
-        Text(label, style = devText(15f, FontWeight.SemiBold, DevLinkText, -0.4f), maxLines = 1)
+        Text(
+            label,
+            color = MornyeSettingsTokens.Text,
+            style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.W400, fontFamily = MornyeFontFamily),
+            maxLines = 1,
+        )
     }
 }

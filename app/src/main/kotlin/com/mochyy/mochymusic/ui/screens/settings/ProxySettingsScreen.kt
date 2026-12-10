@@ -43,7 +43,7 @@ import com.mochyy.mochymusic.constants.ProxyTypeKey
 import com.mochyy.mochymusic.constants.ProxyUrlKey
 import com.mochyy.mochymusic.constants.ProxyUsernameKey
 import com.mochyy.mochymusic.extensions.toEnum
-import com.mochyy.mochymusic.ui.component.AppSwitch
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSwitch
 import com.mochyy.mochymusic.ui.component.DefaultDialog
 import com.mochyy.mochymusic.ui.component.SettingsGroup
 import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
@@ -98,13 +98,12 @@ fun ProxySettingsScreen(navController: NavController) {
         title = stringResource(R.string.proxy),
         onBack = { navController.navigateUp() },
     ) {
-        com.mochyy.mochymusic.ui.screens.gesture.PortedPreviewHeader { ProxyPreview() }
         androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(16.dp))
         Text(
             text = stringResource(R.string.proxy_intro),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.White.copy(alpha = 0.6f),
-            modifier = Modifier.padding(start = Space.xs, end = Space.xs, bottom = 14.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
         )
 
         MuzoItemsGroup(
@@ -118,7 +117,7 @@ fun ProxySettingsScreen(navController: NavController) {
                     enabled = config != null,
                     onClick = { enabled = !enabled },
                     trailingContent = {
-                        AppSwitch(checked = enabled && config != null, onCheckedChange = { enabled = it }, enabled = config != null)
+                        MornyeSwitch(checked = enabled && config != null, onCheckedChange = { enabled = it }, enabled = config != null)
                     },
                 ),
                 SettingsItem(

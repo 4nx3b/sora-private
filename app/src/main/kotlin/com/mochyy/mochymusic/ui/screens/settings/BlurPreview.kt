@@ -110,6 +110,7 @@ fun BlurMaterialPreview(modifier: Modifier = Modifier) {
     Box(
         modifier
             .fillMaxWidth()
+            .padding(horizontal = 16.dp)
             .height(FrameHeight)
             .clip(frameShape)
             .semantics { contentDescription = description }

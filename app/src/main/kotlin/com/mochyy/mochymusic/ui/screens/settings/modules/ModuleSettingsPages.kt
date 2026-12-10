@@ -58,6 +58,7 @@ fun ModuleSettingsPages(open: (String) -> Unit, selected: String? = null, viewMo
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(horizontal = 16.dp)
                 .height(64.dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(if (selected == row.route) SelectedBubbleColor else BubbleColor)

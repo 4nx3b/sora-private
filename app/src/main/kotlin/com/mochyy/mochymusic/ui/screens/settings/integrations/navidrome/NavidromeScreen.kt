@@ -3,7 +3,6 @@ package com.mochyy.mochymusic.ui.screens.settings.integrations.navidrome
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,12 +46,13 @@ import com.mochyy.mochymusic.module.AccountState
 import com.mochyy.mochymusic.module.ServiceIds
 import com.mochyy.mochymusic.ui.screens.settings.SecuritySettingsRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.ServiceIntegrationPage
-import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordCard
-import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordCardTitle
-import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordColors
-import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordSectionTitle
-import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordSwitchCard
 import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordTextField
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSegmentedControl
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSectionHeading
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSwitchRow
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.utils.rememberPreference
@@ -105,197 +106,194 @@ fun NavidromeScreen(
                 trimmedUrl.contains("100.") || trimmedUrl.contains(".local") || trimmedUrl.contains(".ts.net")
             val needsLocalHint = looksLocal && !allowLocalNet
 
-            DiscordCard {
-                DiscordCardTitle(stringResource(R.string.navidrome_connect_title))
-                Spacer(Modifier.height(10.dp))
-                DiscordTextField(
-                    value = serverUrl,
-                    onValueChange = { serverUrl = it; connectError = null },
-                    hint = stringResource(R.string.navidrome_url_hint),
-                )
-                Spacer(Modifier.height(8.dp))
-                DiscordTextField(
-                    value = username,
-                    onValueChange = { username = it; connectError = null },
-                    hint = stringResource(R.string.navidrome_username_hint),
-                )
-                Spacer(Modifier.height(8.dp))
-                DiscordTextField(
-                    value = password,
-                    onValueChange = { password = it; connectError = null },
-                    hint = stringResource(R.string.navidrome_password_hint),
-                )
-                Spacer(Modifier.height(10.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    val tokenSelected = !legacyAuth
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(34.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (tokenSelected) Color.White else DiscordColors.Field)
-                            .clickable { legacyAuth = false },
-                    ) {
-                        Text(
-                            text = stringResource(R.string.navidrome_auth_token),
-                            color = if (tokenSelected) Color.Black else DiscordColors.Secondary,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(34.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (!tokenSelected) Color.White else DiscordColors.Field)
-                            .clickable { legacyAuth = true },
-                    ) {
-                        Text(
-                            text = stringResource(R.string.navidrome_auth_legacy),
-                            color = if (!tokenSelected) Color.Black else DiscordColors.Secondary,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                }
+            MuzoGroup(
+                listOf(
+                    @Composable {
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 16.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.navidrome_connect_title),
+                                color = MornyeSettingsTokens.Text,
+                                style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.W400, fontFamily = MornyeFontFamily),
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            DiscordTextField(
+                                value = serverUrl,
+                                onValueChange = { serverUrl = it; connectError = null },
+                                hint = stringResource(R.string.navidrome_url_hint),
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            DiscordTextField(
+                                value = username,
+                                onValueChange = { username = it; connectError = null },
+                                hint = stringResource(R.string.navidrome_username_hint),
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            DiscordTextField(
+                                value = password,
+                                onValueChange = { password = it; connectError = null },
+                                hint = stringResource(R.string.navidrome_password_hint),
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            MornyeSegmentedControl(
+                                labels = listOf(
+                                    stringResource(R.string.navidrome_auth_token),
+                                    stringResource(R.string.navidrome_auth_legacy),
+                                ),
+                                selectedIndex = if (legacyAuth) 1 else 0,
+                                onSelect = { index -> legacyAuth = index == 1 },
+                            )
 
-                if (needsHttpHint || needsLocalHint) {
-                    Spacer(Modifier.height(10.dp))
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0x33FFB340))
-                            .clickable { navController.navigate(SecuritySettingsRoute) }
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.navidrome_network_hint),
-                            color = Color(0xFFFFD580),
-                            fontSize = 12.sp,
-                            lineHeight = 16.sp,
-                        )
-                    }
-                }
-
-                connectError?.let { err ->
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = err,
-                        color = Color(0xFFFF6961),
-                        fontSize = 12.sp,
-                        lineHeight = 16.sp,
-                    )
-                }
-
-                Spacer(Modifier.height(12.dp))
-                val canSubmit = !connecting && serverUrl.isNotBlank() && username.isNotBlank() && password.isNotEmpty()
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .clip(CircleShape)
-                        .background(if (canSubmit) Color.White else DiscordColors.Field)
-                        .clickable(enabled = canSubmit) {
-                            connecting = true
-                            connectError = null
-                            scope.launch {
-                                val result = modulesViewModel.connectNavidrome(
-                                    serverUrl = serverUrl.trim(),
-                                    username = username.trim(),
-                                    password = password,
-                                    legacyAuth = legacyAuth,
-                                )
-                                connecting = false
-                                when (result) {
-                                    is AccountState.SignedIn -> {
-                                        password = ""
-                                        Toast.makeText(
-                                            context,
-                                            context.getString(R.string.module_signed_in, name),
-                                            Toast.LENGTH_SHORT,
-                                        ).show()
-                                        onConnected()
-                                    }
-                                    is AccountState.Expired -> connectError = result.reason
-                                    AccountState.SignedOut -> connectError = context.getString(R.string.navidrome_connect_failed)
+                            if (needsHttpHint || needsLocalHint) {
+                                Spacer(Modifier.height(10.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(Color(0x33FFB340))
+                                        .clickable { navController.navigate(SecuritySettingsRoute) }
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.navidrome_network_hint),
+                                        color = Color(0xFFFFD580),
+                                        style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontFamily = MornyeFontFamily),
+                                    )
                                 }
                             }
-                        },
-                ) {
-                    if (connecting) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(16.dp),
-                                strokeWidth = 2.dp,
-                                color = Color.White,
-                            )
-                            Spacer(Modifier.width(10.dp))
-                            Text(
-                                text = stringResource(R.string.navidrome_connecting),
-                                color = Color.White,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                            )
+
+                            connectError?.let { err ->
+                                Spacer(Modifier.height(8.dp))
+                                Text(
+                                    text = err,
+                                    color = Color(0xFFFF6961),
+                                    style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontFamily = MornyeFontFamily),
+                                )
+                            }
+
+                            Spacer(Modifier.height(12.dp))
+                            val canSubmit = !connecting && serverUrl.isNotBlank() && username.isNotBlank() && password.isNotEmpty()
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .clip(CircleShape)
+                                    .background(if (canSubmit) Color.White else Color(0xFF232325))
+                                    .clickable(enabled = canSubmit) {
+                                        connecting = true
+                                        connectError = null
+                                        scope.launch {
+                                            val result = modulesViewModel.connectNavidrome(
+                                                serverUrl = serverUrl.trim(),
+                                                username = username.trim(),
+                                                password = password,
+                                                legacyAuth = legacyAuth,
+                                            )
+                                            connecting = false
+                                            when (result) {
+                                                is AccountState.SignedIn -> {
+                                                    password = ""
+                                                    Toast.makeText(
+                                                        context,
+                                                        context.getString(R.string.module_signed_in, name),
+                                                        Toast.LENGTH_SHORT,
+                                                    ).show()
+                                                    onConnected()
+                                                }
+                                                is AccountState.Expired -> connectError = result.reason
+                                                AccountState.SignedOut -> connectError = context.getString(R.string.navidrome_connect_failed)
+                                            }
+                                        }
+                                    },
+                            ) {
+                                if (connecting) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(16.dp),
+                                            strokeWidth = 2.dp,
+                                            color = Color.White,
+                                        )
+                                        Spacer(Modifier.width(10.dp))
+                                        Text(
+                                            text = stringResource(R.string.navidrome_connecting),
+                                            color = Color.White,
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                        )
+                                    }
+                                } else {
+                                    Text(
+                                        text = stringResource(R.string.navidrome_connect_button),
+                                        color = if (canSubmit) Color.Black else MornyeSettingsTokens.Secondary,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                }
+                            }
                         }
-                    } else {
-                        Text(
-                            text = stringResource(R.string.navidrome_connect_button),
-                            color = if (canSubmit) Color.Black else DiscordColors.Secondary,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                }
-            }
+                    },
+                ),
+            )
         },
         extraContent = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                DiscordSectionTitle(stringResource(R.string.svc_home_search_section))
-                DiscordSwitchCard(
-                    title = stringResource(R.string.svc_use_for_home_search_title, name),
-                    description = stringResource(R.string.svc_use_for_home_search_desc, name),
-                    checked = isNavidromeHomeActive,
-                    onCheckedChange = { on ->
-                        setHomeProvider(if (on) ServiceIds.NAVIDROME else "")
-                        if (on) setLegacySpotifyMode(false)
+            MuzoSectionHeading(stringResource(R.string.svc_home_search_section))
+            MuzoGroup(
+                listOf(
+                    @Composable {
+                        MuzoSwitchRow(
+                            title = stringResource(R.string.svc_use_for_home_search_title, name),
+                            description = stringResource(R.string.svc_use_for_home_search_desc, name),
+                            checked = isNavidromeHomeActive,
+                            onCheckedChange = { on ->
+                                setHomeProvider(if (on) ServiceIds.NAVIDROME else "")
+                                if (on) setLegacySpotifyMode(false)
+                            },
+                        )
                     },
-                )
+                ),
+            )
 
-                DiscordSectionTitle(stringResource(R.string.svc_sync_section_title))
-                DiscordSwitchCard(
-                    title = stringResource(R.string.svc_sync_auto_title),
-                    description = stringResource(R.string.svc_sync_auto_desc),
-                    checked = autoSync,
-                    onCheckedChange = setAutoSync,
-                )
-                DiscordSwitchCard(
-                    title = stringResource(R.string.svc_sync_history_title),
-                    description = stringResource(R.string.svc_sync_history_desc),
-                    checked = syncHistory,
-                    onCheckedChange = setSyncHistory,
-                )
-                DiscordSwitchCard(
-                    title = stringResource(R.string.svc_sync_likes_title),
-                    description = stringResource(R.string.svc_sync_likes_desc),
-                    checked = syncLikes,
-                    onCheckedChange = setSyncLikes,
-                )
-                DiscordSwitchCard(
-                    title = stringResource(R.string.svc_sync_playlists_title),
-                    description = stringResource(R.string.svc_sync_playlists_desc),
-                    checked = syncPlaylists,
-                    onCheckedChange = setSyncPlaylists,
-                )
-            }
+            MuzoSectionHeading(stringResource(R.string.svc_sync_section_title))
+            MuzoGroup(
+                listOf(
+                    @Composable {
+                        MuzoSwitchRow(
+                            title = stringResource(R.string.svc_sync_auto_title),
+                            description = stringResource(R.string.svc_sync_auto_desc),
+                            checked = autoSync,
+                            onCheckedChange = setAutoSync,
+                        )
+                    },
+                    @Composable {
+                        MuzoSwitchRow(
+                            title = stringResource(R.string.svc_sync_history_title),
+                            description = stringResource(R.string.svc_sync_history_desc),
+                            checked = syncHistory,
+                            onCheckedChange = setSyncHistory,
+                        )
+                    },
+                    @Composable {
+                        MuzoSwitchRow(
+                            title = stringResource(R.string.svc_sync_likes_title),
+                            description = stringResource(R.string.svc_sync_likes_desc),
+                            checked = syncLikes,
+                            onCheckedChange = setSyncLikes,
+                        )
+                    },
+                    @Composable {
+                        MuzoSwitchRow(
+                            title = stringResource(R.string.svc_sync_playlists_title),
+                            description = stringResource(R.string.svc_sync_playlists_desc),
+                            checked = syncPlaylists,
+                            onCheckedChange = setSyncPlaylists,
+                        )
+                    },
+                ),
+            )
         },
     )
 }

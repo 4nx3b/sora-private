@@ -45,7 +45,7 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.InnerTubeCookieKey
 import com.mochyy.mochymusic.importer.LinkSource
 import com.mochyy.mochymusic.importer.ParsedImport
-import com.mochyy.mochymusic.ui.component.AppSwitch
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSwitch
 import com.mochyy.mochymusic.ui.component.DefaultDialog
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.utils.rememberPreference
@@ -77,7 +77,9 @@ fun ImportInfoCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
         shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = com.mochyy.mochymusic.ui.screens.search.SearchColors.Field),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -278,7 +280,7 @@ private fun ImportReviewDialog(
                         )
                     }
                     Spacer(Modifier.width(12.dp))
-                    AppSwitch(checked = mirror, onCheckedChange = { mirror = it })
+                    MornyeSwitch(checked = mirror, onCheckedChange = { mirror = it })
                 }
                 if (!mirror && parsed.likedSongs.isNotEmpty()) {
                     Text(

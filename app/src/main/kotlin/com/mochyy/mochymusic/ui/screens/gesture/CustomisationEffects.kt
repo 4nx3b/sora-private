@@ -1,60 +1,40 @@
 // CustomisationEffects.kt
+// The Customisation page's effect sections on the Mornye kit: the blur group with its kept live
+// preview and the acrylic page link, animation, the lyric styles as choice chips with the reading
+// toggles under them, and the player's bars — each one a Mornye group of switch rows and sliders.
+// The little live previews stay only where the user keeps them: the blur and the navigation bar.
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
-import com.mochyy.mochymusic.ui.theme.Space
-import com.mochyy.mochymusic.ui.theme.Radius
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.AnimationSpeedKey
-import androidx.compose.ui.res.stringResource
 import com.mochyy.mochymusic.constants.BlurQuality
 import com.mochyy.mochymusic.constants.BlurQualityKey
 import com.mochyy.mochymusic.constants.BlurStrengthPxKey
 import com.mochyy.mochymusic.constants.DisableBlurKey
-import com.mochyy.mochymusic.constants.ElementBlurKey
 import com.mochyy.mochymusic.constants.EnableElementBlurAnimatorKey
 import com.mochyy.mochymusic.constants.EnableProgressiveBlurKey
 import com.mochyy.mochymusic.constants.LyricsMotionStyle
@@ -63,15 +43,22 @@ import com.mochyy.mochymusic.constants.PlayerNavBarDefault
 import com.mochyy.mochymusic.constants.PlayerNavBarKey
 import com.mochyy.mochymusic.constants.PlayerStatusBarDefault
 import com.mochyy.mochymusic.constants.PlayerStatusBarKey
-import com.mochyy.mochymusic.ui.component.AppSwitch
-import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.screens.audiolab.LabSlider
+import com.mochyy.mochymusic.ui.screens.audiolab.LabToggleRow
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeChoiceChips
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoFooterNote
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSectionHeading
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSwitchRow
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
-import com.mochyy.mochymusic.ui.theme.squarable
 import com.mochyy.mochymusic.ui.utils.AnimationSpeeds
 import com.mochyy.mochymusic.ui.utils.animationSpeedLabel
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 private const val MinBlurStrength = 10f
@@ -80,20 +67,11 @@ private const val MaxBlurStrength = 50f
 // the glass's strength until someone moves the slider, and where the reset puts it back
 private const val DefaultBlurStrength = 25f
 
-// the blur card leaves this much room for its preview, narrower than a style card's so the switches fit beside it
-private val BlurPreviewWidth = 104.dp
-
-private val PillShape by squarable { RoundedCornerShape(14.dp) }
-private val PillTextStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
-    TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = (-0.02).em),
-)
-private val PillTextStyle: TextStyle get() = PillTextStyleCache.current()
-
 // glass blur: on or off, progressive or flat bars, low or high quality, and how strong, with the app's own glass as the preview
 @Composable
 internal fun BlurSection(modifier: Modifier = Modifier, onOpen: () -> Unit = {}) {
     // one Acrylic blur setting: the switch writes the blur and the acrylic chrome together
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
     val (disableBlur, _) = rememberPreference(DisableBlurKey, defaultValue = false)
     val (progressive, onProgressive) = rememberPreference(EnableProgressiveBlurKey, defaultValue = true)
     val (quality, onQuality) = rememberEnumPreference(BlurQualityKey, com.mochyy.mochymusic.ui.component.DefaultBlurQuality)
@@ -102,90 +80,113 @@ internal fun BlurSection(modifier: Modifier = Modifier, onOpen: () -> Unit = {})
     var lastTick by remember { mutableIntStateOf((strength / 5f).roundToInt()) }
     val blurOn = !disableBlur
     val defaultQuality = com.mochyy.mochymusic.ui.component.DefaultBlurQuality
-    val changed = disableBlur || !progressive || quality != defaultQuality || kotlin.math.abs(strength - DefaultBlurStrength) >= 0.5f
+    val changed = disableBlur || !progressive || quality != defaultQuality || abs(strength - DefaultBlurStrength) >= 0.5f
 
     Column(modifier.fillMaxWidth()) {
-        EffectCard(
-            title = stringResource(R.string.appearance_blur),
-            checked = blurOn,
-            onCheckedChange = { com.mochyy.mochymusic.ui.component.liquid.setAcrylicBlur(context, it) },
-            canReset = changed,
-            onReset = {
-                com.mochyy.mochymusic.ui.component.liquid.setAcrylicBlur(context, true)
-                onProgressive(true)
-                onQuality(defaultQuality)
-                onStrength(DefaultBlurStrength)
-                lastTick = (DefaultBlurStrength / 5f).roundToInt()
-            },
-            preview = { BlurPreview() },
-            previewWidth = BlurPreviewWidth,
-            // the card body opens the Acrylic blur page (where it applies: bars, mini player, sliders, toggles)
-            onClick = onOpen,
-        ) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(Space.s),
-                modifier = Modifier.graphicsLayer { alpha = if (blurOn) 1f else 0.45f },
-            ) {
-                PillSwitchRow(
-                    title = stringResource(R.string.appearance_progressive_blur),
-                    checked = progressive,
-                    onCheckedChange = onProgressive,
-                    enabled = blurOn,
-                )
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(PillShape)
-                        .background(LabColors.Row)
-                        .padding(horizontal = Space.m, vertical = 9.dp),
-                ) {
-                    Text(stringResource(R.string.appearance_blur_quality), style = PillTextStyle, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
-                    Spacer(Modifier.height(7.dp))
-                    MiniSegmented(
-                        options = listOf(stringResource(R.string.appearance_low), stringResource(R.string.appearance_high)),
-                        selectedIndex = if (quality == BlurQuality.LOW) 0 else 1,
-                        onSelect = { onQuality(if (it == 0) BlurQuality.LOW else BlurQuality.HIGH) },
+        MuzoGroup(
+            listOf(
+                {
+                    MuzoSwitchRow(
+                        title = stringResource(R.string.appearance_blur),
+                        description = stringResource(R.string.appearance_blur_desc),
+                        checked = blurOn,
+                        onCheckedChange = { com.mochyy.mochymusic.ui.component.liquid.setAcrylicBlur(context, it) },
+                    )
+                },
+                // the kept live preview: the app's own glass as the sample
+                { BlurPreviewBlock() },
+                {
+                    MuzoSwitchRow(
+                        title = stringResource(R.string.appearance_progressive_blur),
+                        description = stringResource(R.string.appearance_progressive_blur_desc),
+                        checked = progressive,
+                        onCheckedChange = onProgressive,
                         enabled = blurOn,
                     )
-                }
-            }
-        }
-        Spacer(Modifier.height(11.dp))
-        CustomiseSliderCard(
-            title = stringResource(R.string.appearance_blur_strength),
-            valueText = stringResource(R.string.customise_px, strength.roundToInt()),
-            startLabel = stringResource(R.string.customise_px, MinBlurStrength.roundToInt()),
-            endLabel = stringResource(R.string.customise_px, MaxBlurStrength.roundToInt()),
-            fraction = (strength - MinBlurStrength) / (MaxBlurStrength - MinBlurStrength),
-            onFractionChange = { f ->
-                val next = MinBlurStrength + f * (MaxBlurStrength - MinBlurStrength)
-                val tick = (next / 5f).roundToInt()
-                if (tick != lastTick) {
-                    lastTick = tick
-                    haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                }
-                onStrength(next)
-            },
-            enabled = blurOn,
+                },
+                { QualityChipsBlock(quality, onQuality, blurOn) },
+                // the old card's body opened the Acrylic blur page, where it applies: bars, mini player, sliders, toggles
+                {
+                    MuzoRow(
+                        title = stringResource(R.string.customise_liquid_glass),
+                        description = stringResource(R.string.customise_liquid_glass_desc),
+                        onClick = onOpen,
+                    )
+                },
+            ),
+        )
+        Spacer(Modifier.height(8.dp))
+        MuzoGroup(
+            listOf(
+                {
+                    LabSlider(
+                        label = stringResource(R.string.appearance_blur_strength),
+                        valueText = stringResource(R.string.customise_px, strength.roundToInt()),
+                        value = strength,
+                        onValueChange = { next ->
+                            val tick = (next / 5f).roundToInt()
+                            if (tick != lastTick) {
+                                lastTick = tick
+                                haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                            }
+                            onStrength(next)
+                        },
+                        valueRange = MinBlurStrength..MaxBlurStrength,
+                        enabled = blurOn,
+                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 12.dp),
+                    )
+                },
+                {
+                    MuzoRow(
+                        title = stringResource(R.string.customise_reset),
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                            com.mochyy.mochymusic.ui.component.liquid.setAcrylicBlur(context, true)
+                            onProgressive(true)
+                            onQuality(defaultQuality)
+                            onStrength(DefaultBlurStrength)
+                            lastTick = (DefaultBlurStrength / 5f).roundToInt()
+                        },
+                        enabled = changed,
+                        showChevron = false,
+                    )
+                },
+            ),
         )
     }
 }
 
-// blur on things themselves, apart from the glass: lyric lines, the cover zooming away, title morphs, menus, page wipes
+// the blur card's live preview, framed inside the group
 @Composable
-internal fun ElementBlurSection(modifier: Modifier = Modifier) {
-    val (elementBlur, onElementBlur) = rememberPreference(ElementBlurKey, defaultValue = true)
-    EffectCard(
-        title = stringResource(R.string.customise_element_blur),
-        checked = elementBlur,
-        onCheckedChange = onElementBlur,
-        preview = { ElementBlurPreview() },
-        modifier = modifier,
+private fun BlurPreviewBlock() {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 8.dp)
+            .height(150.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(FrameFill),
     ) {
+        BlurPreview()
+    }
+}
+
+// the blur quality: its label over Mornye's choice chips
+@Composable
+private fun QualityChipsBlock(quality: BlurQuality, onQuality: (BlurQuality) -> Unit, enabled: Boolean) {
+    Column(Modifier.fillMaxWidth()) {
         Text(
-            text = stringResource(R.string.customise_element_blur_desc),
-            style = CaptionStyle,
-            color = Color.White.copy(alpha = 0.5f),
+            text = stringResource(R.string.appearance_blur_quality),
+            color = MornyeSettingsTokens.Text,
+            style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.W400, fontFamily = MornyeFontFamily),
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp),
+        )
+        MornyeChoiceChips(
+            options = listOf(stringResource(R.string.appearance_low), stringResource(R.string.appearance_high)),
+            selectedIndex = if (quality == BlurQuality.LOW) 0 else 1,
+            onSelect = { onQuality(if (it == 0) BlurQuality.LOW else BlurQuality.HIGH) },
+            enabled = enabled,
+            modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 12.dp),
         )
     }
 }
@@ -197,56 +198,66 @@ internal fun AnimationSection(modifier: Modifier = Modifier) {
     val (speed, onSpeed) = rememberPreference(AnimationSpeedKey, defaultValue = 1f)
     val haptic = LocalHapticFeedback.current
     val stops = AnimationSpeeds
-    val index = stops.indexOfFirst { it >= speed - 0.01f }.takeIf { it >= 0 } ?: stops.lastIndex
 
     Column(modifier.fillMaxWidth()) {
-        EffectCard(
-            title = stringResource(R.string.appearance_animation),
-            checked = enabled,
-            onCheckedChange = onEnabled,
-            value = if (enabled) animationSpeedLabel(speed) else stringResource(R.string.customise_off),
-            preview = { AnimationPreview() },
-        ) {
-            Text(
-                text = stringResource(if (speed == 1f) R.string.customise_animation_follows else R.string.customise_animation_on_top),
-                style = CaptionStyle,
-                color = Color.White.copy(alpha = 0.5f),
-            )
-        }
-        Spacer(Modifier.height(11.dp))
-        CustomiseSliderCard(
-            title = stringResource(R.string.customise_animation_speed),
-            valueText = animationSpeedLabel(speed),
-            startLabel = stringResource(R.string.customise_slower),
-            endLabel = stringResource(R.string.customise_faster),
-            fraction = index / stops.lastIndex.toFloat(),
-            onFractionChange = { f ->
-                val next = stops[(f * stops.lastIndex).roundToInt()]
-                if (next != speed) {
-                    haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                    onSpeed(next)
-                }
-            },
-            enabled = enabled,
+        MuzoGroup(
+            listOf(
+                {
+                    MuzoSwitchRow(
+                        title = stringResource(R.string.appearance_animation),
+                        description = stringResource(R.string.appearance_animation_desc),
+                        checked = enabled,
+                        onCheckedChange = onEnabled,
+                    )
+                },
+                {
+                    LabSlider(
+                        label = stringResource(R.string.customise_animation_speed),
+                        valueText = animationSpeedLabel(speed),
+                        value = speed,
+                        onValueChange = { raw ->
+                            // the slider steps on the speeds themselves, so a drag lands on one and ticks as it moves
+                            val next = stops.minByOrNull { abs(it - raw) } ?: raw
+                            if (next != speed) {
+                                haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                                onSpeed(next)
+                            }
+                        },
+                        valueRange = stops.first()..stops.last(),
+                        enabled = enabled,
+                        steps = stops.size - 2,
+                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 12.dp),
+                    )
+                },
+            ),
         )
+        MuzoFooterNote(stringResource(if (speed == 1f) R.string.customise_animation_follows else R.string.customise_animation_on_top))
     }
 }
 
-// the four lyric styles to swipe through, each singing on its card as it really would, with the readings and the translation they're drawn with under them
+// the lyric styles as Mornye's choice chips, with the readings and the translation they're drawn with under them
 @Composable
 internal fun LyricsStyleSection(modifier: Modifier = Modifier) {
     val (style, onStyle) = rememberEnumPreference(LyricsMotionStyleKey, defaultValue = LyricsMotionStyle.MOTION)
-    val names = LyricsMotionStyle.entries.associateWith { stringResource(lyricStyleNameRes(it)) }
+    val haptic = LocalHapticFeedback.current
+    val entries = LyricsMotionStyle.entries
+    val names = entries.associateWith { stringResource(lyricStyleNameRes(it)) }
+
     Column(modifier.fillMaxWidth()) {
-        StylePagerSection(
-            category = stringResource(R.string.customise_lyrics_animation),
-            styles = LyricsMotionStyle.entries,
-            selected = style,
-            nameOf = { names.getValue(it) },
-            onSelect = onStyle,
-        ) { LyricsStylePreview(it) }
-        Spacer(Modifier.height(11.dp))
-        LyricsReadingToggles(Modifier.padding(horizontal = CustomisePageMargin))
+        MuzoSectionHeading(stringResource(R.string.customise_lyrics_animation).replace('\n', ' '))
+        MornyeChoiceChips(
+            options = entries.map { names.getValue(it) },
+            selectedIndex = entries.indexOf(style),
+            onSelect = { picked ->
+                val next = entries[picked]
+                if (next != style) {
+                    haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                    onStyle(next)
+                }
+            },
+        )
+        Spacer(Modifier.height(8.dp))
+        LyricsReadingToggles()
     }
 }
 
@@ -258,43 +269,56 @@ private fun LyricsReadingToggles(modifier: Modifier = Modifier) {
     val (asMain, onAsMain) = rememberPreference(com.mochyy.mochymusic.constants.LyricsRomanizeAsMainKey, defaultValue = false)
     val (translate, onTranslate) = rememberPreference(com.mochyy.mochymusic.constants.TranslateLyricsKey, defaultValue = false)
     val (floating, onFloating) = com.mochyy.mochymusic.floating.rememberFloatingLyricsSwitch()
-    com.mochyy.mochymusic.ui.screens.audiolab.LabCard(padding = 20.dp, modifier = modifier) {
-        com.mochyy.mochymusic.ui.screens.audiolab.LabToggleRow(
-            title = stringResource(R.string.customise_lyrics_romanisation),
-            checked = romanize,
-            onCheckedChange = { on -> languages.forEach { it.value = on } },
-        )
-        com.mochyy.mochymusic.ui.screens.audiolab.LabToggleRow(
-            title = stringResource(R.string.settings_romanize_as_main),
-            checked = asMain,
-            onCheckedChange = onAsMain,
-            enabled = romanize,
-        )
-        val (readingScript, onReadingScript) = rememberPreference(
-            com.mochyy.mochymusic.constants.LyricsReadingScriptKey,
-            defaultValue = com.mochyy.mochymusic.constants.defaultReadingScript(),
-        )
-        com.mochyy.mochymusic.ui.screens.audiolab.LabToggleRow(
-            title = stringResource(R.string.settings_reading_in_hangul),
-            checked = readingScript == "hangul",
-            onCheckedChange = { onReadingScript(if (it) "hangul" else "latin") },
-            enabled = romanize,
-        )
-        com.mochyy.mochymusic.ui.screens.audiolab.LabToggleRow(
-            title = stringResource(R.string.customise_lyrics_translation),
-            checked = translate,
-            onCheckedChange = { on ->
-                onTranslate(on)
-                // takes effect on the song playing now, not only from the next one
-                if (on) com.mochyy.mochymusic.lyrics.LyricsTranslationHelper.triggerManualTranslation() else com.mochyy.mochymusic.lyrics.LyricsTranslationHelper.triggerClearTranslations()
+    val (readingScript, onReadingScript) = rememberPreference(
+        com.mochyy.mochymusic.constants.LyricsReadingScriptKey,
+        defaultValue = com.mochyy.mochymusic.constants.defaultReadingScript(),
+    )
+    MuzoGroup(
+        listOf(
+            {
+                LabToggleRow(
+                    title = stringResource(R.string.customise_lyrics_romanisation),
+                    checked = romanize,
+                    onCheckedChange = { on -> languages.forEach { it.value = on } },
+                )
             },
-        )
-        com.mochyy.mochymusic.ui.screens.audiolab.LabToggleRow(
-            title = stringResource(R.string.settings_floating_lyrics),
-            checked = floating,
-            onCheckedChange = onFloating,
-        )
-    }
+            {
+                LabToggleRow(
+                    title = stringResource(R.string.settings_romanize_as_main),
+                    checked = asMain,
+                    onCheckedChange = onAsMain,
+                    enabled = romanize,
+                )
+            },
+            {
+                LabToggleRow(
+                    title = stringResource(R.string.settings_reading_in_hangul),
+                    checked = readingScript == "hangul",
+                    onCheckedChange = { onReadingScript(if (it) "hangul" else "latin") },
+                    enabled = romanize,
+                )
+            },
+            {
+                LabToggleRow(
+                    title = stringResource(R.string.customise_lyrics_translation),
+                    checked = translate,
+                    onCheckedChange = { on ->
+                        onTranslate(on)
+                        // takes effect on the song playing now, not only from the next one
+                        if (on) com.mochyy.mochymusic.lyrics.LyricsTranslationHelper.triggerManualTranslation() else com.mochyy.mochymusic.lyrics.LyricsTranslationHelper.triggerClearTranslations()
+                    },
+                )
+            },
+            {
+                LabToggleRow(
+                    title = stringResource(R.string.settings_floating_lyrics),
+                    checked = floating,
+                    onCheckedChange = onFloating,
+                )
+            },
+        ),
+        modifier = modifier,
+    )
 }
 
 // a lyric style's name in the app's language
@@ -310,58 +334,72 @@ internal fun lyricStyleNameRes(style: LyricsMotionStyle): Int = when (style) {
 @Composable
 internal fun TopBarSection(modifier: Modifier = Modifier) {
     val (shown, onShown) = rememberPreference(PlayerStatusBarKey, defaultValue = PlayerStatusBarDefault)
-    Column(modifier.fillMaxWidth()) {
-        EffectCard(
-            title = stringResource(R.string.customise_top_bar),
-            checked = shown,
-            onCheckedChange = onShown,
-            preview = { StatusBarPreview(shown) },
-        ) {
-            Text(
-                text = stringResource(R.string.customise_top_bar_desc),
-                style = CaptionStyle,
-                color = Color.White.copy(alpha = 0.5f),
-            )
-        }
-    }
+    MuzoGroup(
+        listOf(
+            {
+                MuzoSwitchRow(
+                    title = stringResource(R.string.customise_top_bar),
+                    description = stringResource(R.string.customise_top_bar_desc),
+                    checked = shown,
+                    onCheckedChange = onShown,
+                )
+            },
+        ),
+        modifier = modifier,
+    )
 }
 
 // the phone's navigation bar under the open player
 @Composable
 internal fun BottomBarSection(modifier: Modifier = Modifier) {
     val (shown, onShown) = rememberPreference(PlayerNavBarKey, defaultValue = PlayerNavBarDefault)
-    EffectCard(
-        title = stringResource(R.string.customise_bottom_bar),
-        checked = shown,
-        onCheckedChange = onShown,
-        floatingPreview = true,
-        preview = { NavBarPreview(shown) },
+    MuzoGroup(
+        listOf(
+            {
+                MuzoSwitchRow(
+                    title = stringResource(R.string.customise_bottom_bar),
+                    description = stringResource(R.string.customise_bottom_bar_desc),
+                    checked = shown,
+                    onCheckedChange = onShown,
+                )
+            },
+        ),
         modifier = modifier,
-    ) {
-        Text(
-            text = stringResource(R.string.customise_bottom_bar_desc),
-            style = CaptionStyle,
-            color = Color.White.copy(alpha = 0.5f),
+    )
+}
+
+// the navigation bar's page: its look drawn live under the row that opens it
+@Composable
+internal fun NavigationBarSection(onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth()) {
+        MuzoGroup(
+            listOf(
+                {
+                    MuzoRow(
+                        title = stringResource(R.string.navigation_bar_settings_title),
+                        description = stringResource(R.string.navigation_bar_settings_desc),
+                        onClick = onOpen,
+                    )
+                },
+                // the kept live preview of the bar as its page sets it
+                { NavPreviewBlock() },
+            ),
         )
     }
 }
 
-// the navigation bar's page: its look drawn live
+// the navigation bar preview, framed inside the group
 @Composable
-internal fun NavigationBarSection(onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    EffectCard(
-        title = stringResource(R.string.navigation_bar_settings_title),
-        checked = null,
-        onCheckedChange = null,
-        onClick = onOpen,
-        preview = { NavBarStylePreview() },
-        modifier = modifier,
+private fun NavPreviewBlock() {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 8.dp)
+            .height(150.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(FrameFill),
     ) {
-        Text(
-            text = stringResource(R.string.navigation_bar_settings_desc),
-            style = CaptionStyle,
-            color = Color.White.copy(alpha = 0.5f),
-        )
+        NavBarStylePreview()
     }
 }
 
@@ -369,21 +407,19 @@ internal fun NavigationBarSection(onOpen: () -> Unit, modifier: Modifier = Modif
 @Composable
 internal fun FontSection(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val name = rememberFontName()
-    EffectCard(
-        title = stringResource(R.string.font),
-        checked = null,
-        onCheckedChange = null,
-        value = name,
-        onClick = onOpen,
-        preview = { FontPreview(name) },
+    MuzoGroup(
+        listOf(
+            {
+                MuzoRow(
+                    title = stringResource(R.string.font),
+                    value = name,
+                    description = stringResource(R.string.font_settings_desc),
+                    onClick = onOpen,
+                )
+            },
+        ),
         modifier = modifier,
-    ) {
-        Text(
-            text = stringResource(R.string.font_settings_desc),
-            style = CaptionStyle,
-            color = Color.White.copy(alpha = 0.5f),
-        )
-    }
+    )
 }
 
 // the picked font's name as the Font page shows it
@@ -399,179 +435,27 @@ internal fun rememberFontName(): String {
     }
 }
 
-// the always-on playing screen: its switch, and what it shows drawn live
+// the always-on playing screen: its switch, and the row that opens its page
 @Composable
 internal fun AodSection(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val (enabled, onEnabled) = rememberPreference(com.mochyy.mochymusic.constants.AodEnabledKey, defaultValue = false)
-    EffectCard(
-        title = stringResource(R.string.aod_title),
-        checked = enabled,
-        onCheckedChange = onEnabled,
-        onClick = onOpen,
-        preview = { AodPreview() },
-        modifier = modifier,
-    ) {
-        Text(
-            text = stringResource(R.string.aod_enabled_desc),
-            style = CaptionStyle,
-            color = Color.White.copy(alpha = 0.5f),
-        )
-    }
-}
-
-// liquid glass: the master switch, set the same way its page sets it so acrylic turns off with it, over the app's own glass
-@Composable
-internal fun GlassSection(onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val (enabled) = rememberPreference(com.mochyy.mochymusic.constants.GlassEnabledKey, defaultValue = false)
-    val (acrylic) = rememberPreference(com.mochyy.mochymusic.constants.AcrylicBlurKey, defaultValue = false)
-    EffectCard(
-        title = stringResource(R.string.customise_liquid_glass),
-        checked = null,
-        onCheckedChange = null,
-        value = if (acrylic) stringResource(R.string.customise_acrylic_on) else null,
-        onClick = onOpen,
-        preview = { GlassPreview() },
-        modifier = modifier,
-    ) {
-        Text(
-            text = stringResource(R.string.customise_liquid_glass_desc),
-            style = CaptionStyle,
-            color = Color.White.copy(alpha = 0.5f),
-        )
-    }
-}
-
-// a card with a switch in its corner, what it controls on the left and a live preview peeking up on the right
-@Composable
-private fun EffectCard(
-    title: String,
-    // null: a card that opens its own page, with the settings chevron in the corner instead of a switch
-    checked: Boolean?,
-    onCheckedChange: ((Boolean) -> Unit)?,
-    modifier: Modifier = Modifier,
-    value: String? = null,
-    previewWidth: androidx.compose.ui.unit.Dp = PreviewWidth,
-    floatingPreview: Boolean = false,
-    canReset: Boolean = false,
-    onReset: (() -> Unit)? = null,
-    // tapping the card's body opens its page
-    onClick: (() -> Unit)? = null,
-    preview: @Composable BoxScope.() -> Unit,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(StyleCardHeight)
-            .clip(CardShape)
-            .background(LabColors.Card)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-    ) {
-        PreviewFrame(
-            modifier = Modifier.align(Alignment.BottomEnd),
-            width = previewWidth,
-            top = 58.dp,
-            floating = floatingPreview,
-            content = preview,
-        )
-        CardTitle(title = title, canReset = canReset, onReset = onReset)
-        if (checked != null && onCheckedChange != null) {
-            AppSwitch(
-                checked = checked,
-                onCheckedChange = onCheckedChange,
-                modifier = Modifier.align(Alignment.TopEnd).padding(top = Space.l, end = 18.dp),
-            )
-        } else {
-            androidx.compose.material3.Icon(
-                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_chevron_right),
-                contentDescription = null,
-                tint = Color.White.copy(alpha = 0.5f),
-                modifier = Modifier.align(Alignment.TopEnd).padding(top = 20.dp, end = 20.dp).size(22.dp),
-            )
-        }
-        Column(
-            modifier = Modifier.padding(
-                start = CardTextInset,
-                top = 52.dp,
-                end = previewWidth + 30.dp,
-            ),
-            content = content,
-        )
-        if (value != null) {
-            BasicText(
-                text = value,
-                style = CardValueStyle,
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(start = CardTextInset, bottom = Space.xl),
-            )
-        }
-    }
-}
-
-// a dark pill with a small label and a shrunken switch, for a setting inside a card
-@Composable
-private fun PillSwitchRow(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, enabled: Boolean) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(PillShape)
-            .background(LabColors.Row)
-            .clickable(enabled = enabled) { onCheckedChange(!checked) }
-            .padding(start = Space.m, end = 6.dp, top = 6.dp, bottom = 6.dp),
-    ) {
-        Text(title, style = PillTextStyle, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, modifier = Modifier.weight(1f))
-        Box(Modifier.size(width = 38.dp, height = 24.dp), contentAlignment = Alignment.Center) {
-            AppSwitch(
-                checked = checked,
-                onCheckedChange = onCheckedChange,
-                enabled = enabled,
-                modifier = Modifier.requiredSize(52.dp, 32.dp).scale(0.72f),
-            )
-        }
-    }
-}
-
-// a small two-way picker with a white pill sliding to the chosen side
-@Composable
-private fun MiniSegmented(options: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, enabled: Boolean) {
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(24.dp)
-            .clip(RoundedCornerShape(Radius.m))
-            .background(LabColors.Card)
-            .padding(2.dp),
-    ) {
-        val segment = maxWidth / options.size
-        val offset by animateDpAsState(segment * selectedIndex, spring(dampingRatio = 0.82f, stiffness = 520f), label = "miniSegment")
-        Box(
-            Modifier
-                .offset(x = offset)
-                .width(segment)
-                .fillMaxHeight()
-                .clip(RoundedCornerShape(10.dp))
-                .background(Color.White),
-        )
-        Row(Modifier.fillMaxWidth().fillMaxHeight()) {
-            options.forEachIndexed { index, label ->
-                val color by animateColorAsState(
-                    if (index == selectedIndex) Color.Black else Color.White,
-                    tween(160),
-                    label = "miniSegmentText",
+    MuzoGroup(
+        listOf(
+            {
+                MuzoRow(
+                    title = stringResource(R.string.aod_title),
+                    description = stringResource(R.string.aod_enabled_desc),
+                    onClick = onOpen,
                 )
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .clickable(remember { MutableInteractionSource() }, null, enabled = enabled) { onSelect(index) },
-                ) {
-                    Text(label, style = PillTextStyle, color = color)
-                }
-            }
-        }
-    }
+            },
+            {
+                MuzoSwitchRow(
+                    title = stringResource(R.string.aod_enabled),
+                    checked = enabled,
+                    onCheckedChange = onEnabled,
+                )
+            },
+        ),
+        modifier = modifier,
+    )
 }

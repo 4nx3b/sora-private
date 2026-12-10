@@ -1,6 +1,5 @@
 package com.mochyy.mochymusic.ui.screens.settings.integrations.spotify
 
-import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,9 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.canvas.SpotifyCanvasProvider
@@ -38,18 +35,16 @@ import com.mochyy.mochymusic.ui.screens.settings.importsync.CaptureWebContent
 import com.mochyy.mochymusic.ui.screens.settings.importsync.clearWebSession
 import com.mochyy.mochymusic.ui.screens.settings.importsync.isSpotifyPostLoginUrl
 import com.mochyy.mochymusic.ui.screens.settings.importsync.showBrowserSignInSheet
-import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationPageSubtitle
-import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordCard
-import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordCardTitle
-import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordColors
-import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordSectionTitle
-import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordSwitchCard
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoFooterNote
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoNoticeCard
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSectionHeading
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSwitchRow
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProviderSquircle
 import com.mochyy.mochymusic.utils.rememberPreference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import com.mochyy.mochymusic.backend.CanvasBackend
 import com.mochyy.mochymusic.backend.ServiceLinkResolver
 import com.mochyy.mochymusic.constants.HomeSearchProviderKey
@@ -136,88 +131,98 @@ fun SpotifyScreen(navController: NavController) {
         brandTint = SpotifyGreen,
         navController = navController,
         extraContent = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                DiscordSectionTitle(stringResource(R.string.svc_home_search_section))
-                DiscordSwitchCard(
-                    title = stringResource(R.string.svc_use_for_home_search_title, name),
-                    description = stringResource(R.string.svc_use_for_home_search_desc, name),
-                    checked = isSpotifyHomeActive,
-                    onCheckedChange = { on ->
-                        setHomeProvider(if (on) ServiceIds.SPOTIFY else "")
-                        setLegacySpotifyMode(on)
-                    },
-                )
-                DiscordSwitchCard(
-                    title = stringResource(R.string.spotify_copy_links_title),
-                    description = stringResource(R.string.spotify_copy_links_desc),
-                    checked = preferredLinkSource == ServiceLinkResolver.SOURCE_SPOTIFY,
-                    onCheckedChange = { on ->
-                        setPreferredLinkSource(
-                            if (on) ServiceLinkResolver.SOURCE_SPOTIFY else ServiceLinkResolver.SOURCE_AUTO,
+            MuzoSectionHeading(stringResource(R.string.svc_home_search_section))
+            MuzoGroup(
+                listOf(
+                    @Composable {
+                        MuzoSwitchRow(
+                            title = stringResource(R.string.svc_use_for_home_search_title, name),
+                            description = stringResource(R.string.svc_use_for_home_search_desc, name),
+                            checked = isSpotifyHomeActive,
+                            onCheckedChange = { on ->
+                                setHomeProvider(if (on) ServiceIds.SPOTIFY else "")
+                                setLegacySpotifyMode(on)
+                            },
                         )
                     },
-                )
-                DiscordSwitchCard(
-                    title = stringResource(R.string.spotify_canvas_use),
-                    description = stringResource(R.string.spotify_canvas_use_desc),
-                    checked = canvasEnabled,
-                    onCheckedChange = { on ->
-                        setCanvasEnabled(on)
-                        if (on) CanvasBackend.warmUp()
+                    @Composable {
+                        MuzoSwitchRow(
+                            title = stringResource(R.string.spotify_copy_links_title),
+                            description = stringResource(R.string.spotify_copy_links_desc),
+                            checked = preferredLinkSource == ServiceLinkResolver.SOURCE_SPOTIFY,
+                            onCheckedChange = { on ->
+                                setPreferredLinkSource(
+                                    if (on) ServiceLinkResolver.SOURCE_SPOTIFY else ServiceLinkResolver.SOURCE_AUTO,
+                                )
+                            },
+                        )
                     },
-                )
-
-                DiscordSectionTitle(stringResource(R.string.svc_sync_section_title))
-                DiscordSwitchCard(
-                    title = stringResource(R.string.svc_sync_auto_title),
-                    description = stringResource(R.string.svc_sync_auto_desc),
-                    checked = autoSync,
-                    onCheckedChange = setAutoSync,
-                )
-                DiscordSwitchCard(
-                    title = stringResource(R.string.svc_sync_history_title),
-                    description = stringResource(R.string.svc_sync_history_desc),
-                    checked = syncHistory,
-                    onCheckedChange = setSyncHistory,
-                )
-                DiscordSwitchCard(
-                    title = stringResource(R.string.svc_sync_likes_title),
-                    description = stringResource(R.string.svc_sync_likes_desc),
-                    checked = syncLikes,
-                    onCheckedChange = setSyncLikes,
-                )
-                DiscordSwitchCard(
-                    title = stringResource(R.string.svc_sync_playlists_title),
-                    description = stringResource(R.string.svc_sync_playlists_desc),
-                    checked = syncPlaylists,
-                    onCheckedChange = setSyncPlaylists,
-                )
-
-                // sora's own canvas account, the fork's spotify canvas provider with its web sign-in
-                DiscordSectionTitle(stringResource(R.string.spotify_canvas_account))
-                DiscordCard {
-                    DiscordCardTitle(stringResource(if (signedIn) R.string.spotify_canvas_signed_in else R.string.spotify_canvas_signed_out))
-                }
-                Spacer(Modifier.height(12.dp))
-                AccountButton(
-                    signedIn = signedIn,
-                    onSignIn = ::signIn,
-                    onSignOut = {
-                        clearWebSession(AccountService.SPOTIFY.webOrigins)
-                        SpotifyCanvasProvider.forget()
-                        signedIn = false
+                    @Composable {
+                        MuzoSwitchRow(
+                            title = stringResource(R.string.spotify_canvas_use),
+                            description = stringResource(R.string.spotify_canvas_use_desc),
+                            checked = canvasEnabled,
+                            onCheckedChange = { on ->
+                                setCanvasEnabled(on)
+                                if (on) CanvasBackend.warmUp()
+                            },
+                        )
                     },
-                )
-                Text(
-                    text = stringResource(R.string.spotify_canvas_note),
-                    color = DiscordColors.Secondary,
-                    style = MaterialTheme.typography.bodySmall,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 10.dp, start = Space.s, end = Space.s),
-                )
-            }
+                ),
+            )
+
+            MuzoSectionHeading(stringResource(R.string.svc_sync_section_title))
+            MuzoGroup(
+                listOf(
+                    @Composable {
+                        MuzoSwitchRow(
+                            title = stringResource(R.string.svc_sync_auto_title),
+                            description = stringResource(R.string.svc_sync_auto_desc),
+                            checked = autoSync,
+                            onCheckedChange = setAutoSync,
+                        )
+                    },
+                    @Composable {
+                        MuzoSwitchRow(
+                            title = stringResource(R.string.svc_sync_history_title),
+                            description = stringResource(R.string.svc_sync_history_desc),
+                            checked = syncHistory,
+                            onCheckedChange = setSyncHistory,
+                        )
+                    },
+                    @Composable {
+                        MuzoSwitchRow(
+                            title = stringResource(R.string.svc_sync_likes_title),
+                            description = stringResource(R.string.svc_sync_likes_desc),
+                            checked = syncLikes,
+                            onCheckedChange = setSyncLikes,
+                        )
+                    },
+                    @Composable {
+                        MuzoSwitchRow(
+                            title = stringResource(R.string.svc_sync_playlists_title),
+                            description = stringResource(R.string.svc_sync_playlists_desc),
+                            checked = syncPlaylists,
+                            onCheckedChange = setSyncPlaylists,
+                        )
+                    },
+                ),
+            )
+
+            // sora's own canvas account, the fork's spotify canvas provider with its web sign-in
+            MuzoSectionHeading(stringResource(R.string.spotify_canvas_account))
+            MuzoNoticeCard(stringResource(if (signedIn) R.string.spotify_canvas_signed_in else R.string.spotify_canvas_signed_out))
+            Spacer(Modifier.height(12.dp))
+            AccountButton(
+                signedIn = signedIn,
+                onSignIn = ::signIn,
+                onSignOut = {
+                    clearWebSession(AccountService.SPOTIFY.webOrigins)
+                    SpotifyCanvasProvider.forget()
+                    signedIn = false
+                },
+            )
+            MuzoFooterNote(stringResource(R.string.spotify_canvas_note))
         },
     )
 }
@@ -228,9 +233,10 @@ private fun AccountButton(signedIn: Boolean, onSignIn: () -> Unit, onSignOut: ()
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = 16.dp)
             .height(50.dp)
             .clip(CircleShape)
-            .background(if (signedIn) DiscordColors.Card else Color.White)
+            .background(if (signedIn) MornyeSettingsTokens.Group else Color.White)
             .clickable(onClick = if (signedIn) onSignOut else onSignIn),
     ) {
         Text(

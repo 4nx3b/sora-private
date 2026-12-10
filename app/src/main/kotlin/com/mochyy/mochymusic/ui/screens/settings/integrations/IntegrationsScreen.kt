@@ -3,9 +3,8 @@
 package com.mochyy.mochymusic.ui.screens.settings.integrations
 
 import com.mochyy.mochymusic.ui.theme.Space
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,12 +19,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.ui.screens.gesture.PreviewCard
-import com.mochyy.mochymusic.ui.screens.settings.previews.DevicesPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.DiscordPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.ListenBrainzPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.ScrobblePreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.YouTubeSyncPreview
 import com.mochyy.mochymusic.constants.WorkOutGenresKey
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.backend.ServiceIntegrationBackend
@@ -107,79 +100,86 @@ fun IntegrationsScreen(navController: NavController) {
     com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.integrations),
         onBack = { navController.navigateUp() },
+        // the explainer under the page title, in the Mornye secondary colour
+        explainer = stringResource(R.string.integrations_explainer),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
-            // the explainer under the page title, as in the Muzo reference
-            androidx.compose.material3.Text(
-                stringResource(R.string.integrations_explainer),
-                color = com.mochyy.mochymusic.ui.screens.search.SearchColors.Secondary,
-                style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-            )
-            com.mochyy.mochymusic.ui.design.SectionHeader(
-                title = stringResource(R.string.integrations_section_sharing),
-                start = 0.dp,
-                end = 0.dp,
-                top = Space.s,
-                bottom = 0.dp,
-            )
-            PreviewCard(
-                category = stringResource(if (rpc) R.string.preview_status_sharing else R.string.preview_status_off),
-                title = "Discord",
-                onClick = { navController.navigate(DiscordRoute) },
-            ) { DiscordPreview() }
-            com.mochyy.mochymusic.ui.design.SectionHeader(
-                title = stringResource(R.string.integrations_section_scrobbling),
-                start = 0.dp,
-                end = 0.dp,
-                top = Space.s,
-                bottom = 0.dp,
-            )
-            PreviewCard(
-                category = status(lastFm),
-                title = ScrobbleSite.LASTFM.label,
-                onClick = { navController.navigate(scrobbleServiceRoute(ScrobbleSite.LASTFM)) },
-            ) { ScrobblePreview(ScrobbleSite.LASTFM) }
-            PreviewCard(
-                category = status(libreFm),
-                title = ScrobbleSite.LIBREFM.label,
-                onClick = { navController.navigate(scrobbleServiceRoute(ScrobbleSite.LIBREFM)) },
-            ) { ScrobblePreview(ScrobbleSite.LIBREFM) }
-            PreviewCard(
-                category = status(listenBrainz),
-                title = "ListenBrainz",
-                onClick = { navController.navigate(ListenBrainzRoute) },
-            ) { ListenBrainzPreview() }
-            // the genres the stats page shows are asked of Last.fm, artist names only; the
-            // switch travels with the scrobbling services that share its account
-            var workOutGenres by rememberPreference(WorkOutGenresKey, defaultValue = true)
-            IntegrationSwitchRow(
-                name = stringResource(R.string.work_out_genres),
-                description = stringResource(
-                    if (workOutGenres) R.string.work_out_genres_on_desc else R.string.work_out_genres_off_desc,
-                ),
-                icon = R.drawable.music_note,
-                checked = workOutGenres,
-                onCheckedChange = { workOutGenres = it },
-            )
-            com.mochyy.mochymusic.ui.design.SectionHeader(
-                title = stringResource(R.string.integrations_section_sync),
-                start = 0.dp,
-                end = 0.dp,
-                top = Space.s,
-                bottom = 0.dp,
-            )
-            PreviewCard(
-                category = stringResource(R.string.preview_cat_sync),
-                title = stringResource(R.string.module_youtube_name),
-                onClick = { navController.navigate(YouTubeSyncRoute) },
-            ) { YouTubeSyncPreview() }
-            // device integration opens as a sheet rather than its own page
-            PreviewCard(
-                category = stringResource(R.string.preview_cat_devices),
-                title = stringResource(R.string.devices_title),
-                onClick = { sheets.showDeviceIntegration(devices) },
-            ) { DevicesPreview() }
-        }
+        com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSectionHeading(
+            stringResource(R.string.integrations_section_sharing),
+        )
+        com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup(
+            listOf(
+                {
+                    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(
+                        title = "Discord",
+                        description = stringResource(if (rpc) R.string.preview_status_sharing else R.string.preview_status_off),
+                        onClick = { navController.navigate(DiscordRoute) },
+                    )
+                },
+            ),
+        )
+        com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSectionHeading(
+            stringResource(R.string.integrations_section_scrobbling),
+        )
+        com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup(
+            listOf(
+                {
+                    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(
+                        title = ScrobbleSite.LASTFM.label,
+                        description = status(lastFm),
+                        onClick = { navController.navigate(scrobbleServiceRoute(ScrobbleSite.LASTFM)) },
+                    )
+                },
+                {
+                    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(
+                        title = ScrobbleSite.LIBREFM.label,
+                        description = status(libreFm),
+                        onClick = { navController.navigate(scrobbleServiceRoute(ScrobbleSite.LIBREFM)) },
+                    )
+                },
+                {
+                    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(
+                        title = "ListenBrainz",
+                        description = status(listenBrainz),
+                        onClick = { navController.navigate(ListenBrainzRoute) },
+                    )
+                },
+                {
+                    // the genres the stats page shows are asked of Last.fm, artist names only; the
+                    // switch travels with the scrobbling services that share its account
+                    var workOutGenres by rememberPreference(WorkOutGenresKey, defaultValue = true)
+                    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSwitchRow(
+                        title = stringResource(R.string.work_out_genres),
+                        description = stringResource(
+                            if (workOutGenres) R.string.work_out_genres_on_desc else R.string.work_out_genres_off_desc,
+                        ),
+                        checked = workOutGenres,
+                        onCheckedChange = { workOutGenres = it },
+                    )
+                },
+            ),
+        )
+        com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSectionHeading(
+            stringResource(R.string.integrations_section_sync),
+        )
+        com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup(
+            listOf(
+                {
+                    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(
+                        title = stringResource(R.string.module_youtube_name),
+                        description = stringResource(R.string.preview_cat_sync),
+                        onClick = { navController.navigate(YouTubeSyncRoute) },
+                    )
+                },
+                {
+                    // device integration opens as a sheet rather than its own page
+                    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(
+                        title = stringResource(R.string.devices_title),
+                        description = stringResource(R.string.preview_cat_devices),
+                        onClick = { sheets.showDeviceIntegration(devices) },
+                    )
+                },
+            ),
+        )
 
         Spacer(Modifier.height(140.dp))
     }

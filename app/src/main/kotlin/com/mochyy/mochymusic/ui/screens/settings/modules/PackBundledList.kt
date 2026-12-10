@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.modules.pack.BundledModule
 import com.mochyy.mochymusic.pack.PackModuleEntry
-import com.mochyy.mochymusic.ui.component.AppSwitch
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSwitch
 import com.mochyy.mochymusic.ui.screens.search.SearchColors
 
 /** why a bundled module can't be picked right now, or null when it can */
@@ -65,7 +65,7 @@ internal fun PackBundledList(
                 )
             }
             Spacer(Modifier.width(12.dp))
-            AppSwitch(
+            MornyeSwitch(
                 checked = problem == null && module.entry in chosen,
                 onCheckedChange = { on -> onToggle(module.entry, on) },
                 enabled = problem == null,

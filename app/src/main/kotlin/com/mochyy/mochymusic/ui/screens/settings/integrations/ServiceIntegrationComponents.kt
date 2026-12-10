@@ -167,6 +167,7 @@ internal fun ServiceIntegrationPage(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
                             .fillMaxWidth()
+                            .padding(horizontal = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.GroupInset)
                             .height(50.dp)
                             .clip(CircleShape)
                             .background(Color.White)
@@ -186,6 +187,7 @@ internal fun ServiceIntegrationPage(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(horizontal = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.GroupInset)
                         .height(48.dp)
                         .clip(CircleShape)
                         .background(if (syncing) DiscordColors.FieldSelected else Color.White)
@@ -232,7 +234,7 @@ internal fun ServiceIntegrationPage(
                         color = DiscordColors.Secondary,
                         fontSize = 12.sp,
                         lineHeight = 16.sp,
-                        modifier = Modifier.padding(horizontal = 4.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp),
                     )
                 }
 

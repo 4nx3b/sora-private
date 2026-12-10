@@ -31,7 +31,7 @@ import com.mochyy.mochymusic.backup.CloudBackupSchedule
 import com.mochyy.mochymusic.constants.CloudBackupAutoKey
 import com.mochyy.mochymusic.constants.CloudBackupEveryMinutesKey
 import com.mochyy.mochymusic.constants.CloudBackupKeepKey
-import com.mochyy.mochymusic.ui.component.AppSwitch
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSwitch
 import com.mochyy.mochymusic.ui.screens.settings.storage.StepSlider
 import com.mochyy.mochymusic.ui.screens.settings.storage.StorageCard
 import com.mochyy.mochymusic.ui.screens.settings.storage.StorageCardColumn
@@ -53,7 +53,7 @@ internal fun BackupScheduleCards(connected: Boolean) {
 
     StorageCardColumn {
         CardHeader(icon = R.drawable.update, title = stringResource(R.string.backup_auto_title)) {
-            AppSwitch(checked = scheduled, onCheckedChange = onAutoChange, enabled = connected)
+            MornyeSwitch(checked = scheduled, onCheckedChange = onAutoChange, enabled = connected)
         }
         Text(
             stringResource(R.string.backup_auto_desc),
