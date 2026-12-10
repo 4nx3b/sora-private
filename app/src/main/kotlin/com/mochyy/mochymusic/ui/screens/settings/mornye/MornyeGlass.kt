@@ -44,9 +44,16 @@ import androidx.compose.ui.unit.dp
 
 /** The glass material of the Mornye style, drawn over the opaque settings surfaces. */
 object MornyeGlass {
-    /** The navigation tint the reference's sheet header and toolbar glass carry. */
+    /**
+     * The sheet-header disc's tint, pixel-verified against the reference (#2b2b2d over the
+     * #1c1c1e sheet): bright enough over the sheet to read as the glossy glass sphere.
+     */
     fun navigationTint(dark: Boolean): Color =
-        if (dark) Color.Black.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.55f)
+        if (dark) Color(0xFF2B2B2D) else Color(0xFFFBFBFD)
+
+    /** The search pill's tint, pixel-verified against the reference (#1e1e20 over the sheet). */
+    fun fieldTint(dark: Boolean): Color =
+        if (dark) Color(0xFF1E1E20) else Color(0xFFEEEFF2)
 
     /** The panel tint at the reference's standard opacity (strong 0.80 / plain 0.60, *0.82 dark). */
     fun panelTint(dark: Boolean, strong: Boolean = false): Color {
@@ -107,17 +114,27 @@ fun Modifier.mornyeGlass(
         drawRoundRect(
             brush = Brush.verticalGradient(
                 colors = listOf(
-                    Color.White.copy(alpha = 0.25f),
-                    Color.White.copy(alpha = 0.05f),
+                    Color.White.copy(alpha = 0.42f),
+                    Color.White.copy(alpha = 0.10f),
                     Color.Black.copy(alpha = 0.04f),
-                    Color.White.copy(alpha = 0.05f),
-                    Color.White.copy(alpha = 0.15f),
+                    Color.White.copy(alpha = 0.10f),
+                    Color.White.copy(alpha = 0.22f),
                 ),
                 startY = 0f,
                 endY = size.height,
             ),
             cornerRadius = CornerRadius(r, r),
             style = Stroke(width = 0.6.dp.toPx()),
+        )
+        // the bright hairline the reference's glass fields show along their very top edge
+        drawRoundRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(Color(0xFF525254), Color(0xFF525254).copy(alpha = 0f)),
+                startY = 0f,
+                endY = 2.dp.toPx(),
+            ),
+            cornerRadius = CornerRadius(r, r),
+            style = Stroke(width = 0.5.dp.toPx()),
         )
     }
 }

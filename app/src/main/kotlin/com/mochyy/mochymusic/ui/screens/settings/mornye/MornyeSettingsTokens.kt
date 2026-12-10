@@ -143,8 +143,8 @@ object MornyeSettingsTokens {
     val ChoiceChipGap = 8.dp                // the chip grid's spacing
 
     // the search field (AppSearchField: 44 tall, radius 28, 20 in / 16 vertical padding)
-    val SearchHeight = 44.dp
-    val SearchRadius = 28.dp
+    val SearchHeight = 56.dp               // measured 58dp in the reference
+    val SearchRadius = 28.dp               // the pill's half at 56dp
     val SearchIcon = 24.dp
     val SearchContentH = 20.dp
     val SearchContentV = 16.dp

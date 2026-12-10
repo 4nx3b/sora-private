@@ -122,18 +122,37 @@ fun MornyeSettingsPage(
     } else {
         Modifier.mornyeVerticalScroll(scroll)
     }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val sheetTopPx = with(density) { (statusTop + T.SheetTopGap).toPx() }
+    val radiusPx = with(density) { T.SheetRadius.toPx() }
+    // the sheet's own silhouette, drawn with the scrim in one pass so its 38dp rounded top
+    // corners show over the black no matter what paints around it
+    val sheetShape = RoundedCornerShape(topStart = T.SheetRadius, topEnd = T.SheetRadius)
     Box(
         modifier
             .fillMaxSize()
-            .background(MornyeColors.scrim)
-            .padding(top = statusTop + T.SheetTopGap),
+            .drawBehind {
+                // the black the sheet rises over
+                drawRect(MornyeColors.scrim)
+                // the sheet itself: the rounded-top rect from under the status bar down
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    addRoundRect(
+                        androidx.compose.ui.geometry.RoundRect(
+                            rect = androidx.compose.ui.geometry.Rect(0f, sheetTopPx, size.width, size.height),
+                            topLeft = androidx.compose.ui.geometry.CornerRadius(radiusPx, radiusPx),
+                            topRight = androidx.compose.ui.geometry.CornerRadius(radiusPx, radiusPx),
+                        )
+                    )
+                }
+                drawPath(path, MornyeColors.sheet)
+            },
     ) {
-        // the sheet itself: rounded top corners over the black behind it; the bounce stays inside
+        // the scrolling content of the sheet, clipped to the same rounded shape
         Column(
             Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(topStart = T.SheetRadius, topEnd = T.SheetRadius))
-                .background(MornyeColors.sheet)
+                .padding(top = statusTop + T.SheetTopGap)
+                .clip(sheetShape)
                 .then(scrolling),
         ) {
             Spacer(Modifier.height(T.SheetHeaderTop + T.SheetHeaderButton + T.SheetHeaderBottom))
@@ -200,8 +219,10 @@ private fun MornyeSheetHeaderRow(
         modifier
             .fillMaxWidth()
             .height(extentTop + rowHeight + extentBottom)
-            // the sheet colour over the scrolling content, fading out across the header's foot
-            // (MornyePageSheetHeader's _SheetHeaderDelegate gradient), so nothing at rest is covered
+            // the sheet colour over the scrolling content, clipped to the sheet's own rounded
+            // shape so the band never squares off the sheet's top corners, fading out across
+            // the header's foot (MornyePageSheetHeader's _SheetHeaderDelegate gradient)
+            .clip(RoundedCornerShape(topStart = T.SheetRadius, topEnd = T.SheetRadius))
             .drawBehind {
                 // the header's own colour, then the fade across its foot
                 drawRect(color = MornyeColors.sheet)
@@ -580,9 +601,10 @@ fun MornyeSlider(
 }
 
 /**
- * The settings search field (AppSearchField as the Settings tab draws it): the 44dp glass pill,
- * radius 28, the search glyph 24, content 20/16, clear-circled-solid when there is text, 17sp
- * text of the page's own colour. samplesBackdrop false — the reference draws it over the page.
+ * The settings search field (AppSearchField as the Settings tab draws it): the glass pill — 56dp
+ * tall (measured 58dp in the reference), radius its half, the #1e1e20 glass tint over the sheet
+ * with the bright top hairline, the search glyph 24, content 20/16, clear-circled-solid when
+ * there is text, 17sp text of the page's own colour.
  */
 @Composable
 fun MornyeSearchField(
@@ -598,7 +620,7 @@ fun MornyeSearchField(
             .height(T.SearchHeight)
             .mornyeGlass(
                 radius = T.SearchRadius,
-                fill = MornyeGlass.panelTint(dark = true),
+                fill = MornyeGlass.fieldTint(dark = true),
                 dark = true,
             )
             .padding(horizontal = T.SearchContentH, vertical = T.SearchContentV),

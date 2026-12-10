@@ -446,8 +446,11 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                     modifier = Modifier.padding(horizontal = 20.dp),
                 )
             } else {
-                // the categories, one inset group of tinted rows, the module pages riding under them
-                MornyeSettingsGroup {
+                // the categories, one inset group of tinted rows, the module pages riding under
+                // them; the reference leaves 24dp between its cards (12dp margins either side)
+                MornyeSettingsGroup(
+                    modifier = Modifier.padding(vertical = 8.dp),
+                ) {
                     SettingsTileSpecs.values.forEachIndexed { index, spec ->
                         MornyeCategoryRow(
                             iconRes = categoryIconOf(spec.id),
