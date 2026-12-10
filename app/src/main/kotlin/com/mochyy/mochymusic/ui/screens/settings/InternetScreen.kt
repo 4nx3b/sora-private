@@ -7,7 +7,6 @@ package com.mochyy.mochymusic.ui.screens.settings
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
-import com.mochyy.mochymusic.ui.screens.settings.previews.InternetPreview
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
@@ -61,9 +60,9 @@ import com.mochyy.mochymusic.constants.SYSTEM_DEFAULT
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.DefaultDialog
 import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.TextFieldDialog
 import com.mochyy.mochymusic.utils.AppDns
 import com.mochyy.mochymusic.utils.NetMetered
@@ -109,11 +108,10 @@ fun InternetSettingsScreen(navController: NavController) {
         }
     }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.internet),
         onBack = { navController.navigateUp() },
     ) {
-        com.mochyy.mochymusic.ui.screens.gesture.PortedPreviewHeader { InternetPreview() }
         androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(16.dp))
         Column(
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -121,7 +119,7 @@ fun InternetSettingsScreen(navController: NavController) {
             InternetWarningCard()
 
             // ── the region the YouTube Music requests pin themselves to ──
-            SettingsGroup(
+            MuzoItemsGroup(
                 title = stringResource(R.string.youtube_music_region),
                 style = SettingsGroupStyle.Grouped,
                 items = listOf(
@@ -143,7 +141,7 @@ fun InternetSettingsScreen(navController: NavController) {
             )
 
             // ── the quality ceilings, one per connection, the one in force badged ──
-            SettingsGroup(
+            MuzoItemsGroup(
                 title = stringResource(R.string.audio_quality),
                 style = SettingsGroupStyle.Grouped,
                 items = listOf(
@@ -167,7 +165,7 @@ fun InternetSettingsScreen(navController: NavController) {
             )
 
             // ── DNS over HTTPS, and the provider that answers it ──
-            SettingsGroup(
+            MuzoItemsGroup(
                 title = stringResource(R.string.dns_over_https),
                 style = SettingsGroupStyle.Grouped,
                 items = buildList {
@@ -215,7 +213,7 @@ fun InternetSettingsScreen(navController: NavController) {
             )
 
             // ── the proxy: its switch here, its own page for the details ──
-            SettingsGroup(
+            MuzoItemsGroup(
                 title = stringResource(R.string.proxy),
                 style = SettingsGroupStyle.Grouped,
                 items = listOf(

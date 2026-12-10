@@ -69,6 +69,7 @@ import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.LocalPlayerConnection
+import androidx.compose.ui.graphics.graphicsLayer
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.muzo.MuzoAuthService
 import com.mochyy.mochymusic.muzo.MuzoMessage
@@ -95,6 +96,8 @@ fun MuzoChatScreen(navController: NavController, userId: String, name: String, u
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val player = LocalPlayerConnection.current
     val playing = player?.mediaMetadata?.collectAsStateWithLifecycle()?.value
+    // the vinyl on a song card spins only while that song is the current one and playing
+    val playingNow = player?.isPlaying?.collectAsStateWithLifecycle()?.value == true
     var messages by remember(userId) { mutableStateOf<MuzoLoad<List<MuzoMessage>>>(MuzoLoad.Loading) }
     var pending by remember(userId) { mutableStateOf(emptyList<MuzoMessage>()) }
     var online by remember { mutableStateOf<Boolean?>(null) }
@@ -146,7 +149,12 @@ fun MuzoChatScreen(navController: NavController, userId: String, name: String, u
     val shareable = playing?.takeIf { it.localUri == null }
     fun sendSong() {
         val m = shareable ?: return
-        val song = MuzoSharedSong(m.id, m.title, m.artists.joinToString { it.name }, m.thumbnailUrl)
+        // MediaMetadata.duration is in seconds (0 or less when unknown); the link carries milliseconds
+        val song = MuzoSharedSong(
+            m.id, m.title, m.artists.joinToString { it.name }, m.thumbnailUrl,
+            durationMs = m.duration.takeIf { it > 0 }?.let { it * 1000L },
+            isVideo = m.isVideoSong,
+        )
         send(MuzoMessage("local-${System.nanoTime()}", true, null, null, song, System.currentTimeMillis())) {
             MuzoSocialService.sendSong(context, userId, song)
         }
@@ -184,7 +192,7 @@ fun MuzoChatScreen(navController: NavController, userId: String, name: String, u
                 }, contentType = { "r" }) { r ->
                     when (r) {
                         is ChatRow.Day -> DaySeparator(r.date)
-                        is ChatRow.Bubble -> MessageBubble(r.message) { song ->
+                        is ChatRow.Bubble -> MessageBubble(r.message, playing?.id, playingNow) { song ->
                             player?.playQueue(YouTubeQueue(WatchEndpoint(videoId = song.videoId)))
                         }
                     }
@@ -266,7 +274,7 @@ private fun DaySeparator(date: LocalDate) {
 }
 
 @Composable
-private fun MessageBubble(message: MuzoMessage, onPlay: (MuzoSharedSong) -> Unit) {
+private fun MessageBubble(message: MuzoMessage, currentId: String?, isPlaying: Boolean, onPlay: (MuzoSharedSong) -> Unit) {
     val shape = RoundedCornerShape(Radius.l)
     val fill = if (message.fromMe) MuzoColors.Selected else MuzoColors.Raised
     Box(
@@ -274,7 +282,11 @@ private fun MessageBubble(message: MuzoMessage, onPlay: (MuzoSharedSong) -> Unit
         contentAlignment = if (message.fromMe) Alignment.CenterEnd else Alignment.CenterStart,
     ) {
         when {
-            message.song != null -> SongBubble(message.song, time(message.sentAt), fill, onPlay)
+            message.song != null -> SongBubble(
+                message.song, time(message.sentAt), fill,
+                spinning = isPlaying && currentId == message.song.videoId,
+                onPlay = onPlay,
+            )
             message.imageUrl != null -> Box(
                 Modifier.fillMaxWidth(0.6f).aspectRatio(3f / 4f).clip(shape).background(fill),
             ) {
@@ -312,7 +324,7 @@ private fun MessageBubble(message: MuzoMessage, onPlay: (MuzoSharedSong) -> Unit
 }
 
 @Composable
-private fun SongBubble(song: MuzoSharedSong, time: String, fill: androidx.compose.ui.graphics.Color, onPlay: (MuzoSharedSong) -> Unit) {
+private fun SongBubble(song: MuzoSharedSong, time: String, fill: androidx.compose.ui.graphics.Color, spinning: Boolean, onPlay: (MuzoSharedSong) -> Unit) {
     Column(
         Modifier
             .widthIn(max = 340.dp)
@@ -329,10 +341,14 @@ private fun SongBubble(song: MuzoSharedSong, time: String, fill: androidx.compos
                 .background(MuzoColors.Track)
                 .padding(10.dp),
         ) {
-            MuzoArt(song.thumbnail, 64.dp)
+            VinylDisc(song.thumbnail, spinning, fill)
             Column(Modifier.weight(1f).padding(horizontal = Space.m)) {
                 Text(song.title, color = MuzoColors.Text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(song.artist, color = MuzoColors.Muted, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val duration = com.mochyy.mochymusic.muzo.MuzoSongLink.formatDuration(song.durationMs)
+                Text(
+                    if (duration != null) "${song.artist} · $duration" else song.artist,
+                    color = MuzoColors.Muted, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
             }
             val label = stringResource(R.string.muzo_play_song, song.title)
             Box(
@@ -343,6 +359,43 @@ private fun SongBubble(song: MuzoSharedSong, time: String, fill: androidx.compos
             }
         }
         if (time.isNotEmpty()) Text(time, color = MuzoColors.Muted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = Space.s, top = 6.dp))
+    }
+}
+
+/**
+ * A compact vinyl: the song's thumbnail as the label of a 56 dp disc with a centre hole. It turns (one turn per 4 s) only
+ * while this song is the current one and playing, keeps its angle when paused, and stays still when motion is calm.
+ */
+@Composable
+private fun VinylDisc(thumbnail: String?, spinning: Boolean, hole: androidx.compose.ui.graphics.Color) {
+    val calm = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
+    val angle = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(spinning, calm) {
+        if (!spinning || calm) return@LaunchedEffect
+        while (true) {
+            val start = angle.value % 360f
+            angle.snapTo(start)
+            angle.animateTo(
+                start + 360f,
+                androidx.compose.animation.core.tween(4000, easing = androidx.compose.animation.core.LinearEasing),
+            )
+        }
+    }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(56.dp)
+            .graphicsLayer { rotationZ = angle.value }
+            .clip(CircleShape)
+            .background(MuzoColors.Scrim),
+    ) {
+        AsyncImage(
+            model = thumbnail,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(30.dp).clip(CircleShape),
+        )
+        Box(Modifier.size(6.dp).clip(CircleShape).background(hole))
     }
 }
 

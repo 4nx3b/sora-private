@@ -144,6 +144,8 @@ private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List
     LYRICS(R.string.appearance_lyrics_animation, listOf("Lyrics animation"), "lyrics animation style 1 2 boring plain shader glow wave"),
     TOP_BAR(R.string.customise_top_bar, listOf(TopBarHighlightKey), "top bar status bar player clock battery icons hide"),
     BOTTOM_BAR(R.string.customise_bottom_bar, listOf(BottomBarHighlightKey), "bottom bar navigation bar nav buttons gesture handle back home recents player hide"),
+    // Mornye's Appearance > Style switcher (appearance_settings_page.dart): Material or Mornye for the settings UI
+    SETTINGS_STYLE(R.string.customise_settings_style, listOf("Settings style", "Mornye", "Material"), "settings style mornye material look theme design"),
     GESTURE(R.string.customise_gesture, listOf("Gesture", "Swipe right", "Swipe left", "Swipe down anywhere to close"), "gesture swipe left right slide songs player close down");
 
     // launcher icons only switch on android 8+, where launchers draw adaptive icons
@@ -180,7 +182,8 @@ fun CustomisationScreen(navController: NavController) {
             contentAlignment = Alignment.TopCenter,
             modifier = Modifier
                 .fillMaxSize()
-                .background(androidx.compose.material3.MaterialTheme.colorScheme.background)
+                // the measured Muzo black on a dark palette, the theme's background otherwise
+                .background(com.mochyy.mochymusic.ui.screens.settings.muzostyle.muzoOr(com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsTokens.Page, androidx.compose.material3.MaterialTheme.colorScheme.background))
                 .verticalScroll(scroll),
         ) {
             val landscape = maxWidth > maxHeight && maxWidth >= 600.dp
@@ -350,6 +353,7 @@ private fun CustomiseSectionContent(
         CustomiseSection.LYRICS -> LyricsStyleSection(modifier = pagerBleed)
         CustomiseSection.TOP_BAR -> TopBarSection()
         CustomiseSection.BOTTOM_BAR -> BottomBarSection()
+        CustomiseSection.SETTINGS_STYLE -> com.mochyy.mochymusic.ui.screens.settings.mornye.SettingsStyleSection()
         CustomiseSection.GESTURE -> GestureSection()
     }
 }

@@ -5,7 +5,6 @@ package com.mochyy.mochymusic.ui.screens.settings.modules
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.material3.MaterialTheme
-import com.mochyy.mochymusic.ui.screens.settings.previews.ModulesPreview
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -61,7 +60,6 @@ import com.mochyy.mochymusic.ui.component.ActionPromptDialog
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.BetaBadge
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.screens.settings.devspace.openDevUrl
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
@@ -99,12 +97,11 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
     val scope = rememberCoroutineScope()
     val update: (ModuleEntry) -> Unit = { entry -> scope.launch { context.updateModule(viewModel, entry) } }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.settings_modules_category),
         onBack = { navController.navigateUp() },
         titleBadge = { BetaBadge() },
     ) {
-        com.mochyy.mochymusic.ui.screens.gesture.PortedPreviewHeader { ModulesPreview() }
         androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(16.dp))
         // back puts the lines away first, a second back leaves the page
         BackHandler(enabled = sortingLooks || sortingSources) {
@@ -177,7 +174,7 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
         Spacer(Modifier.height(12.dp))
         DashedSlot(stringResource(R.string.modules_add_more), onClick = findMore, compact = true)
         Spacer(Modifier.height(28.dp))
-        com.mochyy.mochymusic.ui.component.SettingsGroup(
+        com.mochyy.mochymusic.ui.component.MuzoItemsGroup(
             title = null,
             style = com.mochyy.mochymusic.ui.component.SettingsGroupStyle.Grouped,
             items = listOf(

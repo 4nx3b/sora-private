@@ -1282,7 +1282,8 @@ class MainActivity : ComponentActivity() {
                                                     if (playerBottomSheetState.isExpanded) playerBottomSheetState.collapseSoft()
                                                     navController.navigateToTab(route)
                                                 },
-                                                obscured = { playerBottomSheetState.progress > 0.001f },
+                                                // the bar is at alpha 0 from 0.6 (see barMotion), so it only freezes once it can't be seen
+                                                obscured = { playerBottomSheetState.progress >= 0.6f },
                                                 modifier = barMotion,
                                             )
                                         }
@@ -1320,7 +1321,8 @@ class MainActivity : ComponentActivity() {
 
                                     // from the moment the player starts to open, not only once it's all the way up, anything still animating in the cached app layer made it render again on every frame of the open and close
                                     val appContentObscured = remember(playerBottomSheetState) {
-                                        derivedStateOf { playerBottomSheetState.progress > 0.001f }
+                                        // frozen only once the player covers it almost fully: unfreezing at 0.001 redrew the visible page in one frame as the mini player settled (the minimise glitch)
+                                        derivedStateOf { playerBottomSheetState.progress >= 0.95f }
                                     }
                                     // haze sources for ArchiveTune's top-fade blur (one per tab, as ArchiveTune keeps them)
                                     val homeHazeState = remember { dev.chrisbanes.haze.HazeState() }
@@ -1473,7 +1475,9 @@ class MainActivity : ComponentActivity() {
                                     Modifier
                                         .align(Alignment.BottomStart)
                                         .padding(start = miniPill.start)
-                                        .offset { androidx.compose.ui.unit.IntOffset(0, -steerPillLift.value.roundToPx()) },
+                                        .offset { androidx.compose.ui.unit.IntOffset(0, -steerPillLift.value.roundToPx()) }
+                                        // fades out over progress 0-0.2, so it is invisible when the 0.2 gate removes it (no pop)
+                                        .graphicsLayer { alpha = (1f - playerBottomSheetState.progress / 0.2f).coerceIn(0f, 1f) },
                                 )
                             }
                         }
@@ -1728,15 +1732,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleDeepLinkIntent(intent: Intent, navController: NavHostController) {
-        // Muzo Data Connect: the browser came back with the sign-in code; nothing else handles this link
-        if (com.mochyy.mochymusic.muzo.MuzoConnect.isConnectUri(intent.data)) {
-            val connectUri = intent.data!!
-            intent.data = null
-            lifecycle.coroutineScope.launch {
-                com.mochyy.mochymusic.muzo.MuzoConnect.complete(applicationContext, connectUri)
-            }
-            return
-        }
         // the device link's notification opens its sheet
         if (intent.action == com.mochyy.mochymusic.link.phone.PhoneLinkService.ActionOpenTvLink) {
             intent.action = null

@@ -24,7 +24,6 @@ import com.mochyy.mochymusic.constants.AllowLocalNetworkKey
 import com.mochyy.mochymusic.profiles.Profiles
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.SubSettingsSearchBar
 import com.mochyy.mochymusic.ui.screens.profiles.PasscodeChange
 import com.mochyy.mochymusic.ui.screens.profiles.showBackupQuestionSheet
@@ -37,7 +36,7 @@ const val SecuritySettingsRoute = "security_settings"
 fun SecuritySettingsScreen(navController: NavController) {
     var query by remember { mutableStateOf("") }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.security_settings),
         onBack = { navController.navigateUp() },
         searchBar = { SubSettingsSearchBar(query = query, onQueryChange = { query = it }) },

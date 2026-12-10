@@ -4,7 +4,6 @@ package com.mochyy.mochymusic.ui.screens.settings.integrations.backup
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
-import com.mochyy.mochymusic.ui.screens.settings.previews.BackupPreview
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.text.format.DateUtils
@@ -37,9 +36,9 @@ import com.mochyy.mochymusic.backup.CloudLogin
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.PopupSheetHandle
 import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationPageSubtitle
 import com.mochyy.mochymusic.ui.screens.settings.storage.StorageDanger
 import com.mochyy.mochymusic.ui.screens.settings.storage.StorageMuted
@@ -129,12 +128,11 @@ fun BackupScreen(
         overlay.show { RestoreBackupContent(viewModel) }
     }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.integration_backup_name),
         onBack = { navController.navigateUp() },
         backLabel = stringResource(R.string.integrations),
     ) {
-        com.mochyy.mochymusic.ui.screens.gesture.PortedPreviewHeader { BackupPreview() }
         androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(16.dp))
         IntegrationPageSubtitle(stringResource(R.string.backup_page_subtitle))
         CloudGroup(
@@ -203,7 +201,7 @@ private fun CloudGroup(
             onClick = onDisconnect,
         )
     }
-    SettingsGroup(
+    MuzoItemsGroup(
         title = stringResource(R.string.backup_group_where),
         style = SettingsGroupStyle.Grouped,
         items = clouds + listOfNotNull(disconnect),
@@ -236,7 +234,7 @@ private fun BackupsGroup(
         )
         else -> stringResource(R.string.backup_never)
     }
-    SettingsGroup(
+    MuzoItemsGroup(
         title = stringResource(R.string.backup_group_backups),
         style = SettingsGroupStyle.Grouped,
         items = listOf(

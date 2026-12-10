@@ -41,7 +41,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.eq.mixer.MixerNative
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.TextFieldDialog
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
 import com.mochyy.mochymusic.ui.screens.audiolab.LabChip
@@ -72,7 +71,7 @@ fun MixerScreen(
     val activeBus = state.bus(selectedBusId) ?: state.buses.firstOrNull() ?: state.master
     val dim = animatedDim(!state.enabled)
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.mixer_card_title),
         backLabel = stringResource(R.string.mixer_back_audio_fx),
         onBack = { navController.navigateUp() },

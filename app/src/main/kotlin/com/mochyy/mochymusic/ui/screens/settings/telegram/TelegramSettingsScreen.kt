@@ -43,7 +43,6 @@ import com.mochyy.mochymusic.telegram.TelegramClient
 import com.mochyy.mochymusic.ui.component.SettingsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.rememberSettingsHaptics
 import com.mochyy.mochymusic.ui.screens.muzo.MuzoColors
 import com.mochyy.mochymusic.ui.screens.muzo.MuzoPillButton
@@ -90,7 +89,7 @@ fun TelegramSettingsScreen(navController: NavController) {
         onDispose { TelegramClient.releaseIfSignedOut() }
     }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.telegram_title),
         onBack = { navController.navigateUp() },
     ) {

@@ -25,7 +25,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import com.mochyy.mochymusic.ui.screens.settings.previews.YouTubeSyncPreview
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -78,9 +77,9 @@ import com.mochyy.mochymusic.constants.YtSyncPlaylistsKey
 import com.mochyy.mochymusic.constants.YtmSyncKey
 import com.mochyy.mochymusic.ui.component.DefaultDialog
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.TopToaster
 import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
 import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationPageSubtitle
@@ -170,7 +169,7 @@ fun YouTubeSyncScreen(
         }
     }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.module_youtube_name),
         backLabel = stringResource(R.string.integrations),
         onBack = { navController.navigateUp() },
@@ -199,7 +198,7 @@ fun YouTubeSyncScreen(
         Spacer(Modifier.height(12.dp))
 
         // the Muzo login, just below the YouTube Music one, expanding in place
-        SettingsGroup(
+        MuzoItemsGroup(
             title = stringResource(R.string.muzo_title),
             style = SettingsGroupStyle.Grouped,
             items =

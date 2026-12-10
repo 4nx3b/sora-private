@@ -205,7 +205,6 @@ internal fun AnimationSection(modifier: Modifier = Modifier) {
             checked = enabled,
             onCheckedChange = onEnabled,
             value = if (enabled) animationSpeedLabel(speed) else stringResource(R.string.customise_off),
-            preview = { AnimationPreview() },
         ) {
             Text(
                 text = stringResource(if (speed == 1f) R.string.customise_animation_follows else R.string.customise_animation_on_top),
@@ -315,7 +314,6 @@ internal fun TopBarSection(modifier: Modifier = Modifier) {
             title = stringResource(R.string.customise_top_bar),
             checked = shown,
             onCheckedChange = onShown,
-            preview = { StatusBarPreview(shown) },
         ) {
             Text(
                 text = stringResource(R.string.customise_top_bar_desc),
@@ -375,7 +373,6 @@ internal fun FontSection(onOpen: () -> Unit, modifier: Modifier = Modifier) {
         onCheckedChange = null,
         value = name,
         onClick = onOpen,
-        preview = { FontPreview(name) },
         modifier = modifier,
     ) {
         Text(
@@ -408,7 +405,6 @@ internal fun AodSection(onOpen: () -> Unit, modifier: Modifier = Modifier) {
         checked = enabled,
         onCheckedChange = onEnabled,
         onClick = onOpen,
-        preview = { AodPreview() },
         modifier = modifier,
     ) {
         Text(
@@ -457,7 +453,8 @@ private fun EffectCard(
     onReset: (() -> Unit)? = null,
     // tapping the card's body opens its page
     onClick: (() -> Unit)? = null,
-    preview: @Composable BoxScope.() -> Unit,
+    // null: no preview frame; the text then uses the whole card
+    preview: (@Composable BoxScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Box(
@@ -468,13 +465,15 @@ private fun EffectCard(
             .background(LabColors.Card)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
     ) {
-        PreviewFrame(
-            modifier = Modifier.align(Alignment.BottomEnd),
-            width = previewWidth,
-            top = 58.dp,
-            floating = floatingPreview,
-            content = preview,
-        )
+        if (preview != null) {
+            PreviewFrame(
+                modifier = Modifier.align(Alignment.BottomEnd),
+                width = previewWidth,
+                top = 58.dp,
+                floating = floatingPreview,
+                content = preview,
+            )
+        }
         CardTitle(title = title, canReset = canReset, onReset = onReset)
         if (checked != null && onCheckedChange != null) {
             AppSwitch(
@@ -494,7 +493,7 @@ private fun EffectCard(
             modifier = Modifier.padding(
                 start = CardTextInset,
                 top = 52.dp,
-                end = previewWidth + 30.dp,
+                end = if (preview != null) previewWidth + 30.dp else 30.dp,
             ),
             content = content,
         )

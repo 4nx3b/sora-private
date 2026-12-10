@@ -33,7 +33,6 @@ import com.mochyy.mochymusic.eq.EqPreset
 import com.mochyy.mochymusic.eq.EqPresets
 import com.mochyy.mochymusic.eq.EqSettings
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.screens.audiolab.EqPresetPlace
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
 import com.mochyy.mochymusic.ui.screens.audiolab.LabChip
@@ -84,7 +83,7 @@ fun EqualizerScreen(
     // the graph's spectrum listens while this page is open
     ListenToAudio()
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.eqx_title),
         backLabel = stringResource(R.string.eqx_back),
         onBack = { navController.navigateUp() },

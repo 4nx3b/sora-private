@@ -33,7 +33,6 @@ import com.mochyy.mochymusic.constants.AppFont
 import com.mochyy.mochymusic.constants.AppFontKey
 import com.mochyy.mochymusic.constants.CustomFontNameKey
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.theme.AppFontLoader
 import com.mochyy.mochymusic.ui.theme.SfProFontCatalog
 import com.mochyy.mochymusic.ui.theme.SfProFontPreview
@@ -62,7 +61,9 @@ fun FontCatalogScreen(navController: NavController) {
         loading = false
     }
 
-    SubSettingsScaffold(
+    // page shell on the Muzo kit; the font rows keep SettingsItem because each draws a specimen in its own font with a
+    // download spinner or check, which the kit rows don't offer
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.sf_pro_fonts),
         onBack = { navController.navigateUp() },
         backLabel = stringResource(R.string.font),

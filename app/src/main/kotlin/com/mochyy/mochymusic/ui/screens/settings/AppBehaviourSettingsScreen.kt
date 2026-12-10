@@ -1,9 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
-import com.mochyy.mochymusic.ui.screens.settings.previews.ProxyPreview
 import com.mochyy.mochymusic.ui.screens.settings.previews.PlaybackCategoryPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.NowPlayingPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.InternetPreview
 import android.widget.Toast
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -56,7 +53,6 @@ import com.mochyy.mochymusic.lyrics.LyricsProviderRegistry
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.SubSettingsSearchBar
 import com.mochyy.mochymusic.ui.player.LarpLevel
 import com.mochyy.mochymusic.utils.AiMusicFilter
@@ -71,7 +67,7 @@ import kotlinx.coroutines.launch
 fun AppBehaviourSettingsScreen(navController: NavController) {
     var query by remember { mutableStateOf("") }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.settings_app_behaviour),
         onBack = { navController.navigateUp() },
         searchBar = { SubSettingsSearchBar(query = query, onQueryChange = { query = it }) },
@@ -227,7 +223,6 @@ private fun networkItems(navController: NavController): List<SettingsItem> {
             icon = painterResource(R.drawable.language),
             onClick = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.InternetSettingsRoute) },
             category = androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.preview_cat_network),
-            preview = { InternetPreview() },
         ),
         linkItem(
             key = "Proxy",
@@ -244,7 +239,6 @@ private fun networkItems(navController: NavController): List<SettingsItem> {
             } else {
                 stringResource(R.string.proxy_status_off)
             },
-            preview = { ProxyPreview() },
         ),
     )
 }

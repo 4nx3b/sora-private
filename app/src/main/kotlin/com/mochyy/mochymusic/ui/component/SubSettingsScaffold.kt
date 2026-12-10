@@ -113,7 +113,11 @@ fun SubSettingsScaffold(
     // the haze is off at the top and comes in over the first 48 dp of scroll
     val hazeRangePx = with(androidx.compose.ui.platform.LocalDensity.current) { 48.dp.toPx() }
 
-    val headerFoundationColor = com.mochyy.mochymusic.ui.theme.ActivePalette.current.page
+    // the measured Muzo black only on a dark palette; every other theme keeps its own page colour
+    val headerFoundationColor = com.mochyy.mochymusic.ui.screens.settings.muzostyle.muzoOr(
+        com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsTokens.Page,
+        com.mochyy.mochymusic.ui.theme.ActivePalette.current.page,
+    )
     val headerText = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text
     val headerField = com.mochyy.mochymusic.ui.theme.ActivePalette.current.field
 
@@ -144,7 +148,7 @@ fun SubSettingsScaffold(
         snapshotFlow { collapse.value < 0.5f }.collect { opened -> if (opened) searchOverlayVisible = false }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(modifier = modifier.fillMaxSize().background(headerFoundationColor)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -271,7 +275,7 @@ fun SubSettingsScaffold(
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.headlineLarge,
+                    style = MaterialTheme.typography.headlineLarge.copy(fontSize = com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsTokens.LargeTitle),
                     fontWeight = FontWeight.Bold,
                     color = headerText,
                     maxLines = 1,

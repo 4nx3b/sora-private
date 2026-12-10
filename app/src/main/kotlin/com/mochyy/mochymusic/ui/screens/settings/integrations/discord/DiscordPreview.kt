@@ -509,31 +509,6 @@ private fun SpinningPicture(
     )
 }
 
-/** the status again, floating at the bottom while the user edits further down the page */
-@Composable
-internal fun DiscordFloatingPreview(
-    visible: Boolean,
-    track: NowPlaying,
-    settings: PresenceSettings,
-    modifier: Modifier = Modifier,
-) {
-    AnimatedVisibility(
-        visible = visible,
-        enter = fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 3 },
-        exit = fadeOut(tween(160)) + slideOutVertically(tween(200)) { it / 3 },
-        modifier = modifier,
-    ) {
-        DiscordActivityPreview(
-            track = track,
-            settings = settings,
-            modifier =
-                Modifier
-                    .shadow(elevation = 18.dp, shape = RoundedCornerShape(14.dp))
-                    .border(1.dp, Color.White.copy(alpha = 0.06f), RoundedCornerShape(14.dp)),
-        )
-    }
-}
-
 // the cover first, the canvas video plays over it once it was found (same video the status turns into a gif)
 @Composable
 private fun CanvasPreview(picture: PresencePicture.Canvas, modifier: Modifier) {

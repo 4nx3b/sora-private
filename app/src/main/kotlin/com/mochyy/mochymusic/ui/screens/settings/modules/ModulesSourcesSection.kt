@@ -46,6 +46,7 @@ import com.mochyy.mochymusic.remote.SmbLibrary
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.DefaultDialog
 import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
 import com.mochyy.mochymusic.ui.screens.audiolab.ProviderOrder
@@ -92,7 +93,7 @@ internal fun ModulesSourcesSection(
             onOpenModule = { id -> navController.navigate(com.mochyy.mochymusic.ui.screens.settings.modules.moduleRoute(id)) },
             onOpenChecks = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.integrations.SourceChecksRoute) },
         )
-        SettingsGroup(
+        MuzoItemsGroup(
             title = stringResource(R.string.remote_libraries),
             style = SettingsGroupStyle.Grouped,
             items = buildList {
@@ -212,7 +213,7 @@ private fun SourcesTab(
         )
 
         // one switch per source, in the same order; YouTube Music is the one source that's always here
-        SettingsGroup(
+        MuzoItemsGroup(
             title = null,
             style = SettingsGroupStyle.Grouped,
             items = buildList {
@@ -248,7 +249,7 @@ private fun SourcesTab(
             },
         )
 
-        SettingsGroup(
+        MuzoItemsGroup(
             title = null,
             style = SettingsGroupStyle.Grouped,
             items = listOf(

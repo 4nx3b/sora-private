@@ -276,3 +276,13 @@ Copyright 6xingyv (Mocha Realm). Licensed under the Apache License, Version 2.0.
 
 Frosted glass look after Home Assistant Frosted Glass Themes (https://github.com/wessamlauf/homeassistant-frosted-glass-themes)
 Copyright (c) 2025 Wessam Lauf. Licensed under the MIT License; values reused, rebuilt natively.
+
+
+Mornye settings UI (ported to Jetpack Compose)
+https://github.com/mornyeapp/Mornye
+GNU Lesser General Public License v3.0 (see lgpl-3.0 terms in gpl-3.0.txt)
+Files: ui/screens/settings/mornye/*
+
+Inter (res/font/inter_variable.ttf) - SIL Open Font License 1.1, see inter_OFL.txt
+Google Sans Flex (res/font/google_sans_flex.ttf) - SIL Open Font License 1.1, see google_sans_flex_OFL.txt
+Mornye Symbols Rounded (res/font/mornye_symbols_rounded.ttf) - Apache License 2.0, see mornye_symbols_APACHE.txt

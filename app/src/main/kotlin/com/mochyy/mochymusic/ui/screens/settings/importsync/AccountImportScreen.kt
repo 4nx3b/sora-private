@@ -46,9 +46,9 @@ import com.mochyy.mochymusic.ui.component.DefaultDialog
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.PopupSheetHandle
 import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.menu.ResyncLinkDialog
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProviderSquircle
 import com.mochyy.mochymusic.ui.theme.CircleShape
@@ -363,7 +363,7 @@ fun AccountImportScreen(
     }
 
     val current = state
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = service.label,
         onBack = { navController.navigateUp() },
     ) {
@@ -389,7 +389,7 @@ fun AccountImportScreen(
                     )
                 }
                 Spacer(Modifier.height(16.dp))
-                SettingsGroup(
+                MuzoItemsGroup(
                     style = SettingsGroupStyle.Grouped,
                     items =
                         listOf(
@@ -419,7 +419,7 @@ fun AccountImportScreen(
                     fraction = current.done.toFloat() / current.total.coerceAtLeast(1),
                 )
                 Spacer(Modifier.height(16.dp))
-                SettingsGroup(
+                MuzoItemsGroup(
                     style = SettingsGroupStyle.Grouped,
                     items =
                         listOf(
@@ -438,7 +438,7 @@ fun AccountImportScreen(
                     Text(current.message, style = MaterialTheme.typography.bodyLarge)
                 }
                 Spacer(Modifier.height(16.dp))
-                SettingsGroup(
+                MuzoItemsGroup(
                     style = SettingsGroupStyle.Grouped,
                     items =
                         buildList {
@@ -541,7 +541,7 @@ private fun PickForResyncContent(
         )
     }
     Spacer(Modifier.height(16.dp))
-    SettingsGroup(
+    MuzoItemsGroup(
         style = SettingsGroupStyle.Grouped,
         items =
             listOf(
@@ -555,7 +555,7 @@ private fun PickForResyncContent(
     )
     if (state.playlists.isEmpty()) return
     Spacer(Modifier.height(16.dp))
-    SettingsGroup(
+    MuzoItemsGroup(
         title = stringResource(R.string.account_import_in_library_count, state.playlists.size),
         style = SettingsGroupStyle.Grouped,
         items =
@@ -616,7 +616,7 @@ private fun ChoosingContent(
     val selectedCount = state.selected.size
     val allSelected = selectedCount == state.playlists.size && selectedCount > 0
 
-    SettingsGroup(
+    MuzoItemsGroup(
         style = SettingsGroupStyle.Grouped,
         items =
             listOf(
@@ -683,7 +683,7 @@ private fun ChoosingContent(
         return
     }
 
-    SettingsGroup(
+    MuzoItemsGroup(
         title = stringResource(R.string.account_import_in_library_count, state.playlists.size),
         style = SettingsGroupStyle.Grouped,
         items =

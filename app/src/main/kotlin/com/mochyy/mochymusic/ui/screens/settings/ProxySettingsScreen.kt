@@ -3,7 +3,6 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
 import com.mochyy.mochymusic.ui.theme.Space
-import com.mochyy.mochymusic.ui.screens.settings.previews.ProxyPreview
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -46,9 +45,9 @@ import com.mochyy.mochymusic.extensions.toEnum
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.DefaultDialog
 import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.TextFieldDialog
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.utils.AppProxy
@@ -94,11 +93,10 @@ fun ProxySettingsScreen(navController: NavController) {
     // a changed setting makes the last check's answer stale
     LaunchedEffect(config) { check = ProxyCheck.Idle }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.proxy),
         onBack = { navController.navigateUp() },
     ) {
-        com.mochyy.mochymusic.ui.screens.gesture.PortedPreviewHeader { ProxyPreview() }
         androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(16.dp))
         Text(
             text = stringResource(R.string.proxy_intro),
@@ -107,7 +105,7 @@ fun ProxySettingsScreen(navController: NavController) {
             modifier = Modifier.padding(start = Space.xs, end = Space.xs, bottom = 14.dp),
         )
 
-        SettingsGroup(
+        MuzoItemsGroup(
             style = SettingsGroupStyle.Grouped,
             items = listOf(
                 SettingsItem(
@@ -147,7 +145,7 @@ fun ProxySettingsScreen(navController: NavController) {
 
         Spacer(Modifier.height(18.dp))
 
-        SettingsGroup(
+        MuzoItemsGroup(
             style = SettingsGroupStyle.Grouped,
             items = listOf(
                 SettingsItem(

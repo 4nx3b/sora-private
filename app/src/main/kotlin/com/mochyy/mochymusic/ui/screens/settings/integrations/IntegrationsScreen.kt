@@ -21,11 +21,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.screens.gesture.PreviewCard
-import com.mochyy.mochymusic.ui.screens.settings.previews.DevicesPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.DiscordPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.ListenBrainzPreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.ScrobblePreview
-import com.mochyy.mochymusic.ui.screens.settings.previews.YouTubeSyncPreview
 import com.mochyy.mochymusic.constants.WorkOutGenresKey
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.backend.ServiceIntegrationBackend
@@ -34,7 +29,6 @@ import com.mochyy.mochymusic.module.AccountState
 import com.mochyy.mochymusic.module.ServiceIds
 import com.mochyy.mochymusic.scrobble.ScrobbleSite
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.screens.devices.rememberDevicesLink
 import com.mochyy.mochymusic.ui.screens.settings.importsync.YouTubeSyncRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordRoute
@@ -105,11 +99,17 @@ fun IntegrationsScreen(navController: NavController) {
         else -> stringResource(R.string.integration_navidrome_desc)
     }
 
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.integrations),
         onBack = { navController.navigateUp() },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
+            // the explainer under the page title, as in the Muzo reference
+            androidx.compose.material3.Text(
+                stringResource(R.string.integrations_explainer),
+                color = com.mochyy.mochymusic.ui.screens.search.SearchColors.Secondary,
+                style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+            )
             com.mochyy.mochymusic.ui.design.SectionHeader(
                 title = stringResource(R.string.integrations_section_sharing),
                 start = 0.dp,
@@ -117,11 +117,9 @@ fun IntegrationsScreen(navController: NavController) {
                 top = Space.s,
                 bottom = 0.dp,
             )
-            PreviewCard(
-                category = stringResource(if (rpc) R.string.preview_status_sharing else R.string.preview_status_off),
-                title = "Discord",
-                onClick = { navController.navigate(DiscordRoute) },
-            ) { DiscordPreview() }
+            com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup(listOf({
+                com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(title = "Discord", onClick = { navController.navigate(DiscordRoute) }, value = stringResource(if (rpc) R.string.preview_status_sharing else R.string.preview_status_off))
+            }))
             com.mochyy.mochymusic.ui.design.SectionHeader(
                 title = stringResource(R.string.integrations_section_scrobbling),
                 start = 0.dp,
@@ -129,21 +127,15 @@ fun IntegrationsScreen(navController: NavController) {
                 top = Space.s,
                 bottom = 0.dp,
             )
-            PreviewCard(
-                category = status(lastFm),
-                title = ScrobbleSite.LASTFM.label,
-                onClick = { navController.navigate(scrobbleServiceRoute(ScrobbleSite.LASTFM)) },
-            ) { ScrobblePreview(ScrobbleSite.LASTFM) }
-            PreviewCard(
-                category = status(libreFm),
-                title = ScrobbleSite.LIBREFM.label,
-                onClick = { navController.navigate(scrobbleServiceRoute(ScrobbleSite.LIBREFM)) },
-            ) { ScrobblePreview(ScrobbleSite.LIBREFM) }
-            PreviewCard(
-                category = status(listenBrainz),
-                title = "ListenBrainz",
-                onClick = { navController.navigate(ListenBrainzRoute) },
-            ) { ListenBrainzPreview() }
+            com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup(listOf({
+                com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(title = ScrobbleSite.LASTFM.label, onClick = { navController.navigate(scrobbleServiceRoute(ScrobbleSite.LASTFM)) }, value = status(lastFm))
+            }))
+            com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup(listOf({
+                com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(title = ScrobbleSite.LIBREFM.label, onClick = { navController.navigate(scrobbleServiceRoute(ScrobbleSite.LIBREFM)) }, value = status(libreFm))
+            }))
+            com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup(listOf({
+                com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(title = "ListenBrainz", onClick = { navController.navigate(ListenBrainzRoute) }, value = status(listenBrainz))
+            }))
             // the genres the stats page shows are asked of Last.fm, artist names only; the
             // switch travels with the scrobbling services that share its account
             var workOutGenres by rememberPreference(WorkOutGenresKey, defaultValue = true)
@@ -163,17 +155,13 @@ fun IntegrationsScreen(navController: NavController) {
                 top = Space.s,
                 bottom = 0.dp,
             )
-            PreviewCard(
-                category = stringResource(R.string.preview_cat_sync),
-                title = stringResource(R.string.module_youtube_name),
-                onClick = { navController.navigate(YouTubeSyncRoute) },
-            ) { YouTubeSyncPreview() }
+            com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup(listOf({
+                com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(title = stringResource(R.string.module_youtube_name), onClick = { navController.navigate(YouTubeSyncRoute) }, value = stringResource(R.string.preview_cat_sync))
+            }))
             // device integration opens as a sheet rather than its own page
-            PreviewCard(
-                category = stringResource(R.string.preview_cat_devices),
-                title = stringResource(R.string.devices_title),
-                onClick = { sheets.showDeviceIntegration(devices) },
-            ) { DevicesPreview() }
+            com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup(listOf({
+                com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(title = stringResource(R.string.devices_title), onClick = { sheets.showDeviceIntegration(devices) }, value = stringResource(R.string.preview_cat_devices))
+            }))
         }
 
         Spacer(Modifier.height(140.dp))

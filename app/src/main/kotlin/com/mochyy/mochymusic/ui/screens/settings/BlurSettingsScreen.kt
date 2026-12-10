@@ -1,4 +1,4 @@
-// The Blur customisation page (formerly Acrylic blur): Element blur, the navigation bar tabs with a live preview, Off or Acrylic blur for the app chrome (frosted folded into acrylic), where it applies (bars, mini player, sliders, toggles) and the material's properties, with reset.
+// The Blur customisation page (formerly Acrylic blur): its own blur preview, Element blur, Off or Acrylic blur for the app chrome (frosted folded into acrylic), where it applies (bars, mini player, sliders, toggles) and the material's properties, with reset.
 
 package com.mochyy.mochymusic.ui.screens.settings
 
@@ -36,8 +36,6 @@ import com.mochyy.mochymusic.constants.GlassPerformanceKey
 import com.mochyy.mochymusic.constants.GlassSlidersKey
 import com.mochyy.mochymusic.constants.GlassTogglesKey
 import com.mochyy.mochymusic.constants.GlassVibrancyKey
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
-import com.mochyy.mochymusic.ui.component.SwitchPreference
 import com.mochyy.mochymusic.ui.component.liquid.GlassValue
 import com.mochyy.mochymusic.ui.component.liquid.GlassValues
 import com.mochyy.mochymusic.ui.component.liquid.isGlassSupported
@@ -67,17 +65,16 @@ fun GlassSettingsScreen(navController: NavController) {
     val frostOn by rememberPreference(com.mochyy.mochymusic.constants.FrostedGlassKey, false)
     // 0 off, 1 acrylic blur, 2 frosted glass (on top of acrylic)
     val material = if (!((acrylic || frosted) && !blurOff)) 0 else if (frostOn) 2 else 1
-    SubSettingsScaffold(
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.customise_liquid_glass),
         onBack = { navController.navigateUp() },
         backLabel = "Customisation",
     ) {
-        com.mochyy.mochymusic.ui.screens.gesture.PortedPreviewHeader { com.mochyy.mochymusic.ui.screens.gesture.GlassPreview() }
+        BlurMaterialPreview(Modifier.padding(vertical = Space.s))
         androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(16.dp))
         Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
             // Element blur moved here from Customisation: blur on lyric lines, the cover zoom, titles, menus, page swipes
             BoolRow(androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.customise_element_blur), com.mochyy.mochymusic.constants.ElementBlurKey, true, true)
-            NavBarLayoutEditor(Modifier.padding(vertical = Space.s))
             if (!supported) Text("Blur needs Android 12 or newer.", modifier = Modifier.padding(horizontal = Space.l))
             com.mochyy.mochymusic.ui.screens.muzo.MuzoSegmented(
                 options = listOf("Off", "Acrylic blur", "Frosted glass"),
@@ -155,7 +152,7 @@ fun GlassSettingsScreen(navController: NavController) {
 @Composable
 private fun BoolRow(title: String, key: Preferences.Key<Boolean>, default: Boolean, enabled: Boolean) {
     val (on, setOn) = rememberPreference(key, default)
-    SwitchPreference(title = { Text(title) }, checked = on, onCheckedChange = setOn, isEnabled = enabled)
+    com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSwitchRow(title = title, checked = on, onCheckedChange = setOn, enabled = enabled)
 }
 
 @Composable

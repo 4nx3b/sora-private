@@ -246,134 +246,10 @@ internal fun BoxScope.IntegrationsCategoryPreview() {
 
 // ---- the page doors ------------------------------------------------------------------------
 
-@Composable
-internal fun BoxScope.ModulesPreview() = PreviewCanvas { t ->
-    val side = size.width * 0.3f
-    val gap = size.width * 0.06f
-    val left = (size.width - side * 2 - gap) / 2f
-    val top = size.height * 0.2f
-    val p = phase(t, 4f)
-    val lift = if (p < 0.5f) ease(p / 0.25f) else 1f - ease((p - 0.5f) / 0.25f)
-    for (i in 0 until 4) {
-        val x = left + (i % 2) * (side + gap)
-        val y = top + (i / 2) * (side + gap)
-        val up = if (i == 3) lift else 0f
-        drawRoundRect(if (i == 3) Ink.copy(alpha = 0.35f + 0.5f * up) else Bone, Offset(x, y - up * side * 0.25f), Size(side, side), CornerRadius(side * 0.22f))
-    }
-}
-
-@Composable
-internal fun BoxScope.NowPlayingPreview() {
-    val (canvas) = rememberPreference(CanvasThumbnailAnimationKey, true)
-    val shimmer = state(canvas, "canvas")
-    PreviewCanvas { t ->
-        val side = size.width * 0.34f
-        val left = size.width * 0.12f
-        val top = size.height * 0.1f
-        drawRoundRect(ArtFill, Offset(left, top), Size(side, side), CornerRadius(side * 0.15f))
-        if (shimmer > 0f) {
-            val sx = left + side * (phase(t, 3f) * 1.6f - 0.3f)
-            drawRect(Ink.copy(alpha = 0.18f * shimmer), Offset(sx.coerceIn(left, left + side), top), Size(side * 0.18f, side))
-        }
-        val lineH = size.height * 0.11f
-        val scroll = ease(phase(t, 3.2f) / 0.35f) * lineH
-        val y0 = top + side + size.height * 0.12f - scroll
-        for (i in 0 until 4) {
-            val y = y0 + i * lineH
-            if (y < top + side + 4f || y > size.height) continue
-            val active = i == 1
-            bar(left, y, size.width * (if (i % 2 == 0) 0.7f else 0.55f), size.height * 0.04f, if (active) Ink else Bone)
-        }
-    }
-}
-
-@Composable
-internal fun BoxScope.InternetPreview() {
-    val (wifi) = rememberPreference(AudioQualityWifiKey, "AUTO")
-    val (cell) = rememberPreference(AudioQualityCellularKey, "AUTO")
-    val measurer = rememberTextMeasurer()
-    val style = remember { TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 9.sp, color = Ink) }
-    val labels = remember(wifi, cell) { listOf(wifi, cell).map { it.lowercase(Locale.ROOT).replaceFirstChar { c -> c.titlecase(Locale.ROOT) } } }
-    PreviewCanvas { t ->
-        val mobile = phase(t, 4.8f) >= 0.5f
-        val cx = size.width / 2f
-        val cy = size.height * 0.5f
-        if (!mobile) {
-            for (i in 0 until 3) {
-                val r = size.width * (0.12f + 0.1f * i)
-                drawArc(Ink, 225f, 90f, false, Offset(cx - r, cy - r), Size(r * 2, r * 2), style = Stroke(3f, cap = StrokeCap.Round))
-            }
-        } else {
-            for (i in 0 until 4) {
-                val h = size.height * (0.06f + 0.05f * i)
-                bar(cx - size.width * 0.15f + i * size.width * 0.09f, cy - h, size.width * 0.05f, h, Ink)
-            }
-        }
-        val layout = measurer.measure(labels[if (mobile) 1 else 0], style)
-        val w = layout.size.width + 16f
-        val h = layout.size.height + 6f
-        val x = (size.width - w) / 2f
-        val y = size.height * 0.64f
-        drawRoundRect(BoneDim, Offset(x, y), Size(w, h), CornerRadius(h / 2f))
-        drawText(layout, topLeft = Offset(x + 8f, y + 3f))
-    }
-}
-
-@Composable
-internal fun BoxScope.ProxyPreview() {
-    val (proxy) = rememberPreference(ProxyEnabledKey, false)
-    val via = state(proxy, "proxy")
-    PreviewCanvas { t ->
-        val y = size.height * 0.45f
-        val a = Offset(size.width * 0.16f, y)
-        val relay = Offset(size.width * 0.5f, y - size.height * 0.16f * via)
-        val b = Offset(size.width * 0.84f, y)
-        drawLine(Bone, a, relay, 2f)
-        drawLine(Bone, relay, b, 2f)
-        val f = ease(phase(t, 2.6f) / 0.8f)
-        val dot = if (f < 0.5f) Offset(a.x + (relay.x - a.x) * f * 2f, a.y + (relay.y - a.y) * f * 2f)
-        else Offset(relay.x + (b.x - relay.x) * (f - 0.5f) * 2f, relay.y + (b.y - relay.y) * (f - 0.5f) * 2f)
-        drawRoundRect(Ink, Offset(a.x - size.width * 0.05f, a.y - size.width * 0.08f), Size(size.width * 0.1f, size.width * 0.16f), CornerRadius(4f))
-        if (via > 0f) drawRoundRect(Ink.copy(alpha = via), Offset(relay.x - size.width * 0.06f, relay.y - size.width * 0.06f), Size(size.width * 0.12f, size.width * 0.12f), CornerRadius(3f))
-        drawCircle(Ink, size.width * 0.08f, b, style = Stroke(2.5f))
-        drawLine(Ink, Offset(b.x - size.width * 0.08f, b.y), Offset(b.x + size.width * 0.08f, b.y), 1.5f)
-        drawCircle(Ink, 4f, dot)
-        light(size.width / 2f, size.height * 0.78f, size.width * 0.04f, via)
-    }
-}
-
-@Composable
-internal fun BoxScope.BackupPreview() = PreviewCanvas { t ->
-    val p = phase(t, 4.4f)
-    val boxW = size.width * 0.5f
-    val boxL = (size.width - boxW) / 2f
-    val boxT = size.height * 0.5f
-    val drop = ease(p / 0.45f)
-    val cardW = boxW * 0.6f
-    val cardY = size.height * 0.08f + (boxT - size.height * 0.08f) * drop * 0.8f
-    drawRoundRect(Bone, Offset((size.width - cardW) / 2f, cardY), Size(cardW, cardW * 1.1f), CornerRadius(5f), alpha = 1f - drop * 0.6f)
-    drawRoundRect(FrameCut, Offset(boxL - 2f, boxT - 2f), Size(boxW + 4f, size.height * 0.3f + 4f))
-    drawRoundRect(Ink, Offset(boxL, boxT), Size(boxW, size.height * 0.3f), CornerRadius(6f), style = Stroke(3f))
-    val tick = ease((p - 0.5f) / 0.25f)
-    if (tick > 0f) {
-        val c = Offset(size.width / 2f, boxT + size.height * 0.15f)
-        val s = size.width * 0.08f
-        val path = Path().apply { moveTo(c.x - s, c.y); lineTo(c.x - s * 0.3f, c.y + s * 0.7f); lineTo(c.x + s, c.y - s * 0.6f) }
-        clipRectWidth(c.x - s, c.x - s + s * 2f * tick) { drawPath(path, Ink, style = Stroke(3f, cap = StrokeCap.Round)) }
-    }
-}
-
 private val FrameCut = com.mochyy.mochymusic.ui.screens.gesture.FrameFill
 
 private inline fun DrawScope.clipRectWidth(from: Float, to: Float, block: DrawScope.() -> Unit) =
     clipRect(left = from, top = 0f, right = to, bottom = size.height, block = block)
-
-@Composable
-internal fun BoxScope.DiscordPreview() {
-    val (rpc) = rememberPreference(EnableDiscordRPCKey, false)
-    val on = state(rpc, "rpc")
-    PreviewCanvas { t -> presence(t, on) }
-}
 
 private fun DrawScope.presence(t: Float, on: Float) {
     val dim = 0.4f + 0.6f * on
@@ -389,19 +265,6 @@ private fun DrawScope.presence(t: Float, on: Float) {
     bar(left + 8f, py, w - 16f, 3f, Bone)
     bar(left + 8f, py, (w - 16f) * (if (on > 0.5f) phase(t, 6f) else 0.3f), 3f, Ink.copy(alpha = 0.92f * dim))
     light(left + w - 10f, top - 10f, size.width * 0.035f, on)
-}
-
-@Composable
-internal fun BoxScope.ScrobblePreview(site: ScrobbleSite) {
-    val (enabled) = rememberPreference(site.enabledKey, false)
-    val (session) = rememberPreference(site.sessionKey, "")
-    ScrobbleSketch(enabled && session.isNotBlank())
-}
-
-@Composable
-internal fun BoxScope.ListenBrainzPreview() {
-    val (enabled) = rememberPreference(ListenBrainzEnabledKey, false)
-    ScrobbleSketch(enabled)
 }
 
 @Composable
@@ -426,63 +289,3 @@ private fun BoxScope.ScrobbleSketch(connected: Boolean) {
     }
 }
 
-@Composable
-internal fun BoxScope.YouTubeSyncPreview() = PreviewCanvas { t ->
-    val colW = size.width * 0.28f
-    val top = size.height * 0.32f
-    for (side in 0 until 2) {
-        val x = if (side == 0) size.width * 0.1f else size.width * 0.62f
-        for (i in 0 until 4) bar(x, top + i * size.height * 0.1f, colW * (if (i % 2 == 0) 1f else 0.7f), size.height * 0.04f, if (i == 0) Ink else Bone)
-    }
-    val c = Offset(size.width / 2f, size.height * 0.16f)
-    val r = size.width * 0.12f
-    rotate(phase(t, 3f) * 360f, c) {
-        drawArc(Ink, 200f, 250f, false, Offset(c.x - r, c.y - r), Size(r * 2, r * 2), style = Stroke(2.5f, cap = StrokeCap.Round))
-        val tip = Offset(c.x + r * cos(90f * PI.toFloat() / 180f), c.y + r * sin(90f * PI.toFloat() / 180f))
-        drawCircle(Ink, 3.5f, tip)
-    }
-}
-
-@Composable
-internal fun BoxScope.DevicesPreview() = PreviewCanvas { t ->
-    val c = Offset(size.width / 2f, size.height * 0.62f)
-    drawRoundRect(Ink, Offset(c.x - size.width * 0.07f, c.y - size.width * 0.12f), Size(size.width * 0.14f, size.width * 0.24f), CornerRadius(5f), style = Stroke(2.5f))
-    for (i in 0 until 3) {
-        val f = phase(t + i * 0.8f, 2.4f)
-        val r = size.width * (0.18f + 0.22f * f)
-        drawArc(Ink.copy(alpha = 0.92f * (1f - f)), 230f, 80f, false, Offset(c.x - r, c.y - r), Size(r * 2, r * 2), style = Stroke(2.5f, cap = StrokeCap.Round))
-    }
-}
-
-@Composable
-internal fun BoxScope.AudioPassPreview() = PreviewCanvas { t ->
-    val p = phase(t, 4f)
-    val plug = ease(p / 0.4f) - ease((p - 0.85f) / 0.15f)
-    val y = size.height * 0.48f
-    val dacW = size.width * 0.3f
-    val dacX = size.width * 0.62f
-    drawRoundRect(Ink, Offset(dacX, y - size.height * 0.12f), Size(dacW, size.height * 0.24f), CornerRadius(6f), style = Stroke(2.5f))
-    val headX = size.width * 0.12f + (dacX - size.width * 0.22f) * plug
-    drawLine(Bone, Offset(0f, y), Offset(headX, y), 3f)
-    drawRoundRect(Ink, Offset(headX, y - size.height * 0.04f), Size(size.width * 0.1f, size.height * 0.08f), CornerRadius(2f))
-    light(dacX + dacW / 2f, y + size.height * 0.24f, size.width * 0.035f, if (plug > 0.95f) 1f else 0f)
-}
-
-@Composable
-internal fun BoxScope.TransitionsPreview() {
-    val (mode) = rememberEnumPreference(CrossmixModeKey, DefaultTransitionMode)
-    val on = state(mode != CrossmixMode.OFF, "transitions")
-    PreviewCanvas { t ->
-        val w = size.width * 0.76f
-        val left = (size.width - w) / 2f
-        val top = size.height * 0.24f
-        val h = size.height * 0.44f
-        val out = Path().apply { moveTo(left, top); cubicTo(left + w * 0.5f, top, left + w * 0.5f, top + h, left + w, top + h) }
-        val inn = Path().apply { moveTo(left, top + h); cubicTo(left + w * 0.5f, top + h, left + w * 0.5f, top, left + w, top) }
-        drawPath(out, Ink.copy(alpha = 0.4f + 0.52f * on), style = Stroke(3f, cap = StrokeCap.Round))
-        drawPath(inn, Bone.copy(alpha = 0.2f + 0.6f * on), style = Stroke(3f, cap = StrokeCap.Round))
-        val x = left + w * phase(t, 5f)
-        drawLine(Ink, Offset(x, top - 6f), Offset(x, top + h + 6f), 1.5f)
-        light(size.width / 2f, top + h + size.height * 0.12f, size.width * 0.035f, on)
-    }
-}
