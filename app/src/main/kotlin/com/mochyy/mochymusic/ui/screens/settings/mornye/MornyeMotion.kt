@@ -3,8 +3,9 @@
 // https://github.com/mornyeapp/Mornye (lib/theme/app_motion.dart, MornyeMotion): each spring is
 // named the way SwiftUI's spring(duration:bounce:) names it, by the time its motion reads as
 // done and by its bounce. Flutter's SpringDescription.withDurationAndBounce(duration, bounce)
-// maps to Compose as dampingRatio = 1 - bounce and a stiffness of mass 1 that keeps the same
-// natural frequency (omega = 2*pi*k' with Flutter's mass/stiffness pair, k = omega^2).
+// computes stiffness = 4*pi^2*mass / duration^2 and damping = (1 - bounce) * 2 * sqrt(mass *
+// stiffness); Compose's spring runs the same second-order ODE at mass 1, so the values carry
+// straight over: dampingRatio = 1 - bounce, stiffness = 4*pi^2 / duration^2.
 
 package com.mochyy.mochymusic.ui.screens.settings.mornye
 
@@ -14,34 +15,34 @@ import androidx.compose.animation.core.spring
 /** The Mornye springs, resolved as Compose spring specs. */
 object MornyeMotion {
     /** Small controls: a press, a check, a chip. 250 ms, no bounce. */
-    val fast: SpringSpec<Float> = spring(dampingRatio = 1f, stiffness = 256f)
+    val fast: SpringSpec<Float> = spring(dampingRatio = 1f, stiffness = 631.65f)
 
     /** Content that moves or resizes: rows, panels, a selection. 350 ms, no bounce. */
-    val standard: SpringSpec<Float> = spring(dampingRatio = 1f, stiffness = 131f)
+    val standard: SpringSpec<Float> = spring(dampingRatio = 1f, stiffness = 322.27f)
 
     /** Full-screen surfaces. 500 ms, no bounce. */
-    val slow: SpringSpec<Float> = spring(dampingRatio = 1f, stiffness = 64f)
+    val slow: SpringSpec<Float> = spring(dampingRatio = 1f, stiffness = 157.91f)
 
     /** A control with a physical feel that lands with a slight bounce: a switch thumb. 350 ms, bounce 0.15. */
-    val snappy: SpringSpec<Float> = spring(dampingRatio = 0.85f, stiffness = 131f)
+    val snappy: SpringSpec<Float> = spring(dampingRatio = 0.85f, stiffness = 322.27f)
 
     /** A selection carried to another slot, as in a segmented control. 480 ms, bounce 0.15. */
-    val carry: SpringSpec<Float> = spring(dampingRatio = 0.85f, stiffness = 70f)
+    val carry: SpringSpec<Float> = spring(dampingRatio = 0.85f, stiffness = 171.35f)
 
     /** A full-screen surface dragged shut: lands a few points past its place and returns. 500 ms, bounce 0.22. */
-    val landing: SpringSpec<Float> = spring(dampingRatio = 0.78f, stiffness = 64f)
+    val landing: SpringSpec<Float> = spring(dampingRatio = 0.78f, stiffness = 157.91f)
 
     /** Tactile Liquid Glass press and release. 300 ms, bounce 0.25. */
-    val glassPress: SpringSpec<Float> = spring(dampingRatio = 0.75f, stiffness = 110f)
+    val glassPress: SpringSpec<Float> = spring(dampingRatio = 0.75f, stiffness = 438.65f)
 
     /** Liquid Glass surface morph. 480 ms, bounce 0.22. */
-    val glassMorph: SpringSpec<Float> = spring(dampingRatio = 0.78f, stiffness = 70f)
+    val glassMorph: SpringSpec<Float> = spring(dampingRatio = 0.78f, stiffness = 171.35f)
 
     /** Opacity and colour of small controls: 150 ms, no bounce. */
-    val effectsFast: SpringSpec<Float> = spring(dampingRatio = 1f, stiffness = 711f)
+    val effectsFast: SpringSpec<Float> = spring(dampingRatio = 1f, stiffness = 1754.6f)
 
     /** Opacity and colour of content: 250 ms, no bounce. */
-    val effects: SpringSpec<Float> = spring(dampingRatio = 1f, stiffness = 256f)
+    val effects: SpringSpec<Float> = spring(dampingRatio = 1f, stiffness = 631.65f)
 
     /**
      * The bounce-back of a list pulled past its end, as Flutter's BouncingScrollPhysics runs it:

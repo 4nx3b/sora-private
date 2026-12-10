@@ -549,21 +549,21 @@ private fun CategoryRow(title: String, glyph: Int, tint: Color, onClick: () -> U
 
 // the tint each category's glyph wears, and the Cupertino glyph it draws, as the settings home
 private val SheetCategoryTints = mapOf(
-    com.mochyy.mochymusic.ui.screens.settings.SettingsCatalog.AudioLab to Color(0xFFFF8A65),      // deepOrange300
-    com.mochyy.mochymusic.ui.screens.settings.SettingsCatalog.Playback to Color(0xFF7986CB),     // indigo300
-    com.mochyy.mochymusic.ui.screens.settings.SettingsCatalog.Behaviour to Color(0xFF64B5F6),   // blue300
-    com.mochyy.mochymusic.ui.screens.settings.SettingsCatalog.Customisation to Color(0xFFBA68C8), // purple300
-    com.mochyy.mochymusic.ui.screens.settings.SettingsCatalog.Storage to Color(0xFF90A4AE),      // blueGrey300
-    com.mochyy.mochymusic.ui.screens.settings.SettingsCatalog.Integrations to Color(0xFF4DD0E1), // cyan300
+    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.AudioLab to Color(0xFFFF8A65),      // deepOrange300
+    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.Playback to Color(0xFF7986CB),     // indigo300
+    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.Behaviour to Color(0xFF64B5F6),   // blue300
+    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.Customisation to Color(0xFFBA68C8), // purple300
+    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.Storage to Color(0xFF90A4AE),      // blueGrey300
+    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.Integrations to Color(0xFF4DD0E1), // cyan300
 )
 
 private val SheetCategoryGlyphs = mapOf(
-    com.mochyy.mochymusic.ui.screens.settings.SettingsCatalog.AudioLab to MornyeIcons.sliderHorizontal3,
-    com.mochyy.mochymusic.ui.screens.settings.SettingsCatalog.Playback to MornyeIcons.gauge,
-    com.mochyy.mochymusic.ui.screens.settings.SettingsCatalog.Behaviour to MornyeIcons.gearAlt,
-    com.mochyy.mochymusic.ui.screens.settings.SettingsCatalog.Customisation to MornyeIcons.paintbrush,
-    com.mochyy.mochymusic.ui.screens.settings.SettingsCatalog.Storage to MornyeIcons.tray,
-    com.mochyy.mochymusic.ui.screens.settings.SettingsCatalog.Integrations to MornyeIcons.link,
+    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.AudioLab to MornyeIcons.sliderHorizontal3,
+    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.Playback to MornyeIcons.gauge,
+    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.Behaviour to MornyeIcons.gearAlt,
+    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.Customisation to MornyeIcons.paintbrush,
+    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.Storage to MornyeIcons.tray,
+    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.Integrations to MornyeIcons.link,
 )
 
 /**
