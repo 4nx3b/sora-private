@@ -290,7 +290,7 @@ fun LabSlider(
             colors = androidx.compose.material3.SliderDefaults.colors(
                 thumbColor = LabColors.Primary,
                 activeTrackColor = LabColors.Primary,
-                inactiveTrackColor = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.SwitchOffTrack,
+                inactiveTrackColor = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.SwitchOff,
             ),
         )
     }
