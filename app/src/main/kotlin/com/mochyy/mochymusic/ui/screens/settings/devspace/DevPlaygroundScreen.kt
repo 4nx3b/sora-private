@@ -39,7 +39,7 @@ fun DevPlaygroundScreen(navController: NavController) {
         onBack = { navController.navigateUp() },
         backLabel = stringResource(R.string.dev_spaces_back_label),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.m), modifier = Modifier.padding(horizontal = 16.dp)) {
             RepoFiguresCard(
                 title = stringResource(R.string.dev_since_this_build),
                 subtitle = stringResource(R.string.dev_since_build_subtitle),

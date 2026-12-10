@@ -130,11 +130,13 @@ internal fun DiscordCard(
     color: Color = DiscordColors.Card,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    // the Mornye group: one 28dp rounded surface of the group fill, its content 20dp in
+    // the Mornye group: one 28dp rounded surface of the group fill, its content 20dp in —
+    // inset 16dp from the sheet's edges like every group, never touching the screen border
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
+                .padding(horizontal = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.GroupInset)
                 .clip(CardShape)
                 .background(color)
                 .padding(horizontal = 20.dp, vertical = 12.dp),

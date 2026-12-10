@@ -72,7 +72,7 @@ internal fun TransferSection(viewModel: TransferViewModel = hiltViewModel()) {
     Text(
         stringResource(R.string.storage_transfer_title),
         style = storageText(17f, FontWeight.SemiBold),
-        modifier = Modifier.padding(horizontal = 2.dp),
+        modifier = Modifier.padding(start = 32.dp, end = 16.dp),
     )
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 14.dp)) {
         StorageActionButton(

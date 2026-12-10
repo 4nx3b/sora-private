@@ -671,6 +671,7 @@ private fun ChoosingContent(
             stringResource(R.string.account_import_ytm_sync_on_notice),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp),
         )
     }
 

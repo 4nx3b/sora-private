@@ -198,7 +198,12 @@ internal object MornyeGlyphFont {
         if (glyph.isEmpty()) return null
         val cp = glyph.codePointAt(0)
         val gid = cmap[cp] ?: return null
-        return synchronized(this) { outlines.getOrPut(gid) { readGlyph(gid) } }
+        return synchronized(this) {
+            outlines[gid]?.let { return it }
+            val read = readGlyph(gid) ?: return null
+            outlines[gid] = read
+            read
+        }
     }
 
     // ---- the glyf reader ----
@@ -336,7 +341,10 @@ internal object MornyeGlyphFont {
     /** a component glyph read on its own (cached like any other, so nesting composites works) */
     private fun innerGlyph(gid: Int): Outline? {
         if (gid < 0 || gid >= glyphCount) return null
-        return outlines.getOrPut(gid) { readGlyph(gid) }
+        outlines[gid]?.let { return it }
+        val read = readGlyph(gid) ?: return null
+        outlines[gid] = read
+        return read
     }
 
     private fun f2dot14(buf: ByteBuffer): Float = buf.short.toInt() / 16384f

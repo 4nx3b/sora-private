@@ -77,7 +77,9 @@ fun ImportInfoCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
         shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = com.mochyy.mochymusic.ui.screens.search.SearchColors.Field),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),

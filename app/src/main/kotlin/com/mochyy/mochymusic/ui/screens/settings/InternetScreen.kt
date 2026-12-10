@@ -412,7 +412,7 @@ private fun InternetWarningCard() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Space.xs)
+            .padding(horizontal = 16.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(Color(0xFFB3261E).copy(alpha = 0.42f))
             .padding(horizontal = Space.l, vertical = 14.dp),

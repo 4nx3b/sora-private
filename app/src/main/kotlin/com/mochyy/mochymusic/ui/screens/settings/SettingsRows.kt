@@ -26,6 +26,7 @@ import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.text.TextStyle
 import com.mochyy.mochymusic.ui.theme.Space
 import androidx.compose.ui.res.stringResource
 
@@ -34,12 +35,22 @@ import androidx.compose.ui.res.stringResource
 internal fun SettingsSection(title: String?, items: List<SettingsItem>) {
     if (items.isEmpty()) return
     if (title != null) {
+        // the Mornye section header: bodyLarge w600 in the secondary colour, its start at the
+        // rows' own text start (32dp) and 16dp from the sheet's right edge — never the screen border
         Text(
             text = title,
-            style = MaterialTheme.typography.titleSmall,
-            // section headings: sentence case, secondary colour, more space above than below
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = Space.xl, bottom = Space.s, start = Space.xs),
+            style = TextStyle(
+                fontSize = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.SectionHeading,
+                fontWeight = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.SectionWeight,
+                fontFamily = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily,
+            ),
+            color = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.Secondary,
+            modifier = Modifier.padding(
+                start = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.SectionStart,
+                end = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.GroupInset,
+                top = Space.xl,
+                bottom = Space.s,
+            ),
         )
     }
     val runs = mutableListOf<List<SettingsItem>>()

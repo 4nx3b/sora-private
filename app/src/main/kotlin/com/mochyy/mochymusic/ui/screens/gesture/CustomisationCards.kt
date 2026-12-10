@@ -175,6 +175,7 @@ internal fun PreviewCard(
         modifier = modifier
             .pressBounce(interaction, pressedScale = 0.97f)
             .fillMaxWidth()
+            .padding(horizontal = 16.dp)
             .height(height)
             .clip(CardShape)
             .background(if (selected) SelectedCardColor else LabColors.Card)

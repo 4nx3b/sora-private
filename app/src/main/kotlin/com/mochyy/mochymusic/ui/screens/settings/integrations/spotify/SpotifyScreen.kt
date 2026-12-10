@@ -232,6 +232,7 @@ private fun AccountButton(signedIn: Boolean, onSignIn: () -> Unit, onSignOut: ()
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = 16.dp)
             .height(50.dp)
             .clip(CircleShape)
             .background(if (signedIn) MornyeSettingsTokens.Group else Color.White)

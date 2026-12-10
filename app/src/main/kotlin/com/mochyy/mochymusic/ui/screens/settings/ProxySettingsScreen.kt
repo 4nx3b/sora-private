@@ -103,7 +103,7 @@ fun ProxySettingsScreen(navController: NavController) {
             text = stringResource(R.string.proxy_intro),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.White.copy(alpha = 0.6f),
-            modifier = Modifier.padding(start = Space.xs, end = Space.xs, bottom = 14.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
         )
 
         MuzoItemsGroup(

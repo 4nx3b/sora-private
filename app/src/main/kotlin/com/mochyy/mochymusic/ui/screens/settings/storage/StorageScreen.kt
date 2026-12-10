@@ -153,7 +153,7 @@ fun StorageScreen(
 
 @Composable
 private fun SectionText(text: String) {
-    Text(text, style = storageText(17f, FontWeight.SemiBold), modifier = Modifier.padding(horizontal = 2.dp))
+    Text(text, style = storageText(17f, FontWeight.SemiBold), modifier = Modifier.padding(start = 32.dp, end = 16.dp))
 }
 
 // the download order card, as it stood on the audio quality page: youtube always there for downloads
@@ -302,7 +302,7 @@ private fun SmartHint(usage: StorageUsage, downloadCount: Int) {
     Text(
         text,
         style = storageText(13f, FontWeight.Medium, StorageMuted, -0.2f),
-        modifier = Modifier.padding(start = 2.dp, end = 2.dp, top = 6.dp),
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp),
     )
 }
 
