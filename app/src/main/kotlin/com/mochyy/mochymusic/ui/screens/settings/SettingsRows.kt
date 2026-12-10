@@ -21,10 +21,8 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.ui.component.AppSwitch
-import com.mochyy.mochymusic.ui.component.SettingsGroup
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSwitch
 import com.mochyy.mochymusic.ui.component.MuzoItemsGroup
-import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.Space
@@ -113,9 +111,10 @@ internal fun switchItem(
     iconShape = CircleShape,
     isVisible = visible && subOptionOf != false,
     isSubOption = subOptionOf != null,
+    isSwitchRow = true,
     onClick = { onCheckedChange(!checked) },
     trailingContent = {
-        AppSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = subOptionOf != false)
+        MornyeSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = subOptionOf != false)
     },
 )
 
@@ -141,13 +140,13 @@ internal fun linkItem(
     isVisible = visible,
     isSubOption = isSubOption,
     onClick = onClick,
-    trailingContent = { NextArrow() },
     preview = preview,
     previewCategory = category,
 )
 
+// the pages that build their own trailing arrow can still use the glyph
 @Composable
-private fun NextArrow() {
+internal fun NextArrow() {
     Icon(
         painter = painterResource(R.drawable.navigate_next),
         contentDescription = null,
@@ -174,9 +173,10 @@ internal fun wifiOnlyItem(
         descriptionText = description,
         icon = painterResource(R.drawable.wifi),
         iconShape = CircleShape,
+        isSwitchRow = true,
         onClick = { onCheckedChange(!checked) },
         trailingContent = {
-            AppSwitch(checked = checked, onCheckedChange = onCheckedChange)
+            MornyeSwitch(checked = checked, onCheckedChange = onCheckedChange)
         },
     )
 }
@@ -210,7 +210,7 @@ internal fun externalDownloaderItem(
                     Text(stringResource(R.string.edit))
                 }
             } else {
-                AppSwitch(checked = false, onCheckedChange = onCheckedChange)
+                MornyeSwitch(checked = false, onCheckedChange = onCheckedChange)
             }
         },
     )

@@ -113,7 +113,6 @@ fun InternetSettingsScreen(navController: NavController) {
         title = stringResource(R.string.internet),
         onBack = { navController.navigateUp() },
     ) {
-        com.mochyy.mochymusic.ui.screens.gesture.PortedPreviewHeader { InternetPreview() }
         androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(16.dp))
         Column(
             verticalArrangement = Arrangement.spacedBy(14.dp),

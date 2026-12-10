@@ -38,14 +38,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.ported.together.ui.components.IosSwitch
+import androidx.compose.ui.unit.sp
 import java.util.Locale
 
-internal val GroupShape = RoundedCornerShape(14.dp)
+// Mornye's grouped settings metrics, ported one to one
+internal val GroupShape = RoundedCornerShape(28.dp)
 internal val GROUP_INSET = 16.dp
-internal val ROW_INSET = 16.dp
+internal val ROW_INSET = 20.dp
 internal val ICON_SIZE = 22.dp
 internal val ICON_GAP = 14.dp
-internal val TEXT_INSET = ROW_INSET + ICON_SIZE + ICON_GAP
+internal val TEXT_INSET = ROW_INSET
 
 /**
  * The large heading a Settings page leads with, under the bar's own small one —
@@ -75,13 +77,17 @@ internal fun SettingsGroup(
 ) {
     if (header != null) {
         Text(
-            text = header.uppercase(Locale.ROOT),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            text = header,
+            style = androidx.compose.ui.text.TextStyle(
+                fontSize = 16.sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.W600,
+                fontFamily = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily,
+            ),
+            color = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.Secondary,
             modifier = Modifier.padding(
-                start = GROUP_INSET + 4.dp,
+                start = 32.dp,
                 end = GROUP_INSET,
-                top = 26.dp,
+                top = 24.dp,
                 bottom = 8.dp,
             ),
         )
@@ -93,7 +99,7 @@ internal fun SettingsGroup(
             .fillMaxWidth()
             .padding(horizontal = GROUP_INSET)
             .clip(GroupShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .background(com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.Group),
     ) {
         content()
     }
@@ -114,9 +120,9 @@ internal fun SettingsGroup(
 @Composable
 internal fun RowDivider() {
     HorizontalDivider(
-        modifier = Modifier.padding(start = TEXT_INSET),
-        thickness = 0.5.dp,
-        color = MaterialTheme.colorScheme.outline,
+        modifier = Modifier.padding(start = ROW_INSET),
+        thickness = 1.dp,
+        color = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.Divider,
     )
 }
 

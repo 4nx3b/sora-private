@@ -76,7 +76,7 @@ import com.mochyy.mochymusic.discord.PresenceButtonTarget
 import com.mochyy.mochymusic.discord.PresenceImage
 import com.mochyy.mochymusic.discord.PresenceSettings
 import com.mochyy.mochymusic.discord.SpinStyle
-import com.mochyy.mochymusic.ui.component.AppSwitch
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSwitch
 import com.mochyy.mochymusic.ui.component.sliderDragScrollLock
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
@@ -174,7 +174,7 @@ internal fun DiscordSwitchCard(
                     modifier = Modifier.padding(top = 2.dp),
                 )
             }
-            AppSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+            MornyeSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
         }
     }
 }

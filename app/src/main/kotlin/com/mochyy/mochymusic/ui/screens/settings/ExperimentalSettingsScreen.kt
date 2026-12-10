@@ -9,7 +9,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import com.mochyy.mochymusic.ui.component.AppSwitch
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSwitch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -114,7 +114,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = { onLandscapeUnlockedChange(!landscapeUnlocked) },
                             trailingContent = {
-                                AppSwitch(checked = landscapeUnlocked, onCheckedChange = onLandscapeUnlockedChange)
+                                MornyeSwitch(checked = landscapeUnlocked, onCheckedChange = onLandscapeUnlockedChange)
                             }
                         )
                     )
@@ -135,7 +135,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = { onCrossmixTestToolsChange(!crossmixTestTools) },
                             trailingContent = {
-                                AppSwitch(
+                                MornyeSwitch(
                                     checked = crossmixTestTools,
                                     onCheckedChange = onCrossmixTestToolsChange,
                                 )
@@ -151,7 +151,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = { onSourceBannerChange(!sourceBanner) },
                             trailingContent = {
-                                AppSwitch(checked = sourceBanner, onCheckedChange = onSourceBannerChange)
+                                MornyeSwitch(checked = sourceBanner, onCheckedChange = onSourceBannerChange)
                             }
                         )
                     )
@@ -189,7 +189,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = { onForcePlaybackChange(!forcePlayback) },
                             trailingContent = {
-                                AppSwitch(checked = forcePlayback, onCheckedChange = onForcePlaybackChange)
+                                MornyeSwitch(checked = forcePlayback, onCheckedChange = onForcePlaybackChange)
                             }
                         )
                     )
@@ -201,7 +201,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = { onSimulateForkChange(!simulateFork) },
                             trailingContent = {
-                                AppSwitch(checked = simulateFork, onCheckedChange = onSimulateForkChange)
+                                MornyeSwitch(checked = simulateFork, onCheckedChange = onSimulateForkChange)
                             }
                         )
                     )
@@ -213,7 +213,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = { onForceYtBackdropBlur1500Change(!forceYtBackdropBlur1500) },
                             trailingContent = {
-                                AppSwitch(
+                                MornyeSwitch(
                                     checked = forceYtBackdropBlur1500,
                                     onCheckedChange = onForceYtBackdropBlur1500Change,
                                 )
@@ -228,7 +228,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = { onForceRecapChange(!forceRecap) },
                             trailingContent = {
-                                AppSwitch(
+                                MornyeSwitch(
                                     checked = forceRecap,
                                     onCheckedChange = onForceRecapChange,
                                 )
@@ -252,7 +252,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = { onShowBigDiscStylesChange(!showBigDiscStyles) },
                             trailingContent = {
-                                AppSwitch(
+                                MornyeSwitch(
                                     checked = showBigDiscStyles,
                                     onCheckedChange = onShowBigDiscStylesChange,
                                 )
@@ -267,7 +267,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = { onMusicHapticsEnabledChange(!musicHapticsEnabled) },
                             trailingContent = {
-                                AppSwitch(checked = musicHapticsEnabled, onCheckedChange = onMusicHapticsEnabledChange)
+                                MornyeSwitch(checked = musicHapticsEnabled, onCheckedChange = onMusicHapticsEnabledChange)
                             }
                         )
                     )

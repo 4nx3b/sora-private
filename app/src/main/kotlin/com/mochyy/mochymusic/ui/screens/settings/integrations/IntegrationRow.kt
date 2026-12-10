@@ -149,6 +149,6 @@ internal fun IntegrationSwitchRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        com.mochyy.mochymusic.ui.component.AppSwitch(checked = checked, onCheckedChange = onCheckedChange)
+        com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }

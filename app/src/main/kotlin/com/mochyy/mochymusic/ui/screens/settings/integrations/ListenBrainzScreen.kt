@@ -54,7 +54,6 @@ fun ListenBrainzScreen(navController: NavController) {
         onBack = { navController.navigateUp() },
         backLabel = stringResource(R.string.integrations),
     ) {
-        com.mochyy.mochymusic.ui.screens.gesture.PortedPreviewHeader { ListenBrainzPreview() }
         Spacer(Modifier.height(16.dp))
         MuzoSectionHeading(stringResource(R.string.scrobble_account))
         MuzoGroup(

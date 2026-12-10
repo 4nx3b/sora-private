@@ -134,7 +134,6 @@ fun BackupScreen(
         onBack = { navController.navigateUp() },
         backLabel = stringResource(R.string.integrations),
     ) {
-        com.mochyy.mochymusic.ui.screens.gesture.PortedPreviewHeader { BackupPreview() }
         androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(16.dp))
         IntegrationPageSubtitle(stringResource(R.string.backup_page_subtitle))
         CloudGroup(

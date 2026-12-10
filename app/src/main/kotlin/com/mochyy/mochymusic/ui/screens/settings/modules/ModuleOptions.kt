@@ -49,7 +49,7 @@ import com.mochyy.mochymusic.module.ModuleField
 import com.mochyy.mochymusic.module.StreamOption
 import com.mochyy.mochymusic.modules.ModuleEntry
 import com.mochyy.mochymusic.modules.web.FieldRange
-import com.mochyy.mochymusic.ui.component.AppSwitch
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSwitch
 import com.mochyy.mochymusic.ui.screens.audiolab.LabSlider
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
@@ -157,7 +157,7 @@ private fun ToggleField(field: ModuleField, on: Boolean, onChange: (Boolean) -> 
                 }
             }
             Spacer(Modifier.width(12.dp))
-            AppSwitch(checked = on, onCheckedChange = onChange)
+            MornyeSwitch(checked = on, onCheckedChange = onChange)
         }
     }
 }

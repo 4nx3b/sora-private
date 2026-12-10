@@ -45,7 +45,7 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.InnerTubeCookieKey
 import com.mochyy.mochymusic.importer.LinkSource
 import com.mochyy.mochymusic.importer.ParsedImport
-import com.mochyy.mochymusic.ui.component.AppSwitch
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSwitch
 import com.mochyy.mochymusic.ui.component.DefaultDialog
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.utils.rememberPreference
@@ -278,7 +278,7 @@ private fun ImportReviewDialog(
                         )
                     }
                     Spacer(Modifier.width(12.dp))
-                    AppSwitch(checked = mirror, onCheckedChange = { mirror = it })
+                    MornyeSwitch(checked = mirror, onCheckedChange = { mirror = it })
                 }
                 if (!mirror && parsed.likedSongs.isNotEmpty()) {
                     Text(

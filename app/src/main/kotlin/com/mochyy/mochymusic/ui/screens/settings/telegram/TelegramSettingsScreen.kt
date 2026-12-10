@@ -208,7 +208,7 @@ private fun Signed(onOpen: (TelegramChannel) -> Unit, onLogOut: () -> Unit, onSy
                 stringResource(R.string.telegram_folder_groups),
                 stringResource(R.string.telegram_folder_joined),
             )
-            MuzoSegmented(folders, folder.ordinal, { haptics.tick(); folder = TelegramFolder.entries[it] })
+            com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSegmentedControl(folders, folder.ordinal, { haptics.tick(); folder = TelegramFolder.entries[it] })
             val shown = filterChats(results, folder, joined)
             if (shown.isEmpty()) {
                 Text(stringResource(R.string.telegram_no_results), color = MuzoColors.Muted)
