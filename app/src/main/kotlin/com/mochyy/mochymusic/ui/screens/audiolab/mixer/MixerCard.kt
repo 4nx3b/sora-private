@@ -4,7 +4,6 @@ package com.mochyy.mochymusic.ui.screens.audiolab.mixer
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -33,7 +32,7 @@ import com.mochyy.mochymusic.ui.screens.audiolab.EffectCard
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.screens.audiolab.LabTextAction
 import com.mochyy.mochymusic.ui.screens.audiolab.LabToggleRow
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
 import com.mochyy.mochymusic.viewmodels.MixerViewModel
 
 @Composable
@@ -78,8 +77,8 @@ internal fun MixerCard(onOpen: () -> Unit, viewModel: MixerViewModel = hiltViewM
             Row(Modifier.fillMaxWidth().padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     pluralStringResource(R.plurals.mixer_effect_count, effects, effects),
-                    fontFamily = InterFontFamily,
-                    style = MaterialTheme.typography.bodyMedium,
+                    fontFamily = MornyeFontFamily,
+                    fontSize = 14.sp,
                     color = LabColors.Secondary,
                 )
                 Spacer(Modifier.weight(1f))

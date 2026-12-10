@@ -3,7 +3,6 @@
 package com.mochyy.mochymusic.ui.screens.audiolab
 
 import com.mochyy.mochymusic.ui.theme.Space
-import com.mochyy.mochymusic.ui.theme.Radius
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.activity.compose.BackHandler
@@ -87,30 +86,31 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.LocalAppContentObscured
 import com.mochyy.mochymusic.eq.audio.AudioTap
-import com.mochyy.mochymusic.ui.component.AppSwitch
-import com.mochyy.mochymusic.ui.component.DefaultPlayerSeekBarSlider
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSwitch
 import com.mochyy.mochymusic.ui.component.LocalNavAnimatedContentScope
 import com.mochyy.mochymusic.ui.component.damageBoundary
 import com.mochyy.mochymusic.ui.component.reveal
 import com.mochyy.mochymusic.ui.theme.CircleShape
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import kotlinx.coroutines.flow.first
 import com.mochyy.mochymusic.ui.component.RemoteFocus
-import com.mochyy.mochymusic.ui.theme.LookTheme
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.ui.theme.squarable
 
 object LabColors {
-    val Card: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1C1C1E), Color(0xFF1C1E22))
+    // the Mornye settings palette (ui/screens/settings/mornye/MornyeSettingsTokens.kt): the audio
+    // lab pages sit on the same #1c1c1e sheet as every other settings subpage, so their cards are
+    // the #2c2c2e groups, the rows' hairline is #38383a and the secondary text #98989f
+    val Card: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2C2C2E), Color(0xFF2C2C2E))
     val Stage: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF0E0E10), Color(0xFF131417))
-    val StageLine: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2E2E32), Color(0xFF3A3E46))
-    val Row: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF26262A), Color(0xFF262930))
-    val RowSelected: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF34343A), Color(0xFF30343C))
-    val Chip: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF232327), Color(0xFF262930))
+    val StageLine: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF38383A), Color(0xFF3A3E46))
+    val Row: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2C2C2E), Color(0xFF2C2C2E))
+    val RowSelected: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF3A3A3C), Color(0xFF3A3A3C))
+    val Chip: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2C2C2E), Color(0xFF2C2C2E))
     val Primary = Color.White
-    val Secondary = Color(0xFF9A9AA0)
-    val Faint = Color(0xFF5C5C63)
-    val Ink = Color(0xFF8A8A92)
+    val Secondary = Color(0xFF98989F)
+    val Faint = Color(0xFF6C6C70)
+    val Ink = Color(0xFF98989F)
 
     /** the equalizer's node colours, soft enough to sit on mochy's greys and apart enough to tell */
     val Nodes = listOf(
@@ -125,17 +125,19 @@ object LabColors {
 @Composable
 fun LabCard(
     modifier: Modifier = Modifier,
-    padding: Dp = 14.dp,
+    padding: Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(26.dp)
-    val border = LookTheme.border
+    // the Mornye group: one 28dp rounded surface of the group fill inset 16dp from the sheet's
+    // edge, no border; rows inside carry their own 20dp padding, so pass padding 0 when a card
+    // holds rows
+    val shape = RoundedCornerShape(28.dp)
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp)
             .clip(shape)
             .background(LabColors.Card)
-            .then(if (border != null) Modifier.border(border, shape) else Modifier)
             .padding(padding),
         content = content,
     )
@@ -161,7 +163,9 @@ fun LabStage(
     }
 }
 
-// the subtitle is for a live value, like the curve that's on, not a line explaining the switch
+// the subtitle is for a live value, like the curve that's on, not a line explaining the switch.
+// Drawn as Mornye's SettingsSwitchItem: the row 20dp from the group's edge, 12dp tall, the title
+// 16sp w400 on Google Sans Flex, the note 14sp in the secondary colour, the wide-oval switch.
 @Composable
 fun LabToggleRow(
     title: String,
@@ -206,14 +210,13 @@ fun LabToggleRow(
         modifier = modifier
             .fillMaxWidth()
             .then(if (highlightKey != null) Modifier.bringIntoViewRequester(requester).onPlaced { placement.coords = it } else Modifier)
-            .clip(RoundedCornerShape(16.dp))
             .drawBehind {
                 if (highlightAlpha > 0.01f) {
-                    drawRect(color = Color.White.copy(alpha = 0.16f * highlightAlpha))
+                    drawRect(color = Color.White.copy(alpha = 0.12f * highlightAlpha))
                 }
             }
             .clickable(enabled = enabled) { onCheckedChange(!checked) }
-            .padding(horizontal = 6.dp, vertical = Space.s),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leadingDot) {
@@ -229,27 +232,26 @@ fun LabToggleRow(
         Column(Modifier.weight(1f)) {
             Text(
                 text = title,
-                fontFamily = InterFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                style = MaterialTheme.typography.titleSmall,
+                fontFamily = MornyeFontFamily,
+                fontWeight = FontWeight.W400,
+                fontSize = 16.sp,
                 color = if (enabled) LabColors.Primary else LabColors.Faint,
             )
             if (subtitle != null) {
                 Text(
                     text = subtitle,
-                    fontFamily = InterFontFamily,
-                    style = MaterialTheme.typography.bodySmall,
-                    lineHeight = 15.sp,
+                    fontFamily = MornyeFontFamily,
+                    fontSize = 14.sp,
                     color = if (enabled) LabColors.Secondary else LabColors.Faint,
                 )
             }
         }
-        Spacer(Modifier.width(12.dp))
-        AppSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        Spacer(Modifier.width(8.dp))
+        com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
     }
 }
 
-/** a slider with its name on the left and its value on the right, like the Audio FX design */
+/** a slider with its name on the left and its value on the right, in the Mornye row's type */
 @Composable
 fun LabSlider(
     label: String,
@@ -265,39 +267,44 @@ fun LabSlider(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = label,
-                fontFamily = InterFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                style = MaterialTheme.typography.bodyMedium,
+                fontFamily = MornyeFontFamily,
+                fontWeight = FontWeight.W400,
+                fontSize = 16.sp,
                 color = if (enabled) LabColors.Primary else LabColors.Faint,
                 modifier = Modifier.weight(1f),
             )
             Text(
                 text = valueText,
-                fontFamily = InterFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (enabled) LabColors.Primary else LabColors.Faint,
+                fontFamily = MornyeFontFamily,
+                fontSize = 14.sp,
+                color = if (enabled) LabColors.Secondary else LabColors.Faint,
             )
         }
-        DefaultPlayerSeekBarSlider(
+        // the Mornye slider: a white thumb and track over the switch-off track, as MuzoSliderRow draws it
+        androidx.compose.material3.Slider(
             value = value.coerceIn(valueRange.start, valueRange.endInclusive),
             onValueChange = onValueChange,
             valueRange = valueRange,
             steps = steps,
             enabled = enabled,
+            colors = androidx.compose.material3.SliderDefaults.colors(
+                thumbColor = LabColors.Primary,
+                activeTrackColor = LabColors.Primary,
+                inactiveTrackColor = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.SwitchOffTrack,
+            ),
         )
     }
 }
 
-/** the inner darker panel the sliders sit in */
+/** the inner panel the sliders sit in: drawn on the group's own fill, so the slider reads as sitting directly on the group, as Mornye draws one */
 @Composable
 fun LabPanel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(LabColors.Row)
-            .padding(horizontal = Space.l, vertical = Space.m),
+            .clip(RoundedCornerShape(0.dp))
+            .background(LabColors.Card)
+            .padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         content = content,
     )
@@ -315,15 +322,15 @@ fun LabCollapsible(visible: Boolean, content: @Composable ColumnScope.() -> Unit
     }
 }
 
+/** a section's heading, as Mornye writes one: bodyLarge semibold in the secondary colour, never uppercase */
 @Composable
 fun LabSectionLabel(text: String, modifier: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {}) {
-    Row(modifier.fillMaxWidth().padding(top = Space.xs, bottom = Space.s), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().padding(start = 32.dp, end = 16.dp, top = 24.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            text = text.uppercase(),
-            fontFamily = InterFontFamily,
-            fontWeight = FontWeight.SemiBold,
-            style = MaterialTheme.typography.labelMedium,
-            letterSpacing = 1.4.sp,
+            text = text,
+            fontFamily = MornyeFontFamily,
+            fontWeight = FontWeight.W600,
+            fontSize = 16.sp,
             color = LabColors.Secondary,
             modifier = Modifier.weight(1f),
         )
@@ -336,9 +343,9 @@ fun LabSectionLabel(text: String, modifier: Modifier = Modifier, actions: @Compo
 fun LabTextAction(text: String, iconRes: Int? = null, enabled: Boolean = true, busy: Boolean = false, onClick: () -> Unit) {
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(Radius.m))
+            .clip(RoundedCornerShape(12.dp))
             .clickable(enabled = enabled && !busy, onClick = onClick)
-            .padding(horizontal = Space.s, vertical = Space.xs),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (iconRes != null) {
@@ -352,14 +359,14 @@ fun LabTextAction(text: String, iconRes: Int? = null, enabled: Boolean = true, b
             )
             Spacer(Modifier.width(6.dp))
         }
-        Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium,
+        Text(text, fontFamily = MornyeFontFamily, fontWeight = FontWeight.W600, fontSize = 14.sp,
             color = if (enabled) Color.White else LabColors.Faint)
     }
 }
 
 data class LabChip(val key: String, val label: String, val dot: Color? = null)
 
-/** a scrolling row of pills; the picked one is white */
+/** a scrolling row of Mornye choice chips; the picked one the lighter fill */
 @Composable
 fun LabChips(
     chips: List<LabChip>,
@@ -386,27 +393,30 @@ fun LabChips(
 
 @Composable
 private fun LabChipPill(chip: LabChip, selected: Boolean, onSelect: (String) -> Unit, onLongPress: ((String) -> Unit)?) {
-    val bg by animateColorAsState(if (selected) Color.White else LabColors.Chip, tween(180), label = "chipBg")
-    val fg by animateColorAsState(if (selected) Color.Black else Color.White, tween(180), label = "chipFg")
+    // the Mornye choice chip (SettingsChoiceChip): the group's fill unselected, #3a3a3c when picked,
+    // the label centred, 14sp, w600 only on the picked one, the 12dp cover radius, a 48dp target
+    val bg by animateColorAsState(if (selected) LabColors.RowSelected else LabColors.Chip, tween(180), label = "chipBg")
+    val fg by animateColorAsState(if (selected) LabColors.Primary else LabColors.Secondary, tween(180), label = "chipFg")
     val interaction = remember { MutableInteractionSource() }
     Row(
         modifier = Modifier
-            .height(38.dp)
-            .clip(RoundedCornerShape(19.dp))
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(12.dp))
             .background(bg)
             .then(
                 if (onLongPress != null) Modifier.combinedClickableCompat(
                     interaction, onClick = { onSelect(chip.key) }, onLongClick = { onLongPress(chip.key) },
                 ) else Modifier.clickable(interaction, null) { onSelect(chip.key) }
             )
-            .padding(horizontal = Space.l),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
     ) {
         if (chip.dot != null) {
             Box(Modifier.size(8.dp).clip(CircleShape).background(chip.dot))
             Spacer(Modifier.width(8.dp))
         }
-        Text(chip.label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = fg, maxLines = 1)
+        Text(chip.label, textAlign = androidx.compose.ui.text.style.TextAlign.Center, fontFamily = MornyeFontFamily, fontWeight = if (selected) FontWeight.W600 else FontWeight.W400, fontSize = 14.sp, color = fg, maxLines = 1)
     }
 }
 
@@ -419,7 +429,7 @@ private fun Modifier.combinedClickableCompat(
     Modifier.combinedClickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick, onLongClick = onLongClick)
 )
 
-/** a track with a white pill that slides to the picked option */
+/** Mornye's segmented control (MornyeSegmentedControl): the 56dp pill, the sliding #3e3e40 selection */
 @Composable
 fun LabSegmented(
     options: List<String>,
@@ -428,42 +438,12 @@ fun LabSegmented(
     modifier: Modifier = Modifier,
     height: Dp = 48.dp,
 ) {
-    BoxWithConstraints(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(height)
-            .clip(RoundedCornerShape(height / 2))
-            .background(LabColors.Card)
-            .border(1.dp, LabColors.StageLine, RoundedCornerShape(height / 2))
-            .padding(Space.xs),
-    ) {
-        val segment = maxWidth / options.size
-        val offset by animateDpAsState(segment * selectedIndex, spring(dampingRatio = 0.82f, stiffness = 520f), label = "segment")
-        Box(
-            Modifier
-                .offset(x = offset)
-                .width(segment)
-                .fillMaxHeight()
-                .clip(RoundedCornerShape(height / 2))
-                .background(Color.White)
-        )
-        Row(Modifier.fillMaxWidth().fillMaxHeight()) {
-            options.forEachIndexed { index, label ->
-                val color by animateColorAsState(if (index == selectedIndex) Color.Black else Color.White, tween(160), label = "segText")
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(height / 2))
-                        .clickable(remember { MutableInteractionSource() }, null) { onSelect(index) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = color,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-        }
-    }
+    com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSegmentedControl(
+        labels = options,
+        selectedIndex = selectedIndex,
+        onSelect = onSelect,
+        modifier = modifier,
+    )
 }
 
 /** the 32dp light circle with a dark glyph that mochy's settings rows lead with */
@@ -610,14 +590,14 @@ fun LabSelect(
                 .fillMaxWidth()
                 .height(50.dp)
                 .clickable { open = !open }
-                .padding(start = Space.l, end = Space.m),
+                .padding(horizontal = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = options.getOrNull(selectedIndex).orEmpty(),
-                fontFamily = InterFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                style = MaterialTheme.typography.titleSmall,
+                fontFamily = MornyeFontFamily,
+                fontWeight = FontWeight.W400,
+                fontSize = 16.sp,
                 color = if (selectedIndex == mutedIndex) LabColors.Secondary else LabColors.Primary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -636,7 +616,7 @@ fun LabSelect(
             exit = shrinkVertically(tween(200, easing = FastOutSlowInEasing), shrinkTowards = Alignment.Top) + fadeOut(tween(120)),
         ) {
             Column {
-                Box(Modifier.fillMaxWidth().padding(horizontal = Space.m).height(1.dp).background(LabSelectEdge))
+                Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(1.dp).background(LabSelectEdge))
                 Column(
                     Modifier
                         .heightIn(max = maxListHeight)
@@ -667,25 +647,23 @@ private fun LabSelectRow(label: String, picked: Boolean, onClick: () -> Unit) {
             .fillMaxWidth()
             .height(LabSelectRowHeight)
             .clip(RoundedCornerShape(10.dp))
-            .background(if (picked) LabColors.Row else Color.Transparent)
+            .background(if (picked) LabColors.RowSelected else Color.Transparent)
             .selectable(selected = picked, role = Role.RadioButton, onClick = onClick)
             .padding(start = 10.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = label,
-            fontFamily = InterFontFamily,
-            fontWeight = if (picked) FontWeight.SemiBold else FontWeight.Medium,
-            style = MaterialTheme.typography.titleSmall,
+            fontFamily = MornyeFontFamily,
+            fontWeight = FontWeight.W400,
+            fontSize = 16.sp,
             color = if (picked) LabColors.Primary else LabColors.Secondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
         if (picked) {
-            Box(Modifier.size(20.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
-                Icon(painterResource(com.mochyy.mochymusic.R.drawable.check), contentDescription = null, tint = Color.Black, modifier = Modifier.size(14.dp))
-            }
+            Icon(painterResource(com.mochyy.mochymusic.R.drawable.check), contentDescription = null, tint = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.Check, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -693,6 +671,6 @@ private fun LabSelectRow(label: String, picked: Boolean, onClick: () -> Unit) {
 private const val LabSelectUnrollMs = 240
 private val LabSelectRowHeight = 44.dp
 private val LabSelectShape by squarable { RoundedCornerShape(16.dp) }
-private val LabSelectColor = Color(0xFF141416)
-private val LabSelectEdge = Color(0xFF2A2A2F)
-private val LabSelectEdgeOpen = Color(0xFF3C3C42)
+private val LabSelectColor = Color(0xFF2C2C2E)
+private val LabSelectEdge = Color(0xFF38383A)
+private val LabSelectEdgeOpen = Color(0xFF3A3A3C)

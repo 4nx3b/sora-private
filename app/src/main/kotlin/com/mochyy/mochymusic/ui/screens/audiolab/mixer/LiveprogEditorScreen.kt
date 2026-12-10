@@ -4,7 +4,6 @@ package com.mochyy.mochymusic.ui.screens.audiolab.mixer
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
-import androidx.compose.material3.MaterialTheme
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -51,7 +50,7 @@ import com.mochyy.mochymusic.eq.mixer.MixerNative
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.screens.audiolab.LabTextAction
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.viewmodels.MixerViewModel
 import kotlinx.coroutines.Dispatchers
@@ -97,19 +96,19 @@ fun LiveprogEditorScreen(
                     value = name,
                     onValueChange = { name = it.take(40) },
                     singleLine = true,
-                    textStyle = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = LabColors.Primary),
+                    textStyle = TextStyle(fontFamily = MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp, color = LabColors.Primary),
                     cursorBrush = SolidColor(LabColors.Primary),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = Space.xs),
                     decorationBox = { field ->
-                        if (name.isEmpty()) Text(stringResource(R.string.liveprog_name_hint), fontFamily = InterFontFamily, style = MaterialTheme.typography.titleMedium, color = LabColors.Faint)
+                        if (name.isEmpty()) Text(stringResource(R.string.liveprog_name_hint), fontFamily = MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp, color = LabColors.Faint)
                         field()
                     },
                 )
                 Text(
                     if (parsed.knobs.isEmpty()) stringResource(R.string.liveprog_no_knobs)
                     else pluralStringResource(R.plurals.liveprog_knobs_found, parsed.knobs.size, parsed.knobs.size),
-                    fontFamily = InterFontFamily,
-                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = MornyeFontFamily,
+                    fontSize = 14.sp,
                     color = LabColors.Secondary,
                     modifier = Modifier.padding(horizontal = 6.dp),
                 )
@@ -122,8 +121,8 @@ fun LiveprogEditorScreen(
                 verdict?.let { result ->
                     Text(
                         text = if (result.isEmpty()) stringResource(R.string.liveprog_builds) else stringResource(R.string.mixer_problem_compile, result.removePrefix("compile:")),
-                        fontFamily = InterFontFamily,
-                        style = MaterialTheme.typography.bodyMedium,
+                        fontFamily = MornyeFontFamily,
+                        fontSize = 14.sp,
                         color = if (result.isEmpty()) Color(0xFF8FD98B) else Color(0xFFF28B8B),
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = Space.xs),
                     )
@@ -139,7 +138,7 @@ fun LiveprogEditorScreen(
                     }
                 }
                 if (dirty) {
-                    Text(stringResource(R.string.liveprog_unsaved), fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, modifier = Modifier.padding(horizontal = 6.dp))
+                    Text(stringResource(R.string.liveprog_unsaved), fontFamily = MornyeFontFamily, fontSize = 14.sp, color = LabColors.Secondary, modifier = Modifier.padding(horizontal = 6.dp))
                 }
             }
         }

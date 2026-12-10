@@ -3,7 +3,6 @@
 package com.mochyy.mochymusic.ui.screens.audiolab.stage
 
 import com.mochyy.mochymusic.ui.theme.Space
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -59,6 +58,7 @@ import com.mochyy.mochymusic.ui.screens.audiolab.rememberPicturesHeld
 import com.mochyy.mochymusic.ui.screens.audiolab.trackOnScreen
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import kotlin.math.sqrt
 
@@ -203,9 +203,9 @@ internal fun StageRoom(
         }
         Text(
             stringResource(R.string.stage_room_hint),
-            fontFamily = InterFontFamily,
-            style = MaterialTheme.typography.labelSmall,
-            lineHeight = 14.sp,
+            fontFamily = MornyeFontFamily,
+            fontSize = 12.sp,
+            lineHeight = 15.sp,
             color = LabColors.Faint,
             textAlign = TextAlign.Center,
             modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 18.dp, vertical = Space.m),

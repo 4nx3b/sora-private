@@ -239,7 +239,7 @@ internal fun MuzoNoticeCard(text: String) {
             .fillMaxWidth()
             .padding(horizontal = MT.GroupInset, vertical = 6.dp)
             .clip(RoundedCornerShape(MT.GroupRadius))
-            .background(T.Group)
+            .background(MT.Group)
             .padding(16.dp),
     )
 }

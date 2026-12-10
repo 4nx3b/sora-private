@@ -19,6 +19,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +40,8 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -80,11 +83,13 @@ fun MornyeSettingsPage(
     backLabel: String? = null,
     searchBar: (@Composable () -> Unit)? = null,
     titleBadge: (@Composable () -> Unit)? = null,
+    /** an outside scroll state to drive (a preview that hides when scrolled past); null makes its own */
+    scrollState: ScrollState? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
-    val scrollState = rememberScrollState()
+    val scrollState = scrollState ?: rememberScrollState()
     // the header scrolls with the page, so a highlighted row only needs to clear the status bar
     val settingsScroll = remember(scrollState, statusTop) {
         com.mochyy.mochymusic.ui.component.SettingsScroll(scrollState, statusTop + 8.dp)
@@ -106,6 +111,9 @@ fun MornyeSettingsPage(
                 .verticalScroll(scrollState),
         ) {
             MornyeSheetHeader(title = title, onBack = onBack, badge = titleBadge)
+            if (searchBar != null) {
+                searchBar()
+            }
             CompositionLocalProvider(
                 com.mochyy.mochymusic.ui.component.LocalSettingsScroll provides settingsScroll,
             ) {
@@ -216,6 +224,26 @@ fun MornyeRowDivider(modifier: Modifier = Modifier) {
     )
 }
 
+/** the sheet header's 44dp glass back disc with its 22dp arrow, for pages that draw their own header */
+@Composable
+fun MornyeBackDiscButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .size(T.SheetHeaderButton)
+            .clip(CircleShape)
+            .background(MornyeBackDisc)
+            .clickable(role = Role.Button, onClick = onClick),
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.arrow_back),
+            contentDescription = null,
+            tint = T.Text,
+            modifier = Modifier.size(22.dp),
+        )
+    }
+}
+
 /** the trailing forward chevron of a page row: 24dp, the secondary colour */
 @Composable
 fun MornyeChevron() {
@@ -239,6 +267,66 @@ fun MornyeChoiceMark(selected: Boolean) {
         )
     } else {
         Spacer(Modifier.size(T.ChoiceMarkSize))
+    }
+}
+
+/**
+ * A row of Mornye choice chips (lib/widgets/settings_group.dart's SettingsChoiceChip): each an equal chip of
+ * the group's fill with its label centred, the selected one the lighter fill (#3a3a3c) with a semibold
+ * label. One line of chips divides the width evenly; more wrap into a grid.
+ */
+@Composable
+fun MornyeChoiceChips(
+    options: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val columns = options.size.coerceAtMost(3)
+    // chips wrap by row of `columns`, so every chip keeps the width of its slot
+    val rows = options.chunked(columns)
+    Column(
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = T.GroupInset),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        rows.forEach { row ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                row.forEach { label ->
+                    val index = options.indexOf(label)
+                    val selected = index == selectedIndex
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = T.ChoiceChipHeight)
+                            .clip(RoundedCornerShape(T.ChoiceChipRadius))
+                            .background(if (selected && enabled) T.ChoiceChipSelected else T.Group)
+                            .clickable(enabled = enabled, role = Role.Button) { onSelect(index) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            label,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            color = if (selected && enabled) T.Text else T.Secondary,
+                            style = TextStyle(
+                                fontSize = T.RowSubtitleMedium,
+                                fontWeight = if (selected) FontWeight.W600 else FontWeight.W400,
+                                fontFamily = MornyeFontFamily,
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                // a short last row keeps its chips at the same slot width
+                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
     }
 }
 

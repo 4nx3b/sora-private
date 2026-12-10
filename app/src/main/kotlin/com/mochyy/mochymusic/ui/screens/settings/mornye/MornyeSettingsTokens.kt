@@ -81,6 +81,13 @@ internal object MornyeSettingsTokens {
 
     // the choice mark (SettingsChoiceMark)
     val ChoiceMarkSize = 24.dp
+
+    // the choice chip (SettingsChoiceChip): transparent unselected, surfaceContainerHighest selected,
+    // the cover radius (12), the 48dp tap target, 8dp gaps
+    val ChoiceChipRadius = 12.dp          // tokens.radiusCover
+    val ChoiceChipHeight = 48.dp           // tokens.minTouchTarget
+    val ChoiceChipGap = 8.dp               // the chip grid's spacing
+    val ChoiceChipSelected = Color(0xFF3A3A3C) // surfaceContainerHighest, dark
 }
 
 // the Google Sans Flex face Mornye bundles (pubspec: family "Google Sans Flex").

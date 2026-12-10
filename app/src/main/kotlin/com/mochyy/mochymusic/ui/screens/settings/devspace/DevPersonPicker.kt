@@ -38,11 +38,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.util.lerp
 import com.mochyy.mochymusic.ui.component.pressBounce
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -120,7 +123,8 @@ internal fun DevPersonPicker(
                 ) {
                     Text(
                         person.name,
-                        style = devText(13f, FontWeight.Bold, Color.White, -0.4f),
+                        color = Color.White,
+                        style = TextStyle(fontFamily = MornyeFontFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp),
                         maxLines = 1,
                         modifier = Modifier.padding(start = 7.dp, end = 11.dp),
                     )

@@ -1,7 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.audiolab
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.EnterExitState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -41,10 +40,10 @@ import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.LocalAppContentObscured
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.eq.EightDSettings
-import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.LocalNavAnimatedContentScope
 import com.mochyy.mochymusic.ui.component.damageBoundary
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSwitch
 import com.mochyy.mochymusic.viewmodels.AudioLabViewModel
 import kotlinx.coroutines.flow.first
 import kotlin.math.PI
@@ -63,23 +62,23 @@ internal fun EightDAudioCard(viewModel: AudioLabViewModel) {
 
     LabCard {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
                     stringResource(R.string.eight_d_title),
-                    fontFamily = InterFontFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    style = MaterialTheme.typography.titleMedium,
+                    fontFamily = MornyeFontFamily,
+                    fontWeight = FontWeight.W400,
+                    fontSize = 16.sp,
                     color = LabColors.Primary,
                 )
                 Spacer(Modifier.height(3.dp))
                 Text(
                     stringResource(R.string.eight_d_description),
-                    fontFamily = InterFontFamily,
-                    style = MaterialTheme.typography.bodySmall,
-                    lineHeight = 16.sp,
+                    fontFamily = MornyeFontFamily,
+                    fontSize = 14.sp,
+                    lineHeight = 18.sp,
                     color = LabColors.Secondary,
                 )
             }
@@ -94,7 +93,7 @@ internal fun EightDAudioCard(viewModel: AudioLabViewModel) {
                     modifier = Modifier.size(20.dp),
                 )
             }
-            AppSwitch(
+            MornyeSwitch(
                 checked = enabled,
                 onCheckedChange = { on -> viewModel.updateEightD { it.copy(enabled = on) } },
             )
@@ -104,7 +103,7 @@ internal fun EightDAudioCard(viewModel: AudioLabViewModel) {
         OrbitIndicator(settings)
         Spacer(Modifier.height(12.dp))
         Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

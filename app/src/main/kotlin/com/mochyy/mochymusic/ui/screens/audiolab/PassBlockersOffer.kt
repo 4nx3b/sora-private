@@ -1,7 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.audiolab
 
 import com.mochyy.mochymusic.ui.theme.Space
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,7 +27,7 @@ import com.mochyy.mochymusic.playback.audio.pass.PassBlocker
 import com.mochyy.mochymusic.ui.component.PopupSheetState
 import com.mochyy.mochymusic.ui.screens.update.SheetPrimaryButton
 import com.mochyy.mochymusic.ui.theme.CircleShape
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
 
 // asked right when passthrough goes on while something still changes the sound, so nobody has to find the card further down to learn why nothing happened
 fun PopupSheetState.showPassBlockersOffer(blockers: Set<PassBlocker>, onTurnOff: () -> Unit) {
@@ -57,13 +56,13 @@ private fun PassBlockersOfferContent(blockers: Set<PassBlocker>) {
         Spacer(Modifier.height(6.dp))
         Text(
             stringResource(R.string.audiopass_offer_title),
-            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineMedium, lineHeight = 28.sp,
-            letterSpacing = (-0.6).sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+            fontFamily = MornyeFontFamily, fontWeight = FontWeight.W600, fontSize = 17.sp,
+            color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
         )
         Spacer(Modifier.height(8.dp))
         Text(
             stringResource(R.string.audiopass_offer_body),
-            fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.titleSmall, lineHeight = 19.sp,
+            fontFamily = MornyeFontFamily, fontSize = 14.sp, lineHeight = 18.sp,
             color = LabColors.Secondary,
         )
         Spacer(Modifier.height(14.dp))
@@ -73,7 +72,8 @@ private fun PassBlockersOfferContent(blockers: Set<PassBlocker>) {
                 Spacer(Modifier.width(10.dp))
                 Text(
                     stringResource(blocker.label),
-                    fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
+                    fontFamily = MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp,
+                    color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                 )
             }
         }

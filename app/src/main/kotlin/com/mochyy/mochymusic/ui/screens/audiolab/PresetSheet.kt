@@ -3,7 +3,6 @@
 package com.mochyy.mochymusic.ui.screens.audiolab
 
 import com.mochyy.mochymusic.ui.theme.Space
-import androidx.compose.material3.MaterialTheme
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
@@ -46,7 +45,7 @@ import com.mochyy.mochymusic.ui.component.SheetLabel
 import com.mochyy.mochymusic.ui.component.SheetPillButton
 import com.mochyy.mochymusic.ui.component.SheetTextField
 import com.mochyy.mochymusic.ui.screens.library.showConfirm
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
 
 /** which page a preset belongs to: its name under the sheet's title, its icon on the tile and an example name for the field */
 internal class PresetPlace(@StringRes val name: Int, @DrawableRes val icon: Int, @StringRes val example: Int)
@@ -161,8 +160,8 @@ private fun PresetSheetContent(
         if (taken) {
             Text(
                 stringResource(R.string.preset_sheet_taken),
-                fontFamily = InterFontFamily,
-                style = MaterialTheme.typography.bodyMedium,
+                fontFamily = MornyeFontFamily,
+                fontSize = 14.sp,
                 lineHeight = 18.sp,
                 color = TakenColor,
                 modifier = Modifier.padding(start = Space.xs, top = Space.s),

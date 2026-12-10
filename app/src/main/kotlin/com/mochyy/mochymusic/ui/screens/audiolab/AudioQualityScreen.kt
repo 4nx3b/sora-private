@@ -4,7 +4,6 @@ package com.mochyy.mochymusic.ui.screens.audiolab
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.ui.theme.Space
-import androidx.compose.material3.MaterialTheme
 import android.content.Context
 import android.net.ConnectivityManager
 import androidx.annotation.StringRes
@@ -14,7 +13,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,6 +59,8 @@ import com.mochyy.mochymusic.constants.AudioQuality
 import com.mochyy.mochymusic.constants.AudioQualityKey
 import com.mochyy.mochymusic.eq.audio.AudioTap
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import kotlin.math.exp
 import kotlin.math.roundToInt
@@ -230,7 +230,7 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
 private fun Footnote(text: String) {
     Text(
         text,
-        fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp, color = LabColors.Secondary,
+        fontFamily = MornyeFontFamily, fontSize = 14.sp, lineHeight = 18.sp, color = LabColors.Secondary,
         modifier = Modifier.padding(top = 10.dp, start = 6.dp, end = 6.dp),
     )
 }
@@ -257,8 +257,8 @@ private fun ProviderCaption(logo: Int?, name: String, status: String, on: Boolea
         Box(Modifier.graphicsLayer { alpha = if (on) 1f else 0.45f }) { ProviderLogo(logo, size = 24, name = name) }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(name, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
-            Text(status, fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, lineHeight = 14.sp, color = LabColors.Secondary)
+            Text(name, fontFamily = MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
+            Text(status, fontFamily = MornyeFontFamily, fontSize = 12.sp, color = LabColors.Secondary)
         }
     }
 }
@@ -284,30 +284,30 @@ internal fun ProviderLogo(logo: Int?, size: Int, name: String? = null) {
 
 @Composable
 internal fun QualityRow(title: String, description: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val bg by animateColorAsState(if (selected) Color(0xFF2A2A2E) else Color(0xFF111113), tween(200), label = "row")
+    // drawn as a Mornye choice row: no border, the picked row the lighter group fill, a 20dp inset
+    val bg by animateColorAsState(if (selected) LabColors.RowSelected else Color.Transparent, tween(200), label = "row")
     val alpha by animateFloatAsState(if (enabled) 1f else 0.35f, tween(250), label = "enabled")
     val check by animateFloatAsState(if (selected) 1f else 0f, spring(dampingRatio = 0.5f, stiffness = 500f), label = "check")
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer { this.alpha = alpha }
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(bg)
-            .border(1.dp, if (selected) Color.White.copy(alpha = 0.22f) else Color.Transparent, RoundedCornerShape(18.dp))
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = Space.m),
+            .padding(horizontal = 20.dp, vertical = Space.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
-            Text(description, fontFamily = InterFontFamily, style = MaterialTheme.typography.labelSmall, lineHeight = 14.sp, color = LabColors.Secondary)
+            Text(title, fontFamily = MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text)
+            Text(description, fontFamily = MornyeFontFamily, fontSize = 12.sp, lineHeight = 16.sp, color = LabColors.Secondary)
         }
         Spacer(Modifier.width(10.dp))
         Box(
             modifier = Modifier.size(22.dp).graphicsLayer { scaleX = check; scaleY = check; this.alpha = check },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(R.drawable.check), null, tint = Color.White, modifier = Modifier.size(20.dp))
+            Icon(painterResource(R.drawable.check), null, tint = MornyeSettingsTokens.Check, modifier = Modifier.size(20.dp))
         }
     }
 }
