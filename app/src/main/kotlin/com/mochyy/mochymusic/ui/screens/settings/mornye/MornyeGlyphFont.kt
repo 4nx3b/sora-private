@@ -56,6 +56,11 @@ internal object MornyeGlyphFont {
     private const val ComponentHasTwoByTwo = 0x0080
 
     @Volatile private var loaded = false
+
+    // set once the face's bytes have proved unreadable: the icons then draw nothing and the
+    // read is never retried — a broken face degrades, it cannot crash a composition
+    @Volatile private var failed = false
+
     private var upem = 1000f
     private var glyphCount = 0
     private var glyfBase = 0
@@ -66,75 +71,98 @@ internal object MornyeGlyphFont {
 
     /** reads the face once; cheap once done */
     @Synchronized fun ensure(context: Context) {
-        if (loaded) return
-        context.resources.openRawResource(R.raw.mornye_cupertino_icons).use { stream ->
-            val data = stream.readBytes()
-            val dir = ByteBuffer.wrap(data).order(ByteOrder.BIG_ENDIAN)
-            dir.int // sfntVersion
-            val tables = dir.short.toInt()
-            var headAt = -1; var maxpAt = -1; var cmapAt = -1; var locaAt = -1; var glyfAt = -1
-            repeat(tables) {
-                val tag = dir.int
-                dir.int // checksum
-                val offset = dir.int
-                dir.int // length
-                when (tag) {
-                    TagHead -> headAt = offset
-                    TagMaxp -> maxpAt = offset
-                    TagCmap -> cmapAt = offset
-                    TagLoca -> locaAt = offset
-                    TagGlyf -> glyfAt = offset
+        if (loaded || failed) return
+        try {
+            context.resources.openRawResource(R.raw.mornye_cupertino_icons).use { stream ->
+                val data = stream.readBytes()
+                val dir = ByteBuffer.wrap(data).order(ByteOrder.BIG_ENDIAN)
+                dir.int // sfntVersion
+                val tables = dir.short.toInt()
+                // the offset table's three search fields stand between the table count and the
+                // records themselves — the header is 12 bytes, so the records begin only past them
+                dir.short // searchRange
+                dir.short // entrySelector
+                dir.short // rangeShift
+                var headAt = -1; var maxpAt = -1; var cmapAt = -1; var locaAt = -1; var glyfAt = -1
+                repeat(tables) {
+                    val tag = dir.int
+                    dir.int // checksum
+                    val offset = dir.int
+                    dir.int // length
+                    when (tag) {
+                        TagHead -> headAt = offset
+                        TagMaxp -> maxpAt = offset
+                        TagCmap -> cmapAt = offset
+                        TagLoca -> locaAt = offset
+                        TagGlyf -> glyfAt = offset
+                    }
                 }
-            }
 
-            // head: units per em (u16 at +18) and loca's format (i16 at +50)
-            val head = ByteBuffer.wrap(data, headAt, 54).order(ByteOrder.BIG_ENDIAN)
-            head.position(18)
-            upem = head.short.toInt().toFloat().takeIf { it > 0f } ?: 1000f
-            head.position(50)
-            val locaLong = head.short.toInt() == 1
-
-            // maxp: the glyph count (u16 at +4)
-            val maxp = ByteBuffer.wrap(data, maxpAt, 32).order(ByteOrder.BIG_ENDIAN)
-            maxp.position(4)
-            glyphCount = maxp.short.toInt()
-
-            // loca: each glyph's extent in the glyf table
-            loca = IntArray(glyphCount + 1)
-            val locaBuf = ByteBuffer.wrap(
-                data, locaAt,
-                if (locaLong) 4 * (glyphCount + 1) else 2 * (glyphCount + 1),
-            ).order(ByteOrder.BIG_ENDIAN)
-            for (i in 0..glyphCount) loca[i] = if (locaLong) locaBuf.int else locaBuf.short.toInt() * 2
-
-            // cmap: the subtable that carries the most coverage, parsed into code point -> glyph id
-            val cmapBuf = ByteBuffer.wrap(data, cmapAt, data.size - cmapAt).order(ByteOrder.BIG_ENDIAN)
-            cmapBuf.short // version
-            val subtables = cmapBuf.short.toInt()
-            var best = -1
-            var bestScore = -1
-            repeat(subtables) {
-                val platform = cmapBuf.short.toInt()
-                val encoding = cmapBuf.short.toInt()
-                val at = cmapBuf.int
-                val score = when (platform) {
-                    3 -> when (encoding) { 10 -> 5; 1 -> 4; 0 -> 2; else -> 1 }
-                    0 -> 3
-                    else -> 0
+                // every table this reader needs must be present and lie inside the file's own
+                // bytes — a face that fails this draws no glyphs rather than reading past its end
+                fun inside(at: Int, span: Int) = at >= 0 && at + span <= data.size
+                if (!inside(headAt, 54) || !inside(maxpAt, 6) || !inside(cmapAt, 0) ||
+                    !inside(locaAt, 0) || !inside(glyfAt, 0)
+                ) {
+                    failed = true
+                    return
                 }
-                if (score > bestScore) { bestScore = score; best = at }
-            }
-            if (best >= 0) {
-                val sub = ByteBuffer.wrap(data, cmapAt + best, data.size - cmapAt - best).order(ByteOrder.BIG_ENDIAN)
-                when (sub.short.toInt()) {
-                    4 -> parseCmap4(sub)
-                    12 -> parseCmap12(sub)
-                }
-            }
 
-            glyfBase = glyfAt
-            face = data
-            loaded = true
+                // head: units per em (u16 at +18) and loca's format (i16 at +50)
+                val head = ByteBuffer.wrap(data, headAt, 54).order(ByteOrder.BIG_ENDIAN)
+                head.position(18)
+                upem = head.short.toInt().toFloat().takeIf { it > 0f } ?: 1000f
+                head.position(50)
+                val locaLong = head.short.toInt() == 1
+
+                // maxp: the glyph count (u16 at +4) — six bytes of it is all this reader reads
+                val maxp = ByteBuffer.wrap(data, maxpAt, 6).order(ByteOrder.BIG_ENDIAN)
+                maxp.position(4)
+                glyphCount = maxp.short.toInt()
+
+                // loca: each glyph's extent in the glyf table
+                val locaSpan = if (locaLong) 4 * (glyphCount + 1) else 2 * (glyphCount + 1)
+                if (!inside(locaAt, locaSpan)) {
+                    failed = true
+                    return
+                }
+                loca = IntArray(glyphCount + 1)
+                val locaBuf = ByteBuffer.wrap(data, locaAt, locaSpan).order(ByteOrder.BIG_ENDIAN)
+                for (i in 0..glyphCount) loca[i] = if (locaLong) locaBuf.int else locaBuf.short.toInt() * 2
+
+                // cmap: the subtable that carries the most coverage, parsed into code point -> glyph id
+                val cmapBuf = ByteBuffer.wrap(data, cmapAt, data.size - cmapAt).order(ByteOrder.BIG_ENDIAN)
+                cmapBuf.short // version
+                val subtables = cmapBuf.short.toInt()
+                var best = -1
+                var bestScore = -1
+                repeat(subtables) {
+                    val platform = cmapBuf.short.toInt()
+                    val encoding = cmapBuf.short.toInt()
+                    val at = cmapBuf.int
+                    val score = when (platform) {
+                        3 -> when (encoding) { 10 -> 5; 1 -> 4; 0 -> 2; else -> 1 }
+                        0 -> 3
+                        else -> 0
+                    }
+                    if (score > bestScore) { bestScore = score; best = at }
+                }
+                if (best in 0..data.size - cmapAt - 2) {
+                    val sub = ByteBuffer.wrap(data, cmapAt + best, data.size - cmapAt - best).order(ByteOrder.BIG_ENDIAN)
+                    when (sub.short.toInt()) {
+                        4 -> parseCmap4(sub)
+                        12 -> parseCmap12(sub)
+                    }
+                }
+
+                glyfBase = glyfAt
+                face = data
+                loaded = true
+            }
+        } catch (t: Exception) {
+            // the face ships inside the app, so this never trips in practice — but a read that
+            // still goes wrong leaves the icons blank instead of taking a composition down
+            failed = true
         }
     }
 
@@ -200,7 +228,9 @@ internal object MornyeGlyphFont {
         val gid = cmap[cp] ?: return null
         return synchronized(this) {
             outlines[gid]?.let { return it }
-            val read = readGlyph(gid) ?: return null
+            // a glyph the face's own bytes cannot yield draws nothing — one code point's
+            // anomaly must not take down the composition that is drawing it
+            val read = runCatching { readGlyph(gid) }.getOrNull() ?: return null
             outlines[gid] = read
             read
         }
@@ -213,7 +243,7 @@ internal object MornyeGlyphFont {
         if (gid < 0 || gid >= glyphCount) return null
         val from = loca[gid]
         val to = loca[gid + 1]
-        if (from >= to || to > data.size - glyfBase) return null
+        if (from < 0 || from >= to || to > data.size - glyfBase) return null
         val buf = ByteBuffer.wrap(data, glyfBase + from, to - from).order(ByteOrder.BIG_ENDIAN)
         val contours = buf.short.toInt()
         return if (contours >= 0) readSimple(buf, contours) else readComposite(buf)
