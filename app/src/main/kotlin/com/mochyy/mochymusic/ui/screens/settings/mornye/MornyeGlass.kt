@@ -86,7 +86,7 @@ fun Modifier.mornyeGlass(
                     BlurMaskFilter.Blur.NORMAL,
                 )
             }
-            nativeCanvas().drawRoundRect(
+            drawContext.canvas.nativeCanvas.drawRoundRect(
                 0f,
                 2.dp.toPx(),
                 size.width,

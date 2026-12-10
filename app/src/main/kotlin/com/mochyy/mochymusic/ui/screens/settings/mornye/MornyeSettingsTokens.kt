@@ -177,8 +177,6 @@ object MornyeSettingsTokens {
     val Check: Color get() = MornyePalette.Dark.check
     val ChoiceChipSelected: Color = Color(0xFF3A3A3C)
 
-    // roles pages read that the reference's pushed pages do not draw; kept for the callers
-    val RootTitle = 22.sp
-    val LargeTitle = 34.sp
+    // the sheet root's collapsed companion, as the earlier kit's callers read it
     val CollapsedTitle = 17.sp
 }

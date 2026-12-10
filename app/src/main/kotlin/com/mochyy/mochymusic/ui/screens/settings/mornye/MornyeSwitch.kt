@@ -100,7 +100,7 @@ fun MornyeSwitch(
                         if (dragging == 0f) {
                             dragging = 1f
                             dragPosition = thumb.value.coerceIn(0f, 1f)
-                            thumb.stop()
+                            scope.launch { thumb.stop() }
                         }
                         dragPosition = (dragPosition + delta / travelPx).coerceIn(0f, 1f)
                         scope.launch { thumb.snapTo(dragPosition) }
@@ -112,7 +112,7 @@ fun MornyeSwitch(
                         if (target >= 0.5f != checked) {
                             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         }
-                        onCheckedChange(target == 1f)
+                        onCheckedChange?.invoke(target == 1f)
                         snapThumbTo(target, velocity / travelPx)
                     },
                 )

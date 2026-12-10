@@ -48,7 +48,7 @@ private const val BounceThresholdPx = 0.5f
  * The Mornye bounce, as one [OverscrollEffect]: the pull this frame (out of range in px, positive
  * when the content sits past the top), paid down and sprung back exactly as the reference does.
  */
-private class MornyeBounceEffect(
+internal class MornyeBounceEffect(
     private val scope: CoroutineScope,
 ) : OverscrollEffect {
     private val pull = mutableFloatStateOf(0f)

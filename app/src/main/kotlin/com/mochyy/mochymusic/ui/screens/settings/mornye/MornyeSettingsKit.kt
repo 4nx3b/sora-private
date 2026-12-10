@@ -57,7 +57,9 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -116,7 +118,7 @@ fun MornyeSettingsPage(
     val scroll = rememberMornyeScrollState()
     val scrolling: Modifier = if (scrollState != null) {
         // a page that drives an outside scroll state (a preview that hides when scrolled past)
-        androidx.compose.foundation.verticalScroll(scrollState)
+        verticalScroll(scrollState)
     } else {
         Modifier.mornyeVerticalScroll(scroll)
     }
