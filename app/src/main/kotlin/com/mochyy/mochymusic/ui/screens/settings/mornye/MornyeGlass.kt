@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -45,15 +46,17 @@ import androidx.compose.ui.unit.dp
 /** The glass material of the Mornye style, drawn over the opaque settings surfaces. */
 object MornyeGlass {
     /**
-     * The sheet-header disc's tint, pixel-verified against the reference (#2b2b2d over the
-     * #1c1c1e sheet): bright enough over the sheet to read as the glossy glass sphere.
+     * The sheet-header disc's tint, as the reference's _SheetGlassButton draws it
+     * (MornyeGlass.navigation with tintColor black, tintOpacity 0.45): the tint blends down to
+     * black at ~59% in dark, a TRANSLUCENT glass — the sheet and the rows scrolling under the
+     * disc show through it, exactly the glassy read the reference has over its opaque pages.
      */
     fun navigationTint(dark: Boolean): Color =
-        if (dark) Color(0xFF2B2B2D) else Color(0xFFFBFBFD)
+        if (dark) Color.Black.copy(alpha = 0.59f) else Color.White.copy(alpha = 0.55f)
 
-    /** The search pill's tint, pixel-verified against the reference (#1e1e20 over the sheet). */
+    /** The search pill's tint: the container tier at its navigation opacity, ~0.67 over the sheet. */
     fun fieldTint(dark: Boolean): Color =
-        if (dark) Color(0xFF1E1E20) else Color(0xFFEEEFF2)
+        if (dark) Color(0xFF2C2C2E).copy(alpha = 0.67f) else Color(0xFFEEEFF2).copy(alpha = 0.88f)
 
     /** The panel tint at the reference's standard opacity (strong 0.80 / plain 0.60, *0.82 dark). */
     fun panelTint(dark: Boolean, strong: Boolean = false): Color {
@@ -140,8 +143,11 @@ fun Modifier.mornyeGlass(
 }
 
 /**
- * The 44pt round glass control of the functional layer (MornyePageSheetHeader._SheetGlassButton):
- * a glass disc over the sheet, its glyph white (dark) at 22, pressed with the glass press spring.
+ * The 44pt round glass control of the functional layer (MornyePageSheetHeader._SheetGlassButton,
+ * under MornyeGlassPress): a translucent glass disc over the sheet, its glyph white (dark) at 22,
+ * pressed with the glass press spring — the control SWELLS as the reference's liquid glass does
+ * (a swell of 10% of the disc, up to the reference's 5pt cap) and carries a soft light at the
+ * finger, as _GlassLightPainter draws it.
  */
 @Composable
 fun MornyeGlassDiscButton(
@@ -155,9 +161,13 @@ fun MornyeGlassDiscButton(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    // the press swells the disc with the glass press spring (300 ms, bounce 0.25)
+    // the slot as a Dp captured under a name the DrawScope's own `size` cannot shadow
+    val discDp = size
+    // the press swells the disc with the glass press spring (300 ms, bounce 0.25): the
+    // reference's _deformation grows the control by a fixed swell in points (2..5, about 10% of
+    // a 44pt disc), it never shrinks it
     val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.92f else 1f,
+        targetValue = if (pressed) 1.10f else 1f,
         animationSpec = MornyeMotion.glassPress,
         label = "mornyeGlassPress",
     )
@@ -172,7 +182,30 @@ fun MornyeGlassDiscButton(
                 radius = size / 2,
                 fill = MornyeGlass.navigationTint(dark),
                 dark = dark,
+                // the reference's own shadow around a glass surface standing alone
+                shadow = true,
             )
+            // the soft light at the finger while the disc is held (_GlassLightPainter)
+            .drawWithCache {
+                val r = (discDp / 2).toPx()
+                onDrawWithContent {
+                    drawContent()
+                    if (pressed) {
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    Color.White.copy(alpha = 0.14f),
+                                    Color.White.copy(alpha = 0f),
+                                ),
+                                center = center,
+                                radius = r,
+                            ),
+                            radius = r,
+                            center = center,
+                        )
+                    }
+                }
+            }
             .clickable(
                 interactionSource = interaction,
                 role = Role.Button,

@@ -109,6 +109,11 @@ object MornyeSettingsTokens {
     val SubtitleGap = 2.dp                  // the 2dp between a title and its subtitle
     val ChoiceMarkSize = 24.dp              // SettingsChoiceMark's slot
 
+    // the category tile (_CategoryIcon, a phone's 24pt tile)
+    val CategoryTileSize = 24.dp             // the tile the category's glyph sits on
+    val CategoryTileRadius = 6.dp            // its rounded corner
+    val CategoryTileGlyph = 15.dp            // the white symbol inside the tile
+
     // type (the Mornye style's Cupertino-based roles on Inter, sizes in sp)
     val RowTitle = 17.sp                    // bodyLarge: the Cupertino 17 a row title draws in
     val RowSubtitle = 13.sp                 // bodySmall: a SettingsItem's subtitle

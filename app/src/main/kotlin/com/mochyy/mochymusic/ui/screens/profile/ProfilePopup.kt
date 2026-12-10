@@ -66,6 +66,9 @@ import com.mochyy.mochymusic.muzo.MuzoProfile
 import com.mochyy.mochymusic.muzo.MuzoSession
 import com.mochyy.mochymusic.muzo.muzoCachedUser
 import com.mochyy.mochymusic.ui.screens.muzo.MuzoFriendsRoute
+import com.mochyy.mochymusic.ui.screens.settings.SettingsListRoute
+import com.mochyy.mochymusic.ui.screens.settings.SettingsPaneRoutes
+import com.mochyy.mochymusic.ui.screens.settings.openSettingsPage
 import com.mochyy.mochymusic.ui.screens.settings.importsync.YouTubeSyncRoute
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeChevron
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
@@ -149,7 +152,20 @@ fun ProfilePopupHost(navController: NavController) {
 
     val go: (String) -> Unit = { route ->
         ProfilePopup.close()
-        navController.navigate(route)
+        // a settings page opened straight from the sheet lands on the settings list first, so
+        // back from the subpage returns to the settings home instead of to wherever the sheet
+        // opened from — the same stack the nav bar's own Settings tab builds
+        if (route != SettingsListRoute && route in SettingsPaneRoutes) {
+            val onList = navController.currentBackStack.value.any {
+                it.destination.route == SettingsListRoute
+            }
+            if (!onList) {
+                navController.navigate(SettingsListRoute) { launchSingleTop = true }
+            }
+            navController.openSettingsPage(route)
+        } else {
+            navController.navigate(route)
+        }
     }
 
     val signedIn = token != null
@@ -529,7 +545,8 @@ private fun CategoryRow(title: String, glyph: Int, tint: Color, onClick: () -> U
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(horizontal = MT.RowPaddingH, vertical = MT.RowPaddingV),
     ) {
-        MornyeIcon(glyph = mornyeGlyph(glyph), size = 24.dp, tint = tint)
+        // the category's coloured tile, as the settings home's rows carry theirs
+        com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeCategoryTile(glyph = glyph, color = tint)
         Spacer(Modifier.width(MT.RowIconGap))
         androidx.compose.foundation.text.BasicText(
             title,
@@ -547,14 +564,14 @@ private fun CategoryRow(title: String, glyph: Int, tint: Color, onClick: () -> U
     }
 }
 
-// the tint each category's glyph wears, and the Cupertino glyph it draws, as the settings home
+// the colour[600] each category's tile wears inside the sheet, matching the settings home's
 private val SheetCategoryTints = mapOf(
-    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.AudioLab to Color(0xFFFF8A65),      // deepOrange300
-    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.Playback to Color(0xFF7986CB),     // indigo300
-    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.Behaviour to Color(0xFF64B5F6),   // blue300
-    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.Customisation to Color(0xFFBA68C8), // purple300
-    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.Storage to Color(0xFF90A4AE),      // blueGrey300
-    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.Integrations to Color(0xFF4DD0E1), // cyan300
+    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.AudioLab to Color(0xFFF4511E),      // deepOrange600
+    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.Playback to Color(0xFF3949AB),     // indigo600
+    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.Behaviour to Color(0xFF1E88E5),   // blue600
+    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.Customisation to Color(0xFF8E24AA), // purple600
+    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.Storage to Color(0xFF546E7A),      // blueGrey600
+    com.mochyy.mochymusic.ui.screens.settings.layout.SettingsCatalog.Integrations to Color(0xFF00ACC1), // cyan600
 )
 
 private val SheetCategoryGlyphs = mapOf(

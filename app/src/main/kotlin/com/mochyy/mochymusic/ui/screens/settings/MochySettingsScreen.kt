@@ -267,14 +267,14 @@ internal val BubbleColor = Color(0xFF1C1C1E)
 internal val IconBgColor = Color(0xFF333338)
 internal val SelectedBubbleColor = Color(0xFF3A3A3E)
 
-// the tint each category's glyph wears, as Mornye tints its destinations (color[300] in the dark)
+// the colour[600] each category's tile wears, as _CategoryIcon draws its tiles
 private val CategoryTints = mapOf(
-    SettingsCatalog.AudioLab to Color(0xFFFF8A65),      // deepOrange300
-    SettingsCatalog.Playback to Color(0xFF7986CB),     // indigo300
-    SettingsCatalog.Behaviour to Color(0xFF64B5F6),   // blue300
-    SettingsCatalog.Customisation to Color(0xFFBA68C8), // purple300
-    SettingsCatalog.Storage to Color(0xFF90A4AE),      // blueGrey300
-    SettingsCatalog.Integrations to Color(0xFF4DD0E1), // cyan300
+    SettingsCatalog.AudioLab to Color(0xFFF4511E),      // deepOrange600 — _CategoryIcon's colour[600] tile
+    SettingsCatalog.Playback to Color(0xFF3949AB),     // indigo600
+    SettingsCatalog.Behaviour to Color(0xFF1E88E5),   // blue600
+    SettingsCatalog.Customisation to Color(0xFF8E24AA), // purple600
+    SettingsCatalog.Storage to Color(0xFF546E7A),      // blueGrey600
+    SettingsCatalog.Integrations to Color(0xFF00ACC1), // cyan600
 )
 
 // the Cupertino glyph each category's row draws, as mornyeIconFor maps the reference's own
@@ -575,10 +575,10 @@ internal fun MornyeCategoryRow(
             .padding(horizontal = MT.RowPaddingH, vertical = MT.RowPaddingV),
     ) {
         if (glyph != null) {
-            MornyeIcon(
-                glyph = mornyeGlyph(glyph),
-                size = 24.dp,
-                tint = tint,
+            // the category's coloured tile: the white Cupertino symbol on the colour[600] square
+            com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeCategoryTile(
+                glyph = glyph,
+                color = tint,
             )
         } else {
             Icon(

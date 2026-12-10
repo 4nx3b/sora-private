@@ -176,15 +176,26 @@ fun MornyeSettingsPage(
             content()
             Spacer(Modifier.height(bottomInset + 16.dp))
         }
-        // the pinned sheet header, over the scrolling content with its fade
-        MornyeSheetHeader(title = title, onBack = onBack, badge = titleBadge)
+        // the pinned sheet header, over the scrolling content with its fade — starting at the
+        // sheet's own top edge (statusTop + SheetTopGap down), never in the status bar band
+        MornyeSheetHeader(
+            title = title,
+            onBack = onBack,
+            badge = titleBadge,
+            modifier = Modifier.padding(top = statusTop + T.SheetTopGap),
+        )
     }
 }
 
 /** the pinned sheet header: the glass back disc, the page name centred, 17sp w600, and the fade */
 @Composable
-private fun MornyeSheetHeader(title: String, onBack: (() -> Unit)?, badge: (@Composable () -> Unit)?) {
-    MornyeSheetHeaderRow(title = title, onBack = onBack, badge = badge, root = false)
+private fun MornyeSheetHeader(
+    title: String,
+    onBack: (() -> Unit)?,
+    badge: (@Composable () -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    MornyeSheetHeaderRow(title = title, onBack = onBack, badge = badge, root = false, modifier = modifier)
 }
 
 /**
@@ -391,6 +402,32 @@ fun MornyeChoiceMark(selected: Boolean) {
         )
     } else {
         Spacer(Modifier.size(T.ChoiceMarkSize))
+    }
+}
+
+/**
+ * A category's glyph as the reference's _CategoryIcon draws it on a phone: the white Cupertino
+ * symbol 15dp on a 24dp tile of the category's colour[600], rounded 6 — the coloured tile the
+ * settings home and its search results carry beside every category's title.
+ */
+@Composable
+fun MornyeCategoryTile(
+    glyph: Int,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    androidx.compose.foundation.layout.Box(
+        modifier
+            .size(T.CategoryTileSize)
+            .clip(RoundedCornerShape(T.CategoryTileRadius))
+            .background(color),
+        contentAlignment = Alignment.Center,
+    ) {
+        MornyeIcon(
+            glyph = mornyeGlyph(glyph),
+            size = T.CategoryTileGlyph,
+            tint = Color.White,
+        )
     }
 }
 

@@ -100,17 +100,9 @@ fun IntegrationsScreen(navController: NavController) {
     com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage(
         title = stringResource(R.string.integrations),
         onBack = { navController.navigateUp() },
-    ) {
         // the explainer under the page title, in the Mornye secondary colour
-        androidx.compose.material3.Text(
-            stringResource(R.string.integrations_explainer),
-            color = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.Secondary,
-            style = androidx.compose.ui.text.TextStyle(
-                fontSize = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.RowSubtitleMedium,
-                fontFamily = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily,
-            ),
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-        )
+        explainer = stringResource(R.string.integrations_explainer),
+    ) {
         com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSectionHeading(
             stringResource(R.string.integrations_section_sharing),
         )
