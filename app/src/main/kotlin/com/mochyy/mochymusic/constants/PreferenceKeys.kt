@@ -20,8 +20,6 @@ val DynamicThemeKey = booleanPreferencesKey("dynamicTheme")
 val SelectedThemeColorKey = intPreferencesKey("selectedThemeColor")
 val DarkModeKey = stringPreferencesKey("darkMode")
 val PureBlackKey = booleanPreferencesKey("pureBlack")
-/** the settings UI's style, Mornye's AppThemeStyle (MornyeSettingsStyle name: Material or Mornye) */
-val MornyeSettingsStyleKey = stringPreferencesKey("mornyeSettingsStyle")
 val SoftDarkModeKey = booleanPreferencesKey("softDarkMode")
 val TelegramShortcutsKey = stringPreferencesKey("telegramPlaylistShortcuts")
 val PureBlackMiniPlayerKey = booleanPreferencesKey("pureBlackMiniPlayer")

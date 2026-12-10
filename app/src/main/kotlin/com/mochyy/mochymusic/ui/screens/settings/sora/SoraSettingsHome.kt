@@ -317,14 +317,16 @@ private fun SettingsGroupedList(layout: SettingsLayout, open: (String) -> Unit) 
     Column {
         groups.forEachIndexed { index, group ->
             androidx.compose.runtime.key("group_$index") {
-                com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup(
+                // settings_tab.dart _itemFor, isMornye: icon shown in its destination colour, no subtitle, chevron
+                com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsGroup(
                     rows = group.map { spec ->
                         @Composable {
-                            com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow(
+                            com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsItem(
                                 title = stringResource(spec.title),
                                 onClick = { open(spec.route) },
                                 icon = icons[spec.route] ?: R.drawable.settings,
-                                description = stringResource(spec.summary),
+                                showIconInMornye = true,
+                                iconColor = mornyeHomeIconColor(spec.id, androidx.compose.foundation.isSystemInDarkTheme()),
                             )
                         }
                     },
@@ -875,4 +877,23 @@ internal fun SoraSettingsTitle(style: PageStyle) {
 
 object ShapeChoiceShapes {
     fun ShapeChoice.toShape(): Shape = shape()
+}
+
+/**
+ * settings_tab.dart _iconColorFor (isMornye): the destination's Flutter MaterialColor, shade 300 in dark, 800 in light.
+ * Sora's categories mapped to the nearest Mornye destination: Playback = Player (indigo), Customisation = Appearance
+ * (purple), Behaviour = App (blueGrey), Storage = Files (orange), Integrations = Extensions (teal). Audio Lab has no
+ * Mornye page; it uses Spoken's deepOrange so it stays distinct from Playback (a Sora choice, not Mornye's).
+ */
+private fun mornyeHomeIconColor(id: String, dark: Boolean): Color {
+    val (shade300, shade800) = when (id) {
+        SettingsCatalog.Playback -> 0xFF7986CB to 0xFF283593 // Colors.indigo
+        SettingsCatalog.Customisation -> 0xFFBA68C8 to 0xFF6A1B9A // Colors.purple
+        SettingsCatalog.Behaviour -> 0xFF90A4AE to 0xFF37474F // Colors.blueGrey
+        SettingsCatalog.Storage -> 0xFFFFB74D to 0xFFEF6C00 // Colors.orange
+        SettingsCatalog.Integrations -> 0xFF4DB6AC to 0xFF00695C // Colors.teal
+        SettingsCatalog.AudioLab -> 0xFFFF8A65 to 0xFFD84315 // Colors.deepOrange
+        else -> 0xFF90A4AE to 0xFF37474F
+    }
+    return Color(if (dark) shade300 else shade800)
 }

@@ -1,12 +1,11 @@
 // MornyeSettingsKit.kt
 // Ported from Mornye (https://github.com/mornyeapp/Mornye), LGPL-3.0, used in Sora under GPL-3.0.
-// Source: lib/widgets/settings_group.dart (SettingsGroup, SettingsItem, SettingsSwitchItem, SettingsSectionHeader,
-// _GroupRowScope) and lib/theme/mornye_theme.dart (MornyeSettingsTheme colours). Both app styles: Material and Mornye.
+// Source: lib/widgets/settings_group.dart, ONLY the context.isMornye branches (SettingsGroup L311-313, SettingsItem L718-823,
+// SettingsSwitchItem L871-993, SettingsSectionHeader), and lib/theme/mornye_theme.dart MornyeSettingsTheme colours.
+// Sora has one settings style: Mornye's. There is no Material settings variant and no style setting.
 
 package com.mochyy.mochymusic.ui.screens.settings.mornye
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -23,8 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -36,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -44,80 +40,49 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens as T
-import com.mochyy.mochymusic.utils.rememberPreference
-
-/** the style every Mornye settings component draws in (theme_settings.dart AppThemeStyle) */
-val LocalMornyeSettingsStyle = staticCompositionLocalOf { MornyeSettingsStyle.Material }
-
-/** the saved style, MornyeSettingsStyleKey. theme_settings.dart defaultAppThemeStyle(): Mornye only on macOS, Material on mobile */
-@Composable
-fun rememberMornyeSettingsStyle(): MornyeSettingsStyle {
-    val (raw) = rememberPreference(com.mochyy.mochymusic.constants.MornyeSettingsStyleKey, MornyeSettingsStyle.Material.name)
-    return MornyeSettingsStyle.entries.firstOrNull { it.name == raw } ?: MornyeSettingsStyle.Material
-}
 
 // _GroupRowScope: the last row of a group hides its divider
 private val LocalLastRow = staticCompositionLocalOf { false }
 
+/** mornye_theme.dart MornyeSettingsTheme page fill (black / #F2F2F7) */
 @Composable
-private fun mornye(): Boolean = LocalMornyeSettingsStyle.current == MornyeSettingsStyle.Mornye
+internal fun mornyePageColor(): Color = if (isSystemInDarkTheme()) T.MornyePageDark else T.MornyePageLight
 
-/** mornye_theme.dart MornyeSettingsTheme page fill; Material keeps the theme surface */
+/** settings_group.dart L24 settingsGroupColor: isMornye -> surfaceContainer (#1C1C1E / white) */
 @Composable
-internal fun mornyePageColor(): Color = if (mornye()) {
-    if (isSystemInDarkTheme()) T.MornyePageDark else T.MornyePageLight
-} else MaterialTheme.colorScheme.surface
+internal fun mornyeGroupColor(): Color = if (isSystemInDarkTheme()) T.MornyeGroupDark else T.MornyeGroupLight
 
+/** Mornye label colour (Cupertino label: white / black) */
 @Composable
-private fun groupColor(): Color {
-    val dark = isSystemInDarkTheme()
-    return if (mornye()) {
-        if (dark) T.MornyeGroupDark else T.MornyeGroupLight
-    } else {
-        // settingsGroupOverlay alpha-blended over the surface
-        val overlay = if (dark) Color.White.copy(alpha = T.MaterialGroupOverlayDark) else Color.Black.copy(alpha = T.MaterialGroupOverlayLight)
-        overlay.compositeOver(MaterialTheme.colorScheme.surface)
-    }
-}
+internal fun mornyeLabelColor(): Color = if (isSystemInDarkTheme()) Color.White else Color.Black
 
+/** mornye_theme.dart onSurfaceVariant (#98989F / #6C6C70) */
 @Composable
-private fun labelColor(): Color = if (mornye()) (if (isSystemInDarkTheme()) Color.White else Color.Black) else MaterialTheme.colorScheme.onSurface
+internal fun mornyeSecondaryColor(): Color = if (isSystemInDarkTheme()) T.MornyeSecondaryDark else T.MornyeSecondaryLight
 
+/** mornye_theme.dart outlineVariant, row dividers (#38383A / #C6C6C8) */
 @Composable
-private fun secondaryColor(): Color = if (mornye()) {
-    if (isSystemInDarkTheme()) T.MornyeSecondaryDark else T.MornyeSecondaryLight
-} else MaterialTheme.colorScheme.onSurfaceVariant
+internal fun mornyeDividerColor(): Color = if (isSystemInDarkTheme()) T.MornyeOutlineVariantDark else T.MornyeOutlineVariantLight
 
-@Composable
-private fun dividerColor(): Color = if (mornye()) {
-    if (isSystemInDarkTheme()) T.MornyeOutlineVariantDark else T.MornyeOutlineVariantLight
-} else MaterialTheme.colorScheme.outlineVariant.copy(alpha = T.MaterialDividerAlpha)
-
-@Composable
-private fun titleStyle(): TextStyle = if (mornye()) {
+/** Mornye bodyLarge: Inter 17 sp, -0.41 (Cupertino default text) */
+internal fun mornyeTitleStyle(): TextStyle =
     TextStyle(fontFamily = MornyeFonts.Inter, fontSize = T.MornyeBodyLargeSize.sp, letterSpacing = T.MornyeBodyLargeSpacing.sp)
-} else MaterialTheme.typography.bodyLarge.copy(fontFamily = MornyeFonts.GoogleSansFlex) // app_theme.dart bundledFontFamily
 
-@Composable
-private fun subtitleStyle(): TextStyle = if (mornye()) {
+/** Mornye bodySmall: Inter 13 sp, -0.08 (settings_group.dart isMornye subtitle) */
+internal fun mornyeSubtitleStyle(): TextStyle =
     TextStyle(fontFamily = MornyeFonts.Inter, fontSize = T.MornyeBodySmallSize.sp, letterSpacing = T.MornyeBodySmallSpacing.sp)
-} else MaterialTheme.typography.bodyMedium.copy(fontFamily = MornyeFonts.GoogleSansFlex)
 
-/** settings_group.dart SettingsGroup */
+/** settings_group.dart SettingsGroup, isMornye: 28 dp radius, no border, surfaceContainer */
 @Composable
 internal fun MornyeSettingsGroup(rows: List<@Composable () -> Unit>, modifier: Modifier = Modifier) {
-    val m = mornye()
-    val shape = RoundedCornerShape(if (m) T.MornyeGroupRadius else T.RadiusCard)
-    val border = if (m) Modifier else Modifier.border(BorderStroke(androidx.compose.ui.unit.Dp.Hairline, MaterialTheme.colorScheme.outlineVariant.copy(alpha = T.MaterialGroupBorderAlpha)), shape)
+    val shape = RoundedCornerShape(T.MornyeGroupRadius)
     Column(
         modifier
             .fillMaxWidth()
             .padding(horizontal = T.GroupHorizontalInset, vertical = T.GroupVerticalInset)
             .clip(shape)
-            .background(groupColor())
-            .then(border),
+            .background(mornyeGroupColor()),
     ) {
         rows.forEachIndexed { i, row ->
             CompositionLocalProvider(LocalLastRow provides (i == rows.lastIndex)) { row() }
@@ -125,7 +90,7 @@ internal fun MornyeSettingsGroup(rows: List<@Composable () -> Unit>, modifier: M
     }
 }
 
-/** settings_group.dart SettingsItem */
+/** settings_group.dart SettingsItem, isMornye: icon only when showIconInMornye, forward chevron, bodySmall subtitle */
 @Composable
 internal fun MornyeSettingsItem(
     title: String,
@@ -136,12 +101,13 @@ internal fun MornyeSettingsItem(
     showIconInMornye: Boolean = false,
     titleColor: Color? = null,
     enabled: Boolean = true,
+    /** settings_tab.dart _iconColorFor: the home's per-destination colour; null keeps Mornye's grey */
+    iconColor: Color? = null,
 ) {
-    val m = mornye()
-    val showIcon = icon != null && (!m || showIconInMornye)
+    val showIcon = icon != null && showIconInMornye
     RowShell(onClick = onClick, enabled = enabled, vertical = T.RowPaddingV, role = Role.Button, showIcon = showIcon) {
         if (showIcon) {
-            Icon(painterResource(icon!!), contentDescription = null, tint = secondaryColor(), modifier = Modifier.size(T.IconSize))
+            Icon(painterResource(icon!!), contentDescription = null, tint = iconColor ?: mornyeSecondaryColor(), modifier = Modifier.size(T.IconSize))
             Spacer(Modifier.width(T.RowIconGap))
         }
         RowTexts(title, subtitle, titleColor, Modifier.weight(1f))
@@ -149,13 +115,13 @@ internal fun MornyeSettingsItem(
             Spacer(Modifier.width(T.TrailingGap)); trailing()
         } else if (onClick != null) {
             Spacer(Modifier.width(T.TrailingGap))
-            // symbols.dart chevron_right_rounded (Mornye's Mornye-style CupertinoIcons.forward is not in its bundled symbols)
-            MornyeIcon(MornyeIcons.ChevronRight, tint = secondaryColor(), size = T.RowChevronSize)
+            // Mornye draws CupertinoIcons.forward; its bundled symbols carry chevron_right_rounded
+            MornyeIcon(MornyeIcons.ChevronRight, tint = mornyeSecondaryColor(), size = T.RowChevronSize)
         }
     }
 }
 
-/** settings_group.dart SettingsSwitchItem: compact padding, icon only in Material, disabled at 0.5 */
+/** settings_group.dart SettingsSwitchItem, isMornye: no icon, compact padding, Mornye switch, disabled at 0.5 */
 @Composable
 internal fun MornyeSwitchItem(
     title: String,
@@ -165,18 +131,11 @@ internal fun MornyeSwitchItem(
     subtitle: String? = null,
     enabled: Boolean = true,
 ) {
-    val m = mornye()
     val active = enabled && onCheckedChange != null
-    val showIcon = icon != null && !m
-    RowShell(onClick = if (active) ({ onCheckedChange!!(!checked) }) else null, enabled = active, vertical = T.RowPaddingVCompact, role = Role.Switch, showIcon = showIcon) {
-        if (showIcon) {
-            Icon(painterResource(icon!!), contentDescription = null, tint = secondaryColor(), modifier = Modifier.size(T.IconSize))
-            Spacer(Modifier.width(T.RowIconGap))
-        }
+    RowShell(onClick = if (active) ({ onCheckedChange!!(!checked) }) else null, enabled = active, vertical = T.RowPaddingVCompact, role = Role.Switch, showIcon = false) {
         RowTexts(title, subtitle, null, Modifier.weight(1f))
         Spacer(Modifier.width(T.SwitchTrailingGap))
-        if (m) MornyeSwitch(checked, if (active) onCheckedChange else null)
-        else Switch(checked = checked, onCheckedChange = if (active) onCheckedChange else null)
+        MornyeSwitch(checked, if (active) onCheckedChange else null)
     }
 }
 
@@ -190,6 +149,8 @@ private fun RowShell(
     content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
 ) {
     val source = remember { MutableInteractionSource() }
+    // mornye_theme.dart isMornye pressed fill: 10% (dark) / 7% (light) of the label colour
+    val pressed = mornyeLabelColor().copy(alpha = if (isSystemInDarkTheme()) T.ControlFillDark else T.ControlFillLight)
     Column(Modifier.fillMaxWidth().alpha(if (enabled || onClick == null) 1f else T.DimmedAlpha)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -198,7 +159,7 @@ private fun RowShell(
                 .then(
                     if (onClick != null) Modifier.clickable(
                         interactionSource = source,
-                        indication = ripple(color = MaterialTheme.colorScheme.primary.copy(alpha = T.SplashAlpha)),
+                        indication = ripple(color = pressed),
                         enabled = enabled,
                         role = role,
                         onClick = onClick,
@@ -210,7 +171,7 @@ private fun RowShell(
         if (!LocalLastRow.current) {
             HorizontalDivider(
                 thickness = androidx.compose.ui.unit.Dp.Hairline,
-                color = dividerColor(),
+                color = mornyeDividerColor(),
                 modifier = Modifier.padding(start = if (showIcon) T.RowIconDividerIndent else T.RowPaddingH, end = T.RowPaddingH),
             )
         }
@@ -220,25 +181,21 @@ private fun RowShell(
 @Composable
 private fun RowTexts(title: String, subtitle: String?, titleColor: Color?, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.Center) {
-        Text(title, style = titleStyle(), color = titleColor ?: labelColor())
+        Text(title, style = mornyeTitleStyle(), color = titleColor ?: mornyeLabelColor())
         if (subtitle != null) {
             Spacer(Modifier.height(T.SubtitleGap))
-            Text(subtitle, style = subtitleStyle(), color = secondaryColor())
+            Text(subtitle, style = mornyeSubtitleStyle(), color = mornyeSecondaryColor())
         }
     }
 }
 
-/** settings_group.dart SettingsSectionHeader: fromLTRB(inset + 16, 24, inset + 16, 8), w600 */
+/** settings_group.dart SettingsSectionHeader, isMornye: bodyLarge w600 in onSurfaceVariant, fromLTRB(inset + 16, 24, inset + 16, 8) */
 @Composable
 internal fun MornyeSectionHeader(title: String) {
-    val m = mornye()
-    val style = if (m) {
-        TextStyle(fontFamily = MornyeFonts.Inter, fontSize = T.MornyeBodyLargeSize.sp, letterSpacing = T.MornyeBodyLargeSpacing.sp, fontWeight = FontWeight.W600)
-    } else MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.W600, fontFamily = MornyeFonts.GoogleSansFlex)
     Text(
         title,
-        style = style,
-        color = if (m) secondaryColor() else MaterialTheme.colorScheme.primary,
+        style = mornyeTitleStyle().copy(fontWeight = FontWeight.W600),
+        color = mornyeSecondaryColor(),
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = T.GroupHorizontalInset + T.SectionHeaderInset, end = T.GroupHorizontalInset + T.SectionHeaderInset, top = T.SectionHeaderTop, bottom = T.SectionHeaderBottom)

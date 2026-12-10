@@ -19,9 +19,4 @@ class MornyeTokensTest {
         assertEquals(2f, mornyeSpring(250, -0.5f).first, 1e-6f)
     }
 
-    @Test fun styleNamesRoundTrip() {
-        for (s in MornyeSettingsStyle.entries) {
-            assertEquals(s, MornyeSettingsStyle.entries.first { it.name == s.name })
-        }
-    }
 }

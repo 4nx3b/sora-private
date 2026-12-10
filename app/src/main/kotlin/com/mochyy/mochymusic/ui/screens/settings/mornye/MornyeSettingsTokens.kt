@@ -8,8 +8,6 @@ package com.mochyy.mochymusic.ui.screens.settings.mornye
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-/** Mornye's two app styles, lib/models/theme_settings.dart:43 `enum AppThemeStyle { material, mornye }` */
-enum class MornyeSettingsStyle { Material, Mornye }
 
 internal object MornyeSettingsTokens {
     // app_tokens.dart AppTokens() defaults

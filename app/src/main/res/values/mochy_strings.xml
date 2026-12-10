@@ -1384,9 +1384,6 @@
     <string name="external_downloader_handed_off">Handed to the downloader app</string>
     <string name="muzo_connect_button">Connect with Muzo</string>
     <string name="muzo_show_password">Show password</string>
-    <string name="customise_settings_style">Settings style</string>
-    <string name="settings_style_material">Material</string>
-    <string name="settings_style_mornye">Mornye</string>
     <string name="muzo_workos_button">Continue with Google or GitHub</string>
     <string name="muzo_workos_explainer">Sign in on Muzo\'s own page. Google may refuse sign-in inside the app; GitHub and email work.</string>
     <string name="muzo_workos_title">Sign in to Muzo</string>
