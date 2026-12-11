@@ -57,11 +57,13 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeChoiceMark
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeChevron
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeIcon
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeRowDivider
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSectionHeader
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsPage
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsGroup
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSwitch
+import com.mochyy.mochymusic.ui.screens.settings.mornye.mornyeGlyph
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens as MT
 import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsTokens as T
 
@@ -96,13 +98,17 @@ internal fun MuzoSettingsPage(
 @Composable
 internal fun MuzoSectionHeading(text: String) = MornyeSectionHeader(text)
 
-/** one rounded group of rows with hairline dividers inset past the icon */
+/**
+ * one rounded group of rows with hairline dividers inset past the icon: rows that carry a
+ * leading glyph or icon pass [iconInset] so their dividers clear it, as Mornye's
+ * rowIconDividerIndent does
+ */
 @Composable
-internal fun MuzoGroup(rows: List<@Composable () -> Unit>, modifier: Modifier = Modifier) {
+internal fun MuzoGroup(rows: List<@Composable () -> Unit>, modifier: Modifier = Modifier, iconInset: Boolean = false) {
     MornyeSettingsGroup(modifier = modifier) {
         rows.forEachIndexed { i, row ->
             row()
-            if (i < rows.lastIndex) MornyeRowDivider()
+            if (i < rows.lastIndex) MornyeRowDivider(iconInset = iconInset)
         }
     }
 }
@@ -142,14 +148,50 @@ private fun muzoHighlight(key: String): Modifier {
         .drawBehind { if (alpha.value > 0.01f) drawRect(color.copy(alpha = 0.12f * alpha.value)) }
 }
 
+/**
+ * The row's leading glyph: a Cupertino symbol of the Mornye face when the row names one
+ * (SettingsItem's AppIcon slot, 24dp in the secondary colour), else the drawable the page
+ * carries, drawn the same 24dp in the same tone — the icon every row's title reads beside,
+ * 12dp before it, exactly as the reference's own rows carry theirs.
+ */
+@Composable
+private fun MuzoRowIcon(glyph: Int?, icon: Int?) {
+    if (glyph != null) {
+        MornyeIcon(
+            glyph = mornyeGlyph(glyph),
+            size = 24.dp,
+            tint = T.Secondary,
+        )
+    } else if (icon != null) {
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = null,
+            tint = T.Secondary,
+            modifier = Modifier.size(24.dp),
+        )
+    }
+}
+
 /** the row's title and description column, as Mornye draws it: bodyLarge title, bodySmall note */
 @Composable
-private fun RowText(title: String, description: String?, modifier: Modifier, subtitleSize: androidx.compose.ui.unit.TextUnit = MT.RowSubtitle) {
-    Column(modifier, verticalArrangement = Arrangement.Center) {
+private fun RowText(
+    title: String,
+    description: String?,
+    modifier: Modifier,
+    subtitleSize: androidx.compose.ui.unit.TextUnit = MT.RowSubtitle,
+    glyph: Int? = null,
+    icon: Int? = null,
+) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        if (glyph != null || icon != null) {
+            MuzoRowIcon(glyph = glyph, icon = icon)
+            Spacer(Modifier.width(MT.RowIconGap))
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
         Text(
             title,
             color = T.Text,
-            style = TextStyle(fontSize = T.RowTitle, fontWeight = FontWeight.W400, fontFamily = MornyeFontFamily),
+            style = TextStyle(fontSize = T.RowTitle, fontWeight = MT.RowTitleWeight, fontFamily = MornyeFontFamily),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -158,20 +200,22 @@ private fun RowText(title: String, description: String?, modifier: Modifier, sub
             Text(
                 description,
                 color = T.Secondary,
-                style = TextStyle(fontSize = subtitleSize, fontFamily = MornyeFontFamily),
+                style = TextStyle(fontSize = subtitleSize, fontWeight = MT.RowSubtitleWeight, fontFamily = MornyeFontFamily),
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        }
     }
 }
 
-/** icon, title, optional description, then a trailing value and a chevron */
+/** glyph or drawable icon, title, optional description, then a trailing value and a chevron */
 @Composable
 internal fun MuzoRow(
     title: String,
     onClick: () -> Unit,
     icon: Int? = null,
+    glyph: Int? = null,
     description: String? = null,
     value: String? = null,
     showChevron: Boolean = true,
@@ -191,12 +235,12 @@ internal fun MuzoRow(
             .clickable(interactionSource = interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = MT.RowPaddingH, vertical = MT.RowPaddingV),
     ) {
-        RowText(title, description, Modifier.weight(1f))
+        RowText(title, description, Modifier.weight(1f), glyph = glyph, icon = icon)
         if (!value.isNullOrBlank()) {
             Text(
                 value,
                 color = T.Secondary,
-                style = TextStyle(fontSize = T.RowValue, fontFamily = MornyeFontFamily),
+                style = TextStyle(fontSize = T.RowValue, fontWeight = MT.RowValueWeight, fontFamily = MornyeFontFamily),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(start = 8.dp),
@@ -209,13 +253,14 @@ internal fun MuzoRow(
     }
 }
 
-/** icon, title, optional description and the wide-oval Mornye switch */
+/** glyph or drawable icon, title, optional description and the wide-oval Mornye switch */
 @Composable
 internal fun MuzoSwitchRow(
     title: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     icon: Int? = null,
+    glyph: Int? = null,
     description: String? = null,
     enabled: Boolean = true,
     /** the settings-search key this row answers to; null (most rows) means no highlight machinery at all */
@@ -233,7 +278,7 @@ internal fun MuzoSwitchRow(
             .clickable(interactionSource = interaction, indication = null, enabled = enabled, role = Role.Switch) { onCheckedChange(!checked) }
             .padding(horizontal = MT.RowPaddingH, vertical = MT.RowPaddingVCompact),
     ) {
-        RowText(title, description, Modifier.weight(1f), MT.RowSubtitleMedium)
+        RowText(title, description, Modifier.weight(1f), MT.RowSubtitleMedium, glyph = glyph, icon = icon)
         Spacer(Modifier.width(MT.SwitchGap))
         MornyeSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
     }
@@ -276,7 +321,7 @@ internal fun MuzoSearchField(value: String, onValueChange: (String) -> Unit, pla
     )
 }
 
-/** icon, title, optional description and the current value, with a full-width slider under it */
+/** glyph or drawable icon, title, optional description and the current value, with a full-width slider under it */
 @Composable
 internal fun MuzoSliderRow(
     title: String,
@@ -285,26 +330,30 @@ internal fun MuzoSliderRow(
     valueRange: ClosedFloatingPointRange<Float>,
     valueText: String,
     icon: Int? = null,
+    glyph: Int? = null,
     description: String? = null,
     steps: Int = 0,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier,
     /** the settings-search key this row answers to; null means no highlight machinery */
     searchKey: String? = null,
 ) {
     Column(
-        Modifier
+        modifier
             .fillMaxWidth()
             .then(if (searchKey != null) muzoHighlight(searchKey) else Modifier)
             .padding(horizontal = MT.RowPaddingH, vertical = MT.RowPaddingVCompact),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp)) {
-            RowText(title, description, Modifier.weight(1f))
-            Text(valueText, color = T.Secondary, style = TextStyle(fontSize = T.RowValue, fontFamily = MornyeFontFamily), maxLines = 1, modifier = Modifier.padding(start = 8.dp))
+            RowText(title, description, Modifier.weight(1f), glyph = glyph, icon = icon)
+            Text(valueText, color = if (enabled) T.Secondary else T.Secondary.copy(alpha = 0.5f), style = TextStyle(fontSize = T.RowValue, fontWeight = MT.RowValueWeight, fontFamily = MornyeFontFamily), maxLines = 1, modifier = Modifier.padding(start = 8.dp))
         }
         // the iOS 27 slider of the Mornye style: a 6dp track, the accent active part, the white
         // 37x24 capsule thumb (lib/widgets/mornye_slider.dart)
         com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSlider(
             value = ((value - valueRange.start) / (valueRange.endInclusive - valueRange.start)).coerceIn(0f, 1f),
             onValueChange = { fraction -> onValueChange(lerp(valueRange.start, valueRange.endInclusive, fraction)) },
+            enabled = enabled,
             modifier = Modifier
                 .fillMaxWidth()
                 .semantics { contentDescription = title; stateDescription = valueText },
@@ -312,13 +361,14 @@ internal fun MuzoSliderRow(
     }
 }
 
-/** one of several choices: icon, title, optional description and a check on the selected one */
+/** one of several choices: glyph or drawable icon, title, optional description and a check on the selected one */
 @Composable
 internal fun MuzoChoiceRow(
     title: String,
     selected: Boolean,
     onClick: () -> Unit,
     icon: Int? = null,
+    glyph: Int? = null,
     description: String? = null,
     enabled: Boolean = true,
     /** the settings-search key this row answers to; null means no highlight machinery */
@@ -332,7 +382,7 @@ internal fun MuzoChoiceRow(
             .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = MT.RowPaddingH, vertical = MT.RowPaddingV),
     ) {
-        RowText(title, description, Modifier.weight(1f))
+        RowText(title, description, Modifier.weight(1f), glyph = glyph, icon = icon)
         Spacer(Modifier.width(MT.SwitchGap))
         MornyeChoiceMark(selected = selected)
     }

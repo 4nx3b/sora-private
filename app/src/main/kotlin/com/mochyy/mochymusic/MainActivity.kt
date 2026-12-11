@@ -504,6 +504,10 @@ class MainActivity : ComponentActivity() {
         }
         com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeThemeState.softDark =
             dataStore[com.mochyy.mochymusic.constants.SoftDarkModeKey] != false
+        // the sheet pages draw the app's own page colour above their rounded corners, so the
+        // sheet rises over the very background the app shows behind it
+        com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeThemeState.backdrop =
+            com.mochyy.mochymusic.ui.theme.ActivePalette.current.page
         // the old Blur and Acrylic/Frosted settings are one Acrylic blur setting now; carry saved choices over once
         com.mochyy.mochymusic.ui.component.liquid.migrateAcrylicBlur(this)
         // debug only: memory once, just before the first frame, so cold-start RAM can be compared between builds
@@ -614,6 +618,10 @@ class MainActivity : ComponentActivity() {
                 else -> com.mochyy.mochymusic.ui.theme.AppPalettes.PureBlack
             }
             com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeThemeState.softDark = softDarkEnabled
+            // the same page colour the app draws behind its screens, so the settings sheets'
+            // rounded corners read over the app's own background, not bare black
+            com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeThemeState.backdrop =
+                com.mochyy.mochymusic.ui.theme.ActivePalette.current.page
         }
 
         val (selectedThemeColorInt) = rememberPreference(SelectedThemeColorKey, defaultValue = DefaultThemeColor.toArgb())

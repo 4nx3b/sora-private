@@ -68,14 +68,15 @@ import com.mochyy.mochymusic.ui.component.SettingsHighlight
 import com.mochyy.mochymusic.ui.component.SettingsPlacement
 import com.mochyy.mochymusic.ui.component.SongSwipeAction
 import com.mochyy.mochymusic.ui.component.reveal
-import com.mochyy.mochymusic.ui.screens.audiolab.LabToggleRow
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeChoiceChips
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeIcons
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens
 import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup
 import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSearchField
 import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSectionHeading
 import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSettingsPage
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSwitchRow
 import com.mochyy.mochymusic.ui.screens.settings.BottomBarHighlightKey
 import com.mochyy.mochymusic.ui.screens.settings.TopBarHighlightKey
 import com.mochyy.mochymusic.utils.rememberEnumPreference
@@ -217,14 +218,16 @@ private fun CustomiseSectionContent(
                 MuzoGroup(
                     listOf(
                         {
-                            LabToggleRow(
+                            MuzoSwitchRow(
                                 title = stringResource(R.string.customise_soft_dark_enable),
-                                subtitle = stringResource(R.string.customise_soft_dark_desc),
+                                description = stringResource(R.string.customise_soft_dark_desc),
+                                glyph = MornyeIcons.moon,
                                 checked = softDark,
                                 onCheckedChange = setSoftDark,
                             )
                         },
                     ),
+                    iconInset = true,
                 )
             }
         }
@@ -286,14 +289,16 @@ private fun LandscapePlayerCard() {
         MuzoGroup(
             listOf(
                 {
-                    LabToggleRow(
+                    MuzoSwitchRow(
                         title = stringResource(R.string.customise_landscape_full_cover),
-                        subtitle = stringResource(R.string.customise_landscape_full_cover_desc),
+                        description = stringResource(R.string.customise_landscape_full_cover_desc),
+                        glyph = MornyeIcons.photoOnRectangle,
                         checked = fullCover,
                         onCheckedChange = setFullCover,
                     )
                 },
             ),
+            iconInset = true,
         )
     }
 }
@@ -306,34 +311,44 @@ private fun GestureSection() {
         MuzoSectionHeading(stringResource(R.string.customise_gesture))
         MuzoGroup(
             listOf(
-                { SwipePickerRow(stringResource(R.string.customise_swipe_right), stringResource(R.string.customise_swipe_right_desc), right, setRight) },
-                { SwipePickerRow(stringResource(R.string.customise_swipe_left), stringResource(R.string.customise_swipe_left_desc), left, setLeft) },
+                { SwipePickerRow(stringResource(R.string.customise_swipe_right), stringResource(R.string.customise_swipe_right_desc), right, setRight, MornyeIcons.chevronRight) },
+                { SwipePickerRow(stringResource(R.string.customise_swipe_left), stringResource(R.string.customise_swipe_left_desc), left, setLeft, MornyeIcons.chevronLeft) },
             ),
         )
         PlayerGestureCard()
     }
 }
 
-// one swipe direction in the gesture group: its name and note over Mornye chips that pick what the swipe does
+// one swipe direction in the gesture group: its glyph and name over Mornye chips that pick what the swipe does,
+// drawn in the kit's own type — the title medium 17, the note regular 13, the chips 15 w500/w600
 @Composable
-private fun SwipePickerRow(title: String, subtitle: String, action: SongSwipeAction, onPick: (SongSwipeAction) -> Unit) {
+private fun SwipePickerRow(title: String, subtitle: String, action: SongSwipeAction, onPick: (SongSwipeAction) -> Unit, glyph: Int) {
     val haptic = LocalHapticFeedback.current
     Column(Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, top = 12.dp),
+                .padding(start = MornyeSettingsTokens.RowPaddingH, end = MornyeSettingsTokens.RowPaddingH, top = 12.dp),
         ) {
-            Text(
-                text = title,
-                color = MornyeSettingsTokens.Text,
-                style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.W400, fontFamily = MornyeFontFamily),
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeIcon(
+                    glyph = com.mochyy.mochymusic.ui.screens.settings.mornye.mornyeGlyph(glyph),
+                    size = 24.dp,
+                    tint = MornyeSettingsTokens.Secondary,
+                )
+                Spacer(Modifier.width(MornyeSettingsTokens.RowIconGap))
+                Text(
+                    text = title,
+                    color = MornyeSettingsTokens.Text,
+                    style = TextStyle(fontSize = MornyeSettingsTokens.RowTitle, fontWeight = MornyeSettingsTokens.RowTitleWeight, fontFamily = MornyeFontFamily),
+                )
+            }
             Spacer(Modifier.height(2.dp))
             Text(
                 text = subtitle,
                 color = MornyeSettingsTokens.Secondary,
-                style = TextStyle(fontSize = 12.sp, fontFamily = MornyeFontFamily),
+                style = TextStyle(fontSize = MornyeSettingsTokens.RowSubtitle, fontWeight = MornyeSettingsTokens.RowSubtitleWeight, fontFamily = MornyeFontFamily),
+                modifier = Modifier.padding(start = 24.dp + MornyeSettingsTokens.RowIconGap),
             )
         }
         MornyeChoiceChips(
@@ -359,20 +374,23 @@ private fun PlayerGestureCard() {
     MuzoGroup(
         listOf(
             {
-                LabToggleRow(
+                MuzoSwitchRow(
                     title = stringResource(R.string.customise_swipe_down_anywhere),
+                    glyph = MornyeIcons.chevronDown,
                     checked = anywhere,
                     onCheckedChange = setAnywhere,
                 )
             },
             {
-                LabToggleRow(
+                MuzoSwitchRow(
                     title = stringResource(R.string.customise_swipe_up_follows),
+                    glyph = MornyeIcons.chevronUp,
                     checked = follows,
                     onCheckedChange = setFollows,
                 )
             },
         ),
+        iconInset = true,
     )
 }
 

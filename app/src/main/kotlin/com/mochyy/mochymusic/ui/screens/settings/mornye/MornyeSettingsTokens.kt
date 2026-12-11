@@ -110,6 +110,14 @@ object MornyeThemeState {
     /** soft dark mode on: the charcoal sheet; off: the pure dark one */
     var softDark by mutableStateOf(true)
 
+    /**
+     * The colour of the app's own page behind the sheet — set from the app's active palette
+     * (MainActivity snapshots it beside the soft-dark toggle). The sheet pages draw it above
+     * their rounded top corners instead of bare black, so the sheet rises over the very
+     * background the app shows, exactly as the reference's pages sit on the app's own page.
+     */
+    var backdrop by mutableStateOf<Color>(Color(0xFF000000))
+
     /** the charcoal value with soft dark on, the pure one without it */
     fun softDarkColor(soft: Long, pure: Long): Color =
         if (softDark) Color(soft) else Color(pure)
@@ -163,6 +171,15 @@ object MornyeSettingsTokens {
     val RootTitle = 22.sp                   // the sheet root: titleLarge 22 w600 at -0.3 tracking
     val LargeTitle = 34.sp                  // tokens.headerExpandedTitleSize (the Mornye style's)
 
+    // the weights the page's parts draw in, one role to a weight so every part reads in its own
+    // type: the pinned name heaviest, the section headings semibold, the rows a step bolder than
+    // their notes, the chips marking their pick — the "a bit bold" hierarchy across the parts
+    val RowTitleWeight = FontWeight.W500    // a row's title: medium, one step bolder than its note
+    val RowSubtitleWeight = FontWeight.W400  // a row's note: the face's own regular
+    val RowValueWeight = FontWeight.W500    // a trailing value: medium like the title
+    val ChipWeight = FontWeight.W500        // an unchosen chip's label
+    val ChipSelectedWeight = FontWeight.W600 // the picked chip's label: semibold
+
     // the switch (_MornyeSwitch)
     val SwitchWidth = 63.dp                 // the track's width
     val SwitchHeight = 28.dp                // the track's height
@@ -211,6 +228,9 @@ object MornyeSettingsTokens {
     // the pure dark without it) under the field names the kit has carried since its first port,
     // so every page that reads the tokens keeps compiling on the new values.
     val Scrim: Color get() = MornyePaletteActive.scrim
+
+    /** the app's own page colour behind the sheet (what shows above its rounded corners) */
+    val Backdrop: Color get() = MornyeThemeState.backdrop
     val Sheet: Color get() = MornyePaletteActive.sheet
     val Group: Color get() = MornyePaletteActive.group
     val PageGroup: Color get() = MornyePaletteActive.pageGroup
