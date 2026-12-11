@@ -60,7 +60,7 @@ private fun lockItems(): List<SettingsItem> {
         switchItem(
             key = "Passcode lock",
             title = stringResource(R.string.security_passcode_lock),
-            icon = painterResource(R.drawable.lock),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.lock),
             checked = locked,
             // the switch only moves once the sheet has set or removed the passcode
             onCheckedChange = { on -> overlay.showPasscodeSheet(active.id, if (on) PasscodeChange.Set else PasscodeChange.Remove) },
@@ -68,7 +68,7 @@ private fun lockItems(): List<SettingsItem> {
         linkItem(
             key = "Change passcode",
             title = stringResource(R.string.profiles_change_passcode),
-            icon = painterResource(R.drawable.key),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.key),
             onClick = { overlay.showPasscodeSheet(active.id, PasscodeChange.Change) },
             visible = locked,
             isSubOption = true,
@@ -76,7 +76,7 @@ private fun lockItems(): List<SettingsItem> {
         linkItem(
             key = "Backup question",
             title = stringResource(if (active.hasBackupQuestion) R.string.profiles_change_backup_question else R.string.profiles_add_backup_question),
-            icon = painterResource(R.drawable.info),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.info),
             onClick = { overlay.showBackupQuestionSheet(active.id) },
             visible = locked,
             isSubOption = true,
@@ -92,7 +92,7 @@ private fun privacyItems(): List<SettingsItem> {
         switchItem(
             key = "Hide from screenshots",
             title = stringResource(R.string.disable_screenshot),
-            icon = painterResource(R.drawable.screenshot),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.screenshot),
             checked = hidden,
             onCheckedChange = setHidden,
         ),
@@ -100,7 +100,7 @@ private fun privacyItems(): List<SettingsItem> {
         switchItem(
             key = "Block audio recording",
             title = stringResource(R.string.security_block_audio),
-            icon = painterResource(R.drawable.mic),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.mic),
             checked = blockAudio,
             onCheckedChange = setBlockAudio,
             visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q,
@@ -116,14 +116,14 @@ private fun networkItems(): List<SettingsItem> {
         switchItem(
             key = "Allow HTTP",
             title = stringResource(R.string.security_allow_http),
-            icon = painterResource(R.drawable.web_link),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.web_link),
             checked = allowHttp,
             onCheckedChange = setAllowHttp,
         ),
         switchItem(
             key = "Local network & Tailscale",
             title = stringResource(R.string.module_local_network),
-            icon = painterResource(R.drawable.network_node),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.network_node),
             checked = allowLocalNetwork,
             onCheckedChange = setAllowLocalNetwork,
         ),

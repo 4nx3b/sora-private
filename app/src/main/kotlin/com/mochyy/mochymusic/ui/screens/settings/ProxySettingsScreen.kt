@@ -112,7 +112,7 @@ fun ProxySettingsScreen(navController: NavController) {
                 SettingsItem(
                     title = { Text(stringResource(R.string.proxy_use)) },
                     descriptionText = if (config == null) stringResource(R.string.proxy_use_needs_address) else null,
-                    icon = painterResource(R.drawable.wifi_proxy),
+                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.wifi_proxy),
                     iconShape = CircleShape,
                     enabled = config != null,
                     onClick = { enabled = !enabled },
@@ -123,21 +123,21 @@ fun ProxySettingsScreen(navController: NavController) {
                 SettingsItem(
                     title = { Text(stringResource(R.string.proxy_address)) },
                     descriptionText = config?.let { AppProxy.addressLabel(it.address) } ?: stringResource(R.string.proxy_address_not_set),
-                    icon = painterResource(R.drawable.link),
+                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.link),
                     iconShape = CircleShape,
                     onClick = { dialog = ProxyDialog.Address },
                 ),
                 SettingsItem(
                     title = { Text(stringResource(R.string.proxy_type)) },
                     descriptionText = stringResource(type.labelRes()),
-                    icon = painterResource(R.drawable.network_node),
+                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.network_node),
                     iconShape = CircleShape,
                     onClick = { dialog = ProxyDialog.Type },
                 ),
                 SettingsItem(
                     title = { Text(stringResource(R.string.proxy_login)) },
                     descriptionText = if (username.isEmpty()) stringResource(R.string.proxy_login_none) else stringResource(R.string.proxy_login_set, username),
-                    icon = painterResource(R.drawable.key),
+                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.key),
                     iconShape = CircleShape,
                     onClick = { dialog = ProxyDialog.Login },
                 ),
@@ -156,7 +156,7 @@ fun ProxySettingsScreen(navController: NavController) {
                         is ProxyCheck.Failed -> stringResource(result.reason)
                         else -> null
                     },
-                    icon = painterResource(R.drawable.network_update),
+                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.network_update),
                     iconShape = CircleShape,
                     enabled = config != null && check != ProxyCheck.Running,
                     onClick = {

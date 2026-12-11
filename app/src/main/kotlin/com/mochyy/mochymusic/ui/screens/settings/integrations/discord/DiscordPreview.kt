@@ -94,7 +94,7 @@ internal fun DiscordToggleCard(
                 .padding(horizontal = Space.l, vertical = Space.m),
     ) {
         Image(
-            painter = painterResource(R.drawable.integration_discord),
+            painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.integration_discord),
             contentDescription = null,
             modifier =
                 Modifier
@@ -411,7 +411,7 @@ private fun PictureView(picture: PresencePicture) {
         PresencePicture.Logo -> {
             Box(fill.background(Color(0xFF1A1A1A))) {
                 Image(
-                    painter = painterResource(R.drawable.ic_launcher_mark),
+                    painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.ic_launcher_mark),
                     contentDescription = "sora",
                     contentScale = ContentScale.Crop,
                     // the launcher picture has a safe margin around it, the github copy is cropped the same

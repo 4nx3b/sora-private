@@ -88,7 +88,7 @@ internal fun EightDAudioCard(viewModel: AudioLabViewModel) {
                 modifier = Modifier.size(44.dp),
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.refresh),
+                    painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.refresh),
                     contentDescription = stringResource(R.string.eight_d_reset),
                     tint = LabColors.Secondary,
                     modifier = Modifier.size(20.dp),

@@ -393,7 +393,9 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                             steeredResults.forEachIndexed { index, (section, item) ->
                                 MornyeCategoryRow(
                                     iconRes = section.iconRes,
-                                    tint = MT.Text,
+                                    // a Mornye glyph on the category's tile (white glyph, so the tile takes the category colour)
+                                    tint = CategoryTints[section.id] ?: MT.Secondary,
+                                    glyph = categoryGlyph(section.id),
                                     title = item.title,
                                     subtitle = section.title,
                                     onClick = {
@@ -455,7 +457,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         MornyeCategoryRow(
                             iconRes = categoryIconOf(spec.id),
                             tint = CategoryTints[spec.id] ?: MT.Text,
-                            glyph = CategoryGlyphs[spec.id],
+                            glyph = categoryGlyph(spec.id),
                             title = stringResource(spec.title),
                             onClick = { open(spec.route) },
                             selected = selected == spec.route,
@@ -566,12 +568,13 @@ internal fun MornyeCategoryRow(
     onClick: (() -> Unit)? = null,
     glyph: Int? = null,
 ) {
+    val rowHaptics = com.mochyy.mochymusic.ui.component.rememberSettingsHaptics()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = MT.RowMinHeight)
-            .clickable(enabled = enabled && onClick != null, onClick = { onClick?.invoke() })
+            .clickable(enabled = enabled && onClick != null, onClick = { rowHaptics.tap(); onClick?.invoke() })
             .padding(horizontal = MT.RowPaddingH, vertical = MT.RowPaddingV),
     ) {
         if (glyph != null) {

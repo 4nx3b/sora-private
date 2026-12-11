@@ -221,7 +221,7 @@ internal fun ModulePageSheetContent(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.size(32.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f)).clickable(onClick = onDismiss),
             ) {
-                Icon(painterResource(R.drawable.close), null, tint = Color.White, modifier = Modifier.size(16.dp))
+                Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.close), null, tint = Color.White, modifier = Modifier.size(16.dp))
             }
         }
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
@@ -847,6 +847,6 @@ private fun PageRow(@DrawableRes icon: Int, title: String, subtitle: String?, on
                 Text(it, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        Icon(painterResource(R.drawable.navigate_next), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
+        Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.navigate_next), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
     }
 }

@@ -207,7 +207,7 @@ fun YouTubeSyncScreen(
                     SettingsItem(
                         title = { Text(stringResource(R.string.muzo_title)) },
                         descriptionText = muzoLabel,
-                        icon = painterResource(R.drawable.person),
+                        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.person),
                         iconShape = CircleShape,
                         highlightKey = "Muzo",
                         onClick = { muzoExpanded = !muzoExpanded },
@@ -224,7 +224,7 @@ fun YouTubeSyncScreen(
                         SettingsItem(
                             title = { Text(stringResource(R.string.muzo_friends_title)) },
                             descriptionText = stringResource(R.string.muzo_friends_row_desc),
-                            icon = painterResource(R.drawable.group_outlined),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.group_outlined),
                             iconShape = CircleShape,
                             onClick = { navController.navigate(com.mochyy.mochymusic.ui.screens.muzo.MuzoFriendsRoute) },
                         )
@@ -611,7 +611,7 @@ private fun YouTubeAccountHeroCard(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Image(
-                painter = painterResource(R.drawable.provider_youtube_music),
+                painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.provider_youtube_music),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
@@ -650,7 +650,7 @@ private fun YouTubeAccountHeroCard(
             if (signedIn && accountHandle.isNotBlank()) {
                 IconButton(onClick = { onCopyChannel(accountHandle) }) {
                     Icon(
-                        painter = painterResource(R.drawable.link),
+                        painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.link),
                         contentDescription = stringResource(R.string.copy_link),
                         tint = DiscordColors.Secondary,
                         modifier = Modifier.size(20.dp),

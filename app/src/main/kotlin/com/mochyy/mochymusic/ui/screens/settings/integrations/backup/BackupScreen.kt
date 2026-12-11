@@ -188,7 +188,7 @@ private fun CloudGroup(
             // tapping the connected one signs in again, to switch accounts or fix a login that stopped working
             onClick = { onSignIn(kind) },
             trailingContent = if (connected) {
-                { Icon(painterResource(R.drawable.check), contentDescription = null) }
+                { Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.check), contentDescription = null) }
             } else {
                 null
             },
@@ -197,7 +197,7 @@ private fun CloudGroup(
     val disconnect = account?.let {
         SettingsItem(
             title = { Text(stringResource(R.string.backup_disconnect)) },
-            icon = painterResource(R.drawable.logout),
+            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.logout),
             iconShape = CircleShape,
             onClick = onDisconnect,
         )
@@ -243,7 +243,7 @@ private fun BackupsGroup(
                 title = { Text(stringResource(R.string.backup_now)) },
                 highlightKey = "Back up now",
                 descriptionText = status,
-                icon = painterResource(R.drawable.backup),
+                icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.backup),
                 iconShape = CircleShape,
                 enabled = account != null && resting,
                 onClick = onBackUp,
@@ -251,7 +251,7 @@ private fun BackupsGroup(
             SettingsItem(
                 title = { Text(stringResource(R.string.backup_restore_title)) },
                 highlightKey = "Restore a backup",
-                icon = painterResource(R.drawable.restore),
+                icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.restore),
                 iconShape = CircleShape,
                 enabled = account != null && resting,
                 onClick = onRestore,

@@ -181,7 +181,7 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
                 com.mochyy.mochymusic.ui.component.SettingsItem(
                     title = { androidx.compose.material3.Text(stringResource(R.string.telegram_title)) },
                     descriptionText = stringResource(R.string.telegram_desc),
-                    icon = androidx.compose.ui.res.painterResource(R.drawable.provider_telegram),
+                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.provider_telegram),
                     iconShape = androidx.compose.foundation.shape.CircleShape,
                     onClick = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.telegram.TelegramSettingsRoute) },
                 ),
@@ -310,7 +310,7 @@ private fun InstalledPackCard(pack: InstalledPackInfo, on: Boolean, onToggle: (B
                     .clickable(onClick = onRemove),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(R.drawable.delete), null, tint = Color(0xFFFF8A80), modifier = Modifier.size(18.dp))
+                Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.delete), null, tint = Color(0xFFFF8A80), modifier = Modifier.size(18.dp))
             }
         }
     }

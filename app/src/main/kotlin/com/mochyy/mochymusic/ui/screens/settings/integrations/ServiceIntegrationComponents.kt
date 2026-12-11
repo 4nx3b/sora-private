@@ -211,7 +211,7 @@ internal fun ServiceIntegrationPage(
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                painter = painterResource(R.drawable.sync),
+                                painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.sync),
                                 contentDescription = null,
                                 tint = Color.Black,
                                 modifier = Modifier.size(18.dp),
@@ -607,7 +607,7 @@ private fun ServiceAccountHeroCard(
             profile?.profileUrl?.takeIf { signedIn }?.let { profileUrl ->
                 IconButton(onClick = { onCopyProfileLink(profileUrl) }) {
                     Icon(
-                        painter = painterResource(R.drawable.link),
+                        painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.link),
                         contentDescription = stringResource(R.string.svc_integration_copy_link),
                         tint = DiscordColors.Secondary,
                         modifier = Modifier.size(20.dp),
@@ -658,7 +658,7 @@ private fun ServiceAccountHeroCard(
                 )
                 Spacer(Modifier.width(2.dp))
                 Icon(
-                    painter = painterResource(R.drawable.ic_chevron_right),
+                    painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.ic_chevron_right),
                     contentDescription = null,
                     tint = Color.White.copy(alpha = 0.7f),
                     modifier = Modifier.size(13.dp),
@@ -1017,7 +1017,7 @@ private fun AllTimeHistorySection(
                     if (supportsRadio && track.id != null) {
                         IconButton(onClick = { onSmartRadio(track) }, enabled = !busy, modifier = Modifier.size(34.dp)) {
                             Icon(
-                                painter = painterResource(R.drawable.radio),
+                                painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.radio),
                                 contentDescription = stringResource(R.string.svc_integration_smart_radio),
                                 tint = DiscordColors.Secondary,
                                 modifier = Modifier.size(18.dp),
@@ -1027,7 +1027,7 @@ private fun AllTimeHistorySection(
                     track.shareUrl?.let { url ->
                         IconButton(onClick = { onCopyLink(url, track.title) }, modifier = Modifier.size(34.dp)) {
                             Icon(
-                                painter = painterResource(R.drawable.link),
+                                painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.link),
                                 contentDescription = stringResource(R.string.svc_integration_copy_link),
                                 tint = DiscordColors.Secondary,
                                 modifier = Modifier.size(18.dp),
@@ -1087,7 +1087,7 @@ private fun CollectionItemCard(
                     modifier = Modifier.size(36.dp),
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.link),
+                        painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.link),
                         contentDescription = stringResource(R.string.svc_integration_copy_link),
                         tint = DiscordColors.Secondary,
                         modifier = Modifier.size(18.dp),
@@ -1102,7 +1102,7 @@ private fun CollectionItemCard(
                     .graphicsLayer { alpha = if (importEnabled) 1f else 0.4f },
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.playlist_add),
+                    painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.playlist_add),
                     contentDescription = stringResource(R.string.svc_integration_import_playlist),
                     tint = Color.White,
                     modifier = Modifier.size(20.dp),
@@ -1307,7 +1307,7 @@ private fun PreviewTrackRow(
                 modifier = Modifier.size(32.dp),
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.link),
+                    painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.link),
                     contentDescription = stringResource(R.string.svc_integration_copy_link),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(16.dp),

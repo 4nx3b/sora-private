@@ -93,7 +93,7 @@ private fun AddPresetButton(onClick: () -> Unit) {
             .clickable(remember { MutableInteractionSource() }, RemoteFocus, role = Role.Button, onClick = onClick),
     ) {
         Icon(
-            painterResource(R.drawable.add),
+            com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.add),
             contentDescription = stringResource(R.string.preset_sheet_new),
             tint = Color.White,
             modifier = Modifier.size(18.dp),

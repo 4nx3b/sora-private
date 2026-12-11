@@ -447,6 +447,7 @@ fun MornyeChoiceChips(
     enabled: Boolean = true,
 ) {
     val columns = options.size.coerceAtMost(3)
+    val haptics = com.mochyy.mochymusic.ui.component.rememberSettingsHaptics()
     val rows = options.chunked(columns)
     Column(
         modifier
@@ -470,7 +471,10 @@ fun MornyeChoiceChips(
                             .background(
                                 if (selected && enabled) Color(0xFF3A3A3C) else Color.Transparent
                             )
-                            .clickable(enabled = enabled, role = Role.Button) { onSelect(index) },
+                            .clickable(enabled = enabled, role = Role.Button) {
+                                if (index != selectedIndex) haptics.tick()
+                                onSelect(index)
+                            },
                         contentAlignment = Alignment.Center,
                     ) {
                         androidx.compose.foundation.text.BasicText(
@@ -507,6 +511,7 @@ fun MornyeSegmentedControl(
     enabled: Boolean = true,
 ) {
     val count = labels.size.coerceAtLeast(1)
+    val haptics = com.mochyy.mochymusic.ui.component.rememberSettingsHaptics()
     // the pill slides between slots, on the carry spring
     val slide = androidx.compose.animation.core.Animatable(selectedIndex.toFloat())
     androidx.compose.runtime.LaunchedEffect(selectedIndex) {
@@ -545,7 +550,10 @@ fun MornyeSegmentedControl(
                         .weight(1f)
                         .fillMaxHeight()
                         .clickable(enabled = enabled, role = Role.Button) {
-                            if (index != selectedIndex) onSelect(index)
+                            if (index != selectedIndex) {
+                                haptics.tick()
+                                onSelect(index)
+                            }
                         },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -581,6 +589,9 @@ fun MornyeSlider(
     discrete: Boolean = false,
 ) {
     var fraction by remember(value) { mutableStateOf(value.coerceIn(0f, 1f)) }
+    val haptics = com.mochyy.mochymusic.ui.component.rememberSettingsHaptics()
+    // a tick each time the drag crosses a 10% mark, never on every pixel
+    var lastBucket by remember { mutableStateOf((value.coerceIn(0f, 1f) * 10f).toInt()) }
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
@@ -629,6 +640,11 @@ fun MornyeSlider(
                     state = rememberDraggableState { delta ->
                         val next = (fraction + delta / trackWidth).coerceIn(0f, 1f)
                         fraction = if (discrete) next else next
+                        val bucket = (fraction * 10f).toInt()
+                        if (bucket != lastBucket) {
+                            lastBucket = bucket
+                            haptics.tick()
+                        }
                         onValueChange(fraction)
                     },
                     onDragStopped = {

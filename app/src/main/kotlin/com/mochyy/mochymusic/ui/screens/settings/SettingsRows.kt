@@ -160,7 +160,7 @@ internal fun linkItem(
 @Composable
 internal fun NextArrow() {
     Icon(
-        painter = painterResource(R.drawable.navigate_next),
+        painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.navigate_next),
         contentDescription = null,
         tint = Color.White.copy(alpha = 0.5f),
         modifier = Modifier.size(20.dp),
@@ -183,7 +183,7 @@ internal fun wifiOnlyItem(
         highlightKey = "Download only on Wi-Fi",
         searchText = title,
         descriptionText = description,
-        icon = painterResource(R.drawable.wifi),
+        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.wifi),
         iconShape = CircleShape,
         isSwitchRow = true,
         onClick = { onCheckedChange(!checked) },
@@ -213,7 +213,7 @@ internal fun externalDownloaderItem(
             packageName.isBlank() -> noPackage
             else -> packageName
         },
-        icon = painterResource(R.drawable.download),
+        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.download),
         iconShape = CircleShape,
         onClick = { if (checked) onEdit() else onCheckedChange(true) },
         trailingContent = {

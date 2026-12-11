@@ -396,7 +396,7 @@ fun AccountImportScreen(
                         listOf(
                             SettingsItem(
                                 title = { Text(stringResource(R.string.yt_sync_sign_in_title)) },
-                                icon = painterResource(R.drawable.login),
+                                icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.login),
                                 iconShape = CircleShape,
                                 onClick = { overlay.showYouTubeSignInSheet() },
                             ),
@@ -426,7 +426,7 @@ fun AccountImportScreen(
                         listOf(
                             SettingsItem(
                                 title = { Text(stringResource(R.string.account_import_stop)) },
-                                icon = painterResource(R.drawable.close),
+                                icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.close),
                                 iconShape = CircleShape,
                                 onClick = viewModel::cancelReading,
                             ),
@@ -447,7 +447,7 @@ fun AccountImportScreen(
                                 add(
                                     SettingsItem(
                                         title = { Text(stringResource(R.string.account_import_try_again)) },
-                                        icon = painterResource(R.drawable.refresh),
+                                        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.refresh),
                                         iconShape = CircleShape,
                                         onClick = viewModel::retry,
                                     ),
@@ -456,7 +456,7 @@ fun AccountImportScreen(
                             add(
                                 SettingsItem(
                                     title = { Text(stringResource(R.string.account_import_signin_again)) },
-                                    icon = painterResource(R.drawable.login),
+                                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.login),
                                     iconShape = CircleShape,
                                     onClick = {
                                         if (service == AccountService.YOUTUBE_MUSIC) {
@@ -548,7 +548,7 @@ private fun PickForResyncContent(
             listOf(
                 SettingsItem(
                     title = { Text(stringResource(R.string.account_import_not_in_account)) },
-                    icon = painterResource(R.drawable.link),
+                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.link),
                     iconShape = CircleShape,
                     onClick = onPasteLink,
                 ),
@@ -576,7 +576,7 @@ private fun PickForResyncContent(
                             },
                             playlist.subtitle,
                         ).joinToString(" · ").ifEmpty { null },
-                    icon = playlist.coverUrl?.let { rememberAsyncImagePainter(it) } ?: painterResource(R.drawable.playlist_play),
+                    icon = playlist.coverUrl?.let { rememberAsyncImagePainter(it) } ?: com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.playlist_play),
                     tintIcon = playlist.coverUrl == null,
                     iconShape = CircleShape,
                     onClick = { onPick(playlist.id) },
@@ -628,7 +628,7 @@ private fun ChoosingContent(
                                 ?: stringResource(R.string.account_import_signed_in_service, service.label),
                         )
                     },
-                    icon = painterResource(R.drawable.account),
+                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.account),
                     iconShape = CircleShape,
                     onClick = onSwitchAccount,
                 ),
@@ -642,7 +642,7 @@ private fun ChoosingContent(
                             },
                         )
                     },
-                    icon = painterResource(R.drawable.playlist_add),
+                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.playlist_add),
                     iconShape = CircleShape,
                     enabled = selectedCount > 0,
                     onClick = onImport,
@@ -659,7 +659,7 @@ private fun ChoosingContent(
                             },
                         )
                     },
-                    icon = painterResource(R.drawable.check),
+                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.check),
                     iconShape = CircleShape,
                     onClick = if (allSelected) onSelectNone else onSelectAll,
                 ),

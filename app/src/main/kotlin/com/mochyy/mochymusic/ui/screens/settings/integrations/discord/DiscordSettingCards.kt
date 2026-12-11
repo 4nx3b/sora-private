@@ -288,7 +288,7 @@ internal fun <T> DiscordDropdown(
             onClick = { open = !open },
         ) {
             Icon(
-                painter = painterResource(R.drawable.expand_more),
+                painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.expand_more),
                 contentDescription = if (open) stringResource(R.string.discord_cd_close) else stringResource(R.string.discord_cd_open),
                 tint = Color.White,
                 modifier =

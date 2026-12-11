@@ -137,7 +137,7 @@ private fun OptionList(options: List<StreamOption>, picked: String, onPick: (Str
                     option.label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium,
                     color = if (lit) Color.Black else Color.White, modifier = Modifier.weight(1f),
                 )
-                if (lit) Icon(painterResource(R.drawable.check), null, tint = Color.Black, modifier = Modifier.size(16.dp))
+                if (lit) Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.check), null, tint = Color.Black, modifier = Modifier.size(16.dp))
             }
         }
         options.firstOrNull { it.id == picked }?.description?.takeIf { it.isNotBlank() }?.let {

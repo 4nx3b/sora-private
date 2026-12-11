@@ -86,7 +86,7 @@ fun FontCatalogScreen(navController: NavController) {
                         SettingsItem(
                             title = { Text(stringResource(R.string.sf_pro_error)) },
                             descriptionText = stringResource(R.string.sf_pro_error_subtitle),
-                            icon = painterResource(R.drawable.refresh),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.refresh),
                             onClick = { attempt++ },
                         ),
                     ),
@@ -121,7 +121,7 @@ fun FontCatalogScreen(navController: NavController) {
                             trailingContent = {
                                 when {
                                     downloading == entry.name -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-                                    applied -> Icon(painterResource(R.drawable.check), contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+                                    applied -> Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.check), contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
                                 }
                             },
                             enabled = downloading == null,

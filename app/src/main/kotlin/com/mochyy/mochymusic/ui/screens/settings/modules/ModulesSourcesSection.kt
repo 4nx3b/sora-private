@@ -102,7 +102,7 @@ internal fun ModulesSourcesSection(
                         SettingsItem(
                             title = { Text(server.id) },
                             descriptionText = serverStatus[server.id] ?: server.address,
-                            icon = androidx.compose.ui.res.painterResource(R.drawable.cloud),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.cloud),
                             iconShape = CircleShape,
                             onClick = { testServer(server) },
                             trailingContent = {
@@ -120,7 +120,7 @@ internal fun ModulesSourcesSection(
                     SettingsItem(
                         title = { Text(stringResource(R.string.add_remote_library)) },
                         descriptionText = stringResource(R.string.remote_libraries_desc),
-                        icon = androidx.compose.ui.res.painterResource(R.drawable.add),
+                        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.add),
                         iconShape = CircleShape,
                         onClick = { dialog = "webdav" },
                     ),
@@ -221,7 +221,7 @@ private fun SourcesTab(
                     SettingsItem(
                         title = { Text("YouTube Music") },
                         descriptionText = if (youTubeOn) statusOn else statusOff,
-                        icon = androidx.compose.ui.res.painterResource(R.drawable.provider_youtube_music),
+                        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.provider_youtube_music),
                         iconShape = CircleShape,
                         onClick = { modules.setEnabled(SourceModules.YouTubeId, !youTubeOn) },
                         trailingContent = {
@@ -256,7 +256,7 @@ private fun SourcesTab(
                 SettingsItem(
                     title = { Text("Source checks") },
                     descriptionText = "Test ArchivePool and every source, one check per row",
-                    icon = androidx.compose.ui.res.painterResource(R.drawable.extension),
+                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.extension),
                     iconShape = CircleShape,
                     onClick = onOpenChecks,
                 ),
