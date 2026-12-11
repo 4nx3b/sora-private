@@ -39,7 +39,7 @@ internal val LabCardHeight = 186.dp
 internal val LabCardBars = Color(0xFF5A5A60)
 internal val LabCardInk = Color(0xFF7E7E84)
 
-private val CardShape by squarable { RoundedCornerShape(26.dp) }
+private val CardShape by squarable { RoundedCornerShape(28.dp) }
 private val CardColor = Color(0xFF1C1C1F)
 private val CardEdge = Color(0xFF36363C)
 private val PanelColor = Color(0xFF141416)

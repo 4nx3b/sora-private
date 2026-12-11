@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
@@ -56,11 +57,11 @@ object MornyeGlass {
 
     /** The search pill's tint: the container tier at its navigation opacity, ~0.67 over the sheet. */
     fun fieldTint(dark: Boolean): Color =
-        if (dark) Color(0xFF2C2C2E).copy(alpha = 0.67f) else Color(0xFFEEEFF2).copy(alpha = 0.88f)
+        if (dark) MornyePaletteActive.group.copy(alpha = 0.67f) else Color(0xFFEEEFF2).copy(alpha = 0.88f)
 
     /** The panel tint at the reference's standard opacity (strong 0.80 / plain 0.60, *0.82 dark). */
     fun panelTint(dark: Boolean, strong: Boolean = false): Color {
-        val base = if (dark) Color(0xFF3A3A3C) else Color.White
+        val base = if (dark) MornyeThemeState.softDarkColor(0xFF3A3A3C, 0xFF222226) else Color.White
         return base.copy(alpha = if (dark) (if (strong) 0.80f else 0.60f) * 0.82f else 0.88f)
     }
 
@@ -211,6 +212,10 @@ fun MornyeGlassDiscButton(
                 role = Role.Button,
                 onClick = onClick,
             ),
+        // the glyph centred in the disc, as the reference's IconButton centres its icon —
+        // a bare Box parks its content at the top-start corner, which read as the glyph
+        // shoved up and to the left of the glass
+        contentAlignment = Alignment.Center,
     ) {
         MornyeIcon(
             glyph = glyph,

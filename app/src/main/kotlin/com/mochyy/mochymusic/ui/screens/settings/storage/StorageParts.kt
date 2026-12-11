@@ -64,7 +64,7 @@ import kotlin.math.roundToInt
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 
-internal val StorageCard = Color(0xFF1C1C1E)
+internal val StorageCard: Color get() = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeColors.pageGroup
 internal val StorageTrack = Color(0xFF3A3A3C)
 internal val StorageMuted = Color(0xFF8E8E93)
 internal val StorageDanger = Color(0xFFF07A70)

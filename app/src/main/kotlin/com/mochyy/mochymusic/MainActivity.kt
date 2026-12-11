@@ -496,11 +496,18 @@ class MainActivity : ComponentActivity() {
             com.mochyy.mochymusic.ui.utils.AppMotion.durationScale,
             lifecycle,
         )
+        // soft dark mode off means pure dark: the pure palette, the same as the pure black toggle
         com.mochyy.mochymusic.ui.theme.ActivePalette.current = when {
             dataStore[PureBlackKey] == true -> com.mochyy.mochymusic.ui.theme.AppPalettes.PureBlack
-            dataStore[com.mochyy.mochymusic.constants.SoftDarkModeKey] == true -> com.mochyy.mochymusic.ui.theme.AppPalettes.SoftDark
-            else -> com.mochyy.mochymusic.ui.theme.AppPalettes.Dark
+            dataStore[com.mochyy.mochymusic.constants.SoftDarkModeKey] != false -> com.mochyy.mochymusic.ui.theme.AppPalettes.SoftDark
+            else -> com.mochyy.mochymusic.ui.theme.AppPalettes.PureBlack
         }
+        com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeThemeState.softDark =
+            dataStore[com.mochyy.mochymusic.constants.SoftDarkModeKey] != false
+        // the sheet pages draw the app's own page colour above their rounded corners, so the
+        // sheet rises over the very background the app shows behind it
+        com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeThemeState.backdrop =
+            com.mochyy.mochymusic.ui.theme.ActivePalette.current.page
         // the old Blur and Acrylic/Frosted settings are one Acrylic blur setting now; carry saved choices over once
         com.mochyy.mochymusic.ui.component.liquid.migrateAcrylicBlur(this)
         // debug only: memory once, just before the first frame, so cold-start RAM can be compared between builds
@@ -600,15 +607,21 @@ class MainActivity : ComponentActivity() {
         }
 
         val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
-        // pure black only makes sense on the dark scheme, in light mode it paints black under light colours and the app looks dark on a phone set to light
-        val pureBlack = pureBlackEnabled && useDarkTheme
-        val softDarkEnabled by rememberPreference(com.mochyy.mochymusic.constants.SoftDarkModeKey, defaultValue = false)
+        val softDarkEnabled by rememberPreference(com.mochyy.mochymusic.constants.SoftDarkModeKey, defaultValue = true)
+        // soft dark off means pure dark too: either the pure black toggle or a plain off soft dark
+        // draws the app on the pure palette; only soft dark on keeps the charcoal scheme
+        val pureDark = (pureBlackEnabled || !softDarkEnabled) && useDarkTheme
         androidx.compose.runtime.SideEffect {
             com.mochyy.mochymusic.ui.theme.ActivePalette.current = when {
-                pureBlack -> com.mochyy.mochymusic.ui.theme.AppPalettes.PureBlack
+                pureDark -> com.mochyy.mochymusic.ui.theme.AppPalettes.PureBlack
                 softDarkEnabled && useDarkTheme -> com.mochyy.mochymusic.ui.theme.AppPalettes.SoftDark
-                else -> com.mochyy.mochymusic.ui.theme.AppPalettes.Dark
+                else -> com.mochyy.mochymusic.ui.theme.AppPalettes.PureBlack
             }
+            com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeThemeState.softDark = softDarkEnabled
+            // the same page colour the app draws behind its screens, so the settings sheets'
+            // rounded corners read over the app's own background, not bare black
+            com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeThemeState.backdrop =
+                com.mochyy.mochymusic.ui.theme.ActivePalette.current.page
         }
 
         val (selectedThemeColorInt) = rememberPreference(SelectedThemeColorKey, defaultValue = DefaultThemeColor.toArgb())
@@ -668,7 +681,7 @@ class MainActivity : ComponentActivity() {
 
         MochyTheme(
             darkTheme = useDarkTheme,
-            pureBlack = pureBlack,
+            pureBlack = pureDark,
             softDark = softDarkEnabled && useDarkTheme,
         ) {
             // a look theme's paper goes behind everything, and its screen shader over everything
@@ -677,7 +690,7 @@ class MainActivity : ComponentActivity() {
                 modifier = Modifier
                     .fillMaxSize()
                     .lookScreen()
-                    .background(lookPaper ?: if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface)
+                    .background(lookPaper ?: if (pureDark) Color.Black else MaterialTheme.colorScheme.surface)
             ) {
                 val glassState = remember { GlassState().also { rootGlassState = it } }
                 val glassChrome = com.mochyy.mochymusic.ui.component.liquid.rememberGlassConfig()
@@ -980,7 +993,7 @@ class MainActivity : ComponentActivity() {
                     !(pauseListenHistory && !hasEvents)
                 }
 
-                val baseBg = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer
+                val baseBg = if (pureDark) Color.Black else MaterialTheme.colorScheme.surfaceContainer
 
                 val cropAlbumArt by rememberPreference(CropAlbumArtKey, false)
                 val gridItemSize by rememberEnumPreference(GridItemsSizeKey, GridItemSize.BIG)
@@ -1029,7 +1042,7 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(
                     LocalDatabase provides database,
                     LocalContentColor provides (com.mochyy.mochymusic.modules.skin.ActiveSkin.theme?.color { ink }
-                        ?: if (pureBlack) Color.White else contentColorFor(MaterialTheme.colorScheme.surface)),
+                        ?: if (pureDark) Color.White else contentColorFor(MaterialTheme.colorScheme.surface)),
                     com.mochyy.mochymusic.ui.component.LocalPlayerBottomSheetState provides playerBottomSheetState,
 
                     LocalPlayerConnection provides playerConnection,
@@ -1155,8 +1168,8 @@ class MainActivity : ComponentActivity() {
                                             },
                                             scrollBehavior = topAppBarScrollBehavior,
                                             colors = TopAppBarDefaults.topAppBarColors(
-                                                containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer,
-                                                scrolledContainerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer,
+                                                containerColor = if (pureDark) Color.Black else MaterialTheme.colorScheme.surfaceContainer,
+                                                scrolledContainerColor = if (pureDark) Color.Black else MaterialTheme.colorScheme.surfaceContainer,
                                                 titleContentColor = MaterialTheme.colorScheme.onSurface,
                                                 actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1222,7 +1235,7 @@ class MainActivity : ComponentActivity() {
                                             com.mochyy.mochymusic.ui.component.WideBarBackground(
                                                 bar = wideBar,
                                                 withPlayer = withPlayerNow,
-                                                pureBlack = pureBlack,
+                                                pureBlack = pureDark,
                                                 modifier = barMotion.fillMaxWidth(),
                                                 obscured = chromeObscured,
                                             )
@@ -1241,7 +1254,7 @@ class MainActivity : ComponentActivity() {
                                             BottomSheetPlayer(
                                                 state = playerBottomSheetState,
                                                 navController = navController,
-                                                pureBlack = pureBlack,
+                                                pureBlack = pureDark,
                                                 modifier = Modifier
                                                     // the acrylic bars take the first slot of the launch rise (order 0), both with the same modifier, so they load first and together
                                                     .launchRise(order = 0, fade = false)
@@ -1274,7 +1287,7 @@ class MainActivity : ComponentActivity() {
                                                 currentRoute = currentRoute,
                                                 selectedTabRoute = selectedTabRoute,
                                                 onItemClick = onNavItemClick,
-                                                pureBlack = pureBlack,
+                                                pureBlack = pureDark,
                                                 slimNav = slimNav,
                                                 onSearchDoubleTap = onSearchDoubleTap,
                                                 currentPage = currentModulePage,
@@ -1376,7 +1389,7 @@ class MainActivity : ComponentActivity() {
                                             currentRoute = currentRoute,
                                             query = queryState,
                                             onQueryChange = onQueryChange,
-                                            pureBlack = pureBlack,
+                                            pureBlack = pureDark,
                                         )
                                     }
                                     NavHost(

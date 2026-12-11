@@ -86,7 +86,7 @@ fun ProviderOrder(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(30.dp))
+            .clip(RoundedCornerShape(28.dp))
             .background(com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1A1A1C), Color(0xFF1C1E22)))
             .padding(Space.m),
     ) {

@@ -1,10 +1,11 @@
 // SettingsGroup.kt
 // The grouped settings rows, drawn in the Mornye style ported one to one from
 // https://github.com/mornyeapp/Mornye (lib/widgets/settings_group.dart): one 28dp rounded group of
-// the sheet fill on every dark palette, rows without leading icons, bodyLarge titles and
-// bodySmall notes in onSurfaceVariant, hairlines inset 20dp parting the rows, a forward chevron on
-// page rows and the wide-oval Mornye switch on switch rows. Search keys, hold-to-read toasts,
-// badges, trailing controls, sub-option clusters and show/hide animation all stay.
+// the sheet fill on every dark palette, rows with their leading icons 24dp in the secondary tone,
+// bodyLarge titles and bodySmall notes in onSurfaceVariant, hairlines inset past the icon parting
+// the rows, a forward chevron on page rows and the wide-oval Mornye switch on switch rows. Search
+// keys, hold-to-read toasts, badges, trailing controls, sub-option clusters and show/hide
+// animation all stay.
 
 package com.mochyy.mochymusic.ui.component
 
@@ -29,8 +30,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,6 +48,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeChevron
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeRowDivider
@@ -105,10 +109,11 @@ private fun MornyeItemsRows(items: List<SettingsItem>) {
             ) {
                 Column {
                     SettingsItemRow(item = item)
-                    // the hairline parts a row from the one under it, while both are visible
+                    // the hairline parts a row from the one under it, while both are visible,
+                    // inset past a leading icon as the reference's rowIconDividerIndent does
                     val nextVisible = rows.getOrNull(index + 1)?.isVisible == true
                     if (index < rows.lastIndex && nextVisible) {
-                        MornyeRowDivider()
+                        MornyeRowDivider(iconInset = item.icon != null)
                     }
                 }
             }
@@ -191,13 +196,26 @@ private fun SettingsItemRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
 
+        // the row's leading icon, as the reference's own rows carry beside their titles: 24dp in
+        // the secondary tone (tinted over only when the item asks), 12dp before the text — the
+        // slot the pages' SettingsItems have always carried, drawn again
+        item.icon?.let { icon ->
+            Icon(
+                painter = icon,
+                contentDescription = null,
+                tint = if (item.tintIcon) MT.Secondary else androidx.compose.ui.graphics.Color.Unspecified,
+                modifier = Modifier.size(24.dp),
+            )
+            Spacer(modifier = Modifier.width(MT.RowIconGap))
+        }
+
         Column(
             modifier = Modifier.weight(1f)
         ) {
             ProvideTextStyle(
                 TextStyle(
                     fontSize = MT.RowTitle,
-                    fontWeight = FontWeight.W400,
+                    fontWeight = MT.RowTitleWeight,
                     fontFamily = MornyeFontFamily,
                     color = MT.Text,
                 )

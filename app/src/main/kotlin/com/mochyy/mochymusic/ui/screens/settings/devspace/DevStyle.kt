@@ -20,7 +20,7 @@ internal val DevSideInset = 34.dp
 internal val DevCardCorner = 24.dp
 internal val DevCardPad = 20.dp
 
-internal val DevCard = Color(0xFF1C1C1E)
+internal val DevCard: Color get() = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeColors.pageGroup
 internal val DevRow = Color(0xFF2C2C2E)
 internal val DevMuted = Color(0xFF8E8E93)
 internal val DevPill = Color(0xFF3A3A3C)

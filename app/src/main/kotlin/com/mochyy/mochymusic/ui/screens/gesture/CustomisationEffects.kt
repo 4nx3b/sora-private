@@ -43,15 +43,15 @@ import com.mochyy.mochymusic.constants.PlayerNavBarDefault
 import com.mochyy.mochymusic.constants.PlayerNavBarKey
 import com.mochyy.mochymusic.constants.PlayerStatusBarDefault
 import com.mochyy.mochymusic.constants.PlayerStatusBarKey
-import com.mochyy.mochymusic.ui.screens.audiolab.LabSlider
-import com.mochyy.mochymusic.ui.screens.audiolab.LabToggleRow
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeChoiceChips
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeFontFamily
+import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeIcons
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens
 import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoFooterNote
 import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoGroup
 import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoRow
 import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSectionHeading
+import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSliderRow
 import com.mochyy.mochymusic.ui.screens.settings.muzostyle.MuzoSwitchRow
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.ui.utils.AnimationSpeeds
@@ -89,6 +89,7 @@ internal fun BlurSection(modifier: Modifier = Modifier, onOpen: () -> Unit = {})
                     MuzoSwitchRow(
                         title = stringResource(R.string.appearance_blur),
                         description = stringResource(R.string.appearance_blur_desc),
+                        glyph = MornyeIcons.eye,
                         checked = blurOn,
                         onCheckedChange = { com.mochyy.mochymusic.ui.component.liquid.setAcrylicBlur(context, it) },
                     )
@@ -99,6 +100,7 @@ internal fun BlurSection(modifier: Modifier = Modifier, onOpen: () -> Unit = {})
                     MuzoSwitchRow(
                         title = stringResource(R.string.appearance_progressive_blur),
                         description = stringResource(R.string.appearance_progressive_blur_desc),
+                        glyph = MornyeIcons.circleLefthalfFill,
                         checked = progressive,
                         onCheckedChange = onProgressive,
                         enabled = blurOn,
@@ -110,18 +112,21 @@ internal fun BlurSection(modifier: Modifier = Modifier, onOpen: () -> Unit = {})
                     MuzoRow(
                         title = stringResource(R.string.customise_liquid_glass),
                         description = stringResource(R.string.customise_liquid_glass_desc),
+                        glyph = MornyeIcons.wandStars,
                         onClick = onOpen,
                     )
                 },
             ),
+            iconInset = true,
         )
         Spacer(Modifier.height(8.dp))
         MuzoGroup(
             listOf(
                 {
-                    LabSlider(
-                        label = stringResource(R.string.appearance_blur_strength),
+                    MuzoSliderRow(
+                        title = stringResource(R.string.appearance_blur_strength),
                         valueText = stringResource(R.string.customise_px, strength.roundToInt()),
+                        glyph = MornyeIcons.waveformPath,
                         value = strength,
                         onValueChange = { next ->
                             val tick = (next / 5f).roundToInt()
@@ -133,7 +138,6 @@ internal fun BlurSection(modifier: Modifier = Modifier, onOpen: () -> Unit = {})
                         },
                         valueRange = MinBlurStrength..MaxBlurStrength,
                         enabled = blurOn,
-                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 12.dp),
                     )
                 },
                 {
@@ -152,6 +156,7 @@ internal fun BlurSection(modifier: Modifier = Modifier, onOpen: () -> Unit = {})
                     )
                 },
             ),
+            iconInset = true,
         )
     }
 }
@@ -206,14 +211,16 @@ internal fun AnimationSection(modifier: Modifier = Modifier) {
                     MuzoSwitchRow(
                         title = stringResource(R.string.appearance_animation),
                         description = stringResource(R.string.appearance_animation_desc),
+                        glyph = MornyeIcons.arrow2Circlepath,
                         checked = enabled,
                         onCheckedChange = onEnabled,
                     )
                 },
                 {
-                    LabSlider(
-                        label = stringResource(R.string.customise_animation_speed),
+                    MuzoSliderRow(
+                        title = stringResource(R.string.customise_animation_speed),
                         valueText = animationSpeedLabel(speed),
+                        glyph = MornyeIcons.gauge,
                         value = speed,
                         onValueChange = { raw ->
                             // the slider steps on the speeds themselves, so a drag lands on one and ticks as it moves
@@ -226,10 +233,10 @@ internal fun AnimationSection(modifier: Modifier = Modifier) {
                         valueRange = stops.first()..stops.last(),
                         enabled = enabled,
                         steps = stops.size - 2,
-                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 12.dp),
                     )
                 },
             ),
+            iconInset = true,
         )
         MuzoFooterNote(stringResource(if (speed == 1f) R.string.customise_animation_follows else R.string.customise_animation_on_top))
     }
@@ -276,31 +283,35 @@ private fun LyricsReadingToggles(modifier: Modifier = Modifier) {
     MuzoGroup(
         listOf(
             {
-                LabToggleRow(
+                MuzoSwitchRow(
                     title = stringResource(R.string.customise_lyrics_romanisation),
+                    glyph = MornyeIcons.textformatAbc,
                     checked = romanize,
                     onCheckedChange = { on -> languages.forEach { it.value = on } },
                 )
             },
             {
-                LabToggleRow(
+                MuzoSwitchRow(
                     title = stringResource(R.string.settings_romanize_as_main),
+                    glyph = MornyeIcons.textformat,
                     checked = asMain,
                     onCheckedChange = onAsMain,
                     enabled = romanize,
                 )
             },
             {
-                LabToggleRow(
+                MuzoSwitchRow(
                     title = stringResource(R.string.settings_reading_in_hangul),
+                    glyph = MornyeIcons.globe,
                     checked = readingScript == "hangul",
                     onCheckedChange = { onReadingScript(if (it) "hangul" else "latin") },
                     enabled = romanize,
                 )
             },
             {
-                LabToggleRow(
+                MuzoSwitchRow(
                     title = stringResource(R.string.customise_lyrics_translation),
+                    glyph = MornyeIcons.arrowRightArrowLeft,
                     checked = translate,
                     onCheckedChange = { on ->
                         onTranslate(on)
@@ -310,14 +321,16 @@ private fun LyricsReadingToggles(modifier: Modifier = Modifier) {
                 )
             },
             {
-                LabToggleRow(
+                MuzoSwitchRow(
                     title = stringResource(R.string.settings_floating_lyrics),
+                    glyph = MornyeIcons.quoteBubble,
                     checked = floating,
                     onCheckedChange = onFloating,
                 )
             },
         ),
         modifier = modifier,
+        iconInset = true,
     )
 }
 
@@ -340,12 +353,14 @@ internal fun TopBarSection(modifier: Modifier = Modifier) {
                 MuzoSwitchRow(
                     title = stringResource(R.string.customise_top_bar),
                     description = stringResource(R.string.customise_top_bar_desc),
+                    glyph = MornyeIcons.clock,
                     checked = shown,
                     onCheckedChange = onShown,
                 )
             },
         ),
         modifier = modifier,
+        iconInset = true,
     )
 }
 
@@ -359,12 +374,14 @@ internal fun BottomBarSection(modifier: Modifier = Modifier) {
                 MuzoSwitchRow(
                     title = stringResource(R.string.customise_bottom_bar),
                     description = stringResource(R.string.customise_bottom_bar_desc),
+                    glyph = MornyeIcons.devicePhonePortrait,
                     checked = shown,
                     onCheckedChange = onShown,
                 )
             },
         ),
         modifier = modifier,
+        iconInset = true,
     )
 }
 
@@ -378,12 +395,14 @@ internal fun NavigationBarSection(onOpen: () -> Unit, modifier: Modifier = Modif
                     MuzoRow(
                         title = stringResource(R.string.navigation_bar_settings_title),
                         description = stringResource(R.string.navigation_bar_settings_desc),
+                        glyph = MornyeIcons.rectangleGrid1x2,
                         onClick = onOpen,
                     )
                 },
                 // the kept live preview of the bar as its page sets it
                 { NavPreviewBlock() },
             ),
+            iconInset = true,
         )
     }
 }
@@ -414,11 +433,13 @@ internal fun FontSection(onOpen: () -> Unit, modifier: Modifier = Modifier) {
                     title = stringResource(R.string.font),
                     value = name,
                     description = stringResource(R.string.font_settings_desc),
+                    glyph = MornyeIcons.textformatSize,
                     onClick = onOpen,
                 )
             },
         ),
         modifier = modifier,
+        iconInset = true,
     )
 }
 
@@ -445,17 +466,20 @@ internal fun AodSection(onOpen: () -> Unit, modifier: Modifier = Modifier) {
                 MuzoRow(
                     title = stringResource(R.string.aod_title),
                     description = stringResource(R.string.aod_enabled_desc),
+                    glyph = MornyeIcons.clock,
                     onClick = onOpen,
                 )
             },
             {
                 MuzoSwitchRow(
                     title = stringResource(R.string.aod_enabled),
+                    glyph = MornyeIcons.bolt,
                     checked = enabled,
                     onCheckedChange = onEnabled,
                 )
             },
         ),
         modifier = modifier,
+        iconInset = true,
     )
 }

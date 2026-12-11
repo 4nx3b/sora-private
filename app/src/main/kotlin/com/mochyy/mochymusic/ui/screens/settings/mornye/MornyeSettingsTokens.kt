@@ -22,6 +22,9 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.mornye
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -44,7 +47,7 @@ data class MornyePalette(
     val accent: Color,             // the accent: #0a84ff dark, #0071e3 light
 ) {
     companion object {
-        /** Mornye's dark settings sheet, as the reference screenshots show. */
+        /** Mornye's dark settings sheet with soft dark mode on: the charcoal the reference shows. */
         val Dark = MornyePalette(
             scrim = Color(0xFF000000),
             sheet = Color(0xFF1C1C1E),
@@ -55,6 +58,26 @@ data class MornyePalette(
             secondary = Color(0xFF98989F),
             switchOn = Color(0xFF30D158),
             switchOff = Color(0xFF39393D),
+            switchThumb = Color(0xFFFFFFFF),
+            check = Color(0xFF0A84FF),
+            accent = Color(0xFF0A84FF),
+        )
+
+        /**
+         * Mornye's dark settings sheet with soft dark mode off: the pure dark sheet, every
+         * surface drawn as near-black as the rounded sheet's edge still reads over the black
+         * behind it — the "pure dark mode" the toggle's off state means.
+         */
+        val PureDark = MornyePalette(
+            scrim = Color(0xFF000000),
+            sheet = Color(0xFF060608),
+            group = Color(0xFF161618),
+            pageGroup = Color(0xFF0C0C0D),
+            divider = Color(0xFF26262A),
+            text = Color(0xFFFFFFFF),
+            secondary = Color(0xFF8F8F95),
+            switchOn = Color(0xFF30D158),
+            switchOff = Color(0xFF2C2C30),
             switchThumb = Color(0xFFFFFFFF),
             check = Color(0xFF0A84FF),
             accent = Color(0xFF0A84FF),
@@ -77,6 +100,31 @@ data class MornyePalette(
         )
     }
 }
+
+/**
+ * The kit's own soft-dark switch, set from the app's "Enable soft dark mode" preference: on draws
+ * the charcoal sheet above, off the pure dark one. A snapshot state so every draw lambda reading
+ * [MornyePaletteActive] redraws the moment the toggle flips.
+ */
+object MornyeThemeState {
+    /** soft dark mode on: the charcoal sheet; off: the pure dark one */
+    var softDark by mutableStateOf(true)
+
+    /**
+     * The colour of the app's own page behind the sheet — set from the app's active palette
+     * (MainActivity snapshots it beside the soft-dark toggle). The sheet pages draw it above
+     * their rounded top corners instead of bare black, so the sheet rises over the very
+     * background the app shows, exactly as the reference's pages sit on the app's own page.
+     */
+    var backdrop by mutableStateOf<Color>(Color(0xFF000000))
+
+    /** the charcoal value with soft dark on, the pure one without it */
+    fun softDarkColor(soft: Long, pure: Long): Color =
+        if (softDark) Color(soft) else Color(pure)
+}
+
+/** The palette the kit draws right now: the charcoal with soft dark on, the pure dark without it. */
+val MornyePaletteActive: MornyePalette get() = if (MornyeThemeState.softDark) MornyePalette.Dark else MornyePalette.PureDark
 
 /**
  * The settings sheet's shape and metrics (MornyePageSheet + MornyePageSheetHeader), the group
@@ -123,6 +171,15 @@ object MornyeSettingsTokens {
     val RootTitle = 22.sp                   // the sheet root: titleLarge 22 w600 at -0.3 tracking
     val LargeTitle = 34.sp                  // tokens.headerExpandedTitleSize (the Mornye style's)
 
+    // the weights the page's parts draw in, one role to a weight so every part reads in its own
+    // type: the pinned name heaviest, the section headings semibold, the rows a step bolder than
+    // their notes, the chips marking their pick — the "a bit bold" hierarchy across the parts
+    val RowTitleWeight = FontWeight.W500    // a row's title: medium, one step bolder than its note
+    val RowSubtitleWeight = FontWeight.W400  // a row's note: the face's own regular
+    val RowValueWeight = FontWeight.W500    // a trailing value: medium like the title
+    val ChipWeight = FontWeight.W500        // an unchosen chip's label
+    val ChipSelectedWeight = FontWeight.W600 // the picked chip's label: semibold
+
     // the switch (_MornyeSwitch)
     val SwitchWidth = 63.dp                 // the track's width
     val SwitchHeight = 28.dp                // the track's height
@@ -167,20 +224,24 @@ object MornyeSettingsTokens {
     val RootTitleWeight = FontWeight.W600
     val SectionWeight = FontWeight.W600
 
-    // The colour roles, resolved through the palette under the field names the kit has carried
-    // since its first port, so every page that reads the tokens keeps compiling on the new values.
-    val Scrim: Color get() = MornyePalette.Dark.scrim
-    val Sheet: Color get() = MornyePalette.Dark.sheet
-    val Group: Color get() = MornyePalette.Dark.group
-    val PageGroup: Color get() = MornyePalette.Dark.pageGroup
-    val Divider: Color get() = MornyePalette.Dark.divider
-    val Text: Color get() = MornyePalette.Dark.text
-    val Secondary: Color get() = MornyePalette.Dark.secondary
-    val SwitchOn: Color get() = MornyePalette.Dark.switchOn
-    val SwitchOff: Color get() = MornyePalette.Dark.switchOff
-    val SwitchThumb: Color get() = MornyePalette.Dark.switchThumb
-    val Check: Color get() = MornyePalette.Dark.check
-    val ChoiceChipSelected: Color = Color(0xFF3A3A3C)
+    // The colour roles, resolved through the active palette (the charcoal with soft dark on,
+    // the pure dark without it) under the field names the kit has carried since its first port,
+    // so every page that reads the tokens keeps compiling on the new values.
+    val Scrim: Color get() = MornyePaletteActive.scrim
+
+    /** the app's own page colour behind the sheet (what shows above its rounded corners) */
+    val Backdrop: Color get() = MornyeThemeState.backdrop
+    val Sheet: Color get() = MornyePaletteActive.sheet
+    val Group: Color get() = MornyePaletteActive.group
+    val PageGroup: Color get() = MornyePaletteActive.pageGroup
+    val Divider: Color get() = MornyePaletteActive.divider
+    val Text: Color get() = MornyePaletteActive.text
+    val Secondary: Color get() = MornyePaletteActive.secondary
+    val SwitchOn: Color get() = MornyePaletteActive.switchOn
+    val SwitchOff: Color get() = MornyePaletteActive.switchOff
+    val SwitchThumb: Color get() = MornyePaletteActive.switchThumb
+    val Check: Color get() = MornyePaletteActive.check
+    val ChoiceChipSelected: Color get() = MornyeThemeState.softDarkColor(0xFF3A3A3C, 0xFF242428)
 
     // the sheet root's collapsed companion, as the earlier kit's callers read it
     val CollapsedTitle = 17.sp

@@ -128,7 +128,8 @@ fun LabCard(
     padding: Dp = 14.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(26.dp)
+    // the group corner the Mornye kit draws its own groups with, so every card on a sheet reads as one family
+    val shape = RoundedCornerShape(28.dp)
     val border = LookTheme.border
     Column(
         modifier = modifier

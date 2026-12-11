@@ -45,7 +45,7 @@ private val SmallCardHeight = 136.dp
 private val BigStageHeight = 156.dp
 private val MinStageHeight = 44.dp
 private val CardPadding = 14.dp
-private val CardShape by squarable { RoundedCornerShape(26.dp) }
+private val CardShape by squarable { RoundedCornerShape(28.dp) }
 private val CardSpring = spring<Float>(dampingRatio = 0.86f, stiffness = 360f)
 
 // where a card is heading, read only in layout and draw so the move never recomposes the page

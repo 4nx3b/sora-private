@@ -90,8 +90,10 @@ fun MochyTheme(
     val look = ActiveSkin.theme
     val colorScheme = remember(baseColorScheme, pureBlack, softDark, darkTheme, look) {
         when {
-            darkTheme && pureBlack -> baseColorScheme.pureBlack(true)
+            // soft dark mode off draws the pure dark scheme — the "pure dark mode" the toggle
+            // means — exactly like the pure black toggle, not the near-identical charcoal one
             darkTheme && softDark -> baseColorScheme.softDark()
+            darkTheme -> baseColorScheme.withPalette(AppPalettes.PureBlack)
             else -> baseColorScheme
         }.withLook(look)
     }

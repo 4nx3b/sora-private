@@ -76,7 +76,7 @@ fun moduleRoute(id: String) = "module/${android.net.Uri.encode(id)}"
 /** how to make a module, the guide on mochy's wiki */
 const val ModuleDocsUrl = "https://realidkroo.github.io/Mochy-Music/wiki/#modules-types"
 
-private val CardShape by squarable { RoundedCornerShape(26.dp) }
+private val CardShape by squarable { RoundedCornerShape(28.dp) }
 
 @Composable
 fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hiltViewModel()) {
