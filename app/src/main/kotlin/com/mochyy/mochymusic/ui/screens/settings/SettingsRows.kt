@@ -70,7 +70,8 @@ internal fun SettingsSection(title: String?, items: List<SettingsItem>) {
                 category = card.previewCategory ?: card.descriptionText.orEmpty(),
                 title = card.searchText.orEmpty(),
                 onClick = { card.onClick?.invoke() },
-                modifier = card.highlightKey?.let { Modifier.highlightTarget(listOf(it)) } ?: Modifier,
+                modifier = (card.highlightKey?.let { Modifier.highlightTarget(listOf(it)) } ?: Modifier)
+                    .padding(horizontal = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens.GroupInset),
                 preview = card.preview,
             )
             Spacer(Modifier.height(if (end) 18.dp else 12.dp))

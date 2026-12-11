@@ -109,8 +109,8 @@ private val StorePageMaxWidth = 760.dp
 private val PageCard = Color.White.copy(alpha = 0.16f)
 private val PageInk = Color.White.copy(alpha = 0.88f)
 private val PageSoft = Color.White.copy(alpha = 0.62f)
-private val CardShape by squarable { RoundedCornerShape(26.dp) }
-private val PreviewShape by squarable { RoundedCornerShape(26.dp) }
+private val CardShape by squarable { RoundedCornerShape(28.dp) }
+private val PreviewShape by squarable { RoundedCornerShape(28.dp) }
 private const val StoreFootBlur = 28f
 // the same red as removing a module on its own page
 private val RemoveFill = Color(0x33FF453A)
@@ -200,7 +200,7 @@ fun ModuleStoreScreen(navController: NavController, post: String, viewModel: Mod
             Spacer(Modifier.height(22.dp))
             Box(column) {
                 Box(
-                    Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(26.dp)).background(PageCard).clickable { context.openDevUrl(module.postUrl) },
+                    Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(28.dp)).background(PageCard).clickable { context.openDevUrl(module.postUrl) },
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(stringResource(R.string.module_store_open_post), color = PageInk, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)

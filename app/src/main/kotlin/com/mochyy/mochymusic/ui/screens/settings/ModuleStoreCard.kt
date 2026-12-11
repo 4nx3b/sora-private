@@ -32,7 +32,7 @@ import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.ui.theme.squarable
 
-private val CardShape by squarable { RoundedCornerShape(26.dp) }
+private val CardShape by squarable { RoundedCornerShape(28.dp) }
 
 @Composable
 internal fun ModuleStoreCard(onClick: () -> Unit, modifier: Modifier = Modifier) {

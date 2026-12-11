@@ -72,6 +72,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import dev.chrisbanes.haze.HazeProgressive
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.materials.HazeMaterials
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -84,8 +90,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeSettingsTokens as T
 
-/** The palette the kit draws in; the reference settings run the dark one. */
-val MornyeColors = MornyePalette.Dark
+/** The palette the kit draws in: the charcoal with soft dark mode on, the pure dark one without it. */
+val MornyeColors: MornyePalette get() = MornyePaletteActive
 
 /**
  * A whole settings subpage as Mornye shows one inside its sheet (MornyePageSheet +
@@ -124,12 +130,17 @@ fun MornyeSettingsPage(
     } else {
         Modifier.mornyeVerticalScroll(scroll)
     }
+    // the sheet's scroll driving the haze: the page's own bounce scroll, or the outside one
+    val sheetScrollValue: () -> Int = if (scrollState != null) ({ scrollState.value }) else ({ scroll.scrollState.value })
     val density = androidx.compose.ui.platform.LocalDensity.current
     val sheetTopPx = with(density) { (statusTop + T.SheetTopGap).toPx() }
     val radiusPx = with(density) { T.SheetRadius.toPx() }
     // the sheet's own silhouette, drawn with the scrim in one pass so its 38dp rounded top
     // corners show over the black no matter what paints around it
     val sheetShape = RoundedCornerShape(topStart = T.SheetRadius, topEnd = T.SheetRadius)
+    // the haze the sheet's content feeds as it scrolls under the pinned header: the reference's
+    // glass blurs what passes under it, and the app's other pages carry the same scroll haze
+    val hazeState = remember { HazeState() }
     Box(
         modifier
             .fillMaxSize()
@@ -149,12 +160,14 @@ fun MornyeSettingsPage(
                 drawPath(path, MornyeColors.sheet)
             },
     ) {
-        // the scrolling content of the sheet, clipped to the same rounded shape
+        // the scrolling content of the sheet, clipped to the same rounded shape and feeding
+        // the haze the header band then blurs
         Column(
             Modifier
                 .fillMaxSize()
                 .padding(top = statusTop + T.SheetTopGap)
                 .clip(sheetShape)
+                .hazeSource(hazeState)
                 .then(scrolling),
         ) {
             Spacer(Modifier.height(T.SheetHeaderTop + T.SheetHeaderButton + T.SheetHeaderBottom))
@@ -178,6 +191,14 @@ fun MornyeSettingsPage(
             content()
             Spacer(Modifier.height(bottomInset + 16.dp))
         }
+        // the haze over the header band, under the pinned header itself: nothing at rest, the
+        // progressive blur rising over the first 48dp of scroll so content passing under the
+        // header and its fade softens away, exactly as the reference's glass shows it
+        MornyeSheetHaze(
+            hazeState = hazeState,
+            sheetScrollValue = sheetScrollValue,
+            modifier = Modifier.padding(top = statusTop + T.SheetTopGap),
+        )
         // the pinned sheet header, over the scrolling content with its fade — starting at the
         // sheet's own top edge (statusTop + SheetTopGap down), never in the status bar band
         MornyeSheetHeader(
@@ -185,6 +206,42 @@ fun MornyeSettingsPage(
             onBack = onBack,
             badge = titleBadge,
             modifier = Modifier.padding(top = statusTop + T.SheetTopGap),
+        )
+    }
+}
+
+/** how far the sheet has to scroll before the haze reaches its full strength */
+private val SheetHazeFadeIn = 48.dp
+
+/** how far past the header's foot the haze keeps fading out */
+private val SheetHazeRun = 56.dp
+
+/** the haze band over the sheet's header, at the scroll's intensity: the ArchiveTune top fade's own numbers, drawn in the sheet's colour */
+@OptIn(dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi::class)
+@Composable
+private fun MornyeSheetHaze(
+    hazeState: HazeState,
+    sheetScrollValue: () -> Int,
+    modifier: Modifier = Modifier,
+) {
+    val fadeInPx = with(androidx.compose.ui.platform.LocalDensity.current) { SheetHazeFadeIn.toPx() }
+    val headerExtent = T.SheetHeaderTop + maxOf(T.SheetHeaderButton, 22.dp) + T.SheetHeaderBottom
+    Box(modifier.fillMaxWidth().height(headerExtent + SheetHazeRun)) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer { alpha = (sheetScrollValue() / fadeInPx).coerceIn(0f, 1f) }
+                .hazeEffect(
+                    state = hazeState,
+                    style = HazeMaterials.ultraThin(MornyeColors.sheet),
+                ) {
+                    progressive = HazeProgressive.verticalGradient(
+                        easing = androidx.compose.animation.core.EaseOutCubic,
+                        startIntensity = 0.75f,
+                        endIntensity = 0f,
+                    )
+                    noiseFactor = 0f
+                },
         )
     }
 }
@@ -468,7 +525,7 @@ fun MornyeChoiceChips(
                             .heightIn(min = T.ChoiceChipHeight)
                             .clip(RoundedCornerShape(T.ChoiceChipRadius))
                             .background(
-                                if (selected && enabled) Color(0xFF3A3A3C) else Color.Transparent
+                                if (selected && enabled) T.ChoiceChipSelected else Color.Transparent
                             )
                             .clickable(enabled = enabled, role = Role.Button) { onSelect(index) },
                         contentAlignment = Alignment.Center,
@@ -593,7 +650,7 @@ fun MornyeSlider(
             val thickness = 6.dp.toPx()
             // the inactive track
             drawRoundRect(
-                color = Color(0xFF39393D),
+                color = MornyeColors.switchOff,
                 topLeft = androidx.compose.ui.geometry.Offset(0f, trackY - thickness / 2),
                 size = androidx.compose.ui.geometry.Size(size.width, thickness),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(thickness / 2, thickness / 2),
@@ -736,7 +793,7 @@ fun MornyeNoticeCard(
             .fillMaxWidth()
             .padding(horizontal = T.GroupInset, vertical = 8.dp)
             .clip(RoundedCornerShape(T.GroupRadius))
-            .background(Color(0xFF3A3A3C).copy(alpha = 0.5f))
+            .background(T.ChoiceChipSelected.copy(alpha = 0.5f))
             .padding(14.dp),
     ) {
         androidx.compose.foundation.layout.Row {

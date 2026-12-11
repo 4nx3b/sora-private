@@ -261,11 +261,12 @@ private val SettingsRowIndex = listOf(
     SettingsRow("Force playback", "Experimental", "experimental_settings", "fallback skip error stream failed youtube"),
 )
 
-internal val BubbleColor = Color(0xFF1C1C1E)
+// the bubbles follow the Mornye palette so soft dark mode off draws them pure too
+internal val BubbleColor: Color get() = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeColors.pageGroup
 
 // the icon circles the recommendations and steered rows still draw behind their glyphs
-internal val IconBgColor = Color(0xFF333338)
-internal val SelectedBubbleColor = Color(0xFF3A3A3E)
+internal val IconBgColor: Color get() = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeThemeState.softDarkColor(0xFF333338, 0xFF1D1D21)
+internal val SelectedBubbleColor: Color get() = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeThemeState.softDarkColor(0xFF3A3A3E, 0xFF242428)
 
 // the colour[600] each category's tile wears, as _CategoryIcon draws its tiles
 private val CategoryTints = mapOf(

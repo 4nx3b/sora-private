@@ -200,16 +200,18 @@ private fun CustomiseSectionContent(
             )
         }
         CustomiseSection.PLAYLIST -> {
+            val (coverRadiusPx) = rememberPreference(ThumbnailCornerRadiusKey, defaultValue = DefaultCoverRadius)
             val (playlistStyle, onPlaylistStyleChange) = rememberEnumPreference(PlaylistStyleKey, defaultValue = PlaylistStyle.FLOW)
-            StyleChipsSection(
-                title = stringResource(R.string.customise_playlist_styles),
-                options = PlaylistStyle.entries.map { it.displayName },
-                selectedIndex = PlaylistStyle.entries.indexOf(playlistStyle),
-                onSelect = { onPlaylistStyleChange(PlaylistStyle.entries[it]) },
-            )
+            StylePagerSection(
+                category = stringResource(R.string.customise_playlist_styles),
+                styles = PlaylistStyle.entries,
+                selected = playlistStyle,
+                nameOf = { it.displayName },
+                onSelect = onPlaylistStyleChange,
+            ) { PlaylistStylePreview(style = it, coverRadius = coverRadiusPx.dp) }
         }
         CustomiseSection.SOFT_DARK -> {
-            val (softDark, setSoftDark) = rememberPreference(com.mochyy.mochymusic.constants.SoftDarkModeKey, defaultValue = false)
+            val (softDark, setSoftDark) = rememberPreference(com.mochyy.mochymusic.constants.SoftDarkModeKey, defaultValue = true)
             Column {
                 MuzoSectionHeading(stringResource(R.string.customise_soft_dark))
                 MuzoGroup(
@@ -228,13 +230,15 @@ private fun CustomiseSectionContent(
         }
         CustomiseSection.PLAYER -> PlayerSection()
         CustomiseSection.HOME -> {
+            val (coverRadiusPx) = rememberPreference(ThumbnailCornerRadiusKey, defaultValue = DefaultCoverRadius)
             val (homeStyle, onHomeStyleChange) = rememberEnumPreference(HomeStyleKey, defaultValue = HomeStyle.MOCHYY)
-            StyleChipsSection(
-                title = stringResource(R.string.customise_home_styles),
-                options = HomeStyle.entries.map { it.displayName },
-                selectedIndex = HomeStyle.entries.indexOf(homeStyle),
-                onSelect = { onHomeStyleChange(HomeStyle.entries[it]) },
-            )
+            StylePagerSection(
+                category = stringResource(R.string.customise_home_styles),
+                styles = HomeStyle.entries,
+                selected = homeStyle,
+                nameOf = { it.displayName },
+                onSelect = onHomeStyleChange,
+            ) { HomeStylePreview(style = it, coverRadius = coverRadiusPx.dp) }
         }
         CustomiseSection.BLUR -> BlurSection(onOpen = onOpenGlass)
         CustomiseSection.NAVIGATION_BAR -> NavigationBarSection(onOpen = onOpenNavigationBar)
@@ -245,25 +249,6 @@ private fun CustomiseSectionContent(
         CustomiseSection.TOP_BAR -> TopBarSection()
         CustomiseSection.BOTTOM_BAR -> BottomBarSection()
         CustomiseSection.GESTURE -> GestureSection()
-    }
-}
-
-// a style picker the old page swiped through on preview cards: Mornye's choice chips under the section heading
-@Composable
-private fun StyleChipsSection(title: String, options: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit) {
-    val haptic = LocalHapticFeedback.current
-    Column {
-        MuzoSectionHeading(title)
-        MornyeChoiceChips(
-            options = options,
-            selectedIndex = selectedIndex,
-            onSelect = { index ->
-                if (index != selectedIndex) {
-                    haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                    onSelect(index)
-                }
-            },
-        )
     }
 }
 
@@ -288,7 +273,6 @@ private fun PlayerSection() {
                 }
             },
         )
-        Spacer(Modifier.height(8.dp))
         LandscapePlayerCard()
     }
 }
@@ -326,7 +310,6 @@ private fun GestureSection() {
                 { SwipePickerRow(stringResource(R.string.customise_swipe_left), stringResource(R.string.customise_swipe_left_desc), left, setLeft) },
             ),
         )
-        Spacer(Modifier.height(8.dp))
         PlayerGestureCard()
     }
 }

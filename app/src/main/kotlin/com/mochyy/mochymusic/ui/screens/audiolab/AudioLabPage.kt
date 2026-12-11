@@ -136,7 +136,7 @@ fun LabGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(30.dp))
+            .clip(RoundedCornerShape(28.dp))
             .background(softOr(Color(0xFF1A1A1C), Color(0xFF1C1E22)))
             .padding(Space.m),
         verticalArrangement = Arrangement.spacedBy(Space.s),

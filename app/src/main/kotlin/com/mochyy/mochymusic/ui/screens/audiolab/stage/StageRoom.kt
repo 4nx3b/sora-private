@@ -100,9 +100,9 @@ internal fun StageRoom(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(26.dp))
+            .clip(RoundedCornerShape(28.dp))
             .background(LabColors.Stage)
-            .border(1.dp, LabColors.StageLine, RoundedCornerShape(26.dp))
+            .border(1.dp, LabColors.StageLine, RoundedCornerShape(28.dp))
             .damageBoundary(),
     ) {
         Canvas(

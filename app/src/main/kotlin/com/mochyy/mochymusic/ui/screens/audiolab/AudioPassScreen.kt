@@ -419,7 +419,7 @@ private fun PillButton(text: String, enabled: Boolean = true, onClick: () -> Uni
 private fun OptionTile(title: String, checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(26.dp))
+            .clip(RoundedCornerShape(28.dp))
             .background(LabColors.Card)
             .clickable { onChange(!checked) }
             .padding(horizontal = 18.dp, vertical = Space.l),

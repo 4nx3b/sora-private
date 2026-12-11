@@ -87,18 +87,19 @@ import kotlin.math.roundToInt
 
 /** the Discord cards' colours, on the Mornye settings palette (the sheet's groups and hairlines) */
 internal object DiscordColors {
-    val Card: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2C2C2E), Color(0xFF2C2C2E))
-    val ToggleCard: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2C2C2E), Color(0xFF2C2C2E))
-    val Field: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF232325), Color(0xFF262930))
-    val FieldSelected: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF3A3A3C), Color(0xFF3A3A3C))
-    val Profile: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2C2C2E), Color(0xFF2C2C2E))
-    val Activity: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2C2C2E), Color(0xFF2C2C2E))
-    val Cover: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF1C1C1E), Color(0xFF131417))
+    // on the Mornye palette itself so the cards follow soft dark mode like every other card
+    val Card: Color get() = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeColors.group
+    val ToggleCard: Color get() = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeColors.group
+    val Field: Color get() = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeThemeState.softDarkColor(0xFF232325, 0xFF101012)
+    val FieldSelected: Color get() = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeThemeState.softDarkColor(0xFF3A3A3C, 0xFF242428)
+    val Profile: Color get() = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeColors.group
+    val Activity: Color get() = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeColors.group
+    val Cover: Color get() = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeColors.pageGroup
     val Banner = Color(0xFF3C3C3C)
     val Primary = Color.White
     val Secondary = Color(0xFF98989F)
     val Hint = Color(0xFF98989F).copy(alpha = 0.7f)
-    val Menu: Color get() = com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF232325), Color(0xFF262930))
+    val Menu: Color get() = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeThemeState.softDarkColor(0xFF232325, 0xFF101012)
     val Blurple = Color(0xFF5865F2)
 }
 

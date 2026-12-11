@@ -229,7 +229,7 @@ private fun ModuleCard(entry: ModuleEntry, lifted: Boolean, updating: Boolean, o
         modifier = Modifier
             .fillMaxWidth()
             .fillMaxHeight()
-            .clip(RoundedCornerShape(26.dp))
+            .clip(RoundedCornerShape(28.dp))
             .background(if (lifted) Color(0xFF222225) else ModuleRowColor)
             .clickable(onClick = onClick)
             // after the click, so a hold that lets go without moving eats the release instead of opening the module

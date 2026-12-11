@@ -256,7 +256,7 @@ private fun BigHubCard(
             // at least the mock's height; a big system font makes it taller instead of cutting it
             .heightIn(min = 128.dp)
             .pressBounce(interaction, pressedScale = 0.97f)
-            .clip(RoundedCornerShape(26.dp))
+            .clip(RoundedCornerShape(28.dp))
             .background(HubCard)
             .clickable(interaction, null, onClick = onClick)
             .damageBoundary(),
