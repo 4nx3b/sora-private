@@ -1,5 +1,3 @@
-// LinkResolversSheet.kt
-
 package com.mochyy.mochymusic.ui.screens.settings
 
 import android.content.Intent

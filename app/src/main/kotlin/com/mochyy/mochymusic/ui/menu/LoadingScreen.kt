@@ -1,5 +1,3 @@
-// LoadingScreen.kt
-
 package com.mochyy.mochymusic.ui.menu
 
 import androidx.compose.material3.MaterialTheme

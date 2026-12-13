@@ -1,5 +1,3 @@
-// LaunchIntro.kt
-
 package com.mochyy.mochymusic.ui.launch
 
 import android.content.Context

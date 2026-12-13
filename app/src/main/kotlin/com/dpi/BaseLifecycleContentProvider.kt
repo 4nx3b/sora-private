@@ -1,5 +1,3 @@
-// BaseLifecycleContentProvider.kt
-
 package com.dpi
 
 import android.content.ContentProvider

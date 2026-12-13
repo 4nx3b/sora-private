@@ -1,5 +1,3 @@
-// AllowedSwitch.kt
-
 package com.mochyy.mochymusic.utils
 
 import android.content.Context

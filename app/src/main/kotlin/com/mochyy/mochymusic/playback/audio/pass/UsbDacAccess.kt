@@ -1,5 +1,3 @@
-// UsbDacAccess.kt
-
 package com.mochyy.mochymusic.playback.audio.pass
 
 import android.app.PendingIntent

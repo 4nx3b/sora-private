@@ -1,5 +1,3 @@
-// ProfilePieces.kt
-
 package com.mochyy.mochymusic.ui.screens.profiles
 
 import com.mochyy.mochymusic.ui.theme.Space

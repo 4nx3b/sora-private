@@ -1,5 +1,3 @@
-// DensityScaler.kt
-
 package com.dpi
 
 import android.content.Context

@@ -1,5 +1,3 @@
-// VoicePicker.kt
-
 package com.mochyy.mochymusic.playback.voice
 
 import android.content.Context

@@ -1,5 +1,3 @@
-// MenuSheet.kt
-
 package com.mochyy.mochymusic.ui.player.menu
 
 import androidx.activity.compose.BackHandler

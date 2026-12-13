@@ -1,5 +1,3 @@
-// MochyCarAppService.kt
-
 package com.mochyy.mochymusic.car
 
 import android.content.pm.ApplicationInfo

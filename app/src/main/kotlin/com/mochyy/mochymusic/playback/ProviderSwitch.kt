@@ -1,5 +1,3 @@
-// ProviderSwitch.kt
-
 package com.mochyy.mochymusic.playback
 
 import com.mochyy.mochymusic.module.SourceStream

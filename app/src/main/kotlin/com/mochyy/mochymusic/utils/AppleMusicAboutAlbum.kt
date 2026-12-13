@@ -1,5 +1,3 @@
-// AppleMusicAboutAlbum.kt
-
 package com.mochyy.mochymusic.utils
 
 import com.mochyy.mochymusic.canvas.AppleMusicToken

@@ -1,5 +1,3 @@
-// CastMediaProxy.kt
-
 package com.mochyy.mochymusic.cast
 
 import com.mochyy.mochymusic.utils.AppProxy

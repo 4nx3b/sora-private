@@ -1,5 +1,3 @@
-// PlayerExt.kt
-
 package com.mochyy.mochymusic.extensions
 
 import androidx.media3.common.C

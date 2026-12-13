@@ -1,5 +1,3 @@
-// Wikipedia.kt
-
 package com.mochyy.mochymusic.utils
 
 import io.ktor.client.HttpClient

@@ -1,5 +1,3 @@
-// BottomSheet.kt
-
 package com.mochyy.mochymusic.ui.component
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.animation.core.Animatable

@@ -1,4 +1,3 @@
-// SettingsPagePreviews.kt
 // The little screens on the settings list's doors: one per category and per page that had nothing to show,
 // drawn in the Customisation previews' ink on the same frame. Each reads the settings its page writes, runs on
 // one clock that stops off screen, behind the player and while a page slides, and holds a settled frame when

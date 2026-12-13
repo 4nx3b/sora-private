@@ -1,5 +1,3 @@
-// AccountImportSession.kt
-
 package com.mochyy.mochymusic.importer.account
 
 import android.content.Context

@@ -1,5 +1,3 @@
-// MoveToNewMochySheet.kt
-
 package com.mochyy.mochymusic.ui.screens.update
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle

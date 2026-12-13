@@ -1,4 +1,3 @@
-// CustomLyricsStyles.kt
 // Lyrics animation styles the user builds themselves: saved as one JSON list in DataStore (no schema
 // change) and picked in the lyrics video share beside the built-in styles.
 

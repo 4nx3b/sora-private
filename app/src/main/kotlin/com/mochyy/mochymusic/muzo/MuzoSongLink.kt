@@ -1,4 +1,3 @@
-// MuzoSongLink.kt
 // The Muzo app's song share: a chat message whose text is
 //   muzo:song?k=yt%3A<videoId>&t=<title>&a=<artist>&th=<thumbnail>&d=<durationMs>&v=<0|1>
 // form-encoded ('+' for spaces). Sending a song as this text is what the Muzo server and app expect; a message with a

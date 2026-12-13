@@ -1,5 +1,3 @@
-// PillState.kt
-
 package com.mochyy.mochymusic.floating
 
 import androidx.compose.runtime.Stable

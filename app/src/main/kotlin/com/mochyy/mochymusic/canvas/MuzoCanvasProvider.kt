@@ -1,4 +1,3 @@
-// MuzoCanvasProvider.kt
 //
 // Muzo Data's canvas loops, answered from one video id. Ported from Neiro's
 // MuzoCanvasProvider (archivetune/canvas): the one canvas source keyed on the video id itself,

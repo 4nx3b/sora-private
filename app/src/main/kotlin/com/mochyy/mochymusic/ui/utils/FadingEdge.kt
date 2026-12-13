@@ -1,5 +1,3 @@
-// FadingEdge.kt
-
 package com.mochyy.mochymusic.ui.utils
 
 import androidx.compose.foundation.ScrollState

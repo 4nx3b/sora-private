@@ -1,5 +1,3 @@
-// NativeFlacRenderer.kt
-
 package com.mochyy.mochymusic.playback.audio.flac
 
 import android.os.Handler

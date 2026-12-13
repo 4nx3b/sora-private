@@ -1,5 +1,3 @@
-// MoveToNewMochyViewModel.kt
-
 package com.mochyy.mochymusic.viewmodels
 
 import android.content.ContentValues

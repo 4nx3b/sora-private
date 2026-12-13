@@ -1,4 +1,3 @@
-// CustomisationPortedPreviews.kt
 // The little live screens the ported settings keep: the navigation bar's dials on the Customisation
 // page's navigation bar group and on the Navigation bar page itself. The font, always-on and glass
 // previews are gone with the cards that showed them.

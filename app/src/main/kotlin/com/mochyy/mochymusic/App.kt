@@ -1,5 +1,3 @@
-// App.kt
-
 package com.mochyy.mochymusic
 
 import android.app.Application

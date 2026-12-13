@@ -1,5 +1,3 @@
-// FontCustomizerSheet.kt
-
 package com.mochyy.mochymusic.ui.screens.gesture
 
 import com.mochyy.mochymusic.ui.theme.Space

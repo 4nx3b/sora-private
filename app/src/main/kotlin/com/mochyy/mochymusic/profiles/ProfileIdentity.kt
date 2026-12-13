@@ -1,5 +1,3 @@
-// ProfileIdentity.kt
-
 package com.mochyy.mochymusic.profiles
 
 import android.app.Application

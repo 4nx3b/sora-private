@@ -1,5 +1,3 @@
-// LyricsUtils.kt
-
 package com.mochyy.mochymusic.lyrics
 
 import android.text.format.DateUtils

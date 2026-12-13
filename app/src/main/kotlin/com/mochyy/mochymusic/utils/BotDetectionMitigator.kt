@@ -1,5 +1,3 @@
-// BotDetectionMitigator.kt
-
 package com.mochyy.mochymusic.utils
 
 import androidx.datastore.preferences.core.edit

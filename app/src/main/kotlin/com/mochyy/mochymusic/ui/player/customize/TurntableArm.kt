@@ -1,5 +1,3 @@
-// TurntableArm.kt
-
 package com.mochyy.mochymusic.ui.player.customize
 
 import android.os.Build

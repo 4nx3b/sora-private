@@ -1,5 +1,3 @@
-// LineSlider.kt
-
 package com.mochyy.mochymusic.ui.player.menu
 
 import androidx.compose.foundation.background

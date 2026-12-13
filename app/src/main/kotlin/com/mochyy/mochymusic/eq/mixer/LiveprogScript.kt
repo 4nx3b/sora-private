@@ -1,5 +1,3 @@
-// LiveprogScript.kt
-
 package com.mochyy.mochymusic.eq.mixer
 
 /** one knob a script declares, in jamesdsp's "dB:-8<-30,15,1>Volume" or jsfx's "slider1:gain=0<-24,24,0.1{A,B}>Gain" form */

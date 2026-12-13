@@ -1,5 +1,3 @@
-// ShareGlEffects.kt
-
 package com.mochyy.mochymusic.ui.player.share.song.export
 
 import android.content.Context

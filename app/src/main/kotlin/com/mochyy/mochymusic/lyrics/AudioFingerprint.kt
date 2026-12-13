@@ -1,5 +1,3 @@
-// AudioFingerprint.kt
-
 package com.mochyy.mochymusic.lyrics
 
 import java.nio.ShortBuffer

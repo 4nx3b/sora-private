@@ -1,5 +1,3 @@
-// SongVersions.kt
-
 package com.mochyy.mochymusic.utils
 
 import com.mochyy.mochymusic.ui.player.normalizeCanvasArtistName

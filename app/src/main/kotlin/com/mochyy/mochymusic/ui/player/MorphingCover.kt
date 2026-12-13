@@ -1,5 +1,3 @@
-// MorphingCover.kt
-
 package com.mochyy.mochymusic.ui.player
 
 import com.mochyy.mochymusic.ui.component.liquid.glassChromeSurface

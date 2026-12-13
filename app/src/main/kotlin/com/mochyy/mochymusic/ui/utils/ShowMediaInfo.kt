@@ -1,5 +1,3 @@
-// ShowMediaInfo.kt
-
 package com.mochyy.mochymusic.ui.utils
 
 import com.mochyy.mochymusic.ui.theme.Space

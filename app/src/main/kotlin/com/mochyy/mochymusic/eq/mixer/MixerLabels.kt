@@ -1,5 +1,3 @@
-// MixerLabels.kt
-
 package com.mochyy.mochymusic.eq.mixer
 
 import androidx.annotation.StringRes

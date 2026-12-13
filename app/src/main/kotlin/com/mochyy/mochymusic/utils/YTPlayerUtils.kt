@@ -1,5 +1,3 @@
-// YTPlayerUtils.kt
-
 package com.mochyy.mochymusic.utils
 
 import android.net.ConnectivityManager

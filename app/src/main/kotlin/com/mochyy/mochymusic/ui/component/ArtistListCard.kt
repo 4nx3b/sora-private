@@ -1,5 +1,3 @@
-// ArtistListCard.kt
-
 package com.mochyy.mochymusic.ui.component
 
 import com.mochyy.mochymusic.ui.theme.Space

@@ -1,5 +1,3 @@
-// RateChoice.kt
-
 package com.mochyy.mochymusic.playback.audio.pass
 
 /** the rate a dac runs at when it can't take a song's own: mochy's filter converts to it, so the song still skips android's mixer */

@@ -1,4 +1,3 @@
-// MuzoThreadsParts.kt
 // Threads-style pieces for the Muzo profile: the top (name, handle, avatar, bio, links/interests, featured, counts), equal
 // outlined buttons that press, and tabs with a sliding underline. Colours and type come from MuzoThreads, motion from
 // MuzoMotion (MuzoSocialStyle.kt); no literals here.

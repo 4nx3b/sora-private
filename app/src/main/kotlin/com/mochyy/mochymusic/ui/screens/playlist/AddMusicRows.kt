@@ -1,5 +1,3 @@
-// AddMusicRows.kt
-
 package com.mochyy.mochymusic.ui.screens.playlist
 
 import com.mochyy.mochymusic.ui.theme.Space

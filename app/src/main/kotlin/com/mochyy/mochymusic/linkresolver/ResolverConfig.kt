@@ -1,5 +1,3 @@
-// ResolverConfig.kt
-
 package com.mochyy.mochymusic.linkresolver
 
 import kotlinx.serialization.Serializable

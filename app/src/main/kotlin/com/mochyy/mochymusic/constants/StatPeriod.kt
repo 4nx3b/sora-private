@@ -1,5 +1,3 @@
-// StatPeriod.kt
-
 package com.mochyy.mochymusic.constants
 
 import com.mochyy.mochymusic.ui.screens.OptionStats

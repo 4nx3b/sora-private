@@ -1,5 +1,3 @@
-// MainActivity.kt
-
 package com.mochyy.mochymusic
 
 import androidx.compose.foundation.layout.statusBars
@@ -1768,7 +1766,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             com.mochyy.mochymusic.ui.component.TopToaster.show(
-                if (done == 0) "Couldn't import that" else "Imported $done song${if (done != 1) "s" else ""} to Mochy",
+                if (done == 0) "Couldn't import that" else "Imported $done song${if (done != 1) "s" else ""} to sora",
             )
         }
         return true

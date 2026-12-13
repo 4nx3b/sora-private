@@ -1,5 +1,3 @@
-// PlaylistModeBar.kt
-
 package com.mochyy.mochymusic.ui.component.detail
 
 import androidx.compose.animation.AnimatedContent

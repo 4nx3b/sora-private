@@ -1,5 +1,3 @@
-// RemoteControl.kt
-
 package com.mochyy.mochymusic.link.remote
 
 import android.content.Context

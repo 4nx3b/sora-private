@@ -1,5 +1,3 @@
-// JavaScriptUtil.kt
-
 package com.mochyy.mochymusic.utils.potoken
 
 import kotlinx.serialization.json.Json

@@ -1,4 +1,3 @@
-// ShareScrollMath.kt
 // Pure maths for the cinematic share's lyric scroll, so the preview and the export (which steps the share clock
 // frame by frame) get the same motion, and so it can be tested without a device.
 

@@ -1,5 +1,3 @@
-// ScrobbleQueue.kt
-
 package com.mochyy.mochymusic.scrobble
 
 import android.util.AtomicFile

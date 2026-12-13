@@ -1,5 +1,3 @@
-// PoTokenResult.kt
-
 package com.mochyy.mochymusic.utils.potoken
 
 /**

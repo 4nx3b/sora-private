@@ -1,5 +1,3 @@
-// ChipsRow.kt
-
 package com.mochyy.mochymusic.ui.component
 
 import android.annotation.SuppressLint

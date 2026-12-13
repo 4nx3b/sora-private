@@ -1,5 +1,3 @@
-// OggOpusRemux.kt
-
 package com.mochyy.mochymusic.playback
 
 import android.media.MediaCodec

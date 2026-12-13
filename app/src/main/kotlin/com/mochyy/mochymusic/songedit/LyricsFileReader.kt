@@ -1,5 +1,3 @@
-// LyricsFileReader.kt
-
 package com.mochyy.mochymusic.songedit
 
 import android.content.Context

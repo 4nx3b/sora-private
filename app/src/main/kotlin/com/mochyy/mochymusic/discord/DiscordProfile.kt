@@ -1,5 +1,3 @@
-// DiscordProfile.kt
-
 package com.mochyy.mochymusic.discord
 
 import kotlinx.serialization.Serializable

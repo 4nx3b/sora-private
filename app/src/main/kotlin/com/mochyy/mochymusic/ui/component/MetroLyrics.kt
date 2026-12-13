@@ -1,5 +1,3 @@
-// MetroLyrics.kt
-
 package com.mochyy.mochymusic.ui.component
 
 import android.graphics.BlurMaskFilter

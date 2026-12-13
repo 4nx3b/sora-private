@@ -1,5 +1,3 @@
-// AboutSongSheet.kt
-
 package com.mochyy.mochymusic.ui.player.info
 
 import androidx.compose.material3.MaterialTheme

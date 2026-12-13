@@ -1,5 +1,3 @@
-// MoodAndGenresViewModel.kt
-
 package com.mochyy.mochymusic.viewmodels
 
 import com.mochyy.mochymusic.modules.graph.AppRoutes

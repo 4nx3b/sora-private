@@ -1,4 +1,3 @@
-// NavBarOrder.kt
 // The navigation bar's saved tab order (NavBarOrderKey): a comma-separated list of tab ids. Pure Kotlin, no Android, so
 // it is unit-tested directly (NavBarOrderTest).
 

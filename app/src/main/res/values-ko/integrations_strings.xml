@@ -143,7 +143,7 @@
     <string name="svc_sync_auto_title">백그라운드 자동 동기화</string>
     <string name="svc_sync_auto_desc">적은 배터리와 RAM으로 전체 기간 기록, 좋아요, 재생목록을 조용히 동기화해요</string>
     <string name="svc_sync_history_title">전체 기간 감상 기록</string>
-    <string name="svc_sync_history_desc">감상 내역을 계속 Mochy 통계와 리캡에 보관해서 재생 기록이 사라지지 않아요</string>
+    <string name="svc_sync_history_desc">감상 내역을 계속 sora 통계와 리캡에 보관해서 재생 기록이 사라지지 않아요</string>
     <string name="svc_sync_likes_title">양방향 좋아요 동기화</string>
     <string name="svc_sync_likes_desc">좋아요 표시한 곡을 가져오고, Mochy에서 누른 좋아요를 계정에도 반영해요</string>
     <string name="svc_sync_playlists_title">양방향 재생목록 동기화</string>

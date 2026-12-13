@@ -1,5 +1,3 @@
-// StreamPcmDecoder.kt
-
 package com.mochyy.mochymusic.playback.audio
 
 import android.media.AudioFormat

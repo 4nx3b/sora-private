@@ -1,5 +1,3 @@
-// StreamInspector.kt
-
 package com.mochyy.mochymusic.playback
 
 import android.os.Handler

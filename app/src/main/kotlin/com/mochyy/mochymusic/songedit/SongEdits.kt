@@ -1,5 +1,3 @@
-// SongEdits.kt
-
 package com.mochyy.mochymusic.songedit
 
 import com.mochyy.mochymusic.db.MusicDatabase

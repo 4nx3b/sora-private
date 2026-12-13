@@ -1,5 +1,3 @@
-// StreamLocks.kt
-
 package com.mochyy.mochymusic.link.phone
 
 import android.annotation.SuppressLint

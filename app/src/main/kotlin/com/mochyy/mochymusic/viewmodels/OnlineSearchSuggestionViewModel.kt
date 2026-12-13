@@ -1,5 +1,3 @@
-// OnlineSearchSuggestionViewModel.kt
-
 package com.mochyy.mochymusic.viewmodels
 
 import android.content.Context

@@ -1,5 +1,3 @@
-// AudioResampler.kt
-
 package com.mochyy.mochymusic.recognition
 
 import androidx.annotation.OptIn

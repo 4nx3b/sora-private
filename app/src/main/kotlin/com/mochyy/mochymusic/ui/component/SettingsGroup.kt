@@ -1,12 +1,3 @@
-// SettingsGroup.kt
-// The grouped settings rows, drawn in the Mornye style ported one to one from
-// https://github.com/mornyeapp/Mornye (lib/widgets/settings_group.dart): one 28dp rounded group of
-// the sheet fill on every dark palette, rows with their leading icons 24dp in the secondary tone,
-// bodyLarge titles and bodySmall notes in onSurfaceVariant, hairlines inset past the icon parting
-// the rows, a forward chevron on page rows and the wide-oval Mornye switch on switch rows. Search
-// keys, hold-to-read toasts, badges, trailing controls, sub-option clusters and show/hide
-// animation all stay.
-
 package com.mochyy.mochymusic.ui.component
 
 import androidx.compose.animation.AnimatedVisibility

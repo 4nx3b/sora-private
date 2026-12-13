@@ -1,5 +1,3 @@
-// YouTubeVideoBackground.kt
-
 package com.mochyy.mochymusic.ui.player
 
 import androidx.compose.foundation.layout.Box

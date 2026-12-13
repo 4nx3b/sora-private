@@ -1,5 +1,3 @@
-// TransferRestore.kt
-
 package com.mochyy.mochymusic.importer.transfer
 
 import android.app.Application

@@ -1,5 +1,3 @@
-// VoicePlayActivity.kt
-
 package com.mochyy.mochymusic.playback.voice
 
 import android.app.Activity

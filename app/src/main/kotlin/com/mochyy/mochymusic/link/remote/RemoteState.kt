@@ -1,5 +1,3 @@
-// RemoteState.kt
-
 package com.mochyy.mochymusic.link.remote
 
 import androidx.compose.runtime.Immutable

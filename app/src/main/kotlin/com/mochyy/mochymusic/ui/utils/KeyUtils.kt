@@ -1,5 +1,3 @@
-// KeyUtils.kt
-
 package com.mochyy.mochymusic.ui.utils
 
 import java.util.concurrent.atomic.AtomicLong

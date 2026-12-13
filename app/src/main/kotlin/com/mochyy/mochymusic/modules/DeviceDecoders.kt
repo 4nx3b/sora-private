@@ -1,5 +1,3 @@
-// DeviceDecoders.kt
-
 package com.mochyy.mochymusic.modules
 
 import android.media.MediaCodecList

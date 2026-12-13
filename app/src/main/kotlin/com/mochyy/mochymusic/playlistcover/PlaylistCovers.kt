@@ -1,5 +1,3 @@
-// PlaylistCovers.kt
-
 package com.mochyy.mochymusic.playlistcover
 
 import com.mochyy.mochymusic.R

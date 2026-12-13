@@ -1,5 +1,3 @@
-// ChartsViewModel.kt
-
 package com.mochyy.mochymusic.viewmodels
 
 import androidx.lifecycle.ViewModel

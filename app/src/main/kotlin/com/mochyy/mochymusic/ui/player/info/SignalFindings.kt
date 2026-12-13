@@ -1,5 +1,3 @@
-// SignalFindings.kt
-
 package com.mochyy.mochymusic.ui.player.info
 
 import androidx.annotation.StringRes

@@ -1,5 +1,3 @@
-// SharedPointerInput.kt
-
 package com.mochyy.mochymusic.ui.utils
 
 import androidx.compose.ui.Modifier

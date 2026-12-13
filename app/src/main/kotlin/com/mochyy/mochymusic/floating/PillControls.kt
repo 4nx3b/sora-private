@@ -1,5 +1,3 @@
-// PillControls.kt
-
 package com.mochyy.mochymusic.floating
 
 import androidx.compose.animation.core.animateFloatAsState

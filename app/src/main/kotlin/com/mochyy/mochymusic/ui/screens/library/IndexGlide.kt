@@ -1,5 +1,3 @@
-// IndexGlide.kt
-
 package com.mochyy.mochymusic.ui.screens.library
 
 import androidx.compose.animation.core.Spring

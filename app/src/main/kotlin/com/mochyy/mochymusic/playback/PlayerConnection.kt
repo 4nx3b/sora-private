@@ -1,5 +1,3 @@
-// PlayerConnection.kt
-
 package com.mochyy.mochymusic.playback
 
 import android.content.Context

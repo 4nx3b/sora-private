@@ -1,4 +1,3 @@
-// ShareCodecs.kt
 // The video codecs a lyrics video can be encoded with, what this phone can actually encode and mux, and the bitrate.
 
 package com.mochyy.mochymusic.ui.player.share.song.export

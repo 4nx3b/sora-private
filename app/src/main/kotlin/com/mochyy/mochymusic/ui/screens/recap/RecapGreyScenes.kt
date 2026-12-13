@@ -1,5 +1,3 @@
-// RecapGreyScenes.kt
-
 package com.mochyy.mochymusic.ui.screens.recap
 
 import androidx.compose.material3.MaterialTheme

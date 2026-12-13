@@ -1,20 +1,3 @@
-// MornyeScroll.kt
-// The scroll physics of the Mornye style, ported one to one from
-// https://github.com/mornyeapp/Mornye (lib/theme/app_scroll_physics.dart,
-// AndroidGlideScrollPhysics): "The bounce at both ends of a list, with Android's own glide
-// between them."
-//
-//  - While a finger drags past an end, the content follows the finger one to one (Flutter's
-//    BouncingScrollPhysics puts the offset out of range without resistance) — no rubber band.
-//  - On release, or after a fling reaches an end, the offset returns on the BouncingScrollPhysics
-//    spring: SpringDescription.withDampingRatio(mass: 0.5, stiffness: 100, ratio: 1.1) — the
-//    quiet single-return glide [MornyeMotion.bounceBack] carries as dampingRatio 1.1, stiffness 200
-//    (mass 1 at the same natural frequency).
-//  - A fling itself keeps Android's own glide (Compose's spline decay): it decays until it hits
-//    the end, and the speed it still has there enters the bounce — the reference's _GlideThenBounce.
-//
-// The kit owns its effect so the bounce shows on every page regardless of the app's motion flags.
-
 package com.mochyy.mochymusic.ui.screens.settings.mornye
 
 import androidx.compose.animation.core.animate

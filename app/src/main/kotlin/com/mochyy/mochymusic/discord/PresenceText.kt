@@ -1,5 +1,3 @@
-// PresenceText.kt
-
 package com.mochyy.mochymusic.discord
 
 /** The words the user can drop into any status line or button, and Discord's length rules. */

@@ -1,5 +1,3 @@
-// TvActivity.kt
-
 package com.mochyy.mochymusic.ui.tv
 
 import android.content.ComponentName

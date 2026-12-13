@@ -1,5 +1,3 @@
-// Screens.kt
-
 package com.mochyy.mochymusic.ui.screens
 
 import androidx.annotation.DrawableRes

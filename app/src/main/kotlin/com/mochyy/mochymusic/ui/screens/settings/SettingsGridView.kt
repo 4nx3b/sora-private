@@ -1,5 +1,3 @@
-// SettingsGridView.kt
-
 package com.mochyy.mochymusic.ui.screens.settings
 
 import androidx.annotation.DrawableRes

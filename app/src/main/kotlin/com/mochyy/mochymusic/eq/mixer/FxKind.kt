@@ -1,5 +1,3 @@
-// FxKind.kt
-
 package com.mochyy.mochymusic.eq.mixer
 
 import org.json.JSONArray

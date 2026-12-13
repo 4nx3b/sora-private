@@ -1,4 +1,3 @@
-// CatalogResultsSheet.kt
 // Force change's search: what one source's catalogue has for the playing song, each match with its picture and
 // what its stream is, and a tap plays that exact match from that source.
 

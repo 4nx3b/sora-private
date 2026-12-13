@@ -1,5 +1,3 @@
-// SearchBar.kt
-
 package com.mochyy.mochymusic.ui.component
 
 import androidx.activity.compose.BackHandler

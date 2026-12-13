@@ -1,5 +1,3 @@
-// LinkWire.kt
-
 package com.mochyy.mochymusic.link
 
 import android.content.Context

@@ -1,5 +1,3 @@
-// CloudHttp.kt
-
 package com.mochyy.mochymusic.backup
 
 import com.mochyy.mochymusic.utils.await

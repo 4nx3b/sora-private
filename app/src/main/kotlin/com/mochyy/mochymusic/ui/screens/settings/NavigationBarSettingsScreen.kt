@@ -1,4 +1,3 @@
-// NavigationBarSettingsScreen.kt
 // Neiro's Navigation bar page (SettingsSheet's NavigationBarSettingsPage): the glass glow and
 // its strength, the labels under the tabs, and the six dimension dials — which now shape both
 // the standard bar and the Liquid Glass bar, so every dial moves something on screen. On the muzostyle kit.

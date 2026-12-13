@@ -1,25 +1,3 @@
-// MornyeSettingsTokens.kt
-// The Mornye settings style, ported one to one from https://github.com/mornyeapp/Mornye.
-//
-// Every value comes from the Mornye style the reference app draws its settings in (the "Mornye"
-// theme, not the Material one), as defined in:
-//   - lib/theme/mornye_theme.dart: the colour scheme (page black, sheet #1c1c1e over it, groups
-//     #2c2c2e on a sheet and #1c1c1e on the page, secondary #98989f, outlineVariant #38383a),
-//     the Mornye tokens (rowPaddingH 16, rowPaddingV 10 / compact 8, rowIconGap 12,
-//     rowChevronSize 18, rowMinHeight 28, radiusSheet 32) and the typography (Cupertino sizes:
-//     bodyLarge 17, bodyMedium 15 at -0.23 tracking, bodySmall 13 in the secondary colour).
-//   - lib/theme/mornye_theme.dart MornyeSettingsTheme: the settings surface overrides
-//     (page black / groups #1c1c1e outside a sheet).
-//   - lib/widgets/settings_group.dart: the group radius 28 the Mornye style draws, the section
-//     header (bodyLarge semibold in onSurfaceVariant, 24 over / 8 under, inset 16 + 16).
-//   - lib/widgets/mornye_page_sheet.dart: the sheet (top gap 10, top corners 38, header
-//     16 / 16 / 12 with a 44pt glass button) and MornyePageSheetHeader (root 22 w600 at -0.3
-//     tracking; pushed 17 w600 centred).
-//   - lib/widgets/app_switch.dart: the 63x28 track, the 37x24 thumb, systemGreen on,
-//     #39393d off (dark phone).
-// The kit draws these fixed values directly, never through sora's theme, so the settings read
-// the same on every palette — the same way the reference pins its own theme over the app.
-
 package com.mochyy.mochymusic.ui.screens.settings.mornye
 
 import androidx.compose.runtime.getValue

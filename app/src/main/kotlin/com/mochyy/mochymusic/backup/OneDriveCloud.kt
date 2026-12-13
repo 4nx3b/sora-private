@@ -1,5 +1,3 @@
-// OneDriveCloud.kt
-
 package com.mochyy.mochymusic.backup
 
 import okhttp3.HttpUrl.Companion.toHttpUrl

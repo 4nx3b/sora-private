@@ -1,5 +1,3 @@
-// ServiceLinkResolver.kt
-
 package com.mochyy.mochymusic.backend
 
 import android.content.ClipData

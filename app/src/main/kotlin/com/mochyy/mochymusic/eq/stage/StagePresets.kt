@@ -1,5 +1,3 @@
-// StagePresets.kt
-
 package com.mochyy.mochymusic.eq.stage
 
 import androidx.annotation.StringRes

@@ -1,5 +1,3 @@
-// DetailCoverBackground.kt
-
 package com.mochyy.mochymusic.ui.component.detail
 
 import androidx.compose.animation.animateColorAsState

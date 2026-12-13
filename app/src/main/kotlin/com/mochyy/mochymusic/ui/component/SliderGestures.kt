@@ -1,4 +1,3 @@
-// SliderGestures.kt
 // The one gesture rule every settings slider needs: once a finger that came down on the slider has
 // moved at all, the slider's area keeps every further movement to itself. Compose's built-in
 // disambiguation gives a mostly-vertical drag to the scrolling column — so a finger adjusting a

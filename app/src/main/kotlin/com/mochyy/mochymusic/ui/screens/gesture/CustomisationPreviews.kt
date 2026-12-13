@@ -1,4 +1,3 @@
-// CustomisationPreviews.kt
 // The little live screens the Customisation page's style cards carry: the phone screen a preview
 // sits in (PreviewFrame) and the bars, fills and inks every picture builds from — the playlist,
 // home, player and lyric previews drawn from the same settings their rows write, so every style

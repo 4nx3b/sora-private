@@ -1,5 +1,3 @@
-// SecretPreferences.kt
-
 package com.mochyy.mochymusic.utils
 
 import androidx.datastore.core.DataStore

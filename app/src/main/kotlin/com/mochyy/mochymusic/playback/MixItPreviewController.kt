@@ -1,5 +1,3 @@
-// MixItPreviewController.kt
-
 package com.mochyy.mochymusic.playback
 
 import androidx.compose.runtime.Immutable

@@ -1,5 +1,3 @@
-// PairAttempt.kt
-
 package com.mochyy.mochymusic.ui.screens.devices
 
 import androidx.compose.runtime.Stable

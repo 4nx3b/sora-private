@@ -1,10 +1,3 @@
-// MornyeFont.kt
-// The Inter face the Mornye style draws all its settings text in, ported one to one from
-// https://github.com/mornyeapp/Mornye (assets/fonts/InterVariable.ttf, registered as the family
-// "Inter" and set as the Mornye theme's text in lib/theme/mornye_theme.dart: on Android Mornye
-// runs Inter everywhere unless the person imports a font of their own). The variable ttf carries
-// the full wght axis, so one file serves every weight the kit asks for.
-
 package com.mochyy.mochymusic.ui.screens.settings.mornye
 
 import androidx.compose.ui.text.font.Font

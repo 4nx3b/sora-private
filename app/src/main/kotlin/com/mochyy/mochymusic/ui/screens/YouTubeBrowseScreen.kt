@@ -1,5 +1,3 @@
-// YouTubeBrowseScreen.kt
-
 package com.mochyy.mochymusic.ui.screens
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle

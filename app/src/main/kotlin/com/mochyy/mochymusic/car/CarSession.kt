@@ -1,5 +1,3 @@
-// CarSession.kt
-
 package com.mochyy.mochymusic.car
 
 import android.content.Intent

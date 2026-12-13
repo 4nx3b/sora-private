@@ -1,5 +1,3 @@
-// CustomisationFont.kt
-
 package com.mochyy.mochymusic.ui.screens.gesture
 
 import android.content.ActivityNotFoundException

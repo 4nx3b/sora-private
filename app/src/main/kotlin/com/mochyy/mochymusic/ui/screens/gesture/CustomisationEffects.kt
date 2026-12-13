@@ -1,4 +1,3 @@
-// CustomisationEffects.kt
 // The Customisation page's effect sections on the Mornye kit: the blur group with its kept live
 // preview and the acrylic page link, animation, the lyric styles as choice chips with the reading
 // toggles under them, and the player's bars — each one a Mornye group of switch rows and sliders.

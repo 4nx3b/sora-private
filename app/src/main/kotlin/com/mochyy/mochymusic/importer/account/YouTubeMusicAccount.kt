@@ -1,5 +1,3 @@
-// YouTubeMusicAccount.kt
-
 package com.mochyy.mochymusic.importer.account
 
 import com.mochyy.mochymusic.importer.ImportedTrack

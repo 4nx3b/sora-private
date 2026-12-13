@@ -1,5 +1,3 @@
-// SoftBlur.kt
-
 package com.mochyy.mochymusic.ui.utils
 
 import android.graphics.Bitmap

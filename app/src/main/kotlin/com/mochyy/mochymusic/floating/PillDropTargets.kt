@@ -1,5 +1,3 @@
-// PillDropTargets.kt
-
 package com.mochyy.mochymusic.floating
 
 import android.animation.ArgbEvaluator

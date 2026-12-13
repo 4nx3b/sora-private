@@ -1,20 +1,3 @@
-// MornyeGlass.kt
-// The Liquid Glass material of the Mornye style, ported one to one from
-// https://github.com/mornyeapp/Mornye (lib/widgets/mornye_chrome.dart, MornyeGlass):
-//
-//  - The tint: over the opaque settings sheet the reference keeps the glass tint and rim without
-//    a backdrop pass ("Groups scroll over the opaque page color, where a backdrop pass filters a
-//    flat color; keep the glass tint and rim without it") — the navigation glass tints black at
-//    0.45 dark / white at 0.55 light, the panel glass the container tier at its own opacity.
-//  - The rim (_MornyeGlassRim): a 0.5dp contact edge at black 50% (dark), and the illuminated
-//    0.6dp top-to-bottom gradient — white 25% at the very top, white 5% under it, black 4% at the
-//    middle, white 5% again and white 15% at the very bottom.
-//  - The shadow (MornyeGlass.ownShadows): black at 0.14 (dark) / 0.08 (light), blur radius 8,
-//    offset (0, 2), drawn outside the shape.
-//
-// A press swells the surface with the glass press spring (300 ms, bounce 0.25), the reference's
-// MornyeGlassPress.
-
 package com.mochyy.mochymusic.ui.screens.settings.mornye
 
 import android.graphics.BlurMaskFilter

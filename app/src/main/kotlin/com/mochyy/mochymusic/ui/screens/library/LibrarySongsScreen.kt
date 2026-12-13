@@ -1,5 +1,3 @@
-// LibrarySongsScreen.kt
-
 package com.mochyy.mochymusic.ui.screens.library
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle

@@ -1,5 +1,3 @@
-// MetrolistWidgetManager.kt
-
 package com.mochyy.mochymusic.widget
 
 import android.app.PendingIntent

@@ -1,5 +1,3 @@
-// CanvasGifProgressRow.kt
-
 package com.mochyy.mochymusic.ui.screens.settings.integrations.discord
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle

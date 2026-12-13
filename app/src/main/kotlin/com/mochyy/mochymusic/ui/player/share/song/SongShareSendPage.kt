@@ -1,5 +1,3 @@
-// SongShareSendPage.kt
-
 package com.mochyy.mochymusic.ui.player.share.song
 
 import com.mochyy.mochymusic.ui.theme.Space

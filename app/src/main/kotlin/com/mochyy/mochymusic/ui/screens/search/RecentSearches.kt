@@ -1,5 +1,3 @@
-// RecentSearches.kt
-
 package com.mochyy.mochymusic.ui.screens.search
 
 import com.mochyy.mochymusic.ui.theme.Space

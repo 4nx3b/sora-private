@@ -1,4 +1,3 @@
-// GestureScreen.kt
 // The Customisation page on the Mornye settings kit: the sheet page with the search field under its
 // title, then every section as a Mornye heading over groups of rows — switch rows, sliders and
 // choice chips where the old page drew its own cards and preview pagers (the previews stay only

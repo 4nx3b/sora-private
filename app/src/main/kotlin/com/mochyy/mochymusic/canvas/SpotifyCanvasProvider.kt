@@ -1,5 +1,3 @@
-// SpotifyCanvasProvider.kt
-
 package com.mochyy.mochymusic.canvas
 
 import android.annotation.SuppressLint

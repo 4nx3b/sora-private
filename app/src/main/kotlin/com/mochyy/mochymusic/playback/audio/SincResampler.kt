@@ -1,5 +1,3 @@
-// SincResampler.kt
-
 package com.mochyy.mochymusic.playback.audio
 
 import java.util.concurrent.ConcurrentHashMap

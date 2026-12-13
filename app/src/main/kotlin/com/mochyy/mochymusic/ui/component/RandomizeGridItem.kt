@@ -1,5 +1,3 @@
-// RandomizeGridItem.kt
-
 package com.mochyy.mochymusic.ui.component
 
 import androidx.compose.animation.core.animateFloatAsState

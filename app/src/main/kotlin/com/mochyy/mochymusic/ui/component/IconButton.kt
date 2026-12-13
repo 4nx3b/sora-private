@@ -1,5 +1,3 @@
-// IconButton.kt
-
 package com.mochyy.mochymusic.ui.component
 
 import androidx.annotation.DrawableRes

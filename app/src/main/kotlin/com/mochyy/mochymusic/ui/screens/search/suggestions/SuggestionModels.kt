@@ -1,5 +1,3 @@
-// SuggestionModels.kt
-
 package com.mochyy.mochymusic.ui.screens.search.suggestions
 
 data class SuggestionTrack(

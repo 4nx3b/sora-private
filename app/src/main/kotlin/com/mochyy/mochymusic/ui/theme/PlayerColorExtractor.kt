@@ -1,5 +1,3 @@
-// PlayerColorExtractor.kt
-
 package com.mochyy.mochymusic.ui.theme
 
 import androidx.compose.ui.graphics.Color

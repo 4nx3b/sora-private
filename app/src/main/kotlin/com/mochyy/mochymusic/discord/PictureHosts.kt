@@ -1,5 +1,3 @@
-// PictureHosts.kt
-
 package com.mochyy.mochymusic.discord
 
 import kotlinx.coroutines.CancellationException

@@ -1,4 +1,3 @@
-// MuzoProfileCard.kt
 // Muzo's PUT /api/user/profile stores only username, name, email, avatar and password (see the backend docs), so the
 // Threads-style fields (bio, interests, links, featured) are published in one public, empty playlist of the account named
 // "Sora profile", its description holding versioned JSON. Everyone reads it from GET /api/users/:u/profile playlists; the

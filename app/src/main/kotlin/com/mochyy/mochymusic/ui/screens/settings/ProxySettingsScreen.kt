@@ -1,5 +1,3 @@
-// ProxySettingsScreen.kt
-
 package com.mochyy.mochymusic.ui.screens.settings
 
 import com.mochyy.mochymusic.ui.theme.Space

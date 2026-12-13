@@ -1,4 +1,3 @@
-// LyricsSourcesSheet.kt
 // Neiro's "Lyrics sources" sheet, on sora's own sources: the providers in the order they're
 // asked, a tap on a row switching that source on or off, a drag on its handle moving it, and the
 // "prefer syllabic lyrics" switch under the list. The order lands in the same

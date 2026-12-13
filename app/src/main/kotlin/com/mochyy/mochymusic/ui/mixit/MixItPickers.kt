@@ -1,5 +1,3 @@
-// MixItPickers.kt
-
 package com.mochyy.mochymusic.ui.mixit
 
 import com.mochyy.mochymusic.ui.theme.Space

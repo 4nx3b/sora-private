@@ -1,5 +1,3 @@
-// ModulesViewModel.kt
-
 package com.mochyy.mochymusic.viewmodels
 
 import android.media.MediaDrm

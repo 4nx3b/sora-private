@@ -1,5 +1,3 @@
-// PillScript.kt
-
 package com.mochyy.mochymusic.floating
 
 import androidx.compose.runtime.Immutable

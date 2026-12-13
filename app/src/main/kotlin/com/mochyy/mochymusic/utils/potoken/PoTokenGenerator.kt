@@ -1,5 +1,3 @@
-// PoTokenGenerator.kt
-
 package com.mochyy.mochymusic.utils.potoken
 
 import android.webkit.CookieManager

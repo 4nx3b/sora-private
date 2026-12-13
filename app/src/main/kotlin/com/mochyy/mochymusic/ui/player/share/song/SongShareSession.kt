@@ -1,5 +1,3 @@
-// SongShareSession.kt
-
 package com.mochyy.mochymusic.ui.player.share.song
 
 import android.net.Uri

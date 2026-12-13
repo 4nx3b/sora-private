@@ -1,5 +1,3 @@
-// StageNative.kt
-
 package com.mochyy.mochymusic.eq.stage
 
 import java.nio.ByteBuffer

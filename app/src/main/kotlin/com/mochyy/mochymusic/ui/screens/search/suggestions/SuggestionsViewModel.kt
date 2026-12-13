@@ -1,5 +1,3 @@
-// SuggestionsViewModel.kt
-
 package com.mochyy.mochymusic.ui.screens.search.suggestions
 
 import android.util.Log

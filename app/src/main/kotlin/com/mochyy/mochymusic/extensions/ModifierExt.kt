@@ -1,5 +1,3 @@
-// ModifierExt.kt
-
 package com.mochyy.mochymusic.extensions
 
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures

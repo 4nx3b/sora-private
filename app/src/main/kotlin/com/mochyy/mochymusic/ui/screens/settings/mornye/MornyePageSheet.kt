@@ -1,21 +1,3 @@
-// MornyePageSheet.kt
-// The page sheet of the Mornye style, ported one to one from
-// https://github.com/mornyeapp/Mornye (lib/widgets/mornye_page_sheet.dart):
-//
-// "Presents [builder]'s page as a page sheet, the iOS 27 convention for an account or settings
-// sheet: it rises over the current page (tab bar included) to just under the status bar, and
-// pages pushed from it open inside it. A drag down at the top of the first page, the Close
-// button, or Back on the first page dismisses it."
-//
-//  - It rises over the app behind, which stays visible: the modal barrier dims it black at 0.5
-//    (kCupertinoModalBarrierColor), and the caller can blur it following [presence].
-//  - The sheet fills the screen from 10dp under the status bar with 38dp rounded top corners
-//    over the dimmed page behind.
-//  - The entrance runs the slow spring (500 ms, no bounce); the dismissal the fast one (250 ms).
-//  - A finger dragging down at the top of the sheet moves the sheet itself (the reference's
-//    _SheetScrollPosition); release closes it past a third of the way or on a quick flick
-//    (velocity > 700), else it springs back open on the standard spring.
-
 package com.mochyy.mochymusic.ui.screens.settings.mornye
 
 import androidx.compose.animation.core.Animatable

@@ -1,5 +1,3 @@
-// ComposeDebugUtils.kt
-
 package com.mochyy.mochymusic.utils
 
 import androidx.compose.runtime.LaunchedEffect

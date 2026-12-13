@@ -1,5 +1,3 @@
-// CloudOAuth.kt
-
 package com.mochyy.mochymusic.backup
 
 import android.net.Uri

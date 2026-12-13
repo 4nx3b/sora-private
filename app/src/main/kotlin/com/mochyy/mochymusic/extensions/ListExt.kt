@@ -1,5 +1,3 @@
-// ListExt.kt
-
 package com.mochyy.mochymusic.extensions
 
 import com.mochyy.mochymusic.db.entities.Album

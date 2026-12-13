@@ -1,12 +1,3 @@
-// MochySettingsScreen.kt
-// The main settings page, redrawn in the Mornye style ported one to one from
-// https://github.com/mornyeapp/Mornye (lib/screens/settings/settings_tab.dart, _buildList): the
-// settings sheet — 10dp under the status bar, 38dp top corners, #1c1c1e — with its PINNED root
-// header (MornyePageSheetHeader root: the 22sp w600 name at the leading edge and the round glass
-// control at the trailing end) over the scrolling list, the glass search pill under it, and the
-// categories as one inset group of tinted Cupertino-glyph rows parted by hairlines. Search results
-// fall in the same group shape, and the module pages a module brings ride under the categories.
-
 package com.mochyy.mochymusic.ui.screens.settings
 
 import androidx.activity.compose.BackHandler

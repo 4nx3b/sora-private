@@ -1,5 +1,3 @@
-// PresenceSettings.kt
-
 package com.mochyy.mochymusic.discord
 
 import androidx.annotation.DrawableRes

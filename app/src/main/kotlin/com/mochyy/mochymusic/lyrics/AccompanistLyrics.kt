@@ -1,4 +1,3 @@
-// AccompanistLyrics.kt
 // Turns sora's lyric lines into Accompanist's model (com.mocharealm.accompanist, Apache-2.0) for the
 // Accompanist lyrics style. The syllable conversion follows 4nx3b/ArchiveTune's LyricsEnhanced.kt.
 

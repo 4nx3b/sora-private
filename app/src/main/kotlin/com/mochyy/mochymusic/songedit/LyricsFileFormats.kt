@@ -1,5 +1,3 @@
-// LyricsFileFormats.kt
-
 package com.mochyy.mochymusic.songedit
 
 import java.io.ByteArrayOutputStream

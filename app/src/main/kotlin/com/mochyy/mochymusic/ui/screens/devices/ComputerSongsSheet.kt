@@ -1,5 +1,3 @@
-// ComputerSongsSheet.kt
-
 package com.mochyy.mochymusic.ui.screens.devices
 
 import androidx.compose.foundation.background

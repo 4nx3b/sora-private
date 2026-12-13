@@ -1,5 +1,3 @@
-// DetailCollapsingTopBar.kt
-
 package com.mochyy.mochymusic.ui.component.detail
 
 import com.mochyy.mochymusic.ui.theme.Space

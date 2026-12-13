@@ -1,5 +1,3 @@
-// MusicRecognitionService.kt
-
 package com.mochyy.mochymusic.recognition
 
 import android.Manifest

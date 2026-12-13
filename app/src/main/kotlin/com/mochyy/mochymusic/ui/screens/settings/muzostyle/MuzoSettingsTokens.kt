@@ -1,4 +1,3 @@
-// MuzoSettingsTokens.kt
 // The Muzo kit's tokens, re-pointed at the Mornye kit's corrected values (ui/screens/settings/
 // mornye/MornyeSettingsTokens.kt): every Muzo-styled page now draws the Mornye style's own
 // numbers — the 16dp side inset, the 28dp group, the Cupertino 17sp row title, the sheet's

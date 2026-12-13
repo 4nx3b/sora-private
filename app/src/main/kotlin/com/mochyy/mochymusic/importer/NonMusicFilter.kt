@@ -1,4 +1,3 @@
-// NonMusicFilter.kt
 // Neiro's "Filter non-music audio" (data/LocalMediaRepository): the phone-wide scan leaves out clips under
 // 30 seconds, WAV files, voice notes, recordings and system sounds, so only songs are offered. Off unless turned on.
 // AMR and 3GPP are dropped like WAV: they are the voice-recorder and call-recorder formats, never music.

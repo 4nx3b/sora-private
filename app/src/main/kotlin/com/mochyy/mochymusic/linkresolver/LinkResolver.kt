@@ -1,5 +1,3 @@
-// LinkResolver.kt
-
 package com.mochyy.mochymusic.linkresolver
 
 /** Streaming services a track can be resolved to. [id] is the name Kurl uses for the platform. */

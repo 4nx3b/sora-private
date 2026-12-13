@@ -1,5 +1,3 @@
-// AutoResizeText.kt
-
 package com.mochyy.mochymusic.ui.component
 
 import androidx.compose.material3.LocalTextStyle

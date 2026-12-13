@@ -1,5 +1,3 @@
-// MixItEngine.kt
-
 package com.mochyy.mochymusic.mixit
 
 import com.mochyy.mochymusic.crossmix.CrossmixPlan

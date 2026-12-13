@@ -1,5 +1,3 @@
-// SongDetailsSheet.kt
-
 package com.mochyy.mochymusic.ui.player.menu
 
 import com.mochyy.mochymusic.ui.theme.Space

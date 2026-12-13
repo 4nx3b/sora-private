@@ -1,4 +1,3 @@
-// MuzoWorkosSheet.kt
 // "Continue with Google or GitHub": the Muzo server's own WorkOS sign-in in a full-screen WebView. Muzo's login ignores
 // return-address parameters and always lands on https://web.muzo.dpdns.org/#access_token=..&refresh_token=.. (or
 // #auth_error=..), so the sheet catches that URL before it loads and hands it to MuzoWorkos. Google may refuse sign-in

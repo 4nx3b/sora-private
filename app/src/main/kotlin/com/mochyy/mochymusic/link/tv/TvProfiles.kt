@@ -1,5 +1,3 @@
-// TvProfiles.kt
-
 package com.mochyy.mochymusic.link.tv
 
 import android.content.Context

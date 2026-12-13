@@ -1,5 +1,3 @@
-// RecapScenes.kt
-
 package com.mochyy.mochymusic.ui.screens.recap
 
 import com.mochyy.mochymusic.ui.theme.Space

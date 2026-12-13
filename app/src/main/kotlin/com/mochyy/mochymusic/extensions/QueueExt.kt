@@ -1,5 +1,3 @@
-// QueueExt.kt
-
 package com.mochyy.mochymusic.extensions
 
 import com.mochyy.mochymusic.models.MediaMetadata

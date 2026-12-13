@@ -1,5 +1,3 @@
-// TvSongInfo.kt
-
 package com.mochyy.mochymusic.ui.tv
 
 import androidx.activity.compose.BackHandler

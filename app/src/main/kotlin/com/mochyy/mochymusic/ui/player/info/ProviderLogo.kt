@@ -1,5 +1,3 @@
-// ProviderLogo.kt
-
 package com.mochyy.mochymusic.ui.player.info
 
 import androidx.compose.foundation.Image

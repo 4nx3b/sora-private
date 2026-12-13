@@ -1,5 +1,3 @@
-// StreamStats.kt
-
 package com.mochyy.mochymusic.ui.player.info
 
 import android.content.Context

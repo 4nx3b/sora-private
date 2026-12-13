@@ -1,4 +1,3 @@
-// AccompanistLyricsCache.kt
 // The last Accompanist model built, so the lyrics page can show it on its first frame instead of
 // building it while the page opens (that rebuild swapped the whole list in mid-transition).
 

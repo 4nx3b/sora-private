@@ -1,5 +1,3 @@
-// CoverThemeColor.kt
-
 package com.mochyy.mochymusic.ui.theme
 
 import android.content.Context

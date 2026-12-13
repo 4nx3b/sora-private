@@ -1,5 +1,3 @@
-// PillLook.kt
-
 package com.mochyy.mochymusic.floating
 
 import android.content.Context

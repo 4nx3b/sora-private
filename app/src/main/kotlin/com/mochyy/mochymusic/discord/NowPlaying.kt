@@ -1,5 +1,3 @@
-// NowPlaying.kt
-
 package com.mochyy.mochymusic.discord
 
 /** What the player is on, as the Discord status needs it. MusicService fills it in. */

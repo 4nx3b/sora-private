@@ -1,5 +1,3 @@
-// PlayerCoverLayout.kt
-
 package com.mochyy.mochymusic.ui.player.customize
 
 import androidx.compose.runtime.Immutable

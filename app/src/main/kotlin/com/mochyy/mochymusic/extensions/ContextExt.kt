@@ -1,5 +1,3 @@
-// ContextExt.kt
-
 package com.mochyy.mochymusic.extensions
 
 import android.content.Context

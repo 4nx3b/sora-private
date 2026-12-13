@@ -1,5 +1,3 @@
-// LarpMode.kt
-
 package com.mochyy.mochymusic.ui.player
 
 import android.content.Context

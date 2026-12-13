@@ -1,5 +1,3 @@
-// CarLyrics.kt
-
 package com.mochyy.mochymusic.car
 
 import android.content.Context

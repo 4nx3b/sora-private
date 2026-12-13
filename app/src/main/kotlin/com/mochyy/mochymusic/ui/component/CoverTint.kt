@@ -1,5 +1,3 @@
-// CoverTint.kt
-
 package com.mochyy.mochymusic.ui.component
 
 import android.content.Context

@@ -1,5 +1,3 @@
-// VibraSignature.kt
-
 package com.mochyy.mochymusic.recognition
 
 object VibraSignature {

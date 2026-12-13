@@ -1,5 +1,3 @@
-// HiddenTouchThrough.kt
-
 package com.mochyy.mochymusic.ui.player
 
 import androidx.compose.ui.geometry.Rect

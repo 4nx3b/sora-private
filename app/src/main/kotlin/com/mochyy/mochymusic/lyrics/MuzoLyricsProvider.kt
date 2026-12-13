@@ -1,4 +1,3 @@
-// MuzoLyricsProvider.kt
 //
 // Lyrics from Muzo Data (data.kouzu.in), ported from Neiro's MuzoLyrics (shared module): the one
 // provider keyed on the video id itself, so it can never hand back a different edit of the song.

@@ -1,5 +1,3 @@
-// LinkPairingDoor.kt
-
 package com.mochyy.mochymusic.link
 
 import android.content.Context
@@ -52,7 +50,7 @@ internal class LinkPairingDoor(
         advert = LinkAdvert(
             context,
             LinkWire.PairServiceType,
-            "Mochy $name",
+            "sora $name",
             port,
             mapOf(
                 LinkWire.AttrId to LinkIdentity.id(context),

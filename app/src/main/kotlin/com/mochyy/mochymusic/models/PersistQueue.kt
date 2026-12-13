@@ -1,5 +1,3 @@
-// PersistQueue.kt
-
 package com.mochyy.mochymusic.models
 
 import java.io.Serializable

@@ -1,5 +1,3 @@
-// CarTab.kt
-
 package com.mochyy.mochymusic.car.screens
 
 import androidx.annotation.DrawableRes

@@ -1,5 +1,3 @@
-// ProfilesSheet.kt
-
 package com.mochyy.mochymusic.ui.screens.profiles
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle

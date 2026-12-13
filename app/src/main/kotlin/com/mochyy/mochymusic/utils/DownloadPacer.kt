@@ -1,4 +1,3 @@
-// DownloadPacer.kt
 // The ceiling the Downloads settings put on the queue: 0 and every download comes in as fast as
 // the line allows, a kilobytes-per-second figure and all of them together are held to it, however
 // many run at once. The pacer hands out the budget in small slices from a shared token bucket, and

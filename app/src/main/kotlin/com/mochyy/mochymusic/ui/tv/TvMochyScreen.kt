@@ -1,5 +1,3 @@
-// TvMochyScreen.kt
-
 package com.mochyy.mochymusic.ui.tv
 
 import androidx.compose.foundation.ExperimentalFoundationApi

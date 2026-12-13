@@ -1,5 +1,3 @@
-// InfoSheetKit.kt
-
 package com.mochyy.mochymusic.ui.player.info
 
 import com.mochyy.mochymusic.ui.theme.Space

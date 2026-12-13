@@ -1,4 +1,3 @@
-// MornyeGlyphFont.kt
 // The Cupertino icon face Mornye draws its settings glyphs with, read as its own raw bytes
 // (res/raw/mornye_cupertino_icons.ttf — the cupertino_icons.ttf the reference ships) and drawn
 // as the outline its own glyf table defines: the table directory, cmap, loca and glyf parsed

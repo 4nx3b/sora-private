@@ -1,5 +1,3 @@
-// NavigationBuilder.kt
-
 package com.mochyy.mochymusic.ui.screens
 
 import com.mochyy.mochymusic.ui.component.haze.hazeSourceCompat

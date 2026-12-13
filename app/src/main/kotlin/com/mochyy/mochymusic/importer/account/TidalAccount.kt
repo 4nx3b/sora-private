@@ -1,5 +1,3 @@
-// TidalAccount.kt
-
 package com.mochyy.mochymusic.importer.account
 
 import android.util.Base64

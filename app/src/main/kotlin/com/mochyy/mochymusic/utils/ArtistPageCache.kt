@@ -1,5 +1,3 @@
-// ArtistPageCache.kt
-
 package com.mochyy.mochymusic.utils
 
 import com.mochyy.mochymusic.models.ArtistGroup

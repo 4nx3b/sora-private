@@ -1,5 +1,3 @@
-// AudioDecoderPolicy.kt
-
 package com.mochyy.mochymusic.playback.audio
 
 import androidx.media3.common.C

@@ -1,5 +1,3 @@
-// AddToPlaylistDialog.kt
-
 package com.mochyy.mochymusic.ui.menu
 
 import com.mochyy.mochymusic.ui.theme.Radius

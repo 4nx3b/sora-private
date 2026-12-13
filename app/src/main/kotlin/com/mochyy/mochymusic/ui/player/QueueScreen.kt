@@ -1,5 +1,3 @@
-// QueueScreen.kt
-
 package com.mochyy.mochymusic.ui.player
 
 import com.mochyy.mochymusic.ui.theme.Space

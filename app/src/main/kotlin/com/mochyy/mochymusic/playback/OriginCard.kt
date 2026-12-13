@@ -1,5 +1,3 @@
-// OriginCard.kt
-
 package com.mochyy.mochymusic.playback
 
 import android.os.Bundle

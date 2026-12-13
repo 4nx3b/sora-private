@@ -1,4 +1,3 @@
-// MornyeIcons.kt
 // The Cupertino icon glyph set Mornye draws its settings and shared UI with, ported from
 // Flutter's cupertino_icons (the SF Symbols-derived glyphs Mornye renders through mornyeIconFor
 // in lib/theme/mornye_icons.dart). Each constant is its exact code point in the bundled

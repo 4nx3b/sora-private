@@ -1,5 +1,3 @@
-// AnimateOnChange.kt
-
 package com.mochyy.mochymusic.ui.utils
 
 import androidx.compose.animation.core.Animatable

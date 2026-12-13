@@ -1,4 +1,3 @@
-// CanvasCheckDialog.kt
 // Neiro's "Canvas check": one question, asked of every provider at once — do you answer at all?
 // Each provider is asked for a song it is known to carry; a call that finishes says the service is
 // reachable whatever it found, a timeout or a network error says it isn't. Spotify answers only

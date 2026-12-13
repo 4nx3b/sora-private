@@ -1,5 +1,3 @@
-// Dimensions.kt
-
 package com.mochyy.mochymusic.constants
 
 import androidx.compose.animation.core.Spring

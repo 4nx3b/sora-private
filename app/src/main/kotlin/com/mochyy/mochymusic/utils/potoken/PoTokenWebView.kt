@@ -1,5 +1,3 @@
-// PoTokenWebView.kt
-
 package com.mochyy.mochymusic.utils.potoken
 
 import android.content.Context

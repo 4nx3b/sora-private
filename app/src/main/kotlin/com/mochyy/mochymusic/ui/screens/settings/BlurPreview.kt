@@ -1,4 +1,3 @@
-// BlurPreview.kt
 // The Blur customisation page's own preview (the Navigation bar page has its own): a small phone frame with sample
 // artwork you can drag, a top and a bottom bar drawn over a blurred copy of it in the chosen material with that material's
 // own slider values, and a lyrics sample whose next line blurs only while Element blur is on. Values animate over 300 ms

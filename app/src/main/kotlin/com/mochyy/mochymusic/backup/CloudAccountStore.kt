@@ -1,5 +1,3 @@
-// CloudAccountStore.kt
-
 package com.mochyy.mochymusic.backup
 
 import android.content.Context

@@ -1,5 +1,3 @@
-// ComposeToImage.kt
-
 package com.mochyy.mochymusic.utils
 
 import android.content.ContentValues

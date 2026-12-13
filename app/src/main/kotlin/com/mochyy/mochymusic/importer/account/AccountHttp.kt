@@ -1,5 +1,3 @@
-// AccountHttp.kt
-
 package com.mochyy.mochymusic.importer.account
 
 import io.ktor.client.HttpClient

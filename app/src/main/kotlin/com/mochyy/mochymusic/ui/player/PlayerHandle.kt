@@ -1,5 +1,3 @@
-// PlayerHandle.kt
-
 package com.mochyy.mochymusic.ui.player
 
 import android.app.Activity

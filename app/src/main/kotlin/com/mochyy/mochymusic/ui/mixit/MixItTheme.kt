@@ -1,5 +1,3 @@
-// MixItTheme.kt
-
 package com.mochyy.mochymusic.ui.mixit
 
 import androidx.compose.ui.graphics.Color

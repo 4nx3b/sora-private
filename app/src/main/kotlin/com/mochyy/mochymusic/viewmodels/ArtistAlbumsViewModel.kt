@@ -1,5 +1,3 @@
-// ArtistAlbumsViewModel.kt
-
 package com.mochyy.mochymusic.viewmodels
 
 import androidx.lifecycle.SavedStateHandle

@@ -1,4 +1,3 @@
-// NavBarLayoutEditor.kt
 // The navigation bar's tabs: a live miniature bar that follows only the Navigation bar page's own settings (labels,
 // width, height, opacity, transparency, corner radius, label spacing, tab order, Listen together), and a reorderable
 // list: long-press a handle to drag, or use the up and down buttons. Shown in Navigation bar settings only; Blur

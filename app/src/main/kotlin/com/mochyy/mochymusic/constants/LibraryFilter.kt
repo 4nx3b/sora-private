@@ -1,5 +1,3 @@
-// LibraryFilter.kt
-
 package com.mochyy.mochymusic.constants
 
 enum class LibraryFilter {

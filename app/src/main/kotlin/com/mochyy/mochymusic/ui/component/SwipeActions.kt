@@ -1,5 +1,3 @@
-// SwipeActions.kt
-
 package com.mochyy.mochymusic.ui.component
 
 import android.widget.Toast

@@ -1,5 +1,3 @@
-// YouTubeLyricsVideoSync.kt
-
 package com.mochyy.mochymusic.ui.player
 
 import com.mochyy.mochymusic.lyrics.CaptionAligner

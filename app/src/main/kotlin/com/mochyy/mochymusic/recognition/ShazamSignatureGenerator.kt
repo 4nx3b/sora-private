@@ -1,5 +1,3 @@
-// ShazamSignatureGenerator.kt
-
 package com.mochyy.mochymusic.recognition
 
 import android.util.Base64

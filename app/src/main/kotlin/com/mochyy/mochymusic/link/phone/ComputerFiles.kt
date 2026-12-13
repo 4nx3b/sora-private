@@ -1,5 +1,3 @@
-// ComputerFiles.kt
-
 package com.mochyy.mochymusic.link.phone
 
 import com.mochyy.mochymusic.link.LinkAuth

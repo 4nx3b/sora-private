@@ -1,5 +1,3 @@
-// PreferenceKeys.kt
-
 package com.mochyy.mochymusic.constants
 
 import android.os.Build

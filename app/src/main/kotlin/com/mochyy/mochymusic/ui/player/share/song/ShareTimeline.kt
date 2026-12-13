@@ -1,5 +1,3 @@
-// ShareTimeline.kt
-
 package com.mochyy.mochymusic.ui.player.share.song
 
 import androidx.compose.material3.MaterialTheme

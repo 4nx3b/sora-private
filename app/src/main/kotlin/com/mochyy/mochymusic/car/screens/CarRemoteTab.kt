@@ -1,5 +1,3 @@
-// CarRemoteTab.kt
-
 package com.mochyy.mochymusic.car.screens
 
 import androidx.car.app.model.Pane

@@ -73,7 +73,7 @@
     <string name="aod_pixel_shift">Pixel shift</string>
     <string name="aod_pixel_shift_desc">Moves everything a little each minute so the panel ages evenly</string>
     <string name="aod_open_system">Screen saver settings</string>
-    <string name="aod_open_system_desc">Pick Mochy as the screen saver in Android\'s settings</string>
+    <string name="aod_open_system_desc">Pick sora as the screen saver in Android\'s settings</string>
     <string name="aod_section_show">Shown</string>
     <string name="aod_section_screen">Screen</string>
     <!-- Font choice and the SF Pro catalog (Neiro) -->

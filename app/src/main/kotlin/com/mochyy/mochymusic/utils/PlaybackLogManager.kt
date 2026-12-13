@@ -1,5 +1,3 @@
-// PlaybackLogManager.kt
-
 package com.mochyy.mochymusic.utils
 
 import kotlinx.coroutines.flow.MutableStateFlow

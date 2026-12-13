@@ -1,5 +1,3 @@
-// LibraryArtistsScreen.kt
-
 package com.mochyy.mochymusic.ui.screens.library
 
 import androidx.compose.runtime.Composable

@@ -1,5 +1,3 @@
-// TvHomeScreen.kt
-
 package com.mochyy.mochymusic.ui.tv
 
 import com.mochyy.mochymusic.ui.utils.jumpTo

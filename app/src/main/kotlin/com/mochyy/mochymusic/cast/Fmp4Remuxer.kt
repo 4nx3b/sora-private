@@ -1,5 +1,3 @@
-// Fmp4Remuxer.kt
-
 package com.mochyy.mochymusic.cast
 
 import java.io.BufferedOutputStream

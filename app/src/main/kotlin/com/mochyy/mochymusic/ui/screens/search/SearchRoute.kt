@@ -1,5 +1,3 @@
-// SearchRoute.kt
-
 package com.mochyy.mochymusic.ui.screens.search
 
 import android.net.Uri

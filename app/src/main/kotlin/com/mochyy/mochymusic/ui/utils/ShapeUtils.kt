@@ -1,5 +1,3 @@
-// ShapeUtils.kt
-
 package com.mochyy.mochymusic.ui.utils
 
 import androidx.compose.foundation.shape.CornerBasedShape

@@ -1,5 +1,3 @@
-// SignalPathCard.kt
-
 package com.mochyy.mochymusic.ui.screens.audiolab
 
 import androidx.compose.foundation.layout.Column

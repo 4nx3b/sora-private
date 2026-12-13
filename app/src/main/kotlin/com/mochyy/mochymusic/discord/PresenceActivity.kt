@@ -1,5 +1,3 @@
-// PresenceActivity.kt
-
 package com.mochyy.mochymusic.discord
 
 import android.net.Uri

@@ -1,5 +1,3 @@
-// Fft.kt
-
 package com.mochyy.mochymusic.lyrics
 
 import kotlin.math.PI

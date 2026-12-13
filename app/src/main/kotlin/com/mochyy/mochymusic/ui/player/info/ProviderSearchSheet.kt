@@ -1,5 +1,3 @@
-// ProviderSearchSheet.kt
-
 package com.mochyy.mochymusic.ui.player.info
 
 import androidx.compose.animation.AnimatedVisibility

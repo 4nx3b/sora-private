@@ -1,5 +1,3 @@
-// YouTubeCaptionTranslation.kt
-
 package com.mochyy.mochymusic.lyrics
 
 import android.os.SystemClock

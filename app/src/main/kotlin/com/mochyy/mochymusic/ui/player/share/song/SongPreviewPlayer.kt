@@ -1,5 +1,3 @@
-// SongPreviewPlayer.kt
-
 package com.mochyy.mochymusic.ui.player.share.song
 
 import android.content.Context

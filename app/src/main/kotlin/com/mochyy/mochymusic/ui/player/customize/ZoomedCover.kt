@@ -1,5 +1,3 @@
-// ZoomedCover.kt
-
 package com.mochyy.mochymusic.ui.player.customize
 
 import androidx.compose.foundation.layout.Box

@@ -1,4 +1,3 @@
-// MuzoOwnProfileParts.kt
 // Pieces only your own Muzo profile shows: the avatar with a camera badge (photo picker -> PUT /api/user/avatar, a
 // progress ring while it uploads, a crossfade to the new photo), a full-screen avatar viewer, and Log out with a confirm.
 // Colours from MuzoColors / MuzoThreads, motion from muzoEase (snaps when motion is turned down); no literals here.

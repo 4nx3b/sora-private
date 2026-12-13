@@ -1,5 +1,3 @@
-// PlaylistTransition.kt
-
 package com.mochyy.mochymusic.db.entities
 
 import androidx.compose.runtime.Immutable

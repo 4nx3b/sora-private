@@ -1,5 +1,3 @@
-// RecapSongGenreScenes.kt
-
 package com.mochyy.mochymusic.ui.screens.recap
 
 import androidx.compose.foundation.layout.Box

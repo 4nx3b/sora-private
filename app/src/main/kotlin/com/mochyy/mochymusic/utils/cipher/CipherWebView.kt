@@ -1,5 +1,3 @@
-// CipherWebView.kt
-
 package com.mochyy.mochymusic.utils.cipher
 
 import android.content.Context

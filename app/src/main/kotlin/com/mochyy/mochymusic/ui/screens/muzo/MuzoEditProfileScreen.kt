@@ -1,4 +1,3 @@
-// MuzoEditProfileScreen.kt
 // Threads-style Edit profile: a Cancel / title / Done bar over one outlined card of rows. Rows expand in place and edit
 // drafts; Done saves only what changed, each to where Muzo really stores it:
 //  - name and avatar URL: PUT /api/user/profile (MuzoSocialService.updateProfile)

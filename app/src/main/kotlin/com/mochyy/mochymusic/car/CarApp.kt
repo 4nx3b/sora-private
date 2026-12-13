@@ -1,5 +1,3 @@
-// CarApp.kt
-
 package com.mochyy.mochymusic.car
 
 import androidx.car.app.CarContext

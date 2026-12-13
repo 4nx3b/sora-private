@@ -1,5 +1,3 @@
-// PlayerSliderColors.kt
-
 package com.mochyy.mochymusic.ui.theme
 
 import androidx.compose.material3.MaterialTheme

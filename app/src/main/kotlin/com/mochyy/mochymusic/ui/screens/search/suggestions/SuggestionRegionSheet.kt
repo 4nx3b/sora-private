@@ -1,5 +1,3 @@
-// SuggestionRegionSheet.kt
-
 package com.mochyy.mochymusic.ui.screens.search.suggestions
 
 import com.mochyy.mochymusic.ui.theme.Space

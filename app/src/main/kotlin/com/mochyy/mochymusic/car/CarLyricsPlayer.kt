@@ -1,5 +1,3 @@
-// CarLyricsPlayer.kt
-
 package com.mochyy.mochymusic.car
 
 import androidx.media3.common.ForwardingPlayer

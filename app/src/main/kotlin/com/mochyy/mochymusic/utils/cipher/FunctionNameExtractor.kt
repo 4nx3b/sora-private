@@ -1,5 +1,3 @@
-// FunctionNameExtractor.kt
-
 package com.mochyy.mochymusic.utils.cipher
 
 import timber.log.Timber

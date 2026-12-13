@@ -1,5 +1,3 @@
-// SampleMeter.kt
-
 package com.mochyy.mochymusic.playback.audio.pass
 
 /** the loudest sample and the clipped spots of what goes to the dac; samples arrive lined up at the top of 32 bits */

@@ -1,4 +1,3 @@
-// ExternalDownloader.kt
 // Neiro's "External downloader": with it on and an app named, the download button hands the song's
 // YouTube address to that app instead of saving it here. The plain ACTION_VIEW is tried first,
 // then a share, then the app's own launch intent — whatever the downloader accepts.

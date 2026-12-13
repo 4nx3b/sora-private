@@ -1,5 +1,3 @@
-// ScrobbleTimer.kt
-
 package com.mochyy.mochymusic.scrobble
 
 import android.os.SystemClock

@@ -1,5 +1,3 @@
-// SongEditSheet.kt
-
 package com.mochyy.mochymusic.ui.menu.songedit
 
 import com.mochyy.mochymusic.ui.theme.Space

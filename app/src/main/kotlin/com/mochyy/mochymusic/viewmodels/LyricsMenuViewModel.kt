@@ -1,5 +1,3 @@
-// LyricsMenuViewModel.kt
-
 package com.mochyy.mochymusic.viewmodels
 
 import androidx.compose.runtime.State

@@ -1,5 +1,3 @@
-// TopPlaylistScreen.kt
-
 package com.mochyy.mochymusic.ui.screens.playlist
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle

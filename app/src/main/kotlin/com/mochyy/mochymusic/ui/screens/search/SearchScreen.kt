@@ -1,5 +1,3 @@
-// SearchScreen.kt
-
 package com.mochyy.mochymusic.ui.screens.search
 
 import androidx.compose.foundation.layout.statusBars

@@ -1,5 +1,3 @@
-// BigSeekBar.kt
-
 package com.mochyy.mochymusic.ui.component
 
 import androidx.compose.foundation.Canvas

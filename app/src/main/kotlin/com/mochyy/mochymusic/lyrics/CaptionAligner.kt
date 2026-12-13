@@ -1,5 +1,3 @@
-// CaptionAligner.kt
-
 package com.mochyy.mochymusic.lyrics
 
 import com.mochyy.mochymusic.module.catalog.CaptionCue

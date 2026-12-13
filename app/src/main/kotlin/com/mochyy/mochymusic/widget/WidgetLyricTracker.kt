@@ -1,5 +1,3 @@
-// WidgetLyricTracker.kt
-
 package com.mochyy.mochymusic.widget
 
 import android.content.Context

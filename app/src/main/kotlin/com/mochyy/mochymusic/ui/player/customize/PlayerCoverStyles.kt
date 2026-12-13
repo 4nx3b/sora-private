@@ -1,5 +1,3 @@
-// PlayerCoverStyles.kt
-
 package com.mochyy.mochymusic.ui.player.customize
 
 import androidx.annotation.DrawableRes

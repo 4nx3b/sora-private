@@ -1,12 +1,3 @@
-// MornyeMotion.kt
-// The Apple-style springs of the Mornye style, ported one to one from
-// https://github.com/mornyeapp/Mornye (lib/theme/app_motion.dart, MornyeMotion): each spring is
-// named the way SwiftUI's spring(duration:bounce:) names it, by the time its motion reads as
-// done and by its bounce. Flutter's SpringDescription.withDurationAndBounce(duration, bounce)
-// computes stiffness = 4*pi^2*mass / duration^2 and damping = (1 - bounce) * 2 * sqrt(mass *
-// stiffness); Compose's spring runs the same second-order ODE at mass 1, so the values carry
-// straight over: dampingRatio = 1 - bounce, stiffness = 4*pi^2 / duration^2.
-
 package com.mochyy.mochymusic.ui.screens.settings.mornye
 
 import androidx.compose.animation.core.SpringSpec

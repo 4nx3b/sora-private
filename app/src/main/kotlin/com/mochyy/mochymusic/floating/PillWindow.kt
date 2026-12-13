@@ -1,5 +1,3 @@
-// PillWindow.kt
-
 package com.mochyy.mochymusic.floating
 
 import android.annotation.SuppressLint

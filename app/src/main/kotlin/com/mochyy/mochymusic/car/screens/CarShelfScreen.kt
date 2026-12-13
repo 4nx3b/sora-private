@@ -1,5 +1,3 @@
-// CarShelfScreen.kt
-
 package com.mochyy.mochymusic.car.screens
 
 import androidx.car.app.Screen

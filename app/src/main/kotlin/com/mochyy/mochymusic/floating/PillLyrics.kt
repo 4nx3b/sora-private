@@ -1,5 +1,3 @@
-// PillLyrics.kt
-
 package com.mochyy.mochymusic.floating
 
 import androidx.compose.animation.Crossfade

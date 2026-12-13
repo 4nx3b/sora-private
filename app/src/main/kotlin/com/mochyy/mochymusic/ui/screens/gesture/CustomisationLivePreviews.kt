@@ -1,4 +1,3 @@
-// CustomisationLivePreviews.kt
 // The blur preview the Customisation page keeps: a little screen under a real top bar and nav pill,
 // blurred by the same glass the app uses, so every blur setting shows there as it is. The element
 // blur, animation, lyric style and bar previews are gone with the cards that showed them.

@@ -1,5 +1,3 @@
-// AiArtistsSheet.kt
-
 package com.mochyy.mochymusic.ui.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement

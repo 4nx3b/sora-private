@@ -1,5 +1,3 @@
-// SongEditState.kt
-
 package com.mochyy.mochymusic.ui.menu.songedit
 
 import androidx.compose.runtime.Stable

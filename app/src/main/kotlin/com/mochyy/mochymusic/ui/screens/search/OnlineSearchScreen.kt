@@ -1,5 +1,3 @@
-// OnlineSearchScreen.kt
-
 package com.mochyy.mochymusic.ui.screens.search
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle

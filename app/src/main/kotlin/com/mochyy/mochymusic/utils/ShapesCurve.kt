@@ -1,5 +1,3 @@
-// ShapesCurve.kt
-
 package com.mochyy.mochymusic.utils
 
 import androidx.compose.foundation.shape.RoundedCornerShape

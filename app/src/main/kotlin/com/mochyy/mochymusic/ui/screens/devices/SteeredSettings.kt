@@ -1,5 +1,3 @@
-// SteeredSettings.kt
-
 package com.mochyy.mochymusic.ui.screens.devices
 
 import androidx.annotation.DrawableRes

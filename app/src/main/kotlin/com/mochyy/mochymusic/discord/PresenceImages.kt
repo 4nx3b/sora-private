@@ -1,5 +1,3 @@
-// PresenceImages.kt
-
 package com.mochyy.mochymusic.discord
 
 import com.mochyy.mochymusic.core.updater.GithubOwner

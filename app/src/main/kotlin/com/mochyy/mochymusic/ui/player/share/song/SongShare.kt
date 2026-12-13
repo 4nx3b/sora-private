@@ -1,5 +1,3 @@
-// SongShare.kt
-
 package com.mochyy.mochymusic.ui.player.share.song
 
 import android.graphics.drawable.ColorDrawable

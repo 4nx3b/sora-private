@@ -1,5 +1,3 @@
-// Http.kt
-
 package com.mochyy.mochymusic.linkresolver
 
 import kotlinx.coroutines.suspendCancellableCoroutine

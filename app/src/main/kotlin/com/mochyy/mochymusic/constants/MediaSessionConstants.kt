@@ -1,5 +1,3 @@
-// MediaSessionConstants.kt
-
 package com.mochyy.mochymusic.constants
 
 import android.os.Bundle

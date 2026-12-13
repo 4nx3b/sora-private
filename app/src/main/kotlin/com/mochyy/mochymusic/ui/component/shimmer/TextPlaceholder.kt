@@ -1,5 +1,3 @@
-// TextPlaceholder.kt
-
 package com.mochyy.mochymusic.ui.component.shimmer
 
 import com.mochyy.mochymusic.ui.theme.Space

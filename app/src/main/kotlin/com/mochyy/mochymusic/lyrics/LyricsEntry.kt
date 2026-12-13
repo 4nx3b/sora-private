@@ -1,5 +1,3 @@
-// LyricsEntry.kt
-
 package com.mochyy.mochymusic.lyrics
 
 import kotlinx.coroutines.flow.MutableStateFlow

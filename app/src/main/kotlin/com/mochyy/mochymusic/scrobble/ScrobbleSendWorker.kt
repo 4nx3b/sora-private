@@ -1,5 +1,3 @@
-// ScrobbleSendWorker.kt
-
 package com.mochyy.mochymusic.scrobble
 
 import android.content.Context

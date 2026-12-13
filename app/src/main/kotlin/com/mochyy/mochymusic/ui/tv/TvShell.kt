@@ -1,5 +1,3 @@
-// TvShell.kt
-
 package com.mochyy.mochymusic.ui.tv
 
 import android.app.Activity

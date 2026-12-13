@@ -1,5 +1,3 @@
-// DeviceKind.kt
-
 package com.mochyy.mochymusic.link
 
 import android.app.UiModeManager

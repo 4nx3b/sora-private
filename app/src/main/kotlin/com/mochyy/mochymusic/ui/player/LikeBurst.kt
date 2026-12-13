@@ -1,5 +1,3 @@
-// LikeBurst.kt
-
 package com.mochyy.mochymusic.ui.player
 
 import androidx.compose.animation.core.Animatable

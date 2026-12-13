@@ -1,5 +1,3 @@
-// EjsNTransformSolver.kt
-
 package com.mochyy.mochymusic.utils.sabr
 
 import android.content.Context

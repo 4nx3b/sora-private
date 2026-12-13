@@ -1,5 +1,3 @@
-// FloatingPill.kt
-
 package com.mochyy.mochymusic.floating
 
 import androidx.compose.animation.animateColorAsState

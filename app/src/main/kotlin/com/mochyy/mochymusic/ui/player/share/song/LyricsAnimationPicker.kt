@@ -1,4 +1,3 @@
-// LyricsAnimationPicker.kt
 // The lyrics animation for this share, as one row of chips placed right above the live preview (editor page
 // and card page), so each tap is seen at once below it. A pick changes only session.lyricsLook; the global
 // LyricsMotionStyleKey is never written.

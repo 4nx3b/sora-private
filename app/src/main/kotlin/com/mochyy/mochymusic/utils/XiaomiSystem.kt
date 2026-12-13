@@ -1,5 +1,3 @@
-// XiaomiSystem.kt
-
 package com.mochyy.mochymusic.utils
 
 private fun systemProperty(key: String): String? = try {

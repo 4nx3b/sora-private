@@ -1,5 +1,3 @@
-// ArtistVideos.kt
-
 package com.mochyy.mochymusic.utils
 
 import com.mochyy.mochymusic.module.catalog.SongItem

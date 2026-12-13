@@ -1,5 +1,3 @@
-// ArtistScreen.kt
-
 package com.mochyy.mochymusic.ui.screens.artist
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle

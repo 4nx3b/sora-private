@@ -1,5 +1,3 @@
-// CloudBackupManager.kt
-
 package com.mochyy.mochymusic.backup
 
 import android.content.Context

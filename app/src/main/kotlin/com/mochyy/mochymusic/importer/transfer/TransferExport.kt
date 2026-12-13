@@ -1,5 +1,3 @@
-// TransferExport.kt
-
 package com.mochyy.mochymusic.importer.transfer
 
 import android.content.Context

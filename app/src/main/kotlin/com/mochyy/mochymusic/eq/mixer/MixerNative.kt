@@ -1,5 +1,3 @@
-// MixerNative.kt
-
 package com.mochyy.mochymusic.eq.mixer
 
 import java.nio.ByteBuffer

@@ -1,5 +1,3 @@
-// IslandLyrics.kt
-
 package com.mochyy.mochymusic.playback
 
 import android.app.Notification

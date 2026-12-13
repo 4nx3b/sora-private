@@ -1,5 +1,3 @@
-// ResolverSession.kt
-
 package com.mochyy.mochymusic.linkresolver
 
 import kotlinx.coroutines.CancellationException

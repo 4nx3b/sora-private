@@ -1,5 +1,3 @@
-// BrowserSignInSheet.kt
-
 package com.mochyy.mochymusic.ui.screens.settings.importsync
 
 import android.widget.Toast

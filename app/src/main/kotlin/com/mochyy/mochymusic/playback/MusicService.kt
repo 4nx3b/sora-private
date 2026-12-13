@@ -1,5 +1,3 @@
-// MusicService.kt
-
 @file:Suppress("DEPRECATION")
 
 package com.mochyy.mochymusic.playback

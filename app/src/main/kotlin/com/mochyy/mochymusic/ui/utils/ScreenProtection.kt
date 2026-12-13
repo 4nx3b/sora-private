@@ -1,5 +1,3 @@
-// ScreenProtection.kt
-
 package com.mochyy.mochymusic.ui.utils
 
 import android.content.Context

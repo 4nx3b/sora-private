@@ -1,5 +1,3 @@
-// DiscordHttp.kt
-
 package com.mochyy.mochymusic.discord
 
 import com.mochyy.mochymusic.utils.await

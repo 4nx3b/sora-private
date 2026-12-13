@@ -1,5 +1,3 @@
-// QQMusicLyricsProvider.kt
-
 package com.mochyy.mochymusic.lyrics
 
 import android.content.Context

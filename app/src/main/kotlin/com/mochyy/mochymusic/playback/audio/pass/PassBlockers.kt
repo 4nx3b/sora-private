@@ -1,5 +1,3 @@
-// PassBlockers.kt
-
 package com.mochyy.mochymusic.playback.audio.pass
 
 import androidx.datastore.preferences.core.MutablePreferences

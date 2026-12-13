@@ -1,4 +1,3 @@
-// MuzoTheme.kt
 // MuzoSettingsTokens were sampled from screenshots taken on the pure-black dark theme. Shared settings components use
 // them only while the active palette is that dark; on every other palette they keep the palette's own colours, so
 // light and tinted themes keep their contrast.

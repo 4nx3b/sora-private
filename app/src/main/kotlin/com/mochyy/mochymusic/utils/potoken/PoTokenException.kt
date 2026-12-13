@@ -1,5 +1,3 @@
-// PoTokenException.kt
-
 package com.mochyy.mochymusic.utils.potoken
 
 class PoTokenException(message: String) : Exception(message)

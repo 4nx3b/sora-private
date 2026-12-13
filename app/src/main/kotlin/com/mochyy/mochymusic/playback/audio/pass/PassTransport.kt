@@ -1,5 +1,3 @@
-// PassTransport.kt
-
 package com.mochyy.mochymusic.playback.audio.pass
 
 import java.nio.ByteBuffer

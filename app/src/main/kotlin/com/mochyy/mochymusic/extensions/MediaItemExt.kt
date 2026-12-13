@@ -1,5 +1,3 @@
-// MediaItemExt.kt
-
 package com.mochyy.mochymusic.extensions
 
 import android.os.Bundle

@@ -1,4 +1,3 @@
-// BlurPreviewLook.kt
 // Pure: what the Blur customisation preview shows for the chosen chrome material and that material's own sliders. No
 // Android imports, so plain JUnit can test it. Values are clamped to the ranges the sliders allow.
 

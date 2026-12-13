@@ -1,5 +1,3 @@
-// PlayerBackgroundStyles.kt
-
 package com.mochyy.mochymusic.ui.player.customize
 
 import androidx.compose.animation.animateColorAsState

@@ -1,5 +1,3 @@
-// AudioFormatBadge.kt
-
 package com.mochyy.mochymusic.ui.component
 
 import androidx.compose.foundation.layout.Box

@@ -1,5 +1,3 @@
-// LiveUpdate.kt
-
 package com.mochyy.mochymusic.utils
 
 import android.app.Notification

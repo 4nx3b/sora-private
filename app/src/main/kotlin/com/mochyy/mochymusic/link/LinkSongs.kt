@@ -1,5 +1,3 @@
-// LinkSongs.kt
-
 package com.mochyy.mochymusic.link
 
 import com.mochyy.mochymusic.models.MediaMetadata

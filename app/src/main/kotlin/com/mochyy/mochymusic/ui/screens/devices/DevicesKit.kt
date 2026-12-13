@@ -1,5 +1,3 @@
-// DevicesKit.kt
-
 package com.mochyy.mochymusic.ui.screens.devices
 
 import com.mochyy.mochymusic.ui.theme.Space

@@ -1,5 +1,3 @@
-// PillFlight.kt
-
 package com.mochyy.mochymusic.floating
 
 import android.view.Choreographer

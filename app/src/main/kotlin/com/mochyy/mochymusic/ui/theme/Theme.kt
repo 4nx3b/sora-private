@@ -1,5 +1,3 @@
-// Theme.kt
-
 package com.mochyy.mochymusic.ui.theme
 
 import android.graphics.Bitmap

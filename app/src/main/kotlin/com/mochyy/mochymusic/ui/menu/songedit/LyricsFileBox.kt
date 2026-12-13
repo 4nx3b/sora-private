@@ -1,5 +1,3 @@
-// LyricsFileBox.kt
-
 package com.mochyy.mochymusic.ui.menu.songedit
 
 import androidx.activity.compose.rememberLauncherForActivityResult

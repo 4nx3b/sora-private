@@ -1,4 +1,3 @@
-// MornyeSwitch.kt
 // The Mornye switch, ported one to one from Mornye's lib/widgets/app_switch.dart (_MornyeSwitch):
 // a 63 x 28 track rounded to 14 with 2dp inner padding, the wide white 37 x 24 oval thumb that
 // travels 22dp, CupertinoColors.systemGreen (#30d158 dark) when on and #39393d when off, the

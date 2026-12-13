@@ -1,5 +1,3 @@
-// LanHttpDataSource.kt
-
 package com.mochyy.mochymusic.link
 
 import android.net.Uri

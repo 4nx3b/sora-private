@@ -1,5 +1,3 @@
-// TvPlayerHost.kt
-
 package com.mochyy.mochymusic.ui.tv
 
 import androidx.lifecycle.repeatOnLifecycle

@@ -1,5 +1,3 @@
-// NavControllerUtils.kt
-
 package com.mochyy.mochymusic.ui.utils
 
 import androidx.navigation.NavController

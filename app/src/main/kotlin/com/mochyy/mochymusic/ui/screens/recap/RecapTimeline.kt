@@ -1,5 +1,3 @@
-// RecapTimeline.kt
-
 package com.mochyy.mochymusic.ui.screens.recap
 
 import android.util.SparseArray

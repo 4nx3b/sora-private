@@ -1,5 +1,3 @@
-// LanHttpClient.kt
-
 package com.mochyy.mochymusic.utils
 
 import java.io.BufferedInputStream

@@ -1,5 +1,3 @@
-// StringUtils.kt
-
 package com.mochyy.mochymusic.utils
 
 import java.math.BigInteger

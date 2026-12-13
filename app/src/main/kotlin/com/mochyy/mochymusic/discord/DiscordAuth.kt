@@ -1,5 +1,3 @@
-// DiscordAuth.kt
-
 package com.mochyy.mochymusic.discord
 
 import android.content.Context

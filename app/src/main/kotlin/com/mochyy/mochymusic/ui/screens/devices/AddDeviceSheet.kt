@@ -1,5 +1,3 @@
-// AddDeviceSheet.kt
-
 package com.mochyy.mochymusic.ui.screens.devices
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle

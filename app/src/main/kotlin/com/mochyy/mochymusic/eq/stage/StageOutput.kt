@@ -1,5 +1,3 @@
-// StageOutput.kt
-
 package com.mochyy.mochymusic.eq.stage
 
 import android.Manifest

@@ -1,5 +1,3 @@
-// LinkPlayer.kt
-
 package com.mochyy.mochymusic.link
 
 import android.os.Handler

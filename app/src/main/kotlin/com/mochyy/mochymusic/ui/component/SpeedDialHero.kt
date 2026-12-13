@@ -1,5 +1,3 @@
-// SpeedDialHero.kt
-
 package com.mochyy.mochymusic.ui.component
 
 import androidx.compose.foundation.clickable

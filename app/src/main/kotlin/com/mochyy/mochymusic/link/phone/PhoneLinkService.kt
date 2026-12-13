@@ -1,5 +1,3 @@
-// PhoneLinkService.kt
-
 package com.mochyy.mochymusic.link.phone
 
 import android.app.Service

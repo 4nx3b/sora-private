@@ -1,5 +1,3 @@
-// StringUtils.kt
-
 package com.mochyy.mochymusic.ui.utils
 
 import java.text.DecimalFormat

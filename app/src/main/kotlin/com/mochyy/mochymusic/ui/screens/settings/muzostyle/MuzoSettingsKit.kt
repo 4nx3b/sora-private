@@ -1,11 +1,3 @@
-// MuzoSettingsKit.kt
-// The settings kit for every subpage, drawn in the Mornye style ported one to one from
-// https://github.com/mornyeapp/Mornye (see ui/screens/settings/mornye/MornyeSettingsKit.kt for the
-// ported values): a rounded-top sheet over black, a pinned header with the glass back disc and the
-// centered page name, inset groups of hairline-parted rows, Google Sans Flex text, the wide-oval
-// Mornye switch and the sliding segmented control. The Muzo row APIs keep their signatures so the
-// pages that build on them stay untouched.
-
 package com.mochyy.mochymusic.ui.screens.settings.muzostyle
 
 import androidx.compose.foundation.background

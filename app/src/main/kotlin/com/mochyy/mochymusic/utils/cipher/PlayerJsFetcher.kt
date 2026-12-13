@@ -1,5 +1,3 @@
-// PlayerJsFetcher.kt
-
 package com.mochyy.mochymusic.utils.cipher
 
 import com.mochyy.mochymusic.utils.followAppProxy

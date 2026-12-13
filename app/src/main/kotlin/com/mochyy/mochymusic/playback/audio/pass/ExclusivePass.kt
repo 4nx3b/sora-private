@@ -1,5 +1,3 @@
-// ExclusivePass.kt
-
 package com.mochyy.mochymusic.playback.audio.pass
 
 import android.media.AudioDeviceInfo

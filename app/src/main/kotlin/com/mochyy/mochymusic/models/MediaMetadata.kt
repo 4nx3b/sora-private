@@ -1,5 +1,3 @@
-// MediaMetadata.kt
-
 package com.mochyy.mochymusic.models
 
 import androidx.compose.runtime.Immutable

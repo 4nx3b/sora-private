@@ -1,5 +1,3 @@
-// SpinningArtwork.kt
-
 package com.mochyy.mochymusic.discord
 
 import android.graphics.Bitmap

@@ -1,5 +1,3 @@
-// LinkResolverService.kt
-
 package com.mochyy.mochymusic.linkresolver
 
 import android.content.Context

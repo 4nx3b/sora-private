@@ -1,5 +1,3 @@
-// CarLyricsSource.kt
-
 package com.mochyy.mochymusic.car
 
 import com.mochyy.mochymusic.db.MusicDatabase

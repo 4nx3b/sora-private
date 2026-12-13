@@ -1,5 +1,3 @@
-// CloudLoginActivity.kt
-
 package com.mochyy.mochymusic.backup
 
 import android.app.Activity

@@ -1,5 +1,3 @@
-// SongSharePicture.kt
-
 package com.mochyy.mochymusic.ui.player.share.song
 
 import androidx.compose.foundation.Image

@@ -1,4 +1,3 @@
-// MornyeIcon.kt
 // One Cupertino glyph drawn the way Flutter's Icon draws it (the glyph at the requested size,
 // in its em box, centred in the slot), the glyph and its code points taken from Mornye's own
 // icon mapping (lib/theme/mornye_icons.dart + cupertino_icons), the face the bundled

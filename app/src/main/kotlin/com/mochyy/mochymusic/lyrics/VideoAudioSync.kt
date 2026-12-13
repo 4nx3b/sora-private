@@ -1,5 +1,3 @@
-// VideoAudioSync.kt
-
 package com.mochyy.mochymusic.lyrics
 
 import android.net.Uri

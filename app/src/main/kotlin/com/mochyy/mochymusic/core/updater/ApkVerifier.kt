@@ -1,5 +1,3 @@
-// ApkVerifier.kt
-
 package com.mochyy.mochymusic.core.updater
 
 import android.content.Context

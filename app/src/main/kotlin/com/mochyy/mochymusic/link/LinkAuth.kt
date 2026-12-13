@@ -1,5 +1,3 @@
-// LinkAuth.kt
-
 package com.mochyy.mochymusic.link
 
 import android.util.Base64

@@ -1,5 +1,3 @@
-// LyricsSteadyWrap.kt
-
 package com.mochyy.mochymusic.ui.player
 
 import android.util.LruCache

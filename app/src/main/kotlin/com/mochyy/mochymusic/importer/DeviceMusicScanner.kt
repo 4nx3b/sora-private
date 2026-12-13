@@ -1,5 +1,3 @@
-// DeviceMusicScanner.kt
-
 package com.mochyy.mochymusic.importer
 
 import com.mochyy.mochymusic.constants.FilterNonMusicAudioKey

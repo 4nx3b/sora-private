@@ -1,33 +1,3 @@
-// MornyeSettingsKit.kt
-// The Mornye settings kit, ported one to one from https://github.com/mornyeapp/Mornye, drawing the
-// Mornye style the reference app shows in its settings (theme style "Mornye", as the user's
-// reference screenshots do). Sources of every value:
-//
-//  - MornyePageSheet (lib/widgets/mornye_page_sheet.dart): a settings page rises over black as a
-//    rounded-top sheet, 10dp under the status bar, 38dp top corners, filled #1c1c1e; its pinned
-//    header (MornyePageSheetHeader) is 16/16/12 around a 44pt glass disc with a 22pt glyph, the
-//    pushed page's name centred in 17sp w600, and a bottom fade under which content scrolls.
-//  - SettingsGroup (lib/widgets/settings_group.dart): one rounded 28dp surface of the sheet's group
-//    fill #2c2c2e, rows parted by hairlines of outlineVariant (#38383a) inset 16dp at both ends.
-//  - SettingsItem / SettingsSwitchItem: 16dp sides, 10dp tall rows (switch rows 8dp), minHeight 28,
-//    bodyLarge titles (17sp Inter), bodySmall notes in onSurfaceVariant (#98989f) 2dp under the
-//    title, a CupertinoIcons.forward chevron 18dp on links, a SettingsChoiceMark check on choices.
-//  - SettingsSectionHeader: bodyLarge semibold in the secondary colour, inset 32dp, 24 over, 8 under.
-//  - SettingsChoiceChip: transparent unselected, surfaceContainerHighest (#3a3a3c) selected, the
-//    style's 10dp corner, 48dp tall, 8dp gaps, bodyMedium labels (w600 when selected).
-//  - MornyeSegmentedControl (lib/widgets/mornye_chrome.dart): the glass pill with the sliding
-//    selection that carries on the 480ms/0.15 spring.
-//  - MornyeSlider (lib/widgets/mornye_slider.dart): the iOS 27 slider — a 6dp track, the accent
-//    active part, a white 37x24 capsule thumb.
-//  - AppSearchField (lib/widgets/app_search_field.dart): the 44dp glass pill, radius 28, the search
-//    glyph 24, clear-circled-solid 24, content 20/16.
-//  - SettingsInfoCard: surfaceContainerHighest at half over the sheet, the 14dp glyph in the tone's
-//    colour, title bodyLarge w600, message bodyMedium.
-//
-// The kit draws only fixed Mornye values and Compose primitives — nothing of sora's theme,
-// fonts, icons or chrome — so the settings read the same on every palette, exactly as the
-// reference pins its own theme over the app.
-
 package com.mochyy.mochymusic.ui.screens.settings.mornye
 
 import androidx.compose.foundation.background

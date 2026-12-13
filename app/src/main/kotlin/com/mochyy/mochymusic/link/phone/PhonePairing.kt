@@ -1,5 +1,3 @@
-// PhonePairing.kt
-
 package com.mochyy.mochymusic.link.phone
 
 import android.content.Context
@@ -40,7 +38,7 @@ class PhonePairing @Inject constructor(
         val accepted = host.acceptPairing(body, remoteHost, code).getOrElse {
             return when ((it as? PairException)?.reason) {
                 PairException.Reason.Full -> LinkResponse.status(409, PhoneLinkHost.FullReply)
-                PairException.Reason.Outdated -> LinkResponse.status(426, "update mochy on the other device")
+                PairException.Reason.Outdated -> LinkResponse.status(426, "update sora on the other device")
                 else -> LinkResponse.status(400)
             }
         }

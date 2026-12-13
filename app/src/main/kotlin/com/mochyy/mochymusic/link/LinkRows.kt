@@ -1,5 +1,3 @@
-// LinkRows.kt
-
 package com.mochyy.mochymusic.link
 
 import android.content.ContentValues

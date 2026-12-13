@@ -1,5 +1,3 @@
-// NativeFlac.kt
-
 package com.mochyy.mochymusic.playback.audio.flac
 
 import java.nio.ByteBuffer

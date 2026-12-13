@@ -1,5 +1,3 @@
-// CustomThumbnailMenu.kt
-
 package com.mochyy.mochymusic.ui.menu
 
 import androidx.compose.foundation.clickable

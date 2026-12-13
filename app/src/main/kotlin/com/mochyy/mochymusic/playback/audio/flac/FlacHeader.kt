@@ -1,5 +1,3 @@
-// FlacHeader.kt
-
 package com.mochyy.mochymusic.playback.audio.flac
 
 import androidx.media3.common.C

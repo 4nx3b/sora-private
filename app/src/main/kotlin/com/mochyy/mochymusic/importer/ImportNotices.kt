@@ -1,5 +1,3 @@
-// ImportNotices.kt
-
 package com.mochyy.mochymusic.importer
 
 import android.app.NotificationChannel

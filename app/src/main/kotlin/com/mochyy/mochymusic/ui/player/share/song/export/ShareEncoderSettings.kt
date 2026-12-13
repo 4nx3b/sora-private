@@ -1,4 +1,3 @@
-// ShareEncoderSettings.kt
 // Steady-quality encoder settings for long share exports, and an honest support answer for a size and frame rate.
 // Media3 1.7.1's VideoEncoderSettings takes VBR or CBR only, a keyframe interval, and performance parameters;
 // its profile/level is ignored for H.264 with DefaultEncoderFactory, so none is asked for here.

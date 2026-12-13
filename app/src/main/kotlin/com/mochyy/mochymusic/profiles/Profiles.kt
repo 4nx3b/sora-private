@@ -1,5 +1,3 @@
-// Profiles.kt
-
 package com.mochyy.mochymusic.profiles
 
 import android.content.Context

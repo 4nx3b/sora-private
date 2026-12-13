@@ -1,5 +1,3 @@
-// FileExt.kt
-
 package com.mochyy.mochymusic.extensions
 
 import java.io.File

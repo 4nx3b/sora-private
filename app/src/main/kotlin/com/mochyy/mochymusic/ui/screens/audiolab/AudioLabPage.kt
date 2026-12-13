@@ -1,9 +1,3 @@
-// the page every audio lab screen sits on: the Mornye settings sheet ported one to one from
-// https://github.com/mornyeapp/Mornye — a rounded-top #1c1c1e sheet rising over the page
-// behind 10dp under the status bar, the 44dp glass back disc with the centered 17sp w600 page
-// name, the page's own cards and groups on the sheet (their design untouched), the FX art a
-// page passes as the preview block at the sheet's top.
-
 package com.mochyy.mochymusic.ui.screens.audiolab
 
 import androidx.compose.foundation.background

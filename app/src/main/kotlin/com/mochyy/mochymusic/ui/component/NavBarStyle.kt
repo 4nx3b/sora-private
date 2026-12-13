@@ -1,4 +1,3 @@
-// NavBarStyle.kt
 // The standard bar's own look from Neiro's navigation bar page: the labels under the tabs, the
 // glass glow, and the six dimension dials — width, height, opacity, transparency, label spacing
 // and corner radius. Every dial applies to whichever bar is drawing: the frosted standard bar

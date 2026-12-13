@@ -1,5 +1,3 @@
-// BrowseScreen.kt
-
 package com.mochyy.mochymusic.ui.screens
 
  import androidx.compose.foundation.ExperimentalFoundationApi

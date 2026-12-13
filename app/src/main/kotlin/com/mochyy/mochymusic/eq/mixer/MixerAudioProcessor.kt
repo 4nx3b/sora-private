@@ -1,5 +1,3 @@
-// MixerAudioProcessor.kt
-
 package com.mochyy.mochymusic.eq.mixer
 
 import androidx.media3.common.C

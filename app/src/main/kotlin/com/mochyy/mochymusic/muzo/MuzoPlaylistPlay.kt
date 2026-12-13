@@ -1,4 +1,3 @@
-// MuzoPlaylistPlay.kt
 // Opening a playlist from a Muzo profile: where its songs come from, and fetching them through the existing signed
 // requests (MuzoAuthService is not touched).
 

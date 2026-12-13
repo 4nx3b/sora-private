@@ -1,4 +1,3 @@
-// CustomisationCards.kt
 // The Customisation page's own cards, drawn in the Mornye kit's numbers so the preview cards and
 // the groups read as one page: the cover rounding card with its corner swatch and slider, the
 // style pagers whose cards carry the little lit screens (the playlist, home and player previews

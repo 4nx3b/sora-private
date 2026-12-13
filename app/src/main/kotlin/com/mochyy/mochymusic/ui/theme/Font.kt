@@ -1,5 +1,3 @@
-// Font.kt
-
 package com.mochyy.mochymusic.ui.theme
 
 import androidx.compose.ui.text.font.Font

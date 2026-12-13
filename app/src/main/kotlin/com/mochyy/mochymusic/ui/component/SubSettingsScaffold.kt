@@ -1,4 +1,3 @@
-// SubSettingsScaffold.kt
 // The glue that puts the app's subpages on the Mornye settings kit (ui/screens/settings/mornye):
 // the page, and the search field the pages passed a searchBar for. The kit itself stays free of
 // sora; this bridge hands it the app's own bottom inset, and nothing more.

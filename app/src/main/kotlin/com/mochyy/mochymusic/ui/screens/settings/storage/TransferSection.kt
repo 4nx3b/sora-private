@@ -1,5 +1,3 @@
-// TransferSection.kt
-
 package com.mochyy.mochymusic.ui.screens.settings.storage
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle

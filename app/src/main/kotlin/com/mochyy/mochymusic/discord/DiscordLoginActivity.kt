@@ -1,5 +1,3 @@
-// DiscordLoginActivity.kt
-
 package com.mochyy.mochymusic.discord
 
 import android.app.Activity

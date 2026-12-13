@@ -1,5 +1,3 @@
-// LocalArtistNames.kt
-
 package com.mochyy.mochymusic.importer
 
 /** one artist tag as the artists it names, so a song by two artists shows up on both their pages */

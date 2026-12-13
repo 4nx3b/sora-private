@@ -1,5 +1,3 @@
-// Utils.kt
-
 package com.mochyy.mochymusic.utils
 
 import androidx.compose.ui.graphics.RectangleShape

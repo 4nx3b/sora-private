@@ -1,5 +1,3 @@
-// FloatingLyrics.kt
-
 package com.mochyy.mochymusic.floating
 
 import android.content.BroadcastReceiver

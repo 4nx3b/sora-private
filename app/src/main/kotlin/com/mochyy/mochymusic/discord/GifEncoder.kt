@@ -1,5 +1,3 @@
-// GifEncoder.kt
-
 package com.mochyy.mochymusic.discord
 
 import java.io.ByteArrayOutputStream

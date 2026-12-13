@@ -1,5 +1,3 @@
-// BackupCloud.kt
-
 package com.mochyy.mochymusic.backup
 
 import java.io.File

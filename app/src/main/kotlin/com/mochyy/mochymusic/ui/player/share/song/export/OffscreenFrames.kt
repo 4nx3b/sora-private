@@ -1,5 +1,3 @@
-// OffscreenFrames.kt
-
 package com.mochyy.mochymusic.ui.player.share.song.export
 
 import android.graphics.Bitmap
