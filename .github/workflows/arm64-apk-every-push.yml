@@ -146,15 +146,29 @@ jobs:
           # Kotlin compiles in-process in the proven 4G, then that JVM is stopped so R8 gets a
           # fresh 5G daemon with nothing else in it (5G + the OS stays out of swap on 7.7G).
           # lintVital is off on CI via lint.checkReleaseBuilds in app/build.gradle.kts.
-          ./gradlew \
+          # the retry is for maven central and its mirrors throwing transient 429/502 bursts
+          # at the github runner pool - a rerun minutes later goes through
+          attempt=1
+          until ./gradlew \
             -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
             -Dkotlin.compiler.execution.strategy=in-process \
-            compileArm64GmsReleaseKotlin --no-configuration-cache --console=plain --warning-mode summary
+            compileArm64GmsReleaseKotlin --no-configuration-cache --console=plain --warning-mode summary; do
+            if [ "$attempt" -ge 3 ]; then echo "::error::the compile pass failed on all $attempt attempts"; exit 1; fi
+            echo "::warning::compile attempt $attempt failed, transient repository failures are common on the runner pool; retrying"
+            attempt=$((attempt+1))
+            sleep 30
+          done
           ./gradlew --stop
-          ./gradlew \
+          attempt=1
+          until ./gradlew \
             -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
             -Dkotlin.compiler.execution.strategy=in-process \
-            assembleArm64GmsRelease --no-configuration-cache --console=plain --warning-mode summary --profile
+            assembleArm64GmsRelease --no-configuration-cache --console=plain --warning-mode summary --profile; do
+            if [ "$attempt" -ge 3 ]; then echo "::error::the release build failed on all $attempt attempts"; exit 1; fi
+            echo "::warning::build attempt $attempt failed, transient repository failures are common on the runner pool; retrying"
+            attempt=$((attempt+1))
+            sleep 30
+          done
 
       - name: Verify APK signature
         run: |

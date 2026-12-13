@@ -6,7 +6,6 @@ pluginManagement {
     repositories {
         gradlePluginPortal()
         google()
-        maven { setUrl("https://maven.aliyun.com/repository/public") }
         mavenCentral()
     }
 }
@@ -16,11 +15,9 @@ dependencyResolutionManagement {
 
     repositories {
         google()
-        // central's own cdn rate-limits the github runner pools with 429s several times
-        // a week; the aliyun mirror proxies all of it and answers instead
-        maven { setUrl("https://maven.aliyun.com/repository/public") }
         mavenCentral()
         maven { setUrl("https://jitpack.io") }
+        maven { setUrl("https://maven.aliyun.com/repository/public") }
     }
 }
 
