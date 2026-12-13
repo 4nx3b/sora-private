@@ -107,9 +107,9 @@ import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 
 @Composable
 fun rememberUpdateState(): androidx.compose.runtime.State<UpdateState> {
-    val context = LocalContext.current
-    val state = remember { mutableStateOf<UpdateState>(UpdateState.Checking) }
-    LaunchedEffect(Unit) { state.value = checkUpdate(updateChannel(context), force = false) }
+    // sora never phones home about updates on its own: the version sheet runs its own check
+    // when it's opened, and no banner or pill nags in the meantime
+    val state = remember { mutableStateOf<UpdateState>(UpdateState.UpToDate) }
     return state
 }
 
