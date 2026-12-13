@@ -252,7 +252,12 @@ fun ProfileQuickPopupHost(controller: ProfileQuickPopupController) {
         val statusTopPx = with(density) { statusTop.toPx() }
         val navBottomPx = with(density) { navBottom.toPx() }
         val popupWidthPx = with(density) { minOf(PopupMaxWidth, maxWidth - 28.dp).toPx() }
-        val maxPopupHeightPx = (screenH - statusTopPx - navBottomPx - with(density) { 36.dp.toPx() }).coerceAtLeast(with(density) { 200.dp.toPx() })
+        // from home the popup stays a half-page card that scrolls inside; opened anywhere else it
+        // keeps its full length, the way the pages before it were
+        val fullPopupHeightPx = (screenH - statusTopPx - navBottomPx - with(density) { 36.dp.toPx() }).coerceAtLeast(with(density) { 200.dp.toPx() })
+        val maxPopupHeightPx =
+            if (controller.anchorId == "home") (screenH * 0.5f).coerceIn(with(density) { 280.dp.toPx() }, fullPopupHeightPx)
+            else fullPopupHeightPx
 
         // Anchor rect translated into host-local coordinates (fallback to top-right if anchor was unset)
         val rawAnchor = controller.anchorRect
