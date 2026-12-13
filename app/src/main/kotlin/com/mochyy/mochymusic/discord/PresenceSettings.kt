@@ -65,8 +65,6 @@ enum class PresenceImage(val label: String, val forLargeImage: Boolean) {
 enum class PresenceButtonTarget(val label: String, @DrawableRes val icon: Int) {
     YOUTUBE_MUSIC("YouTube Music", R.drawable.provider_youtube_music),
     SPOTIFY("Spotify", R.drawable.provider_spotify),
-    APPLE_MUSIC("Apple Music", R.drawable.provider_apple_music),
-    TIDAL("Tidal", R.drawable.provider_tidal),
     MOCHY("sora on GitHub", R.drawable.github),
 }
 

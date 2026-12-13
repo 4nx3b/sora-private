@@ -14,7 +14,6 @@ import com.mochyy.mochymusic.module.SourceModule
 import com.mochyy.mochymusic.module.SourceStream
 import com.mochyy.mochymusic.module.StreamFormat
 import com.mochyy.mochymusic.module.TrackQuery
-import com.mochyy.mochymusic.module.monochrome.MonochromeModule
 import com.mochyy.mochymusic.modules.graph.AppRoutes
 import com.mochyy.mochymusic.modules.graph.ProviderStats
 import com.mochyy.mochymusic.modules.graph.Slot
@@ -54,16 +53,7 @@ class SourceModules @Inject constructor(
     val order: StateFlow<List<String>> = _order.asStateFlow()
 
     private fun readOrder(): List<String> {
-        var saved = prefs.getString("provider_order", null)?.split(',')?.filter { it.isNotBlank() && it != GoneQobuzBackupId }.orEmpty()
-        // Monochrome is preferred when it has the song (lossless): first by default, and moved to
-        // the top once for orders saved before it was
-        if (!prefs.getBoolean("order_monochrome_first", false)) {
-            saved = listOf(MonochromeModule.Id) + saved.filter { it != MonochromeModule.Id }
-            prefs.edit {
-                putString("provider_order", (saved + KnownOrder).distinct().joinToString(","))
-                putBoolean("order_monochrome_first", true)
-            }
-        }
+        var saved = prefs.getString("provider_order", null)?.split(',')?.filter { it.isNotBlank() && it !in GoneModuleIds }.orEmpty()
         // Muzo Data was tried before every source when it was built into playback; as a plugin it starts first, once
         if (!prefs.getBoolean("order_muzo_first", false)) {
             saved = listOf(com.mochyy.mochymusic.muzo.MuzoModule.Id) + saved.filter { it != com.mochyy.mochymusic.muzo.MuzoModule.Id }
@@ -328,8 +318,12 @@ class SourceModules @Inject constructor(
         // instead of falling to a lesser one: muzo's own lossless lookup allows 16 s by itself
         private const val DownloadTimeoutMs = 30_000L
 
-        // the qobuz backup mirror is gone; a saved order can still name it, so it is dropped as the orders are read
-        private const val GoneQobuzBackupId = "qobuzbackup"
+        // modules that are gone: a saved order can still name them, so they are dropped as the orders are read
+        private val GoneModuleIds = setOf(
+            "qobuzbackup", // the qobuz backup mirror
+            "monochrome",
+            "applemusic", "tidal", "deezer", "qobuz",
+        )
         // the choice every module names its stream quality with, and the option data saver steps down to
         const val QualityChoice = "quality"
         private const val SaverOption = "high"
@@ -338,8 +332,6 @@ class SourceModules @Inject constructor(
         // modules added later (jiosaavn, link modules) aren't listed: refresh slots them in just ahead of youtube, where they get asked
         private val KnownOrder = listOf(
             com.mochyy.mochymusic.muzo.MuzoModule.Id,
-            MonochromeModule.Id,
-            ServiceIds.APPLE_MUSIC,
             ServiceIds.NAVIDROME,
             ServiceIds.SPOTIFY,
             YouTubeId,

@@ -9,7 +9,6 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.core.content.edit
-import com.mochyy.mochymusic.constants.EnableMonochromeBackendKey
 import com.mochyy.mochymusic.constants.AllowHttpKey
 import com.mochyy.mochymusic.constants.AllowLocalNetworkKey
 import com.mochyy.mochymusic.eq.mixer.ModuleProcessors
@@ -28,8 +27,6 @@ import com.mochyy.mochymusic.module.ModuleStorage
 import com.mochyy.mochymusic.module.WebCheck
 import com.mochyy.mochymusic.module.bridge.BridgedModule
 import com.mochyy.mochymusic.module.jiosaavn.JioSaavnModule
-import com.mochyy.mochymusic.module.monochrome.MonochromeModule
-import com.mochyy.mochymusic.module.applemusic.AppleMusicModule
 import com.mochyy.mochymusic.module.ServiceIds
 import com.mochyy.mochymusic.modules.code.CodeModules
 import com.mochyy.mochymusic.modules.code.CodeSkinModule
@@ -280,9 +277,6 @@ class ModuleRegistry @Inject constructor(
         if (MochyPackManager.savedPacks(prefs).any { pack -> !pack.official && pack.providerIds.any(::isEnabled) }) {
             PackSandbox.warm(context)
         }
-        // the qobuz and tidal modules' shared pool key, from the build config or the one saved in settings
-        com.mochyy.mochymusic.module.qobuz.QobuzModule.defaultPoolKey = com.mochyy.mochymusic.BuildConfig.ARCHIVEPOOL_API_KEY
-        com.mochyy.mochymusic.module.tidal.TidalModule.defaultPoolKey = com.mochyy.mochymusic.BuildConfig.ARCHIVEPOOL_API_KEY
         // the first load and the preinstalled pack, done in the background as mochy starts
         startup = scope.launch {
             refresh()
@@ -292,15 +286,6 @@ class ModuleRegistry @Inject constructor(
         }
         // a graph edit hands every backend its new providers without loading anything again
         scope.launch { graphStore.graph.drop(1).collect { refresh() } }
-        scope.launch {
-            context.dataStore.data
-                .map { it[com.mochyy.mochymusic.constants.ArchivePoolKeyKey]?.takeIf(String::isNotBlank) ?: com.mochyy.mochymusic.BuildConfig.ARCHIVEPOOL_API_KEY }
-                .distinctUntilChanged()
-                .collect {
-                    com.mochyy.mochymusic.module.qobuz.QobuzModule.defaultPoolKey = it
-                    com.mochyy.mochymusic.module.tidal.TidalModule.defaultPoolKey = it
-                }
-        }
     }
 
     // the first app graph comes from the settings people already had, once the modules it talks about are loaded
@@ -986,13 +971,7 @@ RoutePublisher.publish(list, plan)
     private fun load(): List<Pair<MochyModule, ModuleOrigin>> {
         val builtIn = listOf<MochyModule>(
             com.mochyy.mochymusic.muzo.MuzoModule(context),
-            AppleMusicModule(),
-            MonochromeModule(),
             JioSaavnModule(),
-            // the sources ported from the ArchiveTune fork
-            com.mochyy.mochymusic.module.qobuz.QobuzModule(),
-            com.mochyy.mochymusic.module.tidal.TidalModule(),
-            com.mochyy.mochymusic.module.deezer.DeezerModule(),
             com.mochyy.mochymusic.module.soundcloud.SoundCloudModule(),
             // the Spotify client module, with client mode and widevine streaming
             com.mochyy.mochymusic.module.spotify.SpotifyModule(),
@@ -1042,7 +1021,6 @@ RoutePublisher.publish(list, plan)
         val community = communityProviders.filter { it.first.info.id !in BuiltInIds }
         // a module app, code zip, or official .mochypck replaces a built-in module with its id
         val replacing = (apps + code + officialProviders).map { it.first.info.id }.toSet()
-        migrateMonochromeSwitch()
         migrateMuzoSwitch()
         val unverified = unverifiedCode.filter { it.first.info.id !in BuiltInIds }
         return (builtIn.filter { it.first.info.id !in replacing } + officialProviders + apps + code + web + local + community + unverified)
@@ -1070,16 +1048,6 @@ RoutePublisher.publish(list, plan)
         prefs.edit {
             if (hadKey) putBoolean("enabled_${com.mochyy.mochymusic.muzo.MuzoModule.Id}", true)
             putBoolean("migrated_muzo", true)
-        }
-    }
-
-    /** monochrome used to be built into playback with its own switch; it carries over, once */
-    private fun migrateMonochromeSwitch() {
-        if (prefs.getBoolean("migrated_monochrome", false)) return
-        val wasOn = runCatching { context.dataStore.get(EnableMonochromeBackendKey, false) }.getOrDefault(false)
-        prefs.edit {
-            if (wasOn) putBoolean("enabled_${MonochromeModule.Id}", true)
-            putBoolean("migrated_monochrome", true)
         }
     }
 
@@ -1172,7 +1140,7 @@ RoutePublisher.publish(list, plan)
 
     companion object {
         private const val LocalNetworkKey = "local_network_"
-        private val BuiltInIds = setOf(AppleMusicModule.Id, MonochromeModule.Id, JioSaavnModule.Id, ServiceIds.APPLE_MUSIC, ServiceIds.SPOTIFY, ServiceIds.NAVIDROME)
+        private val BuiltInIds = setOf(JioSaavnModule.Id, ServiceIds.SPOTIFY, ServiceIds.NAVIDROME)
         private const val Tag = "ModuleRegistry"
         private const val WebModulesKey = "web_modules"
         private const val LocalModulesKey = "local_modules"

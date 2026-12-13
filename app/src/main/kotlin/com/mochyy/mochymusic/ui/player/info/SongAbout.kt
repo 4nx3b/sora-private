@@ -187,15 +187,11 @@ object SongAboutLoader {
             val spUrl = if (ServiceIntegrationBackend.isInstalled(ServiceIds.SPOTIFY)) {
                 ServiceLinkResolver.resolveLinkFor(ServiceIds.SPOTIFY, song)
             } else null
-            val amUrl = if (ServiceIntegrationBackend.isInstalled(ServiceIds.APPLE_MUSIC)) {
-                ServiceLinkResolver.resolveLinkFor(ServiceIds.APPLE_MUSIC, song)
-            } else null
-            if (spUrl != null || amUrl != null) {
+            if (spUrl != null) {
                 publish { about ->
                     val updatedLinks = about.links.map { link ->
                         when {
                             link.service == AccountService.SPOTIFY && spUrl != null -> link.copy(url = spUrl)
-                            link.service == AccountService.APPLE_MUSIC && amUrl != null -> link.copy(url = amUrl)
                             else -> link
                         }
                     }
@@ -241,11 +237,6 @@ object SongAboutLoader {
                 spotifyId?.let { "https://open.spotify.com/track/$it" } ?: "https://open.spotify.com/search/$query",
             ),
             StoreLink(AccountService.YOUTUBE_MUSIC, "https://music.youtube.com/watch?v=${song.id}").takeIf { !song.id.startsWith("LOCAL_") },
-            StoreLink(
-                AccountService.APPLE_MUSIC,
-                appleMusicId?.let { "https://music.apple.com/song/$it" } ?: "https://music.apple.com/search?term=$query",
-            ),
-            StoreLink(AccountService.TIDAL, "https://listen.tidal.com/search?q=$query"),
         )
     }
 }

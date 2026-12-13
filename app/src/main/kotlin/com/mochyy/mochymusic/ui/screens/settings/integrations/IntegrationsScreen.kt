@@ -39,7 +39,6 @@ const val IntegrationsRoute = "integrations_settings"
 
 // brand tile colours so round logos read as crisp tiles
 private val YouTubeMusicRed = Color(0xFFFF0000)
-private val AppleMusicPink = Color(0xFFFA233B)
 private val SpotifyGreen = Color(0xFF1DB954)
 private val NavidromeBlue = Color(0xFF0084FF)
 // backup has no brand of its own, so its white cloud sits on a plain blue tile
@@ -64,22 +63,12 @@ fun IntegrationsScreen(navController: NavController) {
 
     val ytSignedIn = rememberYouTubeSignedIn()
     val ytName by rememberPreference(AccountNameKey, "")
-    val appleMod = remember(refreshTick) { ServiceIntegrationBackend.module(ServiceIds.APPLE_MUSIC) }
-    val appleState = remember(refreshTick) { appleMod?.accountState() }
-    val appleProfile = remember(refreshTick) { appleMod?.profile() }
     val spotifyMod = remember(refreshTick) { ServiceIntegrationBackend.module(ServiceIds.SPOTIFY) }
     val spotifyState = remember(refreshTick) { spotifyMod?.accountState() }
     val spotifyProfile = remember(refreshTick) { spotifyMod?.profile() }
     val navidromeMod = remember(refreshTick) { ServiceIntegrationBackend.module(ServiceIds.NAVIDROME) }
     val navidromeState = remember(refreshTick) { navidromeMod?.accountState() }
     val navidromeProfile = remember(refreshTick) { navidromeMod?.profile() }
-
-    val appleDesc = when {
-        appleMod == null -> stringResource(R.string.integration_pack_not_installed)
-        appleState is AccountState.SignedIn -> appleProfile?.region?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.integration_connected_as, it) }
-            ?: stringResource(R.string.integration_connected)
-        else -> stringResource(R.string.integration_apple_music_desc)
-    }
 
     val spotifyDesc = when {
         spotifyMod == null -> stringResource(R.string.integration_pack_not_installed)

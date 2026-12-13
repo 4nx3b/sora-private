@@ -19,7 +19,6 @@
     <string name="aq_desc_medium">Khoảng 128 kbps, tiết kiệm dữ liệu</string>
     <string name="aq_desc_low">Luồng nhỏ nhất, cho kết nối chậm</string>
     <string name="aq_fmt_adaptive">Thích ứng</string>
-    <string name="aq_desc_monochrome_lossless">FLAC như Monochrome cung cấp: chất lượng CD trở lên</string>
     <string name="aq_module_settings">Cài đặt %1$s</string>
     <string name="aq_dl_desc_high">Tốt nhất YouTube có: ~160 kbps Opus</string>
     <string name="aq_dl_desc_medium">Khoảng 128 kbps, tiết kiệm một nửa dung lượng</string>

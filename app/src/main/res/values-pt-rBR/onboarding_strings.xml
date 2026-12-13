@@ -54,9 +54,7 @@
     <!-- provider -->
     <string name="onb_select_provider">Selecionar serviço</string>
     <string name="onb_provider_spotify_desc">Músicas curtidas e playlists</string>
-    <string name="onb_provider_apple_desc">Playlists da biblioteca e músicas favoritas</string>
     <string name="onb_provider_youtube_desc">Músicas curtidas e playlists · também oferece sincronização</string>
-    <string name="onb_provider_tidal_desc">Minhas faixas e suas playlists</string>
     <string name="onb_or">ou</string>
     <string name="onb_import_from_link">Importar por link de playlist</string>
     <string name="onb_import_from_link_desc">Spotify, Apple Music, YouTube, Deezer ou SoundCloud. Não é necessário entrar na conta.</string>

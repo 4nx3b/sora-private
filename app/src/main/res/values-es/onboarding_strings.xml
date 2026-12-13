@@ -57,9 +57,7 @@
     <!-- proveedor -->
     <string name="onb_select_provider">Seleccionar proveedor</string>
     <string name="onb_provider_spotify_desc">Canciones que te gustan y listas de reproducción</string>
-    <string name="onb_provider_apple_desc">Listas de biblioteca y Canciones favoritas</string>
     <string name="onb_provider_youtube_desc">Música preferida y listas · también compatible con sincronización</string>
-    <string name="onb_provider_tidal_desc">Mis Pistas y tus listas de reproducción</string>
     <string name="onb_or">o</string>
     <string name="onb_import_from_link">Importar desde un enlace de lista</string>
     <string name="onb_import_from_link_desc">Spotify, Apple Music, YouTube, Deezer o SoundCloud. Sin inicio de sesión.</string>

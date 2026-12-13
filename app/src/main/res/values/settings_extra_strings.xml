@@ -178,8 +178,6 @@
     <string name="discord_canvas_stage_upload">Uploading it</string>
     <string name="discord_target_youtube_music">YouTube Music</string>
     <string name="discord_target_spotify">Spotify</string>
-    <string name="discord_target_apple_music">Apple Music</string>
-    <string name="discord_target_tidal">Tidal</string>
     <string name="discord_target_mochy">sora on GitHub</string>
     <string name="discord_ph_name">Song name</string>
     <string name="discord_ph_artist">Artist name</string>

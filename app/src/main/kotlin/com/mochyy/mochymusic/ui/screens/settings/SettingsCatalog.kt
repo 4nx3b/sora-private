@@ -241,7 +241,6 @@ internal val SettingsIndex = listOf(
 
     // Integrations
     SettingsEntry("YouTube Music", "Integrations", YouTubeSyncRoute, "youtube ytm sync account sign in likes library playlists history"),
-    SettingsEntry("Apple Music", "Integrations", AppleMusicIntegrationRoute, "apple music integration playlists albums library history link copy import"),
     SettingsEntry("Navidrome", "Integrations", NavidromeIntegrationRoute, "navidrome subsonic opensubsonic self hosted flac lossless server playlists albums genres sync"),
     SettingsEntry("Spotify", "Integrations", SpotifyRoute, "spotify integration playlists liked songs albums history link copy import canvas")
     SettingsEntry("Discord", "Integrations", DiscordRoute, "discord rich presence rpc status activity listening playing profile behaviour pause clear"),

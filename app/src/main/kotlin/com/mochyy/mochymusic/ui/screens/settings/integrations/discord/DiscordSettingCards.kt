@@ -534,8 +534,6 @@ internal fun DiscordButtonCard(
                 when (target) {
                     PresenceButtonTarget.YOUTUBE_MUSIC -> context.getString(R.string.discord_target_youtube_music)
                     PresenceButtonTarget.SPOTIFY -> context.getString(R.string.discord_target_spotify)
-                    PresenceButtonTarget.APPLE_MUSIC -> context.getString(R.string.discord_target_apple_music)
-                    PresenceButtonTarget.TIDAL -> context.getString(R.string.discord_target_tidal)
                     PresenceButtonTarget.MOCHY -> context.getString(R.string.discord_target_mochy)
                 }
             },

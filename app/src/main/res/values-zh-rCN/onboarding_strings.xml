@@ -54,9 +54,7 @@
     <!-- provider -->
     <string name="onb_select_provider">选择平台</string>
     <string name="onb_provider_spotify_desc">喜欢的歌曲和播放列表</string>
-    <string name="onb_provider_apple_desc">媒体库播放列表和喜欢的歌曲</string>
     <string name="onb_provider_youtube_desc">喜欢的音乐和播放列表 · 还支持同步</string>
-    <string name="onb_provider_tidal_desc">我的曲目和你的播放列表</string>
     <string name="onb_or">或</string>
     <string name="onb_import_from_link">通过播放列表链接导入</string>
     <string name="onb_import_from_link_desc">Spotify、Apple Music、YouTube、Deezer 或 SoundCloud，无需登录。</string>

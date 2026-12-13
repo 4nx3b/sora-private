@@ -51,7 +51,6 @@ import com.mochyy.mochymusic.module.AccountState
 import com.mochyy.mochymusic.module.ModuleFeature
 import com.mochyy.mochymusic.module.jiosaavn.JioSaavnModule
 import com.mochyy.mochymusic.module.ServiceIds
-import com.mochyy.mochymusic.module.monochrome.MonochromeModule
 import com.mochyy.mochymusic.modules.SourceModules
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.viewmodels.ModulesViewModel
@@ -123,12 +122,6 @@ fun AudioQualityScreen(
     val first = order.firstOrNull(usable)
     val effective = when (first) {
         null -> Effective(AudioQuality.LOW, stringResource(R.string.aq_nothing_on), stringResource(R.string.aq_turn_provider_on))
-        MonochromeModule.Id -> Effective(AudioQuality.LOSSLESS, "Monochrome", "FLAC · lossless")
-        ServiceIds.APPLE_MUSIC -> {
-            val pick = entries.firstOrNull { it.module.info.id == first }?.picks?.get("quality")
-            if (pick == "he64") Effective(AudioQuality.MEDIUM, "Apple Music", "HE-AAC 64")
-            else Effective(AudioQuality.HIGH, "Apple Music", "AAC 256")
-        }
         ServiceIds.NAVIDROME -> {
             val pick = entries.firstOrNull { it.module.info.id == first }?.picks?.get("quality")
             when (pick) {
@@ -203,8 +196,6 @@ fun AudioQualityScreen(
                             modules.setPick(id, qualityChoice.id, option.id)
                         }
                     }
-                } else if (id == MonochromeModule.Id) {
-                    QualityRow(stringResource(R.string.aq_quality_lossless), stringResource(R.string.aq_desc_monochrome_lossless), selected = true, enabled = active) {}
                 }
                 LabTextAction(stringResource(R.string.aq_module_settings, entry.module.info.name), R.drawable.navigate_next) {
                     navController.navigate(com.mochyy.mochymusic.ui.screens.settings.modules.moduleRoute(id))
@@ -274,13 +265,9 @@ private fun Footnote(text: String) {
 }
 
 internal fun providerLogo(id: String): Int? = when (id) {
-    ServiceIds.APPLE_MUSIC -> R.drawable.provider_apple_music
     ServiceIds.SPOTIFY -> R.drawable.provider_spotify
     ServiceIds.NAVIDROME -> R.drawable.provider_navidrome
-    MonochromeModule.Id -> R.drawable.provider_monochrome
     SourceModules.YouTubeId -> R.drawable.provider_youtube_music
-    com.mochyy.mochymusic.module.qobuz.QobuzModule.Id -> R.drawable.provider_qobuz
-    com.mochyy.mochymusic.module.deezer.DeezerModule.Id -> R.drawable.provider_deezer
     com.mochyy.mochymusic.module.soundcloud.SoundCloudModule.Id -> R.drawable.provider_soundcloud
     else -> null
 }

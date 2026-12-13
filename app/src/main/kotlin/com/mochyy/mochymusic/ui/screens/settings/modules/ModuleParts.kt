@@ -40,7 +40,6 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.module.AccountState
 import com.mochyy.mochymusic.module.ModuleFeature
 import com.mochyy.mochymusic.module.ServiceIds
-import com.mochyy.mochymusic.module.monochrome.MonochromeModule
 import com.mochyy.mochymusic.modules.ModuleEntry
 import com.mochyy.mochymusic.modules.ModuleOrigin
 import com.mochyy.mochymusic.modules.browser.ModuleFeed
@@ -60,12 +59,8 @@ internal val StatusOff = Color(0xFF5C5C63)
 internal val StatusTrouble = Color(0xFFFFB340)
 
 private fun logoFor(id: String): Int? = when (id) {
-    ServiceIds.APPLE_MUSIC -> R.drawable.provider_apple_music
     ServiceIds.SPOTIFY -> R.drawable.provider_spotify
     ServiceIds.NAVIDROME -> R.drawable.provider_navidrome
-    MonochromeModule.Id -> R.drawable.provider_monochrome
-    com.mochyy.mochymusic.module.qobuz.QobuzModule.Id -> R.drawable.provider_qobuz
-    com.mochyy.mochymusic.module.deezer.DeezerModule.Id -> R.drawable.provider_deezer
     com.mochyy.mochymusic.module.soundcloud.SoundCloudModule.Id -> R.drawable.provider_soundcloud
     else -> null
 }

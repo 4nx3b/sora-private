@@ -42,24 +42,6 @@ enum class AccountService(
         playerOrigins = setOf("https://open.spotify.com"),
         apiHosts = setOf("spotify.com"),
     ),
-    APPLE_MUSIC(
-        route = "apple_music",
-        label = "Apple Music",
-        // regionless path lets Apple route users directly to their own country's storefront
-        loginUrl = "https://music.apple.com/library/playlists",
-        webOrigins = listOf("https://music.apple.com", "https://idmsa.apple.com", "https://authorize.music.apple.com", "https://www.apple.com"),
-        playerOrigins = setOf("https://music.apple.com"),
-        apiHosts = setOf("apple.com"),
-    ),
-    TIDAL(
-        route = "tidal",
-        label = "Tidal",
-        loginUrl = "https://listen.tidal.com/login",
-        webOrigins = listOf("https://listen.tidal.com", "https://login.tidal.com", "https://tidal.com"),
-        playerOrigins = setOf("https://listen.tidal.com", "https://tidal.com"),
-        apiHosts = setOf("tidal.com"),
-        desktopSite = true,
-    ),
     YOUTUBE_MUSIC(
         route = "youtube_music",
         label = "YouTube Music",

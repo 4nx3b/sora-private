@@ -58,8 +58,6 @@ class AccountImportSession(
 ) {
     private val connector: AccountConnector? = when (service) {
         AccountService.SPOTIFY -> SpotifyConnector
-        AccountService.APPLE_MUSIC -> AppleMusicConnector
-        AccountService.TIDAL -> TidalConnector
         AccountService.YOUTUBE_MUSIC -> null
     }
 
@@ -109,7 +107,6 @@ class AccountImportSession(
         connectJob = scope.launch(Dispatchers.IO) {
             if (allowReuseModule) {
                 val existing = when (service) {
-                    AccountService.APPLE_MUSIC -> AppleMusicConnector.fromExistingModule()
                     AccountService.SPOTIFY -> SpotifyConnector.fromExistingModule()
                     else -> null
                 }

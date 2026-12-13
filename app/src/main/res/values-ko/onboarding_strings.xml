@@ -43,9 +43,7 @@
     </plurals>
     <string name="onb_select_provider">서비스 선택</string>
     <string name="onb_provider_spotify_desc">좋아요 표시한 곡 및 재생목록</string>
-    <string name="onb_provider_apple_desc">보관함의 재생목록 및 즐겨찾는 곡</string>
     <string name="onb_provider_youtube_desc">좋아요 표시한 음악 및 재생목록 · 동기화 지원</string>
-    <string name="onb_provider_tidal_desc">내 트랙 및 재생목록</string>
     <string name="onb_provider_setup_title">%1$s 설정</string>
     <string name="onb_provider_setup_subtitle">웹페이지에서 계정에 로그인합니다. 비밀번호는 저희에게 공개되지 않습니다.</string>
     <string name="onb_sign_in_again">다시 로그인</string>

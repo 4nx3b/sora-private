@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="integration_apple_music_name">Apple Music</string>
-    <string name="integration_apple_music_desc">재생목록, 앨범, 기록, 링크 및 재생</string>
     <string name="integration_spotify_name">Spotify</string>
     <string name="integration_spotify_desc">재생목록, 앨범, 기록, 링크 및 Canvas</string>
     <string name="integration_navidrome_name">Navidrome</string>
@@ -95,7 +93,6 @@
     <string name="svc_pack_missing_body">Mochy를 가볍고 모듈식으로 유지하기 위해 %1$s은(는) 별도로 설치하는 .mochypck 모듈팩으로 작동해요.</string>
     <string name="svc_pack_install_button">모듈을 열어 팩 설치</string>
     <string name="spotify_pack_highlights">Widevine AAC 256/128 스트리밍, Spotify 검색, 맞춤 추천(Made For You) 및 맞춤 알고리즘, 인기 통계, 스마트 라디오, Spotify 링크 복사, 전체 기간 기록, Canvas를 사용할 수 있어요.</string>
-    <string name="apple_pack_highlights">Widevine AAC 256/HE-AAC 스트리밍, 지금 듣기 추천, Apple Music 검색, 재생목록, 저장한 앨범, Apple Music 링크 복사, 전체 기간 기록을 사용할 수 있어요.</string>
     <string name="navidrome_integration_subtitle">직접 운영하는 Navidrome / OpenSubsonic 무손실 스트리밍, 보관함, 재생목록 및 장르</string>
     <string name="navidrome_pack_highlights">비트 퍼펙트 무손실 FLAC/원본 스트리밍, Navidrome 홈 및 검색 대체, 재생목록, 별표한 곡, 앨범, 서버 장르, 양방향 동기화를 사용할 수 있어요.</string>
     <string name="navidrome_connect_title">Navidrome에 연결</string>

@@ -43,9 +43,7 @@
     </plurals>
     <string name="onb_select_provider">Sağlayıcı seç</string>
     <string name="onb_provider_spotify_desc">Beğenilen şarkılar ve çalma listeleri</string>
-    <string name="onb_provider_apple_desc">Kütüphane çalma listeleri ve favori şarkılar</string>
     <string name="onb_provider_youtube_desc">Beğenilen müzik ve çalma listeleri · senkronu da destekler</string>
-    <string name="onb_provider_tidal_desc">Parçalarım ve çalma listelerin</string>
     <string name="onb_provider_setup_title">%1$s kurulumu</string>
     <string name="onb_provider_setup_subtitle">Hesabına giriş yapacaksın. Şifreni asla görmeyiz. Bir web sayfası açılacak.</string>
     <string name="onb_sign_in_again">Tekrar giriş yap</string>

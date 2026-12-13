@@ -57,7 +57,6 @@ val SettingsPaneRoutes = setOf(
     StorageRoute,
     SecuritySettingsRoute,
     IntegrationsRoute,
-    AppleMusicIntegrationRoute,
     SpotifyRoute,
     NavidromeIntegrationRoute,
     com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationManageRoutePattern,

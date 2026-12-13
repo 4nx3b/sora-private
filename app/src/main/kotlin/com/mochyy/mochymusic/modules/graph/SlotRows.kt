@@ -7,7 +7,6 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.module.AccountState
 import com.mochyy.mochymusic.module.ModuleFeature
 import com.mochyy.mochymusic.module.ServiceIds
-import com.mochyy.mochymusic.module.monochrome.MonochromeModule
 import com.mochyy.mochymusic.modules.ModuleEntry
 import com.mochyy.mochymusic.modules.SourceModules
 
@@ -177,18 +176,14 @@ object SlotRows {
     }
 
     private fun canvasLogo(id: String): Int? = when (id) {
-        SlotItems.CanvasApple -> R.drawable.provider_apple_music
-        SlotItems.CanvasTidal -> R.drawable.provider_tidal
         SlotItems.CanvasSpotify -> R.drawable.provider_spotify
         else -> null
     }
 
     fun builtInLogo(id: String): Int? = when (id) {
-        ServiceIds.APPLE_MUSIC -> R.drawable.provider_apple_music
-        ServiceIds.SPOTIFY -> R.drawable.provider_spotify
+            ServiceIds.SPOTIFY -> R.drawable.provider_spotify
         ServiceIds.NAVIDROME -> R.drawable.provider_navidrome
-        MonochromeModule.Id -> R.drawable.provider_monochrome
-        SourceModules.YouTubeId -> R.drawable.provider_youtube_music
+            SourceModules.YouTubeId -> R.drawable.provider_youtube_music
         else -> null
     }
 }

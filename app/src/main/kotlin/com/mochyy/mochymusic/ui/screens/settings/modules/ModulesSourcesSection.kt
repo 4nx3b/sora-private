@@ -91,7 +91,6 @@ internal fun ModulesSourcesSection(
         SourcesTab(
             modules = modules,
             onOpenModule = { id -> navController.navigate(com.mochyy.mochymusic.ui.screens.settings.modules.moduleRoute(id)) },
-            onOpenChecks = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.integrations.SourceChecksRoute) },
         )
         MuzoItemsGroup(
             title = stringResource(R.string.remote_libraries),
@@ -162,7 +161,6 @@ internal fun ModulesSourcesSection(
 private fun SourcesTab(
     modules: ModulesViewModel,
     onOpenModule: (String) -> Unit,
-    onOpenChecks: () -> Unit = {},
 ) {
     val entries by modules.entries.collectAsStateWithLifecycle()
     val order by modules.order.collectAsStateWithLifecycle()
@@ -247,20 +245,6 @@ private fun SourcesTab(
                     )
                 }
             },
-        )
-
-        MuzoItemsGroup(
-            title = null,
-            style = SettingsGroupStyle.Grouped,
-            items = listOf(
-                SettingsItem(
-                    title = { Text("Source checks") },
-                    descriptionText = "Test ArchivePool and every source, one check per row",
-                    icon = androidx.compose.ui.res.painterResource(R.drawable.extension),
-                    iconShape = CircleShape,
-                    onClick = onOpenChecks,
-                ),
-            ),
         )
 
         Text(

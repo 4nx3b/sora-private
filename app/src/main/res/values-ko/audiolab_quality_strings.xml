@@ -24,7 +24,6 @@
     <string name="aq_fmt_high">~160 kbps · Opus</string>
     <string name="aq_fmt_medium">~128 kbps · AAC</string>
     <string name="aq_fmt_low">~50–70 kbps · Opus</string>
-    <string name="aq_desc_monochrome_lossless">Monochrome에서 제공하는 CD 음질 이상의 FLAC</string>
     <string name="aq_module_settings">%1$s 설정</string>
     <string name="aq_dl_desc_high">YouTube 최고 음질: ~160 kbps Opus</string>
     <string name="aq_dl_desc_medium">약 128 kbps로 저장 공간을 절반만 사용합니다</string>

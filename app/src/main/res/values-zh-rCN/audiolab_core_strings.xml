@@ -12,8 +12,6 @@
     <string name="lab_transition_auto">自动</string>
     <string name="lab_transition_manual">手动</string>
     <string name="lab_transition_crossmix">CrossMix</string>
-    <string name="lab_quality_monochrome">Monochrome · 无损</string>
-    <string name="lab_quality_apple_music">Apple Music · AAC</string>
     <string name="lab_quality_youtube">YouTube · %1$s</string>
     <string name="lab_quality_low">低</string>
     <string name="lab_quality_medium">中</string>

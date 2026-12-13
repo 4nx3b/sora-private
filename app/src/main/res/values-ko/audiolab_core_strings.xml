@@ -12,8 +12,6 @@
     <string name="lab_transition_auto">자동</string>
     <string name="lab_transition_manual">수동</string>
     <string name="lab_transition_crossmix">크로스믹스</string>
-    <string name="lab_quality_monochrome">Monochrome · 무손실</string>
-    <string name="lab_quality_apple_music">Apple Music · AAC</string>
     <string name="lab_quality_youtube">YouTube · %1$s</string>
     <string name="lab_quality_low">낮음</string>
     <string name="lab_quality_medium">중간</string>

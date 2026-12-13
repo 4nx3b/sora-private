@@ -179,8 +179,6 @@ class PlaylistResync @Inject constructor(
 
     private fun accountFor(source: ImportSource): AccountService? = when (source) {
         ImportSource.SPOTIFY -> AccountService.SPOTIFY
-        ImportSource.APPLE_MUSIC -> AccountService.APPLE_MUSIC
-        ImportSource.TIDAL -> AccountService.TIDAL
         else -> null
     }
 

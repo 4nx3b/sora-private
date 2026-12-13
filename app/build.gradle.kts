@@ -130,10 +130,6 @@ extensions.configure<ApplicationExtension> {
             ?: (project.findProperty("DISCORD_APPLICATION_ID") as String?)?.takeIf { it.isNotBlank() }
             ?: "1165706613961789445"
         buildConfigField("String", "DISCORD_CLIENT_ID", "\"$discordClientId\"")
-        val archivePoolKey = localProperties.getProperty("ARCHIVEPOOL_API_KEY")
-            ?: (project.findProperty("ARCHIVEPOOL_API_KEY") as String?)
-            ?: System.getenv("ARCHIVEPOOL_API_KEY") ?: ""
-        buildConfigField("String", "ARCHIVEPOOL_API_KEY", "\"$archivePoolKey\"")
         // Telegram: TDLib's public test credentials from the ArchiveTune reference unless local.properties or the env set your own
         val telegramApiId = (localProperties.getProperty("TELEGRAM_API_ID")?.takeIf { it.isNotBlank() }
             ?: System.getenv("TELEGRAM_API_ID")?.takeIf { it.isNotBlank() } ?: "2040").trim()
@@ -540,14 +536,8 @@ dependencies {
     implementation(project(":modules:api"))
     implementation(project(":modules:tdlib"))
     implementation(project(":modules:pack"))
-    implementation(project(":modules:applemusic"))
-    implementation(project(":modules:monochrome"))
     implementation(project(":modules:jiosaavn"))
     implementation(project(":modules:navidrome"))
-    implementation(project(":modules:qobuz"))
-    implementation(project(":modules:pool"))
-    implementation(project(":modules:tidal"))
-    implementation(project(":modules:deezer"))
     implementation(project(":modules:soundcloud"))
     implementation(project(":modules:spotify"))
     implementation(project(":modules:bridge"))

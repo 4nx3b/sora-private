@@ -145,9 +145,7 @@ internal fun ProviderListPage(
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf(
                 AccountService.SPOTIFY to stringResource(R.string.onb_provider_spotify_desc),
-                AccountService.APPLE_MUSIC to stringResource(R.string.onb_provider_apple_desc),
                 AccountService.YOUTUBE_MUSIC to stringResource(R.string.onb_provider_youtube_desc),
-                AccountService.TIDAL to stringResource(R.string.onb_provider_tidal_desc),
             ).forEach { (service, description) ->
                 OnbCard(modifier = Modifier.fillMaxWidth(), onClick = { onPick(service) }, shape = RoundedCornerShape(Radius.l)) {
                     Row(

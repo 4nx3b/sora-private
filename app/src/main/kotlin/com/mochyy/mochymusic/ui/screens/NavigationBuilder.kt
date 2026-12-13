@@ -572,10 +572,6 @@ fun NavGraphBuilder.navigationBuilder(
     }
 
 
-    composable(com.mochyy.mochymusic.ui.screens.settings.integrations.SourceChecksRoute) {
-        com.mochyy.mochymusic.ui.screens.settings.integrations.SourceChecksScreen(navController = navController)
-    }
-
     composable(com.mochyy.mochymusic.ui.screens.settings.integrations.spotify.SpotifyRoute) {
         com.mochyy.mochymusic.ui.screens.settings.integrations.spotify.SpotifyScreen(navController = navController)
     }
@@ -584,9 +580,6 @@ fun NavGraphBuilder.navigationBuilder(
         com.mochyy.mochymusic.ui.screens.settings.integrations.ListenBrainzScreen(navController = navController)
     }
 
-    composable(com.mochyy.mochymusic.ui.screens.settings.integrations.apple.AppleMusicIntegrationRoute) {
-        com.mochyy.mochymusic.ui.screens.settings.integrations.apple.AppleMusicIntegrationScreen(navController = navController)
-    }
 
     // one service's manage page, for every integration module
     composable(

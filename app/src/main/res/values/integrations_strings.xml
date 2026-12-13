@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Integrations Hub rows -->
-    <string name="integration_apple_music_name">Apple Music</string>
-    <string name="integration_apple_music_desc">Playlists, albums, history, links &amp; playback</string>
     <string name="integration_spotify_name">Spotify</string>
     <string name="integration_spotify_desc">Playlists, albums, history, links &amp; Canvas</string>
     <string name="integration_navidrome_name">Navidrome</string>
@@ -99,7 +97,6 @@
     <string name="svc_pack_missing_body">%1$s runs as a separate installable .mochypck module pack to keep sora lightweight and modular.</string>
     <string name="svc_pack_install_button">Open Modules to install pack</string>
     <string name="spotify_pack_highlights">Unlocks Widevine AAC 256/128 streaming, Spotify Search, Made For You &amp; custom algorithm, Top Stats, Smart Radio, Spotify link copy, All-Time History, and Canvas.</string>
-    <string name="apple_pack_highlights">Unlocks Widevine AAC 256/HE-AAC streaming, Listen Now recommendations, Apple Music Search, playlists, saved albums, Apple Music link copy, and All-Time History.</string>
     <string name="navidrome_integration_subtitle">Self-hosted Navidrome / OpenSubsonic lossless streaming, library, playlists &amp; genres</string>
     <string name="navidrome_pack_highlights">Unlocks bit-perfect lossless FLAC/raw streaming, Navidrome Home &amp; Search replacement, playlists, Starred Songs, albums, server genres, and two-way sync.</string>
     <string name="navidrome_connect_title">Connect to Navidrome</string>

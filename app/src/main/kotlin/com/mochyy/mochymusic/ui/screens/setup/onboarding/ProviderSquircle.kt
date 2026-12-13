@@ -33,15 +33,8 @@ internal fun ProviderSquircle(service: AccountService, size: Dp = 40.dp, modifie
         // logo on its own black square
         AccountService.SPOTIFY -> ProviderArt(R.drawable.provider_spotify, SolidColor(Color(0xFF191414)))
         // round logo on white: zoomed inside the black disc so no white edge draws a light ring
-        AccountService.TIDAL -> ProviderArt(R.drawable.provider_tidal, SolidColor(Color.Black), circular = true, zoom = 1.06f)
         // red disc: red behind it, so the squircle reads as one red icon
         AccountService.YOUTUBE_MUSIC -> ProviderArt(R.drawable.provider_youtube_music, SolidColor(Color(0xFFFF0000)), zoom = 1.06f)
-        // already an app icon with rounded corners; enlarged a touch so its own corners fall outside
-        AccountService.APPLE_MUSIC -> ProviderArt(
-            R.drawable.provider_apple_music,
-            Brush.verticalGradient(listOf(Color(0xFFFA5C70), Color(0xFFFA2D48))),
-            zoom = 1.1f,
-        )
     }
     Box(
         modifier = modifier

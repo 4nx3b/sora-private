@@ -6,10 +6,6 @@ import androidx.datastore.preferences.core.edit
 import com.mochyy.mochymusic.backend.CatalogBackend
 import com.mochyy.mochymusic.backend.ServiceIntegrationBackend
 import com.mochyy.mochymusic.backend.ServiceLinkResolver
-import com.mochyy.mochymusic.constants.AppleMusicSyncHistoryKey
-import com.mochyy.mochymusic.constants.AppleMusicSyncLikesKey
-import com.mochyy.mochymusic.constants.AppleMusicSyncPlaylistsKey
-import com.mochyy.mochymusic.constants.LastAppleMusicSyncKey
 import com.mochyy.mochymusic.constants.LastNavidromeSyncKey
 import com.mochyy.mochymusic.constants.LastSpotifySyncKey
 import com.mochyy.mochymusic.constants.NavidromeAutoSyncKey
@@ -124,11 +120,11 @@ class ServiceSyncEngine @Inject constructor(
             lastSync = LastNavidromeSyncKey,
         )
         else -> ServicePrefKeys(
-            autoSync = AppleMusicAutoSyncKey,
-            syncHistory = AppleMusicSyncHistoryKey,
-            syncLikes = AppleMusicSyncLikesKey,
-            syncPlaylists = AppleMusicSyncPlaylistsKey,
-            lastSync = LastAppleMusicSyncKey,
+            autoSync = SpotifyAutoSyncKey,
+            syncHistory = SpotifySyncHistoryKey,
+            syncLikes = SpotifySyncLikesKey,
+            syncPlaylists = SpotifySyncPlaylistsKey,
+            lastSync = LastSpotifySyncKey,
         )
     }
 
@@ -661,7 +657,7 @@ class ServiceSyncEngine @Inject constructor(
     companion object {
         private const val AUTO_SYNC_COOLDOWN_MS = 5L * 60 * 1000
         private const val MATCH_CONCURRENCY = 6
-        private val SupportedServices = listOf(ServiceIds.SPOTIFY, ServiceIds.APPLE_MUSIC, ServiceIds.NAVIDROME)
+        private val SupportedServices = listOf(ServiceIds.SPOTIFY, ServiceIds.NAVIDROME)
 
         fun from(context: Context): ServiceSyncEngine? = runCatching {
             EntryPointAccessors.fromApplication(context.applicationContext, Accessor::class.java).serviceSyncEngine()
