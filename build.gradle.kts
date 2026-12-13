@@ -8,9 +8,10 @@ plugins {
 buildscript {
     repositories {
         google()
+        // the aliyun mirror of central, first: repo.maven.apache.org 429s github runners
+        maven { setUrl("https://maven.aliyun.com/repository/public") }
         mavenCentral()
         maven { setUrl("https://jitpack.io") }
-        maven { setUrl("https://maven.aliyun.com/repository/public") }
     }
     dependencies {
         classpath(libs.gradle)
