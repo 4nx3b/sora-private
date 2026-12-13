@@ -345,105 +345,8 @@ class SpotifyModule : ServiceIntegrationModule, ModuleIdentity {
         )
     }
 
-    // ---- search, personalized shelves, custom algorithm, top stats & two-way writes ------------
-
-    override suspend fun search(query: String, limit: Int): IntegrationSearchResult {
-        val clean = query.trim()
-        if (clean.isEmpty()) return IntegrationSearchResult()
-        val token = ensureToken() ?: fetchAnonymousWebToken() ?: return IntegrationSearchResult()
-        val count = limit.coerceIn(1, 30)
-
-        for (market in candidateMarkets()) {
-            val res = httpGetWithToken(
-                "$ApiBase/search?q=${enc(clean)}&type=track,album,artist,playlist&limit=$count&market=$market",
-                token,
-            )
-            if (!res.ok) {
-                if (res.code == 401) break
-                continue
-            }
-            val root = parseObj(res.text) ?: continue
-            val tracks = (root.path("tracks", "items") as? JsonArray).orEmpty()
-                .mapNotNull { (it as? JsonObject)?.let { o -> parseWebApiTrack(o) } }
-            val albums = (root.path("albums", "items") as? JsonArray).orEmpty()
-                .mapNotNull { (it as? JsonObject)?.let(::parseWebApiAlbum) }
-            val artists = (root.path("artists", "items") as? JsonArray).orEmpty()
-                .mapNotNull { (it as? JsonObject)?.let(::parseWebApiArtist) }
-            val playlists = (root.path("playlists", "items") as? JsonArray).orEmpty()
-                .mapNotNull { (it as? JsonObject)?.let(::parseWebApiPlaylist) }
-            return IntegrationSearchResult(
-                tracks = tracks,
-                albums = albums,
-                artists = artists,
-                playlists = playlists,
-            )
-        }
-        return IntegrationSearchResult()
-    }
-
-    override suspend fun personalizedShelves(): List<IntegrationShelf> {
-        ensureToken() ?: return emptyList()
-        val shelves = mutableListOf<IntegrationShelf>()
-
-        // 1. Made For You — Discover Weekly, Release Radar, Daily Mixes, Daylist, On Repeat, Blend
-        val allPlaylists = runCatching { playlists(limit = 100) }.getOrDefault(emptyList())
-        val madeForYou = allPlaylists.filter { p ->
-            !p.isLiked && !p.isLibrary && isMadeForYouPlaylist(p)
-        }
-        if (madeForYou.isNotEmpty()) {
-            shelves += IntegrationShelf(
-                id = "spotify:made_for_you",
-                title = "Made For You",
-                subtitle = "Discover Weekly, Daily Mixes, Daylist & personalized Spotify mixes",
-                kind = "playlists",
-                playlists = madeForYou.take(16),
-            )
-        }
-
-        // 2. Jump Back In — recently played unique tracks
-        val recent = runCatching { listeningHistory(limit = 20) }.getOrDefault(emptyList())
-            .map { it.track }
-            .distinctBy { it.id ?: "${it.title}|${it.artist}" }
-        if (recent.isNotEmpty()) {
-            shelves += IntegrationShelf(
-                id = "spotify:jump_back_in",
-                title = "Jump Back In",
-                subtitle = "Recently played on Spotify",
-                kind = "tracks",
-                tracks = recent.take(15),
-            )
-        }
-
-        // 3. New Releases from Artists You Follow (Release Radar-style)
-        val newReleases = fetchFollowedArtistsNewReleases(limitArtists = 6)
-        if (newReleases.isNotEmpty()) {
-            shelves += IntegrationShelf(
-                id = "spotify:new_releases",
-                title = "New Releases For You",
-                subtitle = "Latest singles & albums from artists you follow",
-                kind = "albums",
-                albums = newReleases,
-            )
-        }
-
-        // 4. Spotify Custom Algorithm / Recommended For You
-        val stats = runCatching { topStats("short_term", limit = 10) }.getOrNull()
-        val seedTracks = stats?.topTracks.orEmpty().mapNotNull { it.id }.take(3)
-        val seedArtists = stats?.topArtists.orEmpty().map { it.id }.take(2)
-        val recs = runCatching { recommendations(seedTracks = seedTracks, seedArtists = seedArtists, limit = 20) }
-            .getOrDefault(emptyList())
-        if (recs.isNotEmpty()) {
-            shelves += IntegrationShelf(
-                id = "spotify:recommended",
-                title = "Spotify Smart Picks",
-                subtitle = "Generated from your recent listening taste",
-                kind = "tracks",
-                tracks = recs,
-            )
-        }
-
-        return shelves
-    }
+    // ---- browse categories and the custom algorithm; search, shelves and top stats
+    //      stay on the base module's import-only defaults ------------
 
     override suspend fun categories(): List<IntegrationCategory> {
         val result = mutableListOf<IntegrationCategory>()
@@ -560,23 +463,6 @@ class SpotifyModule : ServiceIntegrationModule, ModuleIdentity {
             round++
         }
         return out.values.toList()
-    }
-
-    override suspend fun topStats(timeRange: String, limit: Int): IntegrationTopStats {
-        ensureToken() ?: return IntegrationTopStats(timeRange)
-        val range = if (timeRange in setOf("short_term", "medium_term", "long_term")) timeRange else "short_term"
-        val count = limit.coerceIn(1, 50)
-        val tracksJson = webApiGetJson("$ApiBase/me/top/tracks?time_range=$range&limit=$count")
-        val artistsJson = webApiGetJson("$ApiBase/me/top/artists?time_range=$range&limit=$count")
-        val topTracks = (tracksJson?.get("items") as? JsonArray).orEmpty()
-            .mapNotNull { (it as? JsonObject)?.let { o -> parseWebApiTrack(o) } }
-        val topArtists = (artistsJson?.get("items") as? JsonArray).orEmpty()
-            .mapNotNull { (it as? JsonObject)?.let(::parseWebApiArtist) }
-        return IntegrationTopStats(
-            timeRange = range,
-            topTracks = topTracks,
-            topArtists = topArtists,
-        )
     }
 
     override suspend fun matchTrackLink(
