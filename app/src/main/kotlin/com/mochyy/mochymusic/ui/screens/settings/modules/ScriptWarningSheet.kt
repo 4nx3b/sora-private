@@ -248,7 +248,9 @@ internal fun BlockedModuleContent(
                     stringResource(R.string.module_script_blocked_title),
                     color = BlockAccent, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge,
                 )
-                Text(targetName, color = SearchColors.Secondary, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                if (!creator.isNullOrBlank()) {
+                    Text(creator, color = SearchColors.Secondary, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                }
             }
         }
         Spacer(Modifier.height(14.dp))
