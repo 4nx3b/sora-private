@@ -12,9 +12,6 @@ object SettingsCatalog {
 
     val all: List<String> = listOf(AudioLab, Playback, Behaviour, Customisation, Storage, Integrations, ListenTogether, Profile)
 
-    val popupEntries: Set<String> = setOf(Profile, ListenTogether)
-
-    val tiles: List<String> get() = settingsCatalogWithoutPopup(all, popupEntries)
 }
 
 enum class NavTab { Home, Search, Library, Settings, ListenTogether }

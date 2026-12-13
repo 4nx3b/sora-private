@@ -44,8 +44,7 @@ fun rememberListScrollHaze(list: LazyListState, reversed: Boolean = false): Scro
 
 @Composable
 fun Modifier.hazeSource(haze: ScrollHaze, alsoWhen: () -> Boolean = { false }): Modifier {
-    val pageSwitching = com.sora.ui.motion.LocalPageTransitionRunning.current
-    return glassRoot(haze.state, isActive = { !pageSwitching && (alsoWhen() || haze.progress() > 0f) })
+    return glassRoot(haze.state, isActive = { alsoWhen() || haze.progress() > 0f })
 }
 
 @Composable

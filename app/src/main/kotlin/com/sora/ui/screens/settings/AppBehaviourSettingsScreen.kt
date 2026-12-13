@@ -233,11 +233,6 @@ private fun networkItems(navController: NavController): List<SettingsItem> {
             },
             icon = painterResource(R.drawable.wifi_proxy),
             onClick = { navController.navigate(ProxySettingsRoute) },
-            category = if (proxyOn && AppProxy.parseAddress(proxyAddress) != null) {
-                stringResource(R.string.proxy_status_on, proxyAddress)
-            } else {
-                stringResource(R.string.proxy_status_off)
-            },
         ),
     )
 }

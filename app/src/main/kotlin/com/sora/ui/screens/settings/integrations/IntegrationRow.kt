@@ -151,6 +151,6 @@ internal fun IntegrationSwitchRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        com.sora.ui.screens.settings.mornye.AppSwitch(checked = checked, onCheckedChange = onCheckedChange)
+        com.sora.ui.component.AppSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
