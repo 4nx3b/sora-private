@@ -13,8 +13,8 @@ package com.sora.ui.screens.profile
 //    played, Device profile, Notifications and Settings — drawn as the Mornye kit draws its
 //    rows: #2c2c2e group of 28dp radius, 16dp sides, 17sp titles, Cupertino glyphs, hairlines;
 //  - the Settings pill opens the main settings page INSIDE the sheet as its own pushed page
-//    (the back disc returns to the profile), exactly as pages pushed from a Mornye sheet open
-//    inside it; its rows navigate as the sheet closes.
+//    (the back disc returns to the profile); its rows are the same Mochy bubbles the settings
+//    home draws, and they navigate as the sheet closes.
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent

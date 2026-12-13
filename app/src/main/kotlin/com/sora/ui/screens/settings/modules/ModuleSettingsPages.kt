@@ -41,8 +41,9 @@ import com.sora.ui.theme.RoundedCornerShape
 import com.sora.ui.theme.squarable
 import com.sora.viewmodels.ModulesViewModel
 
-private val BubbleColor: Color get() = com.sora.ui.screens.settings.mornye.MornyeColors.pageGroup
-private val SelectedBubbleColor: Color get() = com.sora.ui.screens.settings.mornye.MornyeThemeState.softDarkColor(0xFF3A3A3E, 0xFF242428)
+// the same bubbles the settings home's categories wear
+private val BubbleColor: Color = Color(0xFF1C1C1E)
+private val SelectedBubbleColor: Color = Color(0xFF3A3A3E)
 private val GridCardColor: Color get() = com.sora.ui.screens.settings.mornye.MornyeThemeState.softDarkColor(0xFF171718, 0xFF101013)
 private val GridSelectedCardColor: Color get() = com.sora.ui.screens.settings.mornye.MornyeThemeState.softDarkColor(0xFF2B2B2F, 0xFF1B1B20)
 private val GridCardShape by squarable { RoundedCornerShape(SettingsGridCardCornerRadius) }

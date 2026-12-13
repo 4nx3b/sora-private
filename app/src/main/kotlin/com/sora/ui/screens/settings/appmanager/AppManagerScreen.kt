@@ -156,7 +156,6 @@ fun AppManagerScreen(
                     addModules = {
                         overlay.showFindModulesSheet(
                             viewModel = modulesViewModel,
-    
                         ) { id -> openModule(id) }
                     },
                     openPack = { navController.navigate(moduleCategoryRoute(ModuleCategory.Packs)) },
