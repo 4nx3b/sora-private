@@ -1,4 +1,4 @@
-// mochy → settings → integrations: a row per service, always all of them, tapping one opens its own page
+// mochy → settings → integrations: the services mochy itself talks to; music accounts from modules live in the app graph now
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations
 
@@ -7,24 +7,23 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.WorkOutGenresKey
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.backend.ServiceIntegrationBackend
 import com.mochyy.mochymusic.constants.AccountNameKey
-import com.mochyy.mochymusic.module.AccountState
-import com.mochyy.mochymusic.module.ServiceIds
+import com.mochyy.mochymusic.modules.graph.Slot
+import com.mochyy.mochymusic.modules.graph.SlotCandidates
 import com.mochyy.mochymusic.scrobble.ScrobbleSite
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.screens.devices.rememberDevicesLink
@@ -32,7 +31,6 @@ import com.mochyy.mochymusic.ui.screens.settings.importsync.YouTubeSyncRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordRoute
 import com.mochyy.mochymusic.ui.screens.devices.showDeviceIntegration
 import com.mochyy.mochymusic.ui.screens.settings.importsync.rememberYouTubeSignedIn
-import com.mochyy.mochymusic.ui.screens.settings.integrations.apple.AppleMusicIntegrationRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.backup.BackupRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.navidrome.NavidromeIntegrationRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.spotify.SpotifyRoute

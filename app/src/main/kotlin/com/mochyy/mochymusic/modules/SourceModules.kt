@@ -15,6 +15,9 @@ import com.mochyy.mochymusic.module.SourceStream
 import com.mochyy.mochymusic.module.StreamFormat
 import com.mochyy.mochymusic.module.TrackQuery
 import com.mochyy.mochymusic.module.monochrome.MonochromeModule
+import com.mochyy.mochymusic.modules.graph.AppRoutes
+import com.mochyy.mochymusic.modules.graph.ProviderStats
+import com.mochyy.mochymusic.modules.graph.Slot
 import com.mochyy.mochymusic.modules.security.ModuleUrlGuard
 import com.mochyy.mochymusic.utils.DataSaver
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -135,9 +138,12 @@ class SourceModules @Inject constructor(
         return current.map { if (it in shown && reordered.isNotEmpty()) reordered.removeFirst() else it } + reordered
     }
 
-    /** whether [id] can play anything now: catalog backend when a pack is active, a module when on and signed in */
+    /** whether [id] can play anything now: catalog backend when a pack is active, a module when on and signed in, and a module that can't even answer is passed over */
     fun isUsable(id: String): Boolean = isEnabled(id) &&
-        ((id == YouTubeId && CatalogBackend.isAvailable.value) || module(id)?.accountState() is AccountState.SignedIn)
+        ((id == YouTubeId && CatalogBackend.isAvailable.value) || runCatching { module(id)?.accountState() }.getOrNull() is AccountState.SignedIn)
+
+    /** whether [id] can play now and isn't paused in the app graph's stream stack */
+    fun isUsableForStream(id: String): Boolean = isUsable(id) && !AppRoutes.isPaused(Slot.Stream, id)
 
     /** whether [id] can give a download: active catalog pack when available, or a module when on and signed in */
     fun isUsableForDownload(id: String): Boolean = (id == YouTubeId && CatalogBackend.isAvailable.value) || isUsable(id)
@@ -190,6 +196,7 @@ class SourceModules @Inject constructor(
         }
 
     private suspend fun walk(
+        slot: Slot,
         order: List<String>,
         track: TrackQuery?,
         skip: Set<String>,
@@ -204,7 +211,11 @@ class SourceModules @Inject constructor(
         val asked = mutableListOf<String>()
         for (id in order) {
             if (id in skip || !usable(id)) continue
-            if (id == activeCatalogId && YouTubeId in order && usable(YouTubeId)) continue
+            // the active catalog pack plays through the catalog slot, so it's tried where it sits in the list rather than being passed over until that slot
+            if (id == activeCatalogId && YouTubeId in order && YouTubeId !in skip && usable(YouTubeId)) {
+                asked += YouTubeId
+                break
+            }
             asked += id
             if (id == YouTubeId) break
         }
@@ -272,13 +283,23 @@ class SourceModules @Inject constructor(
 
     // the picks a song plays with, with data saver on a module's stream quality steps down to its high option or one below its best when it has none, and a lighter pick stays as it is
     fun playbackPicks(id: String, module: SourceModule): Map<String, String> {
-        val picks = picks(id)
+        // its quality node unplugged on a split stream: the module plays at its own default
+        val picks = picks(id).let { if (AppRoutes.usesQuality(Slot.Stream, id)) it else it - QualityChoice }
         if (!DataSaver.isActive(context)) return picks
         val quality = module.choices.firstOrNull { it.id == QualityChoice }?.options ?: return picks
         val cap = quality.indexOfFirst { it.id == SaverOption }.takeIf { it >= 0 } ?: 1
         val picked = quality.indexOfFirst { it.id == picks[QualityChoice] }.takeIf { it >= 0 } ?: 0
         if (picked >= cap || cap >= quality.size) return picks
         return picks + (QualityChoice to quality[cap].id)
+    }
+
+    // a download saves at the quality picked on its download node, else at what the module streams, else at its own default when that node is unplugged
+    fun downloadPicks(id: String): Map<String, String> {
+        val picks = picks(id)
+        if (!AppRoutes.usesQuality(Slot.Download, id)) return picks - QualityChoice
+        val picked = AppRoutes.downloadPick(id) ?: return picks
+        val offered = module(id)?.choices?.firstOrNull { it.id == QualityChoice }?.options.orEmpty()
+        return if (offered.any { it.id == picked }) picks + (QualityChoice to picked) else picks
     }
 
     fun setPick(id: String, choiceId: String, optionId: String) = registry.setPick(id, choiceId, optionId)

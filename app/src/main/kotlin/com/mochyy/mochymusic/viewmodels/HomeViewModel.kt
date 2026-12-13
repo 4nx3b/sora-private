@@ -8,8 +8,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mochyy.mochymusic.backend.CatalogBackend
 import com.mochyy.mochymusic.backend.ServiceIntegrationBackend
-import com.mochyy.mochymusic.constants.HomeSearchProviderKey
-import com.mochyy.mochymusic.constants.SpotifyClientModeKey
 import com.mochyy.mochymusic.module.catalog.AlbumItem
 import com.mochyy.mochymusic.module.catalog.CatalogArtistRef as Artist
 import com.mochyy.mochymusic.module.catalog.ArtistItem
@@ -132,6 +130,8 @@ class HomeViewModel @Inject constructor(
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
     val homePage = MutableStateFlow<HomePage?>(null)
+    val userRecommendedSongs = MutableStateFlow<List<SongItem>>(emptyList())
+    val promotedHomeSectionIndex = MutableStateFlow<Int?>(null)
     val explorePage = MutableStateFlow<ExplorePage?>(null)
     val communityPlaylists = MutableStateFlow<List<CommunityPlaylistItem>?>(null)
     val selectedChip = MutableStateFlow<HomePage.Chip?>(null)
@@ -663,13 +663,15 @@ class HomeViewModel @Inject constructor(
 
     private suspend fun loadLocalDataPhase() {
         val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
+        // your picks hang off home in app manager; unplugged, the rows picked from your listening stay empty
+        val picksOn = com.mochyy.mochymusic.modules.graph.AppRoutes.isLive(com.mochyy.mochymusic.modules.graph.Slot.Picks)
 
-        getQuickPicks()
+        if (picksOn) getQuickPicks() else quickPicks.value = emptyList()
         loadRecentlyPlayed()
-        loadMostPlayedForHome()
+        if (picksOn) loadMostPlayedForHome() else mostPlayedSongsForHome.value = emptyList()
         loadRecentHistory()
 
-        forgottenFavorites.value = database.forgottenFavorites().first().distinctBy { it.id }
+        forgottenFavorites.value = if (!picksOn) emptyList() else database.forgottenFavorites().first().distinctBy { it.id }
             .filterVideoSongs(hideVideoSongs).shuffled().take(20)
 
         val fromTimeStamp = System.currentTimeMillis() - 86400000L * 7 * 2
@@ -689,7 +691,7 @@ class HomeViewModel @Inject constructor(
             .filter { it.id in matchingPlaylistIds }
             .shuffled().take(3)
 
-        keepListening.value = (keepListeningSongs + keepListeningAlbums + keepListeningArtists + keepListeningPlaylists).shuffled()
+        keepListening.value = if (!picksOn) emptyList() else (keepListeningSongs + keepListeningAlbums + keepListeningArtists + keepListeningPlaylists).shuffled()
 
         val lastPlayedLikedSongs = context.dataStore.get(LastPlayedLikedSongsTimeKey, 0L)
         if (System.currentTimeMillis() - lastPlayedLikedSongs < 86400000L * 7) {
@@ -917,6 +919,7 @@ class HomeViewModel @Inject constructor(
                     }
                     homePage.value = page.copy(sections = songVersionsOf(filteredSections))
                     homeFeedCache.saveHomePage(homePage.value!!)
+                    refreshUserRecommendations()
                 }.onFailure { reportException(it) }
             }
             launchSafely {
@@ -937,6 +940,45 @@ class HomeViewModel @Inject constructor(
 
         allYtItems.value = similarRecommendations.value?.flatMap { it.items }.orEmpty() +
                 homePage.value?.sections?.flatMap { it.items }.orEmpty()
+        refreshUserRecommendations()
+    }
+
+    private fun refreshUserRecommendations() {
+        val sections = homePage.value?.sections.orEmpty()
+        // Prefer YouTube Music's personalized Quick Picks / song-heavy home shelf from the active pack
+        val preferredIndex = sections.indexOfFirst { section ->
+            val t = section.title.lowercase()
+            !section.isSpeedDial &&
+                section.items.count { it is SongItem } >= 4 &&
+                ("quick pick" in t || "start radio" in t || "recommended" in t || "for you" in t || "listen again" in t)
+        }.takeIf { it >= 0 } ?: sections.indexOfFirst { section ->
+            !section.isSpeedDial && section.items.isNotEmpty() && section.items.all { it is SongItem }
+        }.takeIf { it >= 0 }
+
+        promotedHomeSectionIndex.value = preferredIndex
+        val fromHome = buildList {
+            preferredIndex?.let { idx ->
+                addAll(sections.getOrNull(idx)?.items.orEmpty().filterIsInstance<SongItem>())
+            }
+            sections.forEachIndexed { idx, section ->
+                if (idx != preferredIndex && !section.isSpeedDial) {
+                    addAll(section.items.filterIsInstance<SongItem>())
+                }
+            }
+            dailyDiscover.value.orEmpty().forEach { d ->
+                (d.recommendation as? SongItem)?.let(::add)
+            }
+            similarRecommendations.value.orEmpty().forEach { sim ->
+                addAll(sim.items.filterIsInstance<SongItem>())
+            }
+        }
+            .distinctBy { it.id }
+            .take(18)
+
+        if (fromHome.isNotEmpty()) {
+            userRecommendedSongs.value = fromHome
+            UserRecommendationsCache.songs.value = fromHome
+        }
     }
 
     private fun CoroutineScope.launchSafely(block: suspend () -> Unit) = launch(Dispatchers.IO) {
@@ -983,23 +1025,47 @@ class HomeViewModel @Inject constructor(
 
         val offlineMode = context.dataStore.get(OfflineModeKey, false)
         val hasCatalog = CatalogBackend.isAvailable.value
-        val activeService = ServiceHomeProvider.activeModule(context)
+        val activeService = ServiceHomeProvider.activeHomeModule()
         activeHomeServiceName.value = activeService?.info?.name
         try {
             if (!offlineMode && activeService != null) {
                 loadServiceHomePhase()
-            } else if (!offlineMode && hasCatalog) {
+            } else if (!offlineMode && hasCatalog && homeUsesCatalog()) {
                 // set the cookie here rather than trusting the account collector to have run first, when it lost that race the account playlists were silently skipped
                 context.dataStore.get(InnerTubeCookieKey, "").takeIf { it.isNotEmpty() }?.let { CatalogBackend.cookie = it }
                 loadNetworkDataPhase()
-            } else if (starterSongs.value == null) {
-                starterSongs.value = emptyList()
+            } else {
+                // home unplugged or without the catalog in its stack: an earlier feed shown from the cache goes too
+                if (!offlineMode && com.mochyy.mochymusic.modules.graph.AppRoutes.plan.value.compiled) clearOnlineHomeForProviderSwitch()
+                if (starterSongs.value == null) starterSongs.value = emptyList()
             }
+            if (!offlineMode) loadExtraServiceShelves()
         } finally {
             // drop raw artist pages once the rows built from them are published
             artistPages.clear()
         }
         lastLoadAt = SystemClock.elapsedRealtime()
+    }
+
+    // the catalog's own home only loads while it's in the app graph's home stack; unplugged, home keeps to your library
+    private fun homeUsesCatalog(): Boolean =
+        com.mochyy.mochymusic.modules.graph.AppRoutes.sources(com.mochyy.mochymusic.modules.graph.Slot.Home)
+            .contains(com.mochyy.mochymusic.modules.graph.SlotItems.Catalog)
+
+    // services further down the home stack add their shelves under the main feed, each row labelled with the service
+    private suspend fun loadExtraServiceShelves() {
+        val extras = com.mochyy.mochymusic.modules.graph.AppRoutes.extraHomeServices()
+        if (extras.isEmpty()) return
+        val hideExplicit = context.dataStore.get(HideExplicitKey, false)
+        val hideAi = hidesAi()
+        for (id in extras) {
+            val module = ServiceIntegrationBackend.module(id) ?: continue
+            val feed = runCatching { ServiceHomeProvider.loadHomeFeed(context, database, hideExplicit, module) }.getOrNull() ?: continue
+            val rows = feed.categories.mapNotNull { row -> row.copy(items = row.items.withoutAi(hideAi)).takeIf { it.items.isNotEmpty() } }
+            if (rows.isEmpty()) continue
+            rows.groupBy { it.kind }.forEach { (kind, found) -> categoryParts[kind] = categoryParts[kind].orEmpty() + found }
+            homeCategories.value = HomeRecommender.arrange(categoryParts.toMap())
+        }
     }
 
     /** Completely replaces Mochy's online Home feed, Hero carousel & algorithm rows with the active service module (Spotify, Apple Music, etc.) */
@@ -1162,7 +1228,7 @@ class HomeViewModel @Inject constructor(
             artistPages.clear()
             loadLocalDataPhase()
             if (context.dataStore.get(OfflineModeKey, false)) return
-            if (ServiceHomeProvider.isActive(context)) {
+            if (ServiceHomeProvider.isHomeActive()) {
                 loadServiceHomePhase()
                 return
             }
@@ -1259,8 +1325,8 @@ class HomeViewModel @Inject constructor(
         }
 
         viewModelScope.launch(Dispatchers.IO) {
-            // Only preload cached YouTube home feed when no external service module is replacing Home
-            if (ServiceHomeProvider.isActive(context)) return@launch
+            // the cached catalog feed only comes back while the catalog is in home's stack and no service is replacing it
+            if (ServiceHomeProvider.isHomeActive() || !homeUsesCatalog()) return@launch
             homeFeedCache.loadHomePage()?.let { homePage.value = it }
             homeFeedCache.loadCommunityPlaylists()?.let { communityPlaylists.value = it }
             homeFeedCache.loadAllTimeHits()?.let { allTimeHits.value = it }
@@ -1338,23 +1404,23 @@ class HomeViewModel @Inject constructor(
         }
 
         viewModelScope.launch(Dispatchers.IO) {
-            // Live switch: whenever the user chooses or disables Spotify/Apple Music as Home & Search (or signs in/out),
-            // immediately swap Mochy's Home feed & algorithm cleanly with zero restart required
+            // the home stack in app manager changed, or a service signed in or out: home swaps at once, no restart
             var seenInitial = false
-            combine(
-                context.dataStore.data
-                    .map { (it[HomeSearchProviderKey] ?: "") to (it[SpotifyClientModeKey] ?: false) }
-                    .distinctUntilChanged(),
-                ServiceIntegrationBackend.stateVersion,
-            ) { pref, ver -> pref to ver }.collect { _ ->
-                val nextName = ServiceHomeProvider.activeModule(context)?.info?.name
+            var lastStack: List<String> = emptyList()
+            combine(com.mochyy.mochymusic.modules.graph.AppRoutes.plan, ServiceIntegrationBackend.stateVersion) { _, ver -> ver }.collect { _ ->
+                val nextName = ServiceHomeProvider.activeHomeModule()?.info?.name
+                // your picks being plugged in or out counts as a change to home's stack
+                val picks = if (com.mochyy.mochymusic.modules.graph.AppRoutes.isLive(com.mochyy.mochymusic.modules.graph.Slot.Picks)) listOf("picks") else emptyList()
+                val stack = com.mochyy.mochymusic.modules.graph.AppRoutes.sources(com.mochyy.mochymusic.modules.graph.Slot.Home) + picks
                 if (!seenInitial) {
                     seenInitial = true
                     activeHomeServiceName.value = nextName
+                    lastStack = stack
                     return@collect
                 }
-                if (nextName != activeHomeServiceName.value) {
+                if (nextName != activeHomeServiceName.value || stack != lastStack) {
                     activeHomeServiceName.value = nextName
+                    lastStack = stack
                     clearOnlineHomeForProviderSwitch()
                     load()
                 }
@@ -1389,3 +1455,8 @@ data class StarterSong(
     val artistName: String,
     val artistThumbnail: String?,
 )
+
+/** Shared in-memory cache of the active user's personalized song picks from Home so Search can surface them instantly. */
+object UserRecommendationsCache {
+    val songs = MutableStateFlow<List<SongItem>>(emptyList())
+}

@@ -12,7 +12,11 @@ import com.mochyy.mochymusic.canvas.MonochromeApiCanvas
 import com.mochyy.mochymusic.canvas.SpotifyCanvasProvider
 import com.mochyy.mochymusic.constants.CanvasOrder
 import com.mochyy.mochymusic.constants.CanvasOrderKey
-import com.mochyy.mochymusic.constants.CanvasSource
+import com.mochyy.mochymusic.constants.CanvasSourcesKey
+import com.mochyy.mochymusic.modules.graph.AppRoutes
+import com.mochyy.mochymusic.modules.graph.GraphMigration
+import com.mochyy.mochymusic.modules.graph.Slot
+import com.mochyy.mochymusic.modules.graph.SlotItems
 import com.mochyy.mochymusic.constants.KeepCanvasesKey
 import com.mochyy.mochymusic.constants.SpotifyCanvasKey
 import com.mochyy.mochymusic.extensions.toEnum
@@ -83,8 +87,17 @@ object CanvasArtworkPlaybackCache {
     }
 }
 
-// asks the canvas sources in the order picked in app behaviour and keeps the first loop one of them has;
-// after them all, Muzo Data's keyless video-id loop is the last rung before giving up
+/** the canvas sources in the app graph's order, paused ones left out; empty when canvas is unplugged */
+internal fun canvasSources(context: Context): List<String> {
+    if (!AppRoutes.isLive(Slot.Canvas)) return emptyList()
+    val saved = context.dataStore[CanvasSourcesKey]?.split(',')?.map { it.trim() }?.filter { it in SlotItems.CanvasSources }
+    // before the graph's first start the old six-way order and the spotify switch still decide
+    val order = saved ?: context.dataStore[CanvasOrderKey].toEnum(CanvasOrder.APPLE_TIDAL_SPOTIFY).sources.map(GraphMigration::canvasKeyOf)
+        .filter { it != SlotItems.CanvasSpotify || context.dataStore.get(SpotifyCanvasKey, false) }
+    return (order + SlotItems.CanvasSources.filter { saved != null && it !in order }).distinct().filterNot { AppRoutes.isPaused(Slot.Canvas, it) }
+}
+
+// asks the canvas sources in the app graph's order and keeps the first loop one of them has; with keep animated covers on, a song seen before is answered from the phone
 internal suspend fun findCanvas(
     context: Context,
     title: String,
@@ -95,19 +108,12 @@ internal suspend fun findCanvas(
     mediaId: String? = null,
 ): CanvasArtwork? {
     if (CanvasBackend.providers.isEmpty()) return null
-    val order = context.dataStore[CanvasOrderKey].toEnum(CanvasOrder.APPLE_TIDAL_SPOTIFY)
-    val spotify = context.dataStore.get(SpotifyCanvasKey, false)
+    val orderKeys = canvasSources(context).takeIf { it.isNotEmpty() } ?: return null
+    val spotify = SlotItems.CanvasSpotify in orderKeys
     val key = if (context.dataStore.get(KeepCanvasesKey, true)) {
-        CanvasLookupStore.keyFor("${order.name}/$spotify", storefront, title, artist, album, durationSec)
+        CanvasLookupStore.keyFor(orderKeys.joinToString("-"), storefront, title, artist, album, durationSec)
     } else null
     if (key != null) CanvasLookupStore.find(context, key)?.let { return it.artwork }
-    val orderKeys = order.sources.map { source ->
-        when (source) {
-            CanvasSource.APPLE_MUSIC -> "apple_music"
-            CanvasSource.TIDAL -> "tidal"
-            CanvasSource.SPOTIFY -> "spotify"
-        }
-    }
     val query = TrackQuery(
         title = title,
         artists = listOf(artist).filter { it.isNotBlank() },

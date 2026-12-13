@@ -41,7 +41,7 @@ class GlassState {
     var renderNode by mutableStateOf<Any?>(null)
     var rootPosition by mutableStateOf(Offset.Zero)
     // bumped whenever glassRoot records a fresh display list so fallback gl surfaces skip idle captures
-    @Volatile internal var drawGeneration: Long = 0L
+    internal var drawGeneration by mutableLongStateOf(0L)
     // count of active fallback glass readers; api 29-30 skips recording when zero
     internal val fallbackReaders = mutableIntStateOf(0)
     // notified whenever glassRoot records a fresh frame so api 29-32 fallback glass updates live instead of freezing on mount
@@ -69,6 +69,7 @@ class GlassState {
     fun discard() {
         val node = renderNode ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) glassNodeDiscard(node)
+        drawGeneration++
     }
 }
 
@@ -211,24 +212,11 @@ const val GlassChromeBlurRadius = 48f
 /** how strongly a coloured page's accent washes over the chrome glass, over its usual dark tint */
 private const val ChromeAccentWash = 0.55f
 
-// the open page's accent as a wash for the nav pill and mini player, it eases by itself and is only read while drawing so a page change repaints the chrome and never recomposes it
+// the open page's accent as a wash for the nav pill and mini player, blended from active nav entries at draw time so transitions and predictive back never recompose chrome
 @Composable
 fun rememberChromeAccentWash(): () -> Color {
-    val accent = com.mochyy.mochymusic.LocalDetailAccentColor.current
-    val wash = remember { androidx.compose.animation.Animatable(Color.Transparent) }
-    LaunchedEffect(accent) {
-        // fading out keeps the page's hue instead of greying through transparent black
-        var hue = Color.Black
-        androidx.compose.runtime.snapshotFlow { accent.value }.collect { color ->
-            if (color != null) hue = color
-            if (wash.value.alpha == 0f) wash.snapTo(hue.copy(alpha = 0f))
-            wash.animateTo(
-                hue.copy(alpha = if (color != null) ChromeAccentWash else 0f),
-                androidx.compose.animation.core.tween(500),
-            )
-        }
-    }
-    return remember(wash) { { wash.value } }
+    val detailAccent = com.mochyy.mochymusic.ui.theme.LocalDetailAccentState.current
+    return remember(detailAccent) { { detailAccent.chromeWashColor(ChromeAccentWash) } }
 }
 
 // how far below full resolution a glass surface draws what's under it before blurring, a wide blur hides the lost detail so half or quarter size gives the same glass for less work, small radii keep full resolution
@@ -368,19 +356,23 @@ internal fun DownscaledBlur(
                     renderEffect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         val mode = tileMode ?: android.graphics.Shader.TileMode.DECAL
                         if (mask is ShaderBrush) {
-                            val quantized = if (r > 0.5f) BlurEffectCache.quantize(r) else 0f
-                            val cache = maskCache
-                            if (cache.effect == null || cache.radius != quantized || cache.width != size.width ||
-                                cache.height != size.height || cache.tileOrdinal != mode.ordinal || cache.mask != mask
-                            ) {
-                                cache.effect = maskedBlurEffect(quantized, mode, mask.createShader(size))
-                                cache.radius = quantized
-                                cache.width = size.width
-                                cache.height = size.height
-                                cache.tileOrdinal = mode.ordinal
-                                cache.mask = mask
+                            if (size.minDimension <= 0f) {
+                                null
+                            } else {
+                                val quantized = if (r > 0.5f) BlurEffectCache.quantize(r) else 0f
+                                val cache = maskCache
+                                if (cache.effect == null || cache.radius != quantized || cache.width != size.width ||
+                                    cache.height != size.height || cache.tileOrdinal != mode.ordinal || cache.mask != mask
+                                ) {
+                                    cache.effect = maskedBlurEffect(quantized, mode, mask.createShader(size))
+                                    cache.radius = quantized
+                                    cache.width = size.width
+                                    cache.height = size.height
+                                    cache.tileOrdinal = mode.ordinal
+                                    cache.mask = mask
+                                }
+                                cache.effect
                             }
-                            cache.effect
                         } else {
                             BlurEffectCache.get(r, mode)
                         }

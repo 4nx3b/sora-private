@@ -35,6 +35,11 @@ import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.constants.HideLibraryImportBannerKey
+import com.mochyy.mochymusic.constants.LocalFolderViewKey
+import com.mochyy.mochymusic.viewmodels.LibraryShelfKind
+import com.mochyy.mochymusic.viewmodels.LocalFolders
+import com.mochyy.mochymusic.viewmodels.StorageViewModel
+import com.mochyy.mochymusic.ui.screens.settings.storage.showExportDownloadsSheet
 import com.mochyy.mochymusic.constants.ProfilePicUriKey
 import com.mochyy.mochymusic.db.entities.Song
 import com.mochyy.mochymusic.extensions.toMediaItem
@@ -45,6 +50,7 @@ import com.mochyy.mochymusic.ui.component.LikedCover
 import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.component.navigateToTab
 import com.mochyy.mochymusic.ui.menu.SongMenu
+import com.mochyy.mochymusic.ui.screens.profiles.rememberProfilePopupAnchor
 import com.mochyy.mochymusic.ui.screens.search.SearchAvatar
 import com.mochyy.mochymusic.ui.screens.search.SearchHorizontalPadding
 import com.mochyy.mochymusic.ui.screens.search.rememberCollapseProgress
@@ -91,6 +97,8 @@ fun LibraryHomeScreen(
     var tab by rememberSaveable { mutableStateOf(LibraryTab.All) }
     // only the open tab's shelf is collected; null while it is first read
     val shelfData = tab.shelf?.let { collectShelfTabData(viewModel, it) }
+    // the offline tab is two shelves, the downloads above the cache
+    val downloadedData = if (tab == LibraryTab.Offline) collectShelfTabData(viewModel, LibraryShelfKind.Downloaded) else null
     val localActions = rememberLocalImportActions(importViewModel)
 
     // read inside the Cached and History tabs' rows only, so playback changes don't recompose this screen
@@ -108,6 +116,17 @@ fun LibraryHomeScreen(
     } else {
         null
     }
+    // the folder cards and the downloads are only worked out while their tab is open
+    val localFolders = if (tab == LibraryTab.Local) viewModel.localFolders.collectAsState().value else LocalFolders.Empty
+    val (folderViewKey, onFolderViewKeyChange) = rememberPreference(LocalFolderViewKey, LocalFolderView.Folders.key)
+    val folderView = LocalFolderView.fromKey(folderViewKey)
+    // the tree's folders opened or closed by hand, a drive starts open and every other folder closed
+    var toggledFolders by remember { mutableStateOf(emptySet<String>()) }
+    val treeRows = remember(localFolders, toggledFolders, folderView) {
+        if (folderView == LocalFolderView.Tree) localFolders.tree?.treeRows(toggledFolders).orEmpty() else emptyList()
+    }
+    // move to local reuses the storage page's export, only looked up while the offline tab is open
+    val storageViewModel = if (tab == LibraryTab.Offline) hiltViewModel<StorageViewModel>() else null
 
     val profilePicStr by rememberPreference(ProfilePicUriKey, defaultValue = "")
     val (hideImportBanner, onHideImportBannerChange) = rememberPreference(HideLibraryImportBannerKey, defaultValue = false)
@@ -123,6 +142,7 @@ fun LibraryHomeScreen(
         playlists,
         tab,
         shelfData,
+        downloadedData,
     ) {
         val q = query.text.trim()
         if (q.isBlank()) {
@@ -131,7 +151,15 @@ fun LibraryHomeScreen(
         }
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             if (tab.shelf != null) {
-                shelfData?.let { searchShelf(q, it.songs, it.artists, it.albums, it.playlists) }.orEmpty()
+                // offline looks through its downloads and its cache together
+                val shelves = listOfNotNull(downloadedData, shelfData)
+                searchShelf(
+                    q,
+                    shelves.flatMap { it.songs }.distinctBy { it.id },
+                    shelves.flatMap { it.artists }.distinctBy { it.id },
+                    shelves.flatMap { it.albums }.distinctBy { it.key },
+                    shelves.flatMap { it.playlists }.distinctBy { it.id },
+                )
             } else {
                 searchLibrary(q, songs, artists, albums, playlists)
             }
@@ -158,7 +186,7 @@ fun LibraryHomeScreen(
             subtitle = null,
             searchPlaceholder = when (tab) {
                 LibraryTab.Local -> stringResource(R.string.library_local_search)
-                LibraryTab.Cached -> stringResource(R.string.library_cached_search)
+                LibraryTab.Offline -> stringResource(R.string.library_offline_search)
                 else -> stringResource(R.string.library_all_search)
             },
             query = query,
@@ -168,11 +196,16 @@ fun LibraryHomeScreen(
             collapseProvider = { collapse.value },
             pureBlack = pureBlack,
             trailing = {
-                var avatarRect by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+                val (anchorMod, openPopup) = rememberProfilePopupAnchor(
+                    anchorId = "library",
+                    navController = navController,
+                    popupSheets = menuState,
+                    showEditHome = false,
+                )
                 SearchAvatar(
                     imageUrl = profilePicStr.ifBlank { null },
-                    onBounds = { avatarRect = it },
-                    onClick = { com.mochyy.mochymusic.ui.screens.profile.ProfilePopup.open(avatarRect) },
+                    onClick = openPopup,
+                    modifier = anchorMod,
                 )
             },
             bottomInset = bottomInset,
@@ -236,43 +269,46 @@ fun LibraryHomeScreen(
 
                 LibraryTab.Local -> {
                     val local = shelfData ?: return@LibraryScaffold
-                    libraryProgressCards(downloads, localImports, openTransfer)
+                    libraryProgressCards(null, localImports, openTransfer)
                     libraryLocalTab(
                         data = local,
+                        folders = localFolders,
+                        view = folderView,
+                        onViewChange = { onFolderViewKeyChange(it.key) },
+                        treeRows = treeRows,
+                        onToggleFolder = { path -> toggledFolders = if (path in toggledFolders) toggledFolders - path else toggledFolders + path },
                         hasStorageAccess = localActions.hasStorageAccess,
                         onImport = localActions::importFromPhone,
                         onScan = localActions::scanPhone,
-                        onManage = {
-                            menuState.showManageLocalSheet(
-                                viewModel = importViewModel,
-                                onRescan = localActions::rescan,
-                                onAddFolder = localActions::pickFolder,
-                                onRemoveFromList = { menuState.showRemoveLocalSheet(local.files, importViewModel) },
-                            )
-                        },
+                        onAddFolder = localActions::pickFolder,
+                        onManage = { navController.navigate(MusicFoldersRoute) },
                         navController = navController,
                     )
                 }
 
-                LibraryTab.Cached -> {
+                LibraryTab.Offline -> {
                     val cached = shelfData ?: return@LibraryScaffold
-                    libraryCachedTab(
-                        data = cached,
+                    val downloaded = downloadedData ?: return@LibraryScaffold
+                    libraryProgressCards(downloads, null, openTransfer)
+                    libraryOfflineTab(
+                        downloaded = downloaded,
+                        cached = cached,
                         nowPlayingId = { nowPlaying?.value?.id },
                         isPlaying = { isPlaying?.value == true },
-                        onPlay = { song -> playShelf(cached, cached.songs.indexOf(song), playerConnection) },
+                        onPlayCached = { song -> playShelf(cached, cached.songs.indexOf(song), playerConnection) },
                         onMenu = { song ->
                             menuState.show {
                                 SongMenu(originalSong = song, navController = navController, onDismiss = menuState::dismiss)
                             }
                         },
-                        onManage = {
+                        onManageCache = {
                             menuState.showManageCachedSheet(
                                 cachedSongs = cached.songs,
                                 onClearCache = viewModel::clearCache,
                                 onRemove = viewModel::removeFromCache,
                             )
                         },
+                        onMoveToLocal = { storageViewModel?.let { menuState.showExportDownloadsSheet(it, move = true) } },
                         navController = navController,
                     )
                 }
@@ -302,16 +338,20 @@ fun LibraryHomeScreen(
     }
 }
 
-/** The download and local import cards; each only shows while its job runs. */
+/** The download and local import cards; each only shows while its job runs, and a tab passes only the ones that belong on it. */
 private fun LazyListScope.libraryProgressCards(
-    downloads: TransferBatch,
-    localImports: TransferBatch,
+    downloads: TransferBatch?,
+    localImports: TransferBatch?,
     onOpen: (TransferKind) -> Unit,
 ) {
     item(key = "progress_cards") {
         Column(modifier = Modifier.padding(horizontal = SearchHorizontalPadding)) {
-            LibraryProgressCard(stringResource(TransferKind.Downloads.title), downloads, onClick = { onOpen(TransferKind.Downloads) })
-            LibraryProgressCard(stringResource(TransferKind.LocalImport.title), localImports, onClick = { onOpen(TransferKind.LocalImport) })
+            if (downloads != null) {
+                LibraryProgressCard(stringResource(TransferKind.Downloads.title), downloads, onClick = { onOpen(TransferKind.Downloads) })
+            }
+            if (localImports != null) {
+                LibraryProgressCard(stringResource(TransferKind.LocalImport.title), localImports, onClick = { onOpen(TransferKind.LocalImport) })
+            }
         }
     }
 }

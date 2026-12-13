@@ -10,6 +10,7 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -297,10 +298,27 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
     val devices = com.mochyy.mochymusic.ui.screens.devices.rememberDevicesLink()
     // on a wide screen the list stays put and its pages open beside it; device integration is a sheet over either
     val open: (String) -> Unit = { route ->
+        SettingsGridTransition.clearPending()
         when {
             route == com.mochyy.mochymusic.ui.screens.devices.DeviceIntegrationRoute -> sheets.showDeviceIntegration(devices)
             pane != null -> navController.openSettingsPage(route)
             else -> navController.navigate(route)
+        }
+    }
+    val openFromGridCard: (String) -> Unit = { route ->
+        when {
+            route == com.mochyy.mochymusic.ui.screens.devices.DeviceIntegrationRoute -> {
+                SettingsGridTransition.clearPending()
+                sheets.showDeviceIntegration(devices)
+            }
+            pane != null -> {
+                SettingsGridTransition.clearPending()
+                navController.openSettingsPage(route)
+            }
+            else -> {
+                SettingsGridTransition.arm(route)
+                navController.navigate(route)
+            }
         }
     }
     val selected = pane?.selectedRoute

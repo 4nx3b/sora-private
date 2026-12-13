@@ -317,8 +317,9 @@ suspend fun downloadApk(
     }
 }
 
+// every release names its apk the same, so the tag goes in front or an older download passes for the new one
 fun apkFileFor(context: Context, release: GithubRelease): File =
-    ApkVerifier.safeApkFile(context, release.apkName)
+    ApkVerifier.safeApkFile(context, listOf(release.tag, release.apkName.orEmpty()).filter { it.isNotBlank() }.joinToString("-"))
 
 fun isDownloaded(context: Context, release: GithubRelease, other: ApkVerifier.OtherApp? = null): Boolean {
     val f = apkFileFor(context, release)

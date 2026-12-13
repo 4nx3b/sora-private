@@ -14,10 +14,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,6 +29,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -251,6 +256,9 @@ internal fun ModulePage(
     val glass = remember(page) { if (page.frosted) GlassState() else null }
     val scale = page.size.factor(LocalConfiguration.current.screenWidthDp.toFloat(), entry.values)
     var activeSheet by remember { mutableStateOf<SheetKind?>(null) }
+    var subjectSearchOpen by remember { mutableStateOf(false) }
+    var subjectQuery by remember { mutableStateOf("") }
+    var subjectSort by remember { mutableStateOf(SubjectSort.Default) }
     val blocks = PageContext(
         entry = entry,
         skin = skin,
@@ -259,6 +267,22 @@ internal fun ModulePage(
         subject = subject,
         onOriginal = onOriginal,
         onRequestSheet = { kind -> activeSheet = kind },
+        subjectSearchOpen = subjectSearchOpen,
+        subjectQuery = subjectQuery,
+        subjectSort = subjectSort,
+        onToggleSubjectSearch = {
+            subjectSearchOpen = !subjectSearchOpen
+            if (!subjectSearchOpen) subjectQuery = ""
+        },
+        onSubjectQueryChange = { subjectQuery = it },
+        onCycleSubjectSort = {
+            subjectSort = when (subjectSort) {
+                SubjectSort.Default -> SubjectSort.Title
+                SubjectSort.Title -> SubjectSort.Artist
+                SubjectSort.Artist -> SubjectSort.Default
+            }
+        },
+        edgeToEdge = page.edgeToEdge,
     )
     val connection = LocalPlayerConnection.current
     val needsTitleMeta = page.header && '{' in page.title
@@ -278,16 +302,66 @@ internal fun ModulePage(
             }
         } else {
             val insets = LocalPlayerAwareWindowInsets.current
-            val appliedInsets = if (insetTop) insets else insets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .windowInsetsPadding(appliedInsets)
-                    .padding(horizontal = 20.dp),
-            ) {
-                ScaledContent(scale) { Column { PageBlocks(page.blocks, blocks, glass) } }
-                Spacer(Modifier.height(24.dp))
+            val appliedInsets = when {
+                page.edgeToEdge -> insets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+                insetTop -> insets
+                else -> insets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+            }
+            val listState = rememberLazyListState()
+            val scrollCollapse = com.mochyy.mochymusic.ui.component.LocalChromeScrollCollapse.current
+            androidx.compose.runtime.LaunchedEffect(listState, scrollCollapse) {
+                if (scrollCollapse == null) return@LaunchedEffect
+                var lastIdx = listState.firstVisibleItemIndex
+                var lastOff = listState.firstVisibleItemScrollOffset
+                androidx.compose.runtime.snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
+                    .collect { (idx, off) ->
+                        if (idx == 0 && off <= 6) {
+                            scrollCollapse.expand()
+                        } else {
+                            val delta = if (idx == lastIdx) (lastOff - off).toFloat() else if (idx > lastIdx) -64f else 64f
+                            if (delta != 0f) scrollCollapse.onVerticalDelta(delta)
+                        }
+                        lastIdx = idx
+                        lastOff = off
+                    }
+            }
+            val floatingOverlay = if (page.edgeToEdge) page.blocks.firstOrNull() as? PageBlock.FloatingBar else null
+            val bodyBlocks = remember(page.blocks, floatingOverlay) {
+                if (floatingOverlay != null) page.blocks.drop(1) else page.blocks
+            }
+            val padValues = appliedInsets.asPaddingValues()
+            Box(Modifier.fillMaxSize()) {
+                ScaledContent(scale) {
+                    LazyColumn(
+                        state = listState,
+                        contentPadding = PaddingValues(
+                            top = padValues.calculateTopPadding(),
+                            bottom = padValues.calculateBottomPadding() + 28.dp,
+                        ),
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        itemsIndexed(bodyBlocks, key = { i, b -> "$i:${b::class.simpleName}" }) { _, block ->
+                            val isFullBleedBlock = block is PageBlock.DetailHeader || block is PageBlock.ArtistShowcase ||
+                                block is PageBlock.HomeFeed || block is PageBlock.ExploreGrid
+                            val sidePad = if (page.edgeToEdge && isFullBleedBlock) 0.dp else 16.dp
+                            Box(Modifier.fillMaxWidth().padding(horizontal = sidePad)) {
+                                PageSingleBlock(block, blocks, glass)
+                            }
+                            Spacer(Modifier.height(if (isFullBleedBlock) 4.dp else 10.dp))
+                        }
+                    }
+                }
+                if (floatingOverlay != null) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .fillMaxWidth()
+                            .windowInsetsPadding(insets.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                            .padding(horizontal = 16.dp),
+                    ) {
+                        PageFloatingBarBlock(floatingOverlay, blocks)
+                    }
+                }
             }
         }
         activeSheet?.let { kind ->
@@ -309,6 +383,13 @@ internal class PageContext(
     val onDismissSheet: (() -> Unit)? = null,
     val onOpenRouteOverride: ((String) -> Unit)? = null,
     val onRequestSheet: (SheetKind) -> Unit = {},
+    val subjectSearchOpen: Boolean = false,
+    val subjectQuery: String = "",
+    val subjectSort: SubjectSort = SubjectSort.Default,
+    val onToggleSubjectSearch: () -> Unit = {},
+    val onSubjectQueryChange: (String) -> Unit = {},
+    val onCycleSubjectSort: () -> Unit = {},
+    val edgeToEdge: Boolean = false,
 )
 
 // the blocks one after another; containers and cards recurse through the same renderer
@@ -329,12 +410,7 @@ private fun PageSingleBlock(block: PageBlock, page: PageContext, glass: GlassSta
             }
         }
         // the module's own setting, changed right here the same way as on its page
-        is PageBlock.Setting -> {
-            val one = page.entry.copy(fields = page.entry.fields.filter { it.id == block.key })
-            if (one.fields.isNotEmpty()) {
-                ModuleOptions(entry = one, onPick = { _, _ -> }, onField = { field, value -> page.onField(page.entry.id, field, value) }, titled = false)
-            }
-        }
+        is PageBlock.Setting -> PageStyledSettingBlock(block, page)
         is PageBlock.Card -> PageCardBlock(block, glass, page) { PageBlocks(block.blocks, page, glass = null) }
         is PageBlock.Shader -> PageShaderBlock(block, page.skin, page.entry.values)
         is PageBlock.Blur -> PageBlurBlock(block, page, glass)
@@ -379,6 +455,13 @@ private fun PageSingleBlock(block: PageBlock, page: PageContext, glass: GlassSta
         is PageBlock.SpeedDial -> PageSpeedDialBlock(block, page)
         is PageBlock.Stats -> PageStatsBlock(block, glass)
         is PageBlock.Tabs -> PageTabsBlock(block, page, glass)
+        is PageBlock.HomeFeed -> PageHomeFeedBlock(block, page)
+        is PageBlock.ExploreGrid -> PageExploreGridBlock(block, page)
+        is PageBlock.SearchLive -> PageSearchLiveBlock(block, page)
+        is PageBlock.FloatingBar -> PageFloatingBarBlock(block, page)
+        is PageBlock.DetailHeader -> PageDetailHeaderBlock(block, page)
+        is PageBlock.ArtistShowcase -> PageArtistShowcaseBlock(block, page)
+        is PageBlock.LibraryLinks -> PageLibraryLinksBlock(block, page)
         is PageBlock.Cover, is PageBlock.Control, is PageBlock.Player, PageBlock.Styles -> PageLiveBlock(block, page)
         else -> PageBlockView(block, page)
     }
@@ -605,7 +688,7 @@ internal fun rememberPageActionRunner(page: PageContext): (ActionTarget) -> Unit
                     ButtonKind.Rewind30 -> connection?.let { it.seekTo((it.player.currentPosition - 30_000L).coerceAtLeast(0L)) }
                     ButtonKind.Restart -> connection?.seekTo(0L)
                     ButtonKind.OpenPlayer -> if (playing != null) playerSheet?.expandSoft()
-                    ButtonKind.Close, ButtonKind.Back -> page.onDismissSheet?.invoke() ?: page.navController.navigateUp()
+                    ButtonKind.Close, ButtonKind.Back, ButtonKind.Unlock -> page.onDismissSheet?.invoke() ?: page.navController.navigateUp()
                     ButtonKind.Settings -> openRoute("mochy_settings")
                     ButtonKind.Search -> openRoute("search_input")
                     ButtonKind.Home -> openRoute("home")

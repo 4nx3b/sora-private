@@ -1158,6 +1158,17 @@ interface DatabaseDao {
     @Query("UPDATE song SET genre = :genre WHERE id = :songId")
     fun setSongGenre(songId: String, genre: String)
 
+    // local files whose folder hasn't been worked out yet
+    @Query("SELECT * FROM song WHERE isLocal AND localFolder IS NULL AND localUri IS NOT NULL")
+    suspend fun localSongsWithoutFolder(): List<SongEntity>
+
+    @Query("UPDATE song SET localFolder = :folder WHERE id = :songId")
+    fun setLocalFolder(songId: String, folder: String)
+
+    // where each song sits on its album, so a folder holding one album plays in track order
+    @Query("SELECT * FROM song_album_map WHERE songId IN (:songIds)")
+    suspend fun songAlbumMaps(songIds: List<String>): List<SongAlbumMap>
+
     // songs the genres tab can sort: tagged files, plus anything saved, liked or played for a minute, which goes by its artist's genre
     @Transaction
     @Query(
@@ -1729,13 +1740,21 @@ interface DatabaseDao {
         // whatever was edited by hand stays, a refetch only freshens the rest
         val edit = songEditBlocking(song.id)
         val mediaMetadata = edit?.applyTo(fetched) ?: fetched
+        val editedAlbum = edit?.album
         update(
             song.song.copy(
                 title = mediaMetadata.title,
                 duration = mediaMetadata.duration,
                 thumbnailUrl = mediaMetadata.thumbnailUrl,
-                albumId = mediaMetadata.album?.id,
-                albumName = edit?.album ?: mediaMetadata.album?.title,
+                albumId = when {
+                    editedAlbum != null -> null
+                    else -> mediaMetadata.album?.id
+                },
+                albumName = when {
+                    editedAlbum == "" -> null
+                    editedAlbum != null -> editedAlbum
+                    else -> mediaMetadata.album?.title
+                },
                 libraryAddToken = mediaMetadata.libraryAddToken,
                 libraryRemoveToken = mediaMetadata.libraryRemoveToken
             ),
@@ -1748,7 +1767,7 @@ interface DatabaseDao {
                 ArtistEntity(
                     id = artistId,
                     name = artist.name,
-                    channelId = artist.id,
+                    channelId = artistId.takeIf { it.startsWith("UC") },
                 ),
             )
             insert(
@@ -1863,6 +1882,10 @@ interface DatabaseDao {
     // the songs imported from anywhere but the source, youtube sync passes its own source since the songs it brought in follow the youtube library so they may leave it again
     @Query("SELECT DISTINCT songId FROM imported_song WHERE source != :source")
     fun importedSongIdsExcept(source: String): List<String>
+
+    // the services a song was imported from, none when it came in some other way
+    @Query("SELECT source FROM imported_song WHERE songId = :songId")
+    fun importSourcesOf(songId: String): List<String>
 
     @Query("DELETE FROM imported_song WHERE songId = :songId AND source = :source")
     fun deleteImportedSong(songId: String, source: String)

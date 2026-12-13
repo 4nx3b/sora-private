@@ -179,25 +179,50 @@ private fun ProviderRow(
         ProviderLogo(from.providerId, from.name, 64.dp)
         Spacer(Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = from.name,
-                color = Color.White,
-                style = MaterialTheme.typography.titleMedium,
-                lineHeight = 22.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = (-0.02).em,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            // larping, the source swears it's handing over the master
             val larp = com.mochyy.mochymusic.ui.player.rememberLarpMode()
             val quality = if (larp != null) com.mochyy.mochymusic.ui.player.larpQualityText(larp) else from.quality
-            quality?.let {
-                Text(text = it, color = InfoMuted, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = from.name,
+                    color = Color.White,
+                    fontSize = 18.sp,
+                    lineHeight = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.02).em,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (!quality.isNullOrBlank()) {
+                    Spacer(Modifier.width(8.dp))
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(Color.White.copy(alpha = 0.14f))
+                            .padding(horizontal = 8.dp, vertical = 2.dp),
+                    ) {
+                        Text(
+                            text = quality,
+                            color = Color.White.copy(alpha = 0.85f),
+                            fontSize = 11.sp,
+                            lineHeight = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
             }
-            Spacer(Modifier.height(8.dp))
-            // side by side when they fit, the second one on its own line when they don't
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+            Spacer(Modifier.height(10.dp))
+            // side by side when they fit, wrapping cleanly when they don't
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
                 // only a module that publishes its code gets the star; others say nothing rather than a dead button
                 val sourceUrl = modules.module(from.providerId)?.info?.sourceUrl
                 if (sourceUrl != null) {

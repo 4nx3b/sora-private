@@ -128,6 +128,7 @@ import com.mochyy.mochymusic.ui.utils.backToMain
 import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.utils.ArtistVideos
 import com.mochyy.mochymusic.utils.makeTimeString
+import com.mochyy.mochymusic.utils.rememberDataSaverActive
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.viewmodels.ArtistViewModel
 import com.mochyy.mochymusic.module.catalog.AlbumItem
@@ -203,7 +204,8 @@ fun ArtistScreen(
     val showArtistDescription by rememberPreference(key = ShowArtistDescriptionKey, defaultValue = true)
     val showSubscriberCount by rememberPreference(key = ShowArtistSubscriberCountKey, defaultValue = true)
     val showMonthlyListeners by rememberPreference(key = ShowMonthlyListenersKey, defaultValue = true)
-    val showBackgroundVideo by rememberPreference(key = ShowArtistBackgroundVideoKey, defaultValue = true)
+    // data saver keeps the banner still, the moving one played video on mobile data even with it on
+    val showBackgroundVideo = rememberPreference(key = ShowArtistBackgroundVideoKey, defaultValue = true).value && !rememberDataSaverActive()
     val profilePic by rememberPreference(ProfilePicUriKey, defaultValue = "")
     val signedIn = rememberYouTubeSignedIn()
 
@@ -211,7 +213,8 @@ fun ArtistScreen(
     val photo = page?.artist?.thumbnail ?: libraryArtist?.artist?.thumbnailUrl
     val appleStill = apple?.previewFrameUrl?.let { appleArtworkUrl(it, 1200, 1200) }
     val shelves = remember(page) { page?.let { ArtistShelves(it.sections) } }
-    val bio = page?.description?.takeIf { it.isNotBlank() } ?: apple?.bio?.takeIf { it.isNotBlank() }
+    val showsBio by viewModel.showsBio.collectAsState()
+    val bio = if (!showsBio) null else page?.description?.takeIf { it.isNotBlank() } ?: apple?.bio?.takeIf { it.isNotBlank() }
     val isLocalArtist = libraryArtist?.artist?.isLocal == true
 
     // the colour comes off the banner: Apple's frame once it's there, the photo until then

@@ -30,7 +30,6 @@ import com.mochyy.mochymusic.ui.screens.settings.devspace.DevPlaygroundRoute
 import com.mochyy.mochymusic.ui.screens.settings.importsync.ImportSyncRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationsRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.ScrobbleServiceRoute
-import com.mochyy.mochymusic.ui.screens.settings.integrations.apple.AppleMusicIntegrationRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.backup.BackupRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.navidrome.NavidromeIntegrationRoute
@@ -61,6 +60,7 @@ val SettingsPaneRoutes = setOf(
     AppleMusicIntegrationRoute,
     SpotifyRoute,
     NavidromeIntegrationRoute,
+    com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationManageRoutePattern,
     DiscordRoute,
     ScrobbleServiceRoute,
     com.mochyy.mochymusic.ui.screens.settings.integrations.ListenBrainzRoute,
@@ -72,6 +72,7 @@ val SettingsPaneRoutes = setOf(
     "listen_together_chat",
     ModulesRoute,
     "module/{id}",
+    com.mochyy.mochymusic.ui.screens.settings.modules.ModuleCategoryRoutePattern,
     "cipher_settings",
     "experimental_settings",
     "playback_diagnostics",

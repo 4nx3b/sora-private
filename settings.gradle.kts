@@ -22,6 +22,7 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "mochy"
+includeBuild("modules/google-drive-backup")
 include(":app")
 include(":providers:canvas")
 include(":providers:innertube")

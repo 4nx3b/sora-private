@@ -12,9 +12,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 
 class YouTubePlayReporter(
@@ -43,8 +46,10 @@ class YouTubePlayReporter(
     fun onSongStart(metadata: MediaMetadata?, durationMs: Long) {
         onSongStop()
         if (!isEnabled || metadata == null || metadata.localUri != null || !CatalogBackend.isAvailable.value || CatalogBackend.cookie.isNullOrBlank()) return
+        if (!YOUTUBE_VIDEO_ID_REGEX.matches(metadata.id)) return
         val lengthMs = if (durationMs > 0) durationMs else metadata.duration * 1000L
         listen = Listen(metadata.id, lengthMs, trackingFor(metadata.id))
+        activeVideoId = metadata.id
         resume()
     }
 
@@ -70,6 +75,7 @@ class YouTubePlayReporter(
     fun onSongStop() {
         val listen = listen ?: return
         this.listen = null
+        activeVideoId = null
         listen.timer?.cancel()
         endStretch(listen, positionMs())
         if (listen.counted) report(listen, final = true) else listen.tracking.cancel()
@@ -84,6 +90,7 @@ class YouTubePlayReporter(
     private fun drop() {
         val listen = listen ?: return
         this.listen = null
+        activeVideoId = null
         listen.timer?.cancel()
         listen.tracking.cancel()
     }
@@ -121,41 +128,75 @@ class YouTubePlayReporter(
 
     private fun report(listen: Listen, final: Boolean) {
         val sendsPlay = !listen.counted
+        val sendsAtr = !listen.atrSent && listen.heardMs >= ATR_AFTER_MS
+        val prevReportedSec = listen.reportedAtHeardMs / 1000.0
         listen.counted = true
+        if (sendsAtr) listen.atrSent = true
         listen.reportedAtHeardMs = listen.heardMs
-        val playedSec = listen.heardMs / 1000.0
+        val stretches = listen.unsent.toList()
+        val startSec = stretches.firstOrNull()?.let { it.fromMs / 1000.0 } ?: prevReportedSec
+        val playedSec = (stretches.lastOrNull()?.let { it.toMs / 1000.0 } ?: (listen.heardMs / 1000.0)).coerceAtLeast(startSec)
         val totalSec = (listen.lengthMs / 1000.0).coerceAtLeast(0.0)
         listen.unsent.clear()
         val previous = listen.sending
         listen.sending = network.launch {
-            previous?.join()
-            val tracking = listen.tracking.await() ?: return@launch
-            if (sendsPlay) {
-                CatalogBackend.registerPlayback(tracking, listen.cpn)
-                    .onSuccess { recordSentPlay(listen.videoId) }
-                    .onFailure(::reportException)
-            }
-            if (playedSec > 0.0) {
-                CatalogBackend.reportWatchtime(tracking, listen.cpn, playedSec, totalSec).onFailure(::reportException)
+            withContext(if (final) NonCancellable else Dispatchers.IO) {
+                previous?.join()
+                val tracking = listen.tracking.await() ?: return@withContext
+                if (sendsPlay) {
+                    CatalogBackend.registerPlayback(tracking, listen.cpn)
+                        .onSuccess { recordSentPlay(listen.videoId) }
+                        .onFailure(::reportException)
+                }
+                if (sendsAtr && !tracking.atrUrl.isNullOrBlank()) {
+                    CatalogBackend.reportAtr(tracking, listen.cpn).onFailure(::reportException)
+                }
+                if (playedSec > 0.0 || final) {
+                    CatalogBackend.reportWatchtime(
+                        tracking = tracking,
+                        cpn = listen.cpn,
+                        playedSeconds = playedSec,
+                        totalSeconds = totalSec,
+                        startSeconds = startSec,
+                        isFinal = final,
+                    ).onFailure(::reportException)
+                }
             }
         }
     }
 
     private fun trackingFor(videoId: String): Deferred<StreamTrackingInfo?> {
         val offered = offeredTracking.remove(videoId)
-        if (offered != null && SystemClock.elapsedRealtime() - offered.offeredAt <= TRACKING_FRESH_MS) {
+        if (offered != null &&
+            SystemClock.elapsedRealtime() - offered.offeredAt <= TRACKING_FRESH_MS &&
+            (!offered.tracking.playbackUrl.isNullOrBlank() || !offered.tracking.watchtimeUrl.isNullOrBlank())
+        ) {
             return CompletableDeferred(offered.tracking)
         }
-        return CompletableDeferred(null)
+        // VISIONOS fast-path timeouts, cached streams, and downloaded tracks still need signed-in tracking URLs
+        return network.async {
+            CatalogBackend.playbackTracking(videoId).getOrNull()
+                ?: run {
+                    delay(1_500L)
+                    CatalogBackend.playbackTracking(videoId).getOrNull()
+                }
+        }
     }
 
     companion object {
         const val DEFAULT_COUNT_AFTER_MS = 30_000L
+        private const val ATR_AFTER_MS = 5_000L
+        private val YOUTUBE_VIDEO_ID_REGEX = Regex("^[A-Za-z0-9_-]{11}$")
 
         // songs this phone told youtube about, and when, so the history pull doesn't copy them back at full length
         private val sentPlays = ConcurrentHashMap<String, Long>()
         private const val SENT_PLAYS_TTL_MS = 24L * 60 * 60 * 1000
         private const val MAX_SENT_PLAYS = 256
+
+        @Volatile
+        private var activeVideoId: String? = null
+
+        fun isActivelyReporting(videoId: String): Boolean = activeVideoId == videoId
 
         fun sentPlayAt(videoId: String): Long? = sentPlays[videoId]
 
@@ -192,6 +233,7 @@ private class Listen(val videoId: String, val lengthMs: Long, val tracking: Defe
     var stretchStartMs = 0L
     val unsent = mutableListOf<Stretch>()
     var counted = false
+    var atrSent = false
     var reportedAtHeardMs = 0L
     var timer: Job? = null
     var sending: Job? = null

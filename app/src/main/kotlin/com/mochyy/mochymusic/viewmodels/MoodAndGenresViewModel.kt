@@ -2,14 +2,14 @@
 
 package com.mochyy.mochymusic.viewmodels
 
+import com.mochyy.mochymusic.modules.graph.AppRoutes
+
 import android.content.Context
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mochyy.mochymusic.backend.CatalogBackend
 import com.mochyy.mochymusic.backend.ServiceIntegrationBackend
-import com.mochyy.mochymusic.constants.HomeSearchProviderKey
-import com.mochyy.mochymusic.constants.SpotifyClientModeKey
 import com.mochyy.mochymusic.module.catalog.BrowseEndpoint
 import com.mochyy.mochymusic.module.catalog.CatalogItem
 import com.mochyy.mochymusic.module.catalog.MoodAndGenres
@@ -61,9 +61,8 @@ constructor(
     private val gate = Semaphore(3)
 
     init {
-        val providerPrefFlow = context.dataStore.data
-            .map { (it[HomeSearchProviderKey].orEmpty()) to (it[SpotifyClientModeKey] == true) }
-            .distinctUntilChanged()
+        // browse follows the service search opens on, from the app graph's search stack
+        val providerPrefFlow = AppRoutes.plan.map { AppRoutes.searchServiceId() }.distinctUntilChanged()
 
         viewModelScope.launch(Dispatchers.IO) {
             combine(
@@ -72,7 +71,7 @@ constructor(
                 CatalogBackend.isAvailable,
             ) { pref, ver, avail -> Triple(pref, ver, avail) }
                 .collectLatest { (_, _, catalogAvailable) ->
-                    val activeMod = ServiceHomeProvider.activeModule(context)
+                    val activeMod = ServiceHomeProvider.activeSearchModule()
                     if (activeMod != null) {
                         val rawCategories = runCatching { activeMod.categories() }.getOrDefault(emptyList())
                         if (rawCategories.isNotEmpty()) {

@@ -121,7 +121,10 @@ import com.mochyy.mochymusic.module.catalog.WatchEndpoint
 import com.mochyy.mochymusic.module.catalog.CatalogItem
 import com.mochyy.mochymusic.constants.HomeStyle
 import com.mochyy.mochymusic.constants.HomeStyleKey
+import com.mochyy.mochymusic.constants.HomeHiddenSectionsKey
+import com.mochyy.mochymusic.constants.HomeSectionOrderKey
 import com.mochyy.mochymusic.constants.ProfilePicUriKey
+import com.mochyy.mochymusic.ui.screens.profiles.rememberProfilePopupAnchor
 import com.mochyy.mochymusic.constants.ThumbnailCornerRadius
 import com.mochyy.mochymusic.db.entities.Album
 import com.mochyy.mochymusic.db.entities.Artist
@@ -140,6 +143,7 @@ import com.mochyy.mochymusic.ui.component.ArtistListCard
 import com.mochyy.mochymusic.ui.component.BonesHost
 import com.mochyy.mochymusic.ui.component.coverTintBackground
 import com.mochyy.mochymusic.ui.component.HeroCarousel
+import com.mochyy.mochymusic.ui.screens.recap.showRewarpStory
 import com.mochyy.mochymusic.ui.screens.recap.showRewrapCard
 import com.mochyy.mochymusic.ui.component.SpeedDialSheet
 import com.mochyy.mochymusic.ui.screens.library.openLibraryItem
@@ -211,6 +215,7 @@ sealed class HomeSection(val id: String) {
     data object AllTimeHits : HomeSection("all_time_hits")
     data object LiveShows : HomeSection("live_shows")
     data object MusicVideos : HomeSection("music_videos")
+    data object RecommendedForYou : HomeSection("recommended_for_you")
     data class Category(val categoryId: String) : HomeSection("category_$categoryId")
 
     data class HomePageSection(val index: Int, val title: String) : HomeSection("home_page_section_${index}_$title")
@@ -646,6 +651,8 @@ fun HomeScreen(
         }
     }
     val homePage by viewModel.homePage.collectAsStateWithLifecycle()
+    val userRecommendedSongs by viewModel.userRecommendedSongs.collectAsStateWithLifecycle()
+    val promotedHomeSectionIndex by viewModel.promotedHomeSectionIndex.collectAsStateWithLifecycle()
     val dailyDiscover by viewModel.dailyDiscover.collectAsStateWithLifecycle()
     val similarRecommendations by viewModel.similarRecommendations.collectAsStateWithLifecycle()
     val communityPlaylists by viewModel.communityPlaylists.collectAsStateWithLifecycle()
@@ -691,6 +698,9 @@ fun HomeScreen(
 
     val startListeningGridState = rememberTrackGridState()
     val quickPicksLazyGridState = rememberTrackGridState()
+    val historyGridState = rememberTrackGridState()
+    val accountPlaylistsRowState = rememberCardRowState()
+    val recommendedForYouGridState = rememberTrackGridState()
     val forgottenFavoritesLazyGridState = rememberTrackGridState()
     val homeStyle by rememberEnumPreference(HomeStyleKey, defaultValue = HomeStyle.MOCHYY)
 
@@ -719,6 +729,8 @@ fun HomeScreen(
     val accountName by viewModel.accountName.collectAsStateWithLifecycle()
     val accountImageUrl by viewModel.accountImageUrl.collectAsStateWithLifecycle()
     val profilePicUri by rememberPreference(ProfilePicUriKey, "")
+    val homeSectionOrder by rememberPreference(HomeSectionOrderKey, "")
+    val homeHiddenSections by rememberPreference(HomeHiddenSectionsKey, "")
 
     val localProfileImageUrl = profilePicUri
         .takeIf { it.isNotBlank() }
@@ -764,8 +776,17 @@ fun HomeScreen(
     val heroScrollProgressProvider = remember { { heroScrollProgress } }
     // the compact tops' cover glow fades out as the list scrolls up under the top bar
     val topGlowVisibility = remember { { 1f - heroScrollProgress } }
-    // the glass layer only switches on or off once, so reading the raw progress would redraw the list on every scroll frame
-    val heroGlassActive = remember { derivedStateOf { heroScrollProgress > 0f } }
+    // the glass layer only switches on or off once, so reading the raw progress would redraw the list on every scroll frame; paused when obscured or blur is off
+    val disableBlurState = rememberPreference(com.mochyy.mochymusic.constants.DisableBlurKey, defaultValue = false)
+    val obscuredState = com.mochyy.mochymusic.LocalAppContentObscured.current
+    val heroGlassActive = remember(obscuredState) {
+        derivedStateOf {
+            heroScrollProgress > 0f &&
+                !obscuredState.value &&
+                !com.mochyy.mochymusic.ui.theme.LookTheme.noBlur &&
+                !disableBlurState.value
+        }
+    }
 
     // home's own entry, the one a tap on its tab flags, following the current entry recomposed all of home on every navigation in the heavy first frame of a page opening
     val backStackEntry = androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner.current
@@ -939,10 +960,6 @@ fun HomeScreen(
 
     // the year's story leads the hero from the 1st of december to the 6th of january, and opens from it
     val rewrapCard = com.mochyy.mochymusic.ui.component.rememberRewrapHero()
-    var showRewrap by remember { mutableStateOf(false) }
-    if (showRewrap) {
-        com.mochyy.mochymusic.ui.screens.recap.RewarpStoryHost(onClosed = { showRewrap = false })
-    }
 
     // the speed dial's covers for the hero card, and the sheet it summons
     val speedDialCovers = remember(speedDialItems) {
@@ -967,6 +984,7 @@ fun HomeScreen(
     }
 
     val ytItemCard: @Composable (CatalogItem) -> Unit = { item ->
+        val activeMeta = mediaMetadataState.value
         HomeCoverCard(
             title = item.title,
             subtitle = when (item) {
@@ -977,7 +995,7 @@ fun HomeScreen(
             },
             thumbnailUrl = item.thumbnail,
             circular = item is ArtistItem,
-            isActive = item.id in listOf(mediaMetadataState.value?.album?.id, mediaMetadataState.value?.id),
+            isActive = item.id == activeMeta?.album?.id || item.id == activeMeta?.id,
             isPlaying = isPlayingNow,
             sharedElementKey = when (item) {
                 is AlbumItem -> "album-${item.id}"
@@ -1148,6 +1166,7 @@ fun HomeScreen(
 
             if (!hideRecents && recentlyPlayed?.isNotEmpty() == true) list.add(HomeSection.RecentlyPlayed)
             if (pinnedItems.isNotEmpty()) list.add(HomeSection.Pinned)
+            if (userRecommendedSongs.isNotEmpty()) list.add(HomeSection.RecommendedForYou)
             if (mostPlayedSongsForHome?.isNotEmpty() == true) list.add(HomeSection.MostPlayed)
             addCategories()
             if (communityPlaylists?.isNotEmpty() == true) list.add(HomeSection.FromTheCommunity)
@@ -1169,7 +1188,8 @@ fun HomeScreen(
             val homePageSections = homePage?.sections.orEmpty()
                 .mapIndexed { index, section -> index to section }
                 .filter { (index, section) ->
-                    feedVideoKinds[index] != FeedVideoKind.Live && feedVideoKinds[index] != FeedVideoKind.MusicVideos &&
+                    index != promotedHomeSectionIndex &&
+                        feedVideoKinds[index] != FeedVideoKind.Live && feedVideoKinds[index] != FeedVideoKind.MusicVideos &&
                         !(section.isSpeedDial && homeStyle == HomeStyle.MOCHYY) &&
                         !(hideHomeMoods && section.isMoodsShelf())
                 }
@@ -1179,7 +1199,7 @@ fun HomeScreen(
                 list.add(HomeSection.HomePageSection(index, section.title))
             }
 
-            list
+            applyHomeLayout(list, homeSectionOrder, homeHiddenSections)
         }
     }
 
@@ -1342,7 +1362,7 @@ fun HomeScreen(
                                 speedDialCovers = speedDialCovers,
                                 onSummonSpeedDial = openSpeedDial,
                                 rewrap = rewrapCard,
-                                onOpenRewrap = { showRewrap = true },
+                                onOpenRewrap = { menuState.showRewarpStory() },
                                 onShareRewrap = { card -> menuState.showRewrapCard(card.bundle) },
                                 modifier = Modifier.launchRise(order = 1),
                             )
@@ -1483,7 +1503,7 @@ fun HomeScreen(
                                 homeItem("history_list", revealSeen, "trackGrid") {
                                     HomeTrackGrid(
                                         items = history,
-                                        state = rememberTrackGridState(),
+                                        state = historyGridState,
                                         rowSpacing = 6.dp,
                                         columnWidth = trackColumnWidth,
                                         key = { index, song -> "history_${index}_${song.id}" },
@@ -1557,7 +1577,7 @@ fun HomeScreen(
                                             HomeCategory.Kind.YourGenre -> stringResource(R.string.home_because_you_listen_to)
                                             HomeCategory.Kind.NewGenre -> stringResource(R.string.home_try_something_new)
                                             HomeCategory.Kind.NewFromArtists -> null
-                                            HomeCategory.Kind.SpotifyForYou -> stringResource(R.string.home_spotify_for_you)
+                                            HomeCategory.Kind.ServiceShelf -> stringResource(R.string.home_service_for_you)
                                         },
                                         title = title,
                                         thumbnail = category.thumbnailUrl?.let { thumbnailUrl ->
@@ -1629,7 +1649,7 @@ fun HomeScreen(
 
                                 homeItem("account_playlists_list", revealSeen, "cardRow") {
                                     LazyRow(
-                                        state = rememberCardRowState(),
+                                        state = accountPlaylistsRowState,
                                         contentPadding = PaddingValues(horizontal = HomeContentInset),
                                         horizontalArrangement = Arrangement.spacedBy(HomeCardSpacing)
                                     ) {
@@ -1667,6 +1687,47 @@ fun HomeScreen(
                                 }
                             }
                         }
+                        HomeSection.RecommendedForYou -> {
+                            val recs = userRecommendedSongs
+                            if (recs.isNotEmpty()) {
+                                val owner = speedDialOwner
+                                homeItem("recommended_for_you_title", revealSeen, "title") {
+                                    HomeSectionTitle(
+                                        title = if (owner != null) {
+                                            stringResource(R.string.home_recommended_for_user, owner)
+                                        } else {
+                                            stringResource(R.string.home_recommended_for_you)
+                                        },
+                                        label = stringResource(R.string.home_recommended_eyebrow),
+                                    )
+                                }
+                                homeItem("recommended_for_you_list", revealSeen, "trackGrid") {
+                                    HomeTrackGrid(
+                                        items = recs,
+                                        state = recommendedForYouGridState,
+                                        rowSpacing = 6.dp,
+                                        columnWidth = trackColumnWidth,
+                                        key = { _, song -> song.id },
+                                    ) { _, song ->
+                                        HomeTrackRow(
+                                            thumbnailUrl = song.thumbnail,
+                                            songId = song.id,
+                                            title = song.title,
+                                            subtitle = song.artists.joinToString(", ") { it.name },
+                                            isActive = song.id == mediaMetadataState.value?.id,
+                                            isPlaying = isPlayingNow,
+                                            onClick = {
+                                                playerConnection.playQueue(
+                                                    YouTubeQueue.forSong(song.endpoint, song.toMediaMetadata())
+                                                )
+                                            },
+                                            onLongClick = { showYtItemMenu(song) },
+                                            onMoreClick = { showYtItemMenu(song) },
+                                        )
+                                    }
+                                }
+                            }
+                        }
                         is HomeSection.HomePageSection -> {
                             val sectionData = homePage?.sections?.getOrNull(section.index)
                             sectionData?.let {
@@ -1692,13 +1753,18 @@ fun HomeScreen(
                                         },
                                         onClick = sectionData.endpoint?.let { endpoint ->
                                             {
-                                                when {
-                                                    endpoint.browseId == "FEmusic_moods_and_genres" ->
-                                                        navController.navigate("mood_and_genres")
-                                                    endpoint.params != null ->
-                                                        navController.navigate("youtube_browse/${endpoint.browseId}?params=${endpoint.params}")
-                                                    else ->
-                                                        navController.navigate("browse/${endpoint.browseId}")
+                                                val browseId = endpoint.browseId?.takeIf { it.isNotBlank() }
+                                                if (browseId != null) {
+                                                    when {
+                                                        browseId == "FEmusic_moods_and_genres" ->
+                                                            navController.navigate("mood_and_genres")
+                                                        endpoint.params != null ->
+                                                            navController.navigate(
+                                                                "youtube_browse/${android.net.Uri.encode(browseId)}?params=${android.net.Uri.encode(endpoint.params)}"
+                                                            )
+                                                        else ->
+                                                            navController.navigate("browse/${android.net.Uri.encode(browseId)}")
+                                                    }
                                                 }
                                             }
                                         },
@@ -1789,7 +1855,7 @@ fun HomeScreen(
                     ) {
                         ProgressiveGlassBackground(
                             state = homeGlassState,
-                            maxBlurRadius = { 50f * heroScrollProgressProvider().coerceIn(0f, 1f) },
+                            maxBlurRadius = { 50f },
                             foundationColor = backgroundColor,
                             direction = BlurDirection.BottomToTop,
 
@@ -1815,9 +1881,9 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     val isScrolled by remember { derivedStateOf { heroScrollProgress > 0.5f } }
-                    val topBarProgress by animateFloatAsState(
+                    val topBarProgressState = animateFloatAsState(
                         targetValue = if (isScrolled) 1f else 0f,
-                        animationSpec = tween(durationMillis = 600, easing = FastOutSlowInEasing),
+                        animationSpec = com.mochyy.mochymusic.ui.utils.MochyMotion.Header,
                         label = "topBarProgress"
                     )
 
@@ -1831,14 +1897,15 @@ fun HomeScreen(
                                 .launchMarkTarget()
                                 .size(HomeMarkWidth, HomeMarkHeight)
                                 .graphicsLayer {
-                                    val a = 1f - topBarProgress
+                                    val p = topBarProgressState.value
+                                    val a = 1f - p
                                     alpha = a
-                                    val scale = 1f - topBarProgress * 0.25f
+                                    val scale = 1f - p * 0.25f
                                     scaleX = scale
                                     scaleY = scale
                                     transformOrigin = TransformOrigin(0f, 0.5f)
-                                    // drop the blur once hidden and step by 3 px so the 600 ms fade reuses ~5 tiny targets instead of 30
-                                    val blurPx = ((topBarProgress * 15f) / 3f).toInt() * 3f
+                                    // drop the blur once hidden and step by 3 px so the fade reuses ~5 tiny targets
+                                    val blurPx = ((p * 15f) / 3f).toInt() * 3f
                                     renderEffect = if (a > 0.001f && blurPx > 0.5f) BlurEffectCache.element(blurPx) else null
                                 }
                         )
@@ -1849,34 +1916,40 @@ fun HomeScreen(
                             color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text,
                             maxLines = 1,
                             modifier = Modifier.graphicsLayer {
-                                alpha = topBarProgress
+                                val p = topBarProgressState.value
+                                alpha = p
                                 // drop the blur while at alpha 0 and step by 3 px so the title fade reuses ~5 tiny targets
-                                val blurPx = (((1f - topBarProgress) * 15f) / 3f).toInt() * 3f
-                                renderEffect = if (topBarProgress > 0.001f && blurPx > 0.5f) BlurEffectCache.element(blurPx) else null
+                                val blurPx = (((1f - p) * 15f) / 3f).toInt() * 3f
+                                renderEffect = if (p > 0.001f && blurPx > 0.5f) BlurEffectCache.element(blurPx) else null
                             }
                         )
                     }
 
-                    var heroAvatarRect by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+                    val (profileAnchorMod, openProfilePopup) = rememberProfilePopupAnchor(
+                        anchorId = "home",
+                        navController = navController,
+                        popupSheets = menuState,
+                        showEditHome = true,
+                    )
                     Box(
                         modifier = Modifier
                             .launchRise(order = 0, distance = HomeTopBarRise)
                             .graphicsLayer {
-                                val scale = 1f - (topBarProgress * 0.1f)
+                                val scale = 1f - (topBarProgressState.value * 0.1f)
                                 scaleX = scale
                                 scaleY = scale
                                 transformOrigin = TransformOrigin(1f, 0.5f)
                             }
                             .height(44.dp)
                             .clip(RoundedCornerShape(50))
-                            .clickable { com.mochyy.mochymusic.ui.screens.profile.ProfilePopup.open(heroAvatarRect) },
+                            .clickable(onClick = openProfilePopup),
                         contentAlignment = Alignment.CenterEnd
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.padding(vertical = Space.xs)
                         ) {
-                            val avatarBoundsModifier = Modifier.onGloballyPositioned { heroAvatarRect = it.boundsInWindow() }
+                            val avatarBoundsModifier = profileAnchorMod
                             if (profileImageUrl != null) {
                                 AsyncImage(
                                     model = profileImageRequest,

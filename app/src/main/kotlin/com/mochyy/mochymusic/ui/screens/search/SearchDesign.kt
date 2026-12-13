@@ -44,6 +44,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -146,10 +147,7 @@ fun rememberScrollCollapseProgress(
     }
     return animateFloatAsState(
         targetValue = if (collapsed) 1f else 0f,
-        animationSpec = tween(
-            durationMillis = SearchCollapseDurationMs,
-            easing = SearchCollapseEasing,
-        ),
+        animationSpec = com.mochyy.mochymusic.ui.utils.MochyMotion.Header,
         label = "scrollCollapse",
     )
 }
@@ -175,10 +173,7 @@ fun rememberCollapseProgress(listState: LazyListState): State<Float> {
     }
     return animateFloatAsState(
         targetValue = if (collapsed) 1f else 0f,
-        animationSpec = tween(
-            durationMillis = SearchCollapseDurationMs,
-            easing = SearchCollapseEasing,
-        ),
+        animationSpec = com.mochyy.mochymusic.ui.utils.MochyMotion.Header,
         label = "searchCollapse",
     )
 }
@@ -230,8 +225,6 @@ fun SearchGlassTopBar(
 
     val avatarReservePx = with(density) { (AvatarSize + 12.dp).toPx() }
     val avatarDropPx = with(density) { (SearchFieldHeight / 2 - titleBlockHeight / 2).toPx() }
-
-    val blurCache = remember { mutableMapOf<Int, androidx.compose.ui.graphics.RenderEffect>() }
 
     Box(modifier = modifier.fillMaxWidth()) {
 
@@ -298,16 +291,10 @@ fun SearchGlassTopBar(
                             scaleY = scale
                             transformOrigin = TransformOrigin(0f, 0.5f)
                             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                                val quantised = ((p * 14f) / 3f).toInt() * 3
+                                val quantised = ((p * 14f) / 3f).toInt() * 3f
                                 // drop the blur once alpha reaches zero so scrolled lists never hold an idle render target
-                                renderEffect = if (a > 0.001f && quantised > 0 && com.mochyy.mochymusic.ui.utils.AppMotion.elementBlur) {
-                                    blurCache.getOrPut(quantised) {
-                                        android.graphics.RenderEffect.createBlurEffect(
-                                            quantised.toFloat(),
-                                            quantised.toFloat(),
-                                            android.graphics.Shader.TileMode.CLAMP,
-                                        ).asComposeRenderEffect()
-                                    }
+                                renderEffect = if (a > 0.001f && quantised > 0.5f) {
+                                    com.mochyy.mochymusic.ui.component.BlurEffectCache.element(quantised)
                                 } else {
                                     null
                                 }
@@ -469,7 +456,8 @@ fun SearchField(
     // the search page stays composed beneath the player and once the player starts opening a focused field there can leave the text selection handle floating above it, so clear only this field's focus and not focus in the player's own sheets
     LaunchedEffect(playerSheet, focusManager) {
         val sheet = playerSheet ?: return@LaunchedEffect
-        snapshotFlow { sheet.progress > 0.001f }.collect { playerOpening ->
+        // only a real open counts: the keyboard coming up can change the nav bar inset, which rebuilds the sheet and nudges its progress a hair above zero, and that used to close the keyboard it had just opened
+        snapshotFlow { sheet.isExpandedOrExpanding || sheet.progress > 0.2f }.collect { playerOpening ->
             if (playerOpening && fieldHasFocus) focusManager.clearFocus()
         }
     }
@@ -596,7 +584,7 @@ fun MoodTile(
 ) {
     val tint = remember(stripeColor) { moodTint(stripeColor) }
 
-    var titleWraps by remember(title) { mutableStateOf(false) }
+    var textRightPx by remember(title) { mutableFloatStateOf(0f) }
 
     val tileFill = blendOver(tint.copy(alpha = 0.30f), com.mochyy.mochymusic.ui.theme.ActivePalette.current.field)
 
@@ -642,7 +630,6 @@ fun MoodTile(
                 offsetX = (-2).dp,
                 offsetY = 2.dp,
                 size = 44.dp,
-
                 alpha = 1f,
             )
             LayeredCover(
@@ -655,6 +642,41 @@ fun MoodTile(
             )
         }
 
+        // match the horizontal tile gradient across the full width with a smootherstep ramp anchored to the text edge, avoiding an offscreen render target and Mach bands over bright covers
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .drawWithCache {
+                    val w = size.width
+                    val coverLeftPx = w - 92.5.dp.toPx()
+                    val textEndPx = 14.dp.toPx() + textRightPx
+                    val overlaps = w > 1f && textRightPx > 0f && textEndPx > coverLeftPx - 4.dp.toPx()
+                    if (!overlaps) {
+                        onDrawBehind {}
+                    } else {
+                        val solidEndPx = (textEndPx - 22.dp.toPx()).coerceIn(
+                            0f,
+                            (w - 84.dp.toPx()).coerceAtLeast(0f),
+                        )
+                        val maxFadePx = (w - 14.dp.toPx()).coerceAtLeast(solidEndPx)
+                        val fadeEndPx = (solidEndPx + 70.dp.toPx()).coerceAtMost(maxFadePx)
+                        val spanPx = (fadeEndPx - solidEndPx).coerceAtLeast(1f)
+                        val stops = Array(9) { i ->
+                            if (i == 0) {
+                                0f to tileStart
+                            } else {
+                                val u = (i - 1) / 7f
+                                val eased = u * u * u * (u * (6f * u - 15f) + 10f)
+                                val pos = ((solidEndPx + spanPx * u) / w).coerceIn(0f, 1f)
+                                pos to blendOver(tileEnd.copy(alpha = pos), tileStart).copy(alpha = 1f - eased)
+                            }
+                        }
+                        val veil = Brush.horizontalGradient(*stops)
+                        onDrawBehind { drawRect(brush = veil) }
+                    }
+                },
+        )
+
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
@@ -662,8 +684,8 @@ fun MoodTile(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             onTextLayout = { result ->
-                val wraps = result.lineCount > 1
-                if (wraps != titleWraps) titleWraps = wraps
+                val maxLineRight = (0 until result.lineCount).maxOfOrNull { result.getLineRight(it) } ?: 0f
+                if (maxLineRight != textRightPx) textRightPx = maxLineRight
             },
             modifier = Modifier
                 .align(Alignment.CenterStart)
@@ -887,7 +909,7 @@ fun SearchLoadingDots(modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         repeat(3) { index ->
-            val phase = transition?.animateFloat(
+            val phaseState = transition.animateFloat(
                 initialValue = 0f,
                 targetValue = 1f,
                 animationSpec = androidx.compose.animation.core.infiniteRepeatable(
@@ -904,8 +926,9 @@ fun SearchLoadingDots(modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .size(7.dp)
                     .graphicsLayer {
-                        alpha = 0.3f + 0.7f * phase
-                        val s = 0.75f + 0.25f * phase
+                        val p = phaseState.value
+                        alpha = 0.3f + 0.7f * p
+                        val s = 0.75f + 0.25f * p
                         scaleX = s
                         scaleY = s
                     }

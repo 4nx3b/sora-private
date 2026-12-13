@@ -198,8 +198,10 @@ private fun ProviderMarquee(modifier: Modifier = Modifier) {
     val setWidth = (tile + gap) * BannerServices.size
     val setPx = with(LocalDensity.current) { setWidth.toPx() }
 
+    // the marquee holds still for anyone with reduced motion, and while the app's content is hidden
     val calm = com.mochyy.mochymusic.ui.design.rememberCalmMotion()
-    val travel = if (calm) null else rememberInfiniteTransition(label = "providerMarquee").animateFloat(
+    val obscured = com.mochyy.mochymusic.LocalAppContentObscured.current
+    val travel = if (calm || obscured.value) null else rememberInfiniteTransition(label = "providerMarquee").animateFloat(
         initialValue = 0f,
         targetValue = setPx,
         animationSpec = infiniteRepeatable(tween(MarqueeMsPerIcon * BannerServices.size, easing = LinearEasing)),

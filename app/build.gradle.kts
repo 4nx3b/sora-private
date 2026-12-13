@@ -34,8 +34,8 @@ extensions.configure<ApplicationExtension> {
         applicationId = "com.mochyy.mochymusic"
         minSdk = 24
         targetSdk = 37
-        versionCode = 78
-        versionName = "10.0.0 build#1318"
+        versionCode = 82
+        versionName = "10.2.2 build#1322"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
@@ -223,6 +223,12 @@ extensions.configure<ApplicationExtension> {
         getByName("fdroid") {
             java.directories.add("src/foss/kotlin")
             res.directories.add("src/foss/res")
+        }
+        listOf("release", "profileable", "fast").forEach { buildType ->
+            maybeCreate(buildType).apply {
+                java.directories.add("src/noDriveBackup/kotlin")
+                kotlin.directories.add("src/noDriveBackup/kotlin")
+            }
         }
     }
 
@@ -458,6 +464,8 @@ dependencies {
     // debug diagnostics, ported from Neiro: memory leaks in debug builds, its
     // launcher icon kept off in app/src/debug/res/values/leakcanary.xml
     debugImplementation("com.squareup.leakcanary:leakcanary-android:2.14")
+    debugImplementation("com.google.android.gms:play-services-auth:22.0.0")
+    implementation("com.mochyy.mochymusic:google-drive-backup")
     implementation(libs.compose.animation)
     implementation(libs.compose.reorderable)
     implementation(libs.squigglyslider)
@@ -511,7 +519,6 @@ dependencies {
     implementation(libs.room.ktx)
 
     implementation(libs.hilt)
-    implementation(libs.jsoup)
     ksp(libs.hilt.compiler)
 
     implementation(project(":providers:innertube"))

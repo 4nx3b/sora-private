@@ -20,6 +20,8 @@ class ModuleSkin(
     val moduleName: String,
     /** every player the look brings, each its own style in the picker with its sub-styles under it */
     val players: List<SkinPlayer>,
+    /** lock screen players the look brings, each pickable in the lock screen selector with host safeguards */
+    val lockScreens: List<SkinPlayer> = emptyList(),
     val font: SkinFont?,
     val pages: List<SkinPage>,
     private val files: File?,
@@ -47,9 +49,9 @@ class ModuleSkin(
     /** the first player, the one the look switches to when it's turned on */
     val player: SkinPlayer? get() = players.firstOrNull()
 
-    // a player, a font, a glass, a nav bar, a mini player, floating lyrics, sheet/menu style, app background or a theme changes how mochy looks; pages and menu rows alone don't
+    // a player, lock screen, a font, a glass, a nav bar, a mini player, floating lyrics, sheet/menu style, app background or a theme changes how mochy looks; pages and menu rows alone don't
     val restyles: Boolean
-        get() = players.isNotEmpty() || font != null || glass != null || bar != null || mini != null ||
+        get() = players.isNotEmpty() || lockScreens.isNotEmpty() || font != null || glass != null || bar != null || mini != null ||
             floating != null || sheet != null || appBackground != null || menuStyle != null || theme != null
 
     /** the pages that take one of mochy's own pages over */
@@ -72,6 +74,7 @@ class ModuleSkin(
             }
         }
         players.forEach { p -> p.withPages.forEach(::walk); p.variants.forEach { v -> v.player.withPages.forEach(::walk) } }
+        lockScreens.forEach { p -> p.withPages.forEach(::walk); p.variants.forEach { v -> v.player.withPages.forEach(::walk) } }
         mini?.let(::walk)
         sheets.forEach { walk(it.layout) }
         found
@@ -102,6 +105,10 @@ class ModuleSkin(
             }
         }
         players.forEach { p ->
+            p.withPages.forEach(::player)
+            p.variants.forEach { v -> v.player.withPages.forEach(::player) }
+        }
+        lockScreens.forEach { p ->
             p.withPages.forEach(::player)
             p.variants.forEach { v -> v.player.withPages.forEach(::player) }
         }
@@ -137,6 +144,13 @@ data class SkinGlass(
     val outline: Boolean = true,
     val shadow: Boolean = true,
     val fallback: SkinGlassFallback? = null,
+    /** uniform names bound to "$settingKey" so sliders and toggles drive the glass live */
+    val bindings: Map<String, String> = emptyMap(),
+    /** optional "$settingKey" driving blurDp dynamically */
+    val blurKey: String? = null,
+    /** optional [blurAt0, blurAt1] range interpolated by [blurBy] (0..1) for liquid-to-blur sliders */
+    val blurRange: Pair<Float, Float>? = null,
+    val blurBy: String? = null,
 ) {
     fun with(change: GlassChange): SkinGlass =
         copy(blurDp = change.blurDp ?: blurDp, marginDp = change.marginDp ?: marginDp, uniforms = uniforms + change.uniforms)
@@ -327,8 +341,8 @@ val SkinSongInfoField = Regex("""\{(about|genres?|released|year|writers|producer
 /** the queue placeholders: what's coming up, what played before, where we are and the queue's name */
 val SkinQueueField = Regex("""\{(next(?:[1-9]|10)?(?:artist|length)?|prev(?:artist|length)?|queue(?:size|position|left|title)?)\}""", RegexOption.IGNORE_CASE)
 
-/** the clock and queue placeholders: how far in, how long, what's next and where in the queue */
-val SkinPlayerField = Regex("""\{(elapsed|remaining|length|percent|next(?:[1-9]|10)?(?:artist|length)?|prev(?:artist|length)?|queue(?:size|position|left|title)?)\}""", RegexOption.IGNORE_CASE)
+/** the clock and queue placeholders: how far in, how long, wall clock/date for lock screens, what's next and where in the queue */
+val SkinPlayerField = Regex("""\{(elapsed|remaining|length|percent|time|clock|date|shortdate|hour|minute|period|next(?:[1-9]|10)?(?:artist|length)?|prev(?:artist|length)?|queue(?:size|position|left|title)?)\}""", RegexOption.IGNORE_CASE)
 
 @Immutable
 data class SkinCustomise(val title: String?, val keys: List<String>)
@@ -416,7 +430,7 @@ data class SkinCondition(val key: String, val value: String?, val negate: Boolea
 
 enum class CoverShape { Square, Rounded, Circle }
 
-enum class ProgressStyle { Line, Thick, Pill }
+enum class ProgressStyle { Line, Thick, Pill, Thin }
 
 enum class VisualizerStyle { Bars, Mirror, Wave, Dots, Ring }
 
@@ -429,7 +443,7 @@ enum class ButtonKind {
     LyricsProvider, LyricsOffset, LyricsTranslation, LyricsEditor,
     SongEdit, VideoQuality, CanvasQuality, VideoPicker, Devices, EditPlayer,
     VolumeUp, VolumeDown, Mute, OpenPlayer,
-    Rotate, FullVideo, Settings, Search, Home, Back,
+    Rotate, FullVideo, Settings, Search, Home, Back, Unlock,
 }
 
 enum class ShapeKind { Rect, Circle, Pill, Line }
@@ -534,6 +548,7 @@ sealed interface SkinBlock {
         val fit: Boolean = false,
         val media: List<CoverMedia> = emptyList(),
         val effect: SkinShaderSource? = null,
+        val bleed: Boolean = false,
     ) : SkinBlock
     data class Title(val text: SkinText) : SkinBlock
     data class Artist(val text: SkinText) : SkinBlock
@@ -805,6 +820,8 @@ data class SkinPage(
     val header: Boolean = true,
     /** extra background layers stacked over [background] */
     val layers: List<PageBgLayer> = emptyList(),
+    /** true removes outer top/side padding and floats a leading FloatingBar over full-bleed hero artwork */
+    val edgeToEdge: Boolean = false,
 ) {
     /** any block on the page asks for frosted glass or blur, so the page's background is captured for it */
     val frosted: Boolean get() = allBlocks.any { block ->
@@ -841,6 +858,8 @@ sealed interface PageBackground {
     data class PlayingCover(val blur: Float = 36f, val dim: Float = 0.45f) : PageBackground
     /** drifting ambient colours following the current artwork */
     data class Ambient(val dim: Float = 0.3f) : PageBackground
+    /** cover-derived palette wash following the page subject's artwork */
+    data class SubjectPalette(val wash: Float = 0.85f) : PageBackground
     /** the module's own agsl, android 13+; [fallback] colours everywhere else */
     data class Shader(val program: SkinShaderSource, val fallback: List<SkinColor>) : PageBackground
 }
@@ -858,8 +877,8 @@ sealed interface PageBlock {
     data class Album(val id: String, val title: String, val subtitle: String?) : PageBlock
     data class Artist(val id: String, val title: String) : PageBlock
     data class Search(val query: String, val title: String) : PageBlock
-    /** one of the module's own settings, changed right there on the page */
-    data class Setting(val key: String) : PageBlock
+    /** one of the module's own settings, changed right there on the page ("default", "segmented", or "grouped") */
+    data class Setting(val key: String, val style: String = "default") : PageBlock
     /** blocks grouped on a card: frosted glass of [glass] dp over the page's background, or a fill */
     data class Card(
         val blocks: List<PageBlock>,
@@ -888,6 +907,7 @@ sealed interface PageBlock {
         val showMenu: Boolean = true,
         val empty: String? = null,
         val glass: Float? = null,
+        val cleanDividers: Boolean = false,
     ) : PageBlock
     /** a button that does something here: play or shuffle what the page took over, mochy's own page, or the player's editor bits */
     data class Control(val text: String, val kind: PageControl, val filled: Boolean) : PageBlock
@@ -1047,6 +1067,61 @@ sealed interface PageBlock {
         val items: List<Pair<String, String>>,
         val glass: Float? = null,
         val corner: Dp = 20.dp,
+    ) : PageBlock
+    /** live online home feed (hero top-picks carousel, multi-row quick picks, mood row, catalog shelves) */
+    data class HomeFeed(
+        val heroFirst: Boolean = true,
+        val quickPicksRows: Int = 4,
+        val showChips: Boolean = true,
+        val showMoods: Boolean = true,
+        val cardWidth: Dp = 150.dp,
+        val cardCorner: Dp = 12.dp,
+        val hideTopPicksKey: String? = null,
+        val hideRecentsKey: String? = null,
+        val hideMoodsKey: String? = null,
+        val hideVideosKey: String? = null,
+    ) : PageBlock
+    /** live mood/genre grid and new-release shelf from the active catalog provider */
+    data class ExploreGrid(
+        val columns: Int = 2,
+        val corner: Dp = 18.dp,
+        val aspect: Float = 1.72f,
+        val showNewReleases: Boolean = true,
+        val cardWidth: Dp = 150.dp,
+    ) : PageBlock
+    /** unified live search experience: floating search pill, online/library switcher, filter pills, history, suggestions & results */
+    data class SearchLive(
+        val placeholder: String? = null,
+        val corner: Dp = 22.dp,
+        val glass: Boolean = true,
+        val showSourceSwitcher: Boolean = true,
+        val showFilters: Boolean = true,
+        val showHistory: Boolean = true,
+    ) : PageBlock
+    /** transparent floating top chrome bar with optional back circle, title, and right glass action pill */
+    data class FloatingBar(
+        val title: String? = null,
+        val showBack: Boolean = false,
+        val actions: List<String> = emptyList(),
+    ) : PageBlock
+    /** editorial album/playlist detail header with framed or full-bleed cover, metadata, action bar, filter & about blurb */
+    data class DetailHeader(
+        val fullBleedKey: String? = null,
+        val showAbout: Boolean = true,
+        val showBookmark: Boolean = true,
+        val showDownload: Boolean = true,
+        val showSearchFilter: Boolean = true,
+    ) : PageBlock
+    /** full editorial artist showcase: full-bleed hero, action row, latest release card, paged top songs, catalog sections & bio */
+    data class ArtistShowcase(
+        val motion: Boolean = true,
+        val showLatestRelease: Boolean = true,
+        val showBio: Boolean = true,
+        val showStats: Boolean = true,
+    ) : PageBlock
+    /** clean grouped library navigation rows (Playlists, Artists, Albums, Songs, Downloaded) with icons & chevrons */
+    data class LibraryLinks(
+        val items: List<String> = listOf("playlists", "artists", "albums", "songs", "downloaded"),
     ) : PageBlock
 
     fun walk(): List<PageBlock> = listOf(this) + when (this) {
