@@ -4,7 +4,7 @@
 set -u
 cd "$(dirname "$0")/.."
 SRC_URL=https://raw.githubusercontent.com/4nx3b/ArchiveTune/main/app/src/main/kotlin/moe/rukamori/archivetune/ui/screens/HomeFeedDesign.kt
-SORA=app/src/main/kotlin/com/mochyy/mochymusic/ui/component/haze/HomeTopFadeBlur.kt
+SORA=app/src/main/kotlin/com/sora/ui/component/haze/HomeTopFadeBlur.kt
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 curl -sf --max-time 60 "$SRC_URL" -o "$TMP/at.kt" || { echo 'download failed'; exit 2; }

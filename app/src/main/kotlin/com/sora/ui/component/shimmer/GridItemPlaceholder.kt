@@ -1,0 +1,65 @@
+package com.sora.ui.component.shimmer
+
+import com.sora.ui.theme.Space
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.dp
+import com.sora.constants.GridItemSize
+import com.sora.constants.GridItemsSizeKey
+import com.sora.constants.GridThumbnailHeight
+import com.sora.constants.SmallGridThumbnailHeight
+import com.sora.constants.ThumbnailCornerRadius
+import com.sora.ui.theme.RoundedCornerShape
+import com.sora.utils.rememberEnumPreference
+
+@Composable
+fun GridItemPlaceHolder(
+    modifier: Modifier = Modifier,
+    thumbnailShape: Shape = RoundedCornerShape(ThumbnailCornerRadius),
+    fillMaxWidth: Boolean = false,
+) {
+    val gridItemSize by rememberEnumPreference(GridItemsSizeKey, GridItemSize.BIG)
+    val gridHeight = if (gridItemSize == GridItemSize.BIG) GridThumbnailHeight else SmallGridThumbnailHeight
+
+    Column(
+        modifier =
+        if (fillMaxWidth) {
+            modifier
+                .padding(Space.m)
+                .fillMaxWidth()
+        } else {
+            modifier
+                .padding(Space.m)
+                .width(gridHeight)
+        },
+    ) {
+        Spacer(
+            modifier =
+            if (fillMaxWidth) {
+                Modifier.fillMaxWidth()
+            } else {
+                Modifier.height(gridHeight)
+            }.aspectRatio(1f)
+                .clip(thumbnailShape)
+                .background(MaterialTheme.colorScheme.onSurface),
+        )
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        TextPlaceholder()
+
+        TextPlaceholder()
+    }
+}

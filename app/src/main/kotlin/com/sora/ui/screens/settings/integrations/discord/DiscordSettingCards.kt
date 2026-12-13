@@ -1,0 +1,734 @@
+// the pieces the discord page is built from, drawn to the user's mock: dark pill-shaped cards, pickers, a switch and a slider
+
+package com.sora.ui.screens.settings.integrations.discord
+
+import com.sora.ui.theme.Space
+import com.sora.ui.theme.Radius
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import com.sora.R
+import com.sora.discord.PresenceButton
+import com.sora.discord.PresenceButtonTarget
+import com.sora.discord.PresenceImage
+import com.sora.discord.PresenceSettings
+import com.sora.discord.SpinStyle
+import com.sora.ui.screens.settings.mornye.MornyeSwitch
+import com.sora.ui.component.sliderDragScrollLock
+import com.sora.ui.theme.CircleShape
+import com.sora.ui.theme.InterFontFamily
+import com.sora.ui.theme.RoundedCornerShape
+import com.sora.ui.theme.squarable
+import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
+
+/** the Discord cards' colours, on the Mornye settings palette (the sheet's groups and hairlines) */
+internal object DiscordColors {
+    // on the Mornye palette itself so the cards follow soft dark mode like every other card
+    val Card: Color get() = com.sora.ui.screens.settings.mornye.MornyeColors.group
+    val ToggleCard: Color get() = com.sora.ui.screens.settings.mornye.MornyeColors.group
+    val Field: Color get() = com.sora.ui.screens.settings.mornye.MornyeThemeState.softDarkColor(0xFF232325, 0xFF101012)
+    val FieldSelected: Color get() = com.sora.ui.screens.settings.mornye.MornyeThemeState.softDarkColor(0xFF3A3A3C, 0xFF242428)
+    val Profile: Color get() = com.sora.ui.screens.settings.mornye.MornyeColors.group
+    val Activity: Color get() = com.sora.ui.screens.settings.mornye.MornyeColors.group
+    val Cover: Color get() = com.sora.ui.screens.settings.mornye.MornyeColors.pageGroup
+    val Banner = Color(0xFF3C3C3C)
+    val Primary = Color.White
+    val Secondary = Color(0xFF98989F)
+    val Hint = Color(0xFF98989F).copy(alpha = 0.7f)
+    val Menu: Color get() = com.sora.ui.screens.settings.mornye.MornyeThemeState.softDarkColor(0xFF232325, 0xFF101012)
+    val Blurple = Color(0xFF5865F2)
+}
+
+private val CardShape = RoundedCornerShape(28.dp)
+private val FieldHeight = 38.dp
+
+/** how long the dropdown takes to unfold and fold */
+private const val UnfoldMs = 280
+
+@Composable
+internal fun DiscordSectionTitle(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    // the Mornye section header: bodyLarge w600 in the secondary colour
+    Text(
+        text = text,
+        color = Color(0xFF98989F),
+        style = MaterialTheme.typography.titleMedium,
+        fontFamily = com.sora.ui.screens.settings.mornye.MornyeFontFamily,
+        fontWeight = FontWeight.W600,
+        modifier = modifier.padding(start = 32.dp, top = 24.dp, bottom = 8.dp),
+    )
+}
+
+@Composable
+internal fun DiscordCard(
+    modifier: Modifier = Modifier,
+    color: Color = DiscordColors.Card,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    // the Mornye group: one 28dp rounded surface of the group fill, its content 20dp in —
+    // inset 16dp from the sheet's edges like every group, never touching the screen border
+    Column(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = com.sora.ui.screens.settings.mornye.MornyeSettingsTokens.GroupInset)
+                .clip(CardShape)
+                .background(color)
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+        content = content,
+    )
+}
+
+@Composable
+internal fun DiscordCardTitle(text: String) {
+    // a Mornye row title: 16sp w400 on Google Sans Flex
+    Text(text, color = DiscordColors.Primary, style = MaterialTheme.typography.titleSmall, fontFamily = com.sora.ui.screens.settings.mornye.MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp)
+}
+
+/** a card that turns one behaviour on or off, with a line saying what it does */
+@Composable
+internal fun DiscordSwitchCard(
+    title: String,
+    description: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
+) {
+    DiscordCard(
+        modifier = Modifier.graphicsLayer { alpha = if (enabled) 1f else 0.48f },
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = if (enabled) Modifier.clickable { onCheckedChange(!checked) } else Modifier,
+        ) {
+            Column(
+                Modifier
+                    .weight(1f)
+                    .padding(end = Space.m),
+            ) {
+                DiscordCardTitle(title)
+                Text(
+                    text = description,
+                    color = DiscordColors.Secondary,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+            MornyeSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        }
+    }
+}
+
+/** the small grey "string" / "action" labels inside the button cards */
+@Composable
+private fun FieldLabel(text: String) {
+    Text(
+        text = text,
+        color = DiscordColors.Secondary,
+        style = MaterialTheme.typography.bodySmall,
+        fontWeight = FontWeight.Medium,
+        modifier = Modifier.padding(top = Space.s, bottom = 6.dp),
+    )
+}
+
+/** a pill text box, hint shows while it's empty so the user knows what empty means */
+@Composable
+internal fun DiscordTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    hint: String,
+    modifier: Modifier = Modifier,
+) {
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        singleLine = true,
+        textStyle =
+            TextStyle(
+                fontFamily = InterFontFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = 13.sp,
+                color = DiscordColors.Primary,
+            ),
+        cursorBrush = SolidColor(Color.White),
+        modifier = modifier.fillMaxWidth(),
+        decorationBox = { inner ->
+            Box(
+                contentAlignment = Alignment.CenterStart,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(FieldHeight)
+                        .clip(CircleShape)
+                        .background(DiscordColors.Field)
+                        .padding(horizontal = Space.l),
+            ) {
+                if (value.isEmpty()) {
+                    Text(hint, color = DiscordColors.Hint, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1)
+                }
+                inner()
+            }
+        },
+    )
+}
+
+/** a text line of the status: title and its box */
+@Composable
+internal fun DiscordTextCard(
+    title: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    hint: String = stringResource(R.string.discord_field_hint_hidden),
+) {
+    DiscordCard {
+        DiscordCardTitle(title)
+        Spacer(Modifier.height(10.dp))
+        DiscordTextField(value = value, onValueChange = onValueChange, hint = hint)
+    }
+}
+
+/** a pill that unfolds into its own list at the same width and row height, so it reads as one shape opening up and not a menu popping up elsewhere */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun <T> DiscordDropdown(
+    selected: T,
+    options: List<T>,
+    label: (T) -> String,
+    onSelect: (T) -> Unit,
+    optionIcon: ((T) -> Int)? = null,
+) {
+    var open by remember { mutableStateOf(false) }
+    val chevronTurn by animateFloatAsState(if (open) 180f else 0f, tween(UnfoldMs), label = "chevron")
+    val bringIntoView = remember { BringIntoViewRequester() }
+    LaunchedEffect(open) {
+        if (open) {
+            // once it has finished growing, scroll just enough for the whole list to show
+            delay(UnfoldMs.toLong())
+            bringIntoView.bringIntoView()
+        }
+    }
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .bringIntoViewRequester(bringIntoView)
+                .clip(RoundedCornerShape(FieldHeight / 2))
+                .background(DiscordColors.Field),
+    ) {
+        DropdownRow(
+            text = label(selected),
+            icon = optionIcon?.invoke(selected),
+            color = if (open) DiscordColors.Primary else DiscordColors.Secondary,
+            onClick = { open = !open },
+        ) {
+            Icon(
+                painter = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.expand_more),
+                contentDescription = if (open) stringResource(R.string.discord_cd_close) else stringResource(R.string.discord_cd_open),
+                tint = Color.White,
+                modifier =
+                    Modifier
+                        .size(22.dp)
+                        .graphicsLayer { rotationZ = chevronTurn },
+            )
+        }
+        AnimatedVisibility(
+            visible = open,
+            enter =
+                expandVertically(spring(dampingRatio = 0.86f, stiffness = 520f), expandFrom = Alignment.Top) +
+                    fadeIn(tween(180, delayMillis = 60)),
+            exit = shrinkVertically(tween(UnfoldMs), shrinkTowards = Alignment.Top) + fadeOut(tween(140)),
+        ) {
+            // every choice, the current one included, so picking doesn't reshuffle the list mid-fold
+            Column(Modifier.padding(bottom = Space.xs)) {
+                options.forEach { option ->
+                    DropdownRow(
+                        text = label(option),
+                        icon = optionIcon?.invoke(option),
+                        color = DiscordColors.Primary,
+                        highlighted = option == selected,
+                        onClick = {
+                            open = false
+                            if (option != selected) onSelect(option)
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** one row of the dropdown: centred text in the pill's own size, the chosen one on a lighter pill */
+@Composable
+private fun DropdownRow(
+    text: String,
+    icon: Int?,
+    color: Color,
+    onClick: () -> Unit,
+    highlighted: Boolean = false,
+    trailing: (@Composable BoxScope.() -> Unit)? = null,
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(FieldHeight)
+                .padding(horizontal = Space.xs, vertical = 2.dp)
+                .clip(CircleShape)
+                .background(if (highlighted) DiscordColors.FieldSelected else Color.Transparent)
+                .clickable(onClick = onClick)
+                .padding(horizontal = Space.m),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = Space.xl)) {
+            if (icon != null) {
+                Image(
+                    painter = painterResource(icon),
+                    contentDescription = null,
+                    modifier =
+                        Modifier
+                            .size(18.dp)
+                            .clip(RoundedCornerShape(5.dp)),
+                )
+                Spacer(Modifier.width(8.dp))
+            }
+            Text(
+                text = text,
+                color = color,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        trailing?.let { Box(Modifier.align(Alignment.CenterEnd), content = it) }
+    }
+}
+
+@Composable
+internal fun DiscordImageSourceCard(
+    title: String,
+    selected: PresenceImage,
+    options: List<PresenceImage>,
+    onSelect: (PresenceImage) -> Unit,
+    spin: SpinStyle? = null,
+    onSpinChange: (SpinStyle) -> Unit = {},
+    // the picture behind "your own picture", and a way to pick another
+    customPicture: String = "",
+    onPickCustom: () -> Unit = {},
+    // fps and pixels of the canvas gif, shown once a canvas or apple music animated cover is picked
+    canvasFps: Int = PresenceSettings.DefaultCanvasFps,
+    canvasSize: Int = PresenceSettings.DefaultCanvasSize,
+    onCanvasChange: (fps: Int, size: Int) -> Unit = { _, _ -> },
+) {
+    val context = LocalContext.current
+    DiscordCard {
+        DiscordCardTitle(title)
+        Spacer(Modifier.height(10.dp))
+        DiscordDropdown(
+            selected = selected,
+            options = options,
+            label = { image ->
+                when (image) {
+                    PresenceImage.OFF -> context.getString(R.string.discord_image_turn_off)
+                    PresenceImage.ARTWORK -> context.getString(R.string.discord_image_artwork)
+                    PresenceImage.ARTIST -> context.getString(R.string.discord_image_artist)
+                    PresenceImage.PLAYBACK_STATUS -> context.getString(R.string.discord_image_playback_status)
+                    PresenceImage.APP_LOGO -> context.getString(R.string.discord_image_app_logo)
+                    PresenceImage.SPINNING_ARTIST -> context.getString(R.string.discord_image_spinning_artist)
+                    PresenceImage.SPINNING_ARTWORK -> context.getString(R.string.discord_image_spinning_artwork)
+                    PresenceImage.CUSTOM -> context.getString(R.string.discord_image_custom)
+                    PresenceImage.SPOTIFY_CANVAS -> context.getString(R.string.discord_image_spotify_canvas)
+                    PresenceImage.APPLE_COVER -> context.getString(R.string.discord_image_apple_cover)
+                    PresenceImage.CANVAS_OR_APPLE -> context.getString(R.string.discord_image_canvas_or_apple)
+                }
+            },
+            onSelect = onSelect,
+        )
+        if (selected == PresenceImage.CUSTOM) CustomPictureRow(customPicture, onPickCustom)
+        if (selected.isCanvas) {
+            FieldLabel(stringResource(R.string.discord_canvas_smoothness))
+            DiscordStepSlider(
+                value = canvasFps,
+                values = PresenceSettings.CanvasFpsSteps,
+                label = { "$it fps" },
+                onValueChange = { onCanvasChange(it, canvasSize) },
+            )
+            FieldLabel(stringResource(R.string.discord_canvas_size))
+            DiscordStepSlider(
+                value = canvasSize,
+                values = PresenceSettings.CanvasSizeSteps,
+                label = { "$it px" },
+                onValueChange = { onCanvasChange(canvasFps, it) },
+            )
+            // live progress of the gif for the song that is playing
+            CanvasGifProgressRow()
+            Text(
+                text = stringResource(R.string.discord_canvas_note),
+                color = DiscordColors.Secondary,
+                style = MaterialTheme.typography.bodySmall,
+                lineHeight = 16.sp,
+                modifier = Modifier.padding(start = Space.xs, top = 10.dp),
+            )
+        }
+        if (selected.isRotating && spin != null) {
+            FieldLabel(stringResource(R.string.discord_spin_full_turn))
+            DiscordStepSlider(
+                value = spin.secondsPerTurn,
+                values = (PresenceSettings.MinSpinSeconds..PresenceSettings.MaxSpinSeconds).toList(),
+                label = { "${it}s" },
+                onValueChange = { onSpinChange(spin.copy(secondsPerTurn = it)) },
+            )
+            FieldLabel(stringResource(R.string.discord_spin_smoothness))
+            DiscordStepSlider(
+                value = spin.fps,
+                values = PresenceSettings.SpinFpsSteps,
+                label = { "$it fps" },
+                onValueChange = { onSpinChange(spin.copy(fps = it)) },
+            )
+            Text(
+                text = stringResource(R.string.discord_spin_note),
+                color = DiscordColors.Secondary,
+                style = MaterialTheme.typography.bodySmall,
+                lineHeight = 16.sp,
+                modifier = Modifier.padding(start = Space.xs, top = 10.dp),
+            )
+        }
+    }
+}
+
+// the picked picture beside a button to choose another, and why it goes through a file host
+@Composable
+private fun CustomPictureRow(
+    picture: String,
+    onPick: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(top = Space.m),
+    ) {
+        AsyncImage(
+            model = picture.takeIf { it.isNotBlank() },
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier =
+                Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(DiscordColors.Field),
+        )
+        Spacer(Modifier.width(12.dp))
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .height(40.dp)
+                    .clip(CircleShape)
+                    .background(DiscordColors.Field)
+                    .clickable(onClick = onPick),
+        ) {
+            Text(
+                text = stringResource(if (picture.isBlank()) R.string.discord_custom_pick else R.string.discord_custom_change),
+                color = com.sora.ui.theme.ActivePalette.current.text,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+    }
+    Text(
+        text = stringResource(R.string.discord_custom_note),
+        color = DiscordColors.Secondary,
+        style = MaterialTheme.typography.bodySmall,
+        lineHeight = 16.sp,
+        modifier = Modifier.padding(start = Space.xs, top = 10.dp),
+    )
+}
+
+@Composable
+internal fun DiscordButtonCard(
+    title: String,
+    button: PresenceButton,
+    onChange: (PresenceButton) -> Unit,
+) {
+    val context = LocalContext.current
+    DiscordCard {
+        DiscordCardTitle(title)
+        FieldLabel(stringResource(R.string.discord_field_label))
+        DiscordTextField(
+            value = button.text,
+            onValueChange = { onChange(button.copy(text = it)) },
+            hint = stringResource(R.string.discord_field_hint_no_button),
+        )
+        FieldLabel(stringResource(R.string.discord_field_opens))
+        DiscordDropdown(
+            selected = button.target,
+            options = PresenceButtonTarget.entries,
+            label = { target ->
+                when (target) {
+                    PresenceButtonTarget.YOUTUBE_MUSIC -> context.getString(R.string.discord_target_youtube_music)
+                    PresenceButtonTarget.SPOTIFY -> context.getString(R.string.discord_target_spotify)
+                    PresenceButtonTarget.MOCHY -> context.getString(R.string.discord_target_mochy)
+                }
+            },
+            onSelect = { onChange(button.copy(target = it)) },
+            optionIcon = { it.icon },
+        )
+    }
+}
+
+/** two choices side by side, the chosen one sits on a lighter pill */
+@Composable
+internal fun <T> DiscordSegmented(
+    options: List<T>,
+    selected: T,
+    label: (T) -> String,
+    onSelect: (T) -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+            Modifier
+                .height(36.dp)
+                .clip(CircleShape)
+                .background(DiscordColors.Field)
+                .padding(Space.xs),
+    ) {
+        options.forEachIndexed { index, option ->
+            if (index > 0) {
+                Box(
+                    Modifier
+                        .width(1.dp)
+                        .height(12.dp)
+                        .background(Color.White.copy(alpha = if (option == selected || options[index - 1] == selected) 0f else 0.25f)),
+                )
+            }
+            val isSelected = option == selected
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier =
+                    Modifier
+                        .width(110.dp)
+                        .fillMaxHeight()
+                        .clip(CircleShape)
+                        .background(if (isSelected) DiscordColors.FieldSelected else Color.Transparent)
+                        .clickable { onSelect(option) },
+            ) {
+                Text(
+                    text = label(option),
+                    color = if (isSelected) DiscordColors.Primary else DiscordColors.Secondary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
+        }
+    }
+}
+
+/** a thin track with the value riding above the end of the fill, tap or drag anywhere and it snaps to one of values */
+@Composable
+internal fun DiscordStepSlider(
+    value: Int,
+    values: List<Int>,
+    label: (Int) -> String,
+    onValueChange: (Int) -> Unit,
+) {
+    val latest by rememberUpdatedState(onValueChange)
+    val density = LocalDensity.current
+
+    // the liquid glass sliders switch, when it is on, is the look of every slider in the app
+    val glass = com.sora.ui.component.liquid.LocalGlass.current
+    if (glass.surface(glass.sliders)) {
+        val lastIndex = values.lastIndex.coerceAtLeast(1)
+        com.sora.ui.component.liquid.GlassSlider(
+            value = values.indexOf(value).coerceAtLeast(0).toFloat() / lastIndex,
+            onValueChange = { fraction ->
+                latest(values[(fraction * lastIndex).roundToInt().coerceIn(0, values.lastIndex)])
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .sliderDragScrollLock(),
+        )
+        return
+    }
+    BoxWithConstraints(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(40.dp),
+    ) {
+        val widthPx = constraints.maxWidth.toFloat()
+        val lastIndex = values.lastIndex.coerceAtLeast(1)
+
+        fun valueAt(x: Float): Int {
+            val fraction = (x / widthPx).coerceIn(0f, 1f)
+            return values[(fraction * lastIndex).roundToInt().coerceIn(0, values.lastIndex)]
+        }
+        val fraction = values.indexOf(value).coerceAtLeast(0).toFloat() / lastIndex
+        val mono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = DiscordColors.Secondary)
+
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(40.dp)
+                .sliderDragScrollLock()
+                .pointerInput(widthPx, values) { detectTapGestures { latest(valueAt(it.x)) } }
+                .pointerInput(widthPx, values) { detectHorizontalDragGestures { change, _ -> latest(valueAt(change.position.x)) } }
+                .drawBehind {
+                    val y = size.height - 6.dp.toPx()
+                    val thickness = 3.dp.toPx()
+                    val radius = CornerRadius(thickness / 2)
+                    drawRoundRect(
+                        color = Color.White.copy(alpha = 0.18f),
+                        topLeft = Offset(0f, y - thickness / 2),
+                        size = Size(size.width, thickness),
+                        cornerRadius = radius,
+                    )
+                    drawRoundRect(
+                        color = com.sora.ui.theme.ActivePalette.current.text,
+                        topLeft = Offset(0f, y - thickness / 2),
+                        size = Size(size.width * fraction.coerceAtLeast(0.02f), thickness),
+                        cornerRadius = radius,
+                    )
+                },
+        )
+        // the value follows the end of the fill, but never runs off either edge or into the last value
+        val labelWidth = with(density) { SliderLabelWidth.toPx() }
+        val labelX = (widthPx * fraction - labelWidth / 2).coerceIn(0f, (widthPx - labelWidth * 2).coerceAtLeast(0f))
+        Text(
+            text = label(value),
+            style = mono.copy(color = DiscordColors.Primary),
+            textAlign = TextAlign.Center,
+            modifier =
+                Modifier
+                    .offset { IntOffset(labelX.roundToInt(), 0) }
+                    .width(SliderLabelWidth),
+        )
+        Text(
+            text = label(values.last()),
+            style = mono,
+            modifier = Modifier.align(Alignment.TopEnd),
+        )
+    }
+}
+
+private val SliderLabelWidth = 52.dp
+
+/** the bold one-liner card, like "empty it to disable" */
+@Composable
+internal fun DiscordNoticeCard(text: String) {
+    DiscordCard {
+        Text(text, color = DiscordColors.Primary, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+/** what each placeholder means, with a worked example */
+@Composable
+internal fun DiscordPlaceholderCard() {
+    val body =
+        TextStyle(
+            fontFamily = InterFontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+            color = Color.White.copy(alpha = 0.85f),
+        )
+    val placeholders =
+        listOf(
+            "{name}" to stringResource(R.string.discord_ph_name),
+            "{artist}" to stringResource(R.string.discord_ph_artist),
+            "{album}" to stringResource(R.string.discord_ph_album),
+            "{app}" to stringResource(R.string.discord_ph_app),
+            "{quality}" to stringResource(R.string.discord_ph_quality),
+            "{apple}" to stringResource(R.string.discord_ph_apple),
+        )
+    DiscordCard {
+        Text(
+            stringResource(R.string.discord_placeholder_list_title),
+            color = DiscordColors.Primary,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+        )
+        Spacer(Modifier.height(4.dp))
+        placeholders.forEach { (placeholder, meaning) ->
+            Text("$placeholder = $meaning", style = body)
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(stringResource(R.string.discord_placeholder_example_title), style = body)
+        Text("{name} by {artist} on {album}", style = body.copy(color = DiscordColors.Primary, fontWeight = FontWeight.Medium))
+        Spacer(Modifier.height(12.dp))
+        Text(stringResource(R.string.discord_placeholder_shows_up_as), style = body)
+        Text(
+            stringResource(R.string.discord_placeholder_example_result),
+            style = body.copy(color = DiscordColors.Primary, fontWeight = FontWeight.Medium),
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(stringResource(R.string.discord_placeholder_footer_note), style = body)
+    }
+}

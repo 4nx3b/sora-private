@@ -1,0 +1,82 @@
+package com.sora.ui.screens.audiolab
+
+import com.sora.ui.theme.Space
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.sora.R
+import com.sora.playback.audio.pass.PassBlocker
+import com.sora.ui.component.PopupSheetState
+import com.sora.ui.screens.update.SheetPrimaryButton
+import com.sora.ui.theme.CircleShape
+import com.sora.ui.theme.InterFontFamily
+
+// asked right when passthrough goes on while something still changes the sound, so nobody has to find the card further down to learn why nothing happened
+fun PopupSheetState.showPassBlockersOffer(blockers: Set<PassBlocker>, onTurnOff: () -> Unit) {
+    val popup = this
+    show(
+        buttonBar = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SheetPrimaryButton(
+                    text = stringResource(R.string.audiopass_blockers_button),
+                    onClick = {
+                        onTurnOff()
+                        popup.dismiss()
+                    },
+                )
+                SheetPrimaryButton(text = stringResource(R.string.audiopass_offer_keep), onClick = popup::dismiss)
+            }
+        },
+    ) {
+        PassBlockersOfferContent(blockers)
+    }
+}
+
+@Composable
+private fun PassBlockersOfferContent(blockers: Set<PassBlocker>) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = Space.xs)) {
+        Spacer(Modifier.height(6.dp))
+        Text(
+            stringResource(R.string.audiopass_offer_title),
+            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineMedium, lineHeight = 28.sp,
+            letterSpacing = (-0.6).sp, color = com.sora.ui.theme.ActivePalette.current.text,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            stringResource(R.string.audiopass_offer_body),
+            fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.titleSmall, lineHeight = 19.sp,
+            color = LabColors.Secondary,
+        )
+        Spacer(Modifier.height(14.dp))
+        PassBlocker.entries.filter { it in blockers }.forEach { blocker ->
+            Row(Modifier.padding(vertical = Space.xs), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(6.dp).clip(CircleShape).background(Color.White))
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    stringResource(blocker.label),
+                    fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = com.sora.ui.theme.ActivePalette.current.text,
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+    }
+}

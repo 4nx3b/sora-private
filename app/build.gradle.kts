@@ -25,13 +25,13 @@ val releaseKeystore = file("keystore/release.keystore")
 val hasReleaseSigning = releaseKeystore.exists() && listOf("STORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD").all { releaseSecret(it) != null }
 
 extensions.configure<ApplicationExtension> {
-    namespace = "com.mochyy.mochymusic"
+    namespace = "com.sora"
     compileSdk = 37
     ndkVersion = "27.0.12077973"
 
     defaultConfig {
         // a new id since 10.0.0's own key, so it installs next to the old debug-key mochy and people can still back that one up
-        applicationId = "com.mochyy.mochymusic"
+        applicationId = "com.sora"
         minSdk = 24
         targetSdk = 37
         versionCode = 82
@@ -461,7 +461,7 @@ dependencies {
     // launcher icon kept off in app/src/debug/res/values/leakcanary.xml
     debugImplementation("com.squareup.leakcanary:leakcanary-android:2.14")
     debugImplementation("com.google.android.gms:play-services-auth:22.0.0")
-    implementation("com.mochyy.mochymusic:google-drive-backup")
+    implementation("com.sora:google-drive-backup")
     implementation(libs.compose.animation)
     implementation(libs.compose.reorderable)
     implementation(libs.squigglyslider)

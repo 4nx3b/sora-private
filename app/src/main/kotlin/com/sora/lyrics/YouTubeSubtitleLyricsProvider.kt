@@ -1,0 +1,23 @@
+package com.sora.lyrics
+
+import android.content.Context
+import com.music.innertube.YouTube
+import com.sora.utils.dataStore
+import com.sora.utils.get
+
+object YouTubeSubtitleLyricsProvider : LyricsProvider {
+    // Must match the registry key, not the display name: this string is what gets persisted on
+    // LyricsEntity.provider and later fed back through LyricsProviderRegistry, which only knows
+    // the un-spaced form. See LyricsProviderRegistry.getDisplayName for the pretty version.
+    override val name = "YouTubeSubtitle"
+
+    override fun isEnabled(context: Context) = context.dataStore[com.sora.constants.EnableYouTubeSubtitleLyricsKey] ?: true
+
+    override suspend fun getLyrics(
+        id: String,
+        title: String,
+        artist: String,
+        duration: Int,
+        album: String?,
+    ): Result<String> = YouTube.transcript(id)
+}
