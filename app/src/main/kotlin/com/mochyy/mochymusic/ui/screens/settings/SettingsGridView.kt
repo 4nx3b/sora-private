@@ -288,7 +288,7 @@ internal fun SettingsGridContent(
                 iconRes = R.drawable.cast_connected,
                 selected = false,
                 transformKey = null,
-                onClick = { open(DeviceIntegrationRoute) },
+                onClick = { com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState.current.showDeviceIntegration(rememberDevicesLink()) },
                 modifier = Modifier.fillMaxWidth(),
                 artwork = { DeviceIntegrationCardArtwork() },
             )

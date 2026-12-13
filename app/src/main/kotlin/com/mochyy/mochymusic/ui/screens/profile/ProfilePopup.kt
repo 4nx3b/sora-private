@@ -150,6 +150,10 @@ fun ProfilePopupHost(navController: NavController) {
         if (!state.value) page = ProfileSheetPage.Profile
     }
 
+    // the phone's paired devices live in a sheet, opened over whatever page is showing
+    val sheets = com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState.current
+    val devicesLink = com.mochyy.mochymusic.ui.screens.devices.rememberDevicesLink()
+
     val go: (String) -> Unit = { route ->
         ProfilePopup.close()
         // a settings page opened straight from the sheet lands on the settings list first, so
@@ -204,7 +208,7 @@ fun ProfilePopupHost(navController: NavController) {
                     },
                     onMessages = { go(MuzoFriendsRoute) },
                     onRecentlyPlayed = { go("history") },
-                    onDeviceProfile = { go(com.mochyy.mochymusic.ui.screens.devices.DeviceIntegrationRoute) },
+                    onDeviceProfile = { ProfilePopup.close(); sheets.showDeviceIntegration(devicesLink) },
                     onNotifications = {
                         ProfilePopup.close()
                         runCatching {

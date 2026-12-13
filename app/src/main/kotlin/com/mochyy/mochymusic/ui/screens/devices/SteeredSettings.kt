@@ -111,6 +111,9 @@ internal fun SteeredSettingsCategories(
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // the devices page is a sheet, not a destination: opening it as a route crashed
+    val sheets = com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState.current
+    val devicesLink = rememberDevicesLink()
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -128,7 +131,7 @@ internal fun SteeredSettingsCategories(
             title = stringResource(R.string.devices_title),
             iconRes = R.drawable.cast_connected,
             selected = false,
-            onClick = { open(DeviceIntegrationRoute) },
+            onClick = { sheets.showDeviceIntegration(devicesLink) },
         )
         CategoryBubble(
             title = stringResource(R.string.remote_stop),
