@@ -1909,11 +1909,13 @@ private fun SheetPillGlass(
             surface = com.mochyy.mochymusic.ui.component.ChromeSurface.MiniPlayer,
         )
         if (liquidPill) {
+            // the same corner the sheet clips to, whatever look or module mini draws the pill, so the
+            // two glass layers crossfading at the end of a swipe never show two different radii
             Box(
                 Modifier
                     .fillMaxSize()
                     .graphicsLayer { alpha = com.mochyy.mochymusic.ui.component.liquid.chromeGlassLayerAlpha(com.mochyy.mochymusic.ui.component.ChromeSurface.MiniPlayer, sheetProgress = progressProvider()) }
-                    .chromeMaterialSurface(androidx.compose.foundation.shape.RoundedCornerShape(50)),
+                    .chromeMaterialSurface(androidx.compose.foundation.shape.RoundedCornerShape(com.mochyy.mochymusic.ui.component.miniPillCorner(pillFrame))),
             )
         }
     }

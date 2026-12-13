@@ -129,6 +129,18 @@ private const val PillEdgeFadeEnd = 0.08f
 private val PillCornerRadius = 20.dp
 private val PillShape by squarable { RoundedCornerShape(PillCornerRadius) }
 
+/**
+ * The pill's corner radius, the one every layer that draws the mini player agrees on: square looks are
+ * square, the wide bar is a stadium like the bar around it, a module mini player is a stadium the way
+ * it draws itself, and otherwise the pill's own rounding. One number for the sheet's clip, the glass
+ * and the shadow, so the swipe down never pops between two radii.
+ */
+internal fun miniPillCorner(frame: MiniPillFrame): Dp = when {
+    com.mochyy.mochymusic.ui.theme.LookShapes.square -> 0.dp
+    frame.merged || com.mochyy.mochymusic.modules.skin.ActiveSkin.mini != null -> frame.height / 2
+    else -> PillCornerRadius
+}
+
 private val PillTiltSpring = spring<Float>(
     dampingRatio = Spring.DampingRatioNoBouncy,
     stiffness = 420f,
@@ -335,12 +347,8 @@ fun BottomSheet(
             // a look's glass that draws its own edge leaves mochy's hairline and shadow off the mini player
             val moduleGlass = rememberChromeModuleGlass()
             val currentPillFrame by androidx.compose.runtime.rememberUpdatedState(pillFrame)
-            // in the wide bar the pill is a stadium like the bar round it, so it lifts out of it cleanly
-            val pillCorner = when {
-                LookShapes.square -> 0.dp
-                pillFrame.merged -> pillFrame.height / 2
-                else -> PillCornerRadius
-            }
+            // every layer that draws the pill agrees on this corner, see [miniPillCorner]
+            val pillCorner = miniPillCorner(pillFrame)
 
             val sheetClipShape = remember {
                 object : androidx.compose.ui.graphics.Shape {
@@ -782,7 +790,7 @@ private fun BoxScope.PillShadow(state: BottomSheetState, pillPress: PillPress, p
                     .padding(start = pillFrame.start, end = pillFrame.end)
                     .fillMaxWidth()
                     .height(pillFrame.height)
-                    .dropShadow(PillShape, ChromeShadow)
+                    .dropShadow(RoundedCornerShape(miniPillCorner(pillFrame)), ChromeShadow)
             )
         }
     }
