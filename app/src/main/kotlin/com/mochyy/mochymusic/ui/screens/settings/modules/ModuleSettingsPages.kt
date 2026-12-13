@@ -43,6 +43,9 @@ import com.mochyy.mochymusic.viewmodels.ModulesViewModel
 
 private val BubbleColor: Color get() = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeColors.pageGroup
 private val SelectedBubbleColor: Color get() = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeThemeState.softDarkColor(0xFF3A3A3E, 0xFF242428)
+private val GridCardColor: Color get() = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeThemeState.softDarkColor(0xFF171718, 0xFF101013)
+private val GridSelectedCardColor: Color get() = com.mochyy.mochymusic.ui.screens.settings.mornye.MornyeThemeState.softDarkColor(0xFF2B2B2F, 0xFF1B1B20)
+private val GridCardShape by squarable { RoundedCornerShape(SettingsGridCardCornerRadius) }
 
 @Composable
 fun ModuleSettingsPages(open: (String) -> Unit, selected: String? = null, viewModel: ModulesViewModel = hiltViewModel()) {

@@ -3142,9 +3142,9 @@ class MusicService :
         radioByChoice = true
         queueTitle = getString(R.string.radio_queue_title, title)
         showBanner(getString(R.string.radio_started, title))
-        if (CatalogBackend.queueMoodsEnabled.value && radioQueue.lastQueueChips.isNotEmpty()) {
+        if (CatalogBackend.queueMoodsEnabled.value && youTubeRadio.lastQueueChips.isNotEmpty()) {
             queueMoodSeedId = currentMediaId
-            queueMoodChips.value = radioQueue.lastQueueChips
+            queueMoodChips.value = youTubeRadio.lastQueueChips
         }
         if (dataStore.get(PersistentQueueKey, true)) saveQueueToDisk()
     }
@@ -4450,15 +4450,13 @@ class MusicService :
                     .Factory()
                     .setCache(playerCache)
                     .setUpstreamDataSourceFactory(
-                        // a deezer:// stream (the Deezer module's encrypted cdn file) reads
-                        // through the ported decrypting reader; everything else as before.
                         // youtube streams go out as short ranges below the cache, so the cache and the player only ever see one whole stream; a module's plain http stream on the home network takes the lan client instead
-                        DeezerSchemeRouting(DefaultDataSource.Factory(
+                        DefaultDataSource.Factory(
                             this,
                             ModuleLanRouter.Factory(
                                 ChunkedStreamDataSource.Factory(OkHttpDataSource.Factory(streamHttpClient), CHUNK_LENGTH),
                             ),
-                        )),
+                        ),
                     ),
             ).setCacheWriteDataSinkFactory(null)
             .setFlags(FLAG_IGNORE_CACHE_ON_ERROR)

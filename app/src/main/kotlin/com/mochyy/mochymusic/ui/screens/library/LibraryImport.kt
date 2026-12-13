@@ -63,8 +63,6 @@ import kotlin.math.ceil
 /** The services the banner flows past - the ones an account can be imported from. */
 private val BannerServices = listOf(
     AccountService.SPOTIFY,
-    AccountService.APPLE_MUSIC,
-    AccountService.TIDAL,
     AccountService.YOUTUBE_MUSIC,
 )
 
@@ -76,10 +74,8 @@ private const val MarqueeMsPerIcon = 2600
 /** The account service a source stands for, where it has an app icon of its own to show. */
 internal fun ImportSource.service(): AccountService? = when (this) {
     ImportSource.SPOTIFY -> AccountService.SPOTIFY
-    ImportSource.APPLE_MUSIC -> AccountService.APPLE_MUSIC
-    ImportSource.TIDAL -> AccountService.TIDAL
     ImportSource.YOUTUBE_MUSIC -> AccountService.YOUTUBE_MUSIC
-    ImportSource.DEEZER, ImportSource.SOUNDCLOUD, ImportSource.MUZO, ImportSource.NAVIDROME, ImportSource.OTHER -> null
+    ImportSource.APPLE_MUSIC, ImportSource.TIDAL, ImportSource.DEEZER, ImportSource.SOUNDCLOUD, ImportSource.MUZO, ImportSource.NAVIDROME, ImportSource.OTHER -> null
 }
 
 /** The services the Imported tab always lists, in the mock's order, even before anything came from them. */

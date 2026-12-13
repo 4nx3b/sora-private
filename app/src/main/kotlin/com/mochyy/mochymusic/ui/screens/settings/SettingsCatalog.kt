@@ -242,7 +242,7 @@ internal val SettingsIndex = listOf(
     // Integrations
     SettingsEntry("YouTube Music", "Integrations", YouTubeSyncRoute, "youtube ytm sync account sign in likes library playlists history"),
     SettingsEntry("Navidrome", "Integrations", NavidromeIntegrationRoute, "navidrome subsonic opensubsonic self hosted flac lossless server playlists albums genres sync"),
-    SettingsEntry("Spotify", "Integrations", SpotifyRoute, "spotify integration playlists liked songs albums history link copy import canvas")
+    SettingsEntry("Spotify", "Integrations", SpotifyRoute, "spotify integration playlists liked songs albums history link copy import canvas"),
     SettingsEntry("Discord", "Integrations", DiscordRoute, "discord rich presence rpc status activity listening playing profile behaviour pause clear"),
     SettingsEntry("Last.fm", "Integrations", scrobbleServiceRoute(ScrobbleSite.LASTFM), "lastfm scrobble scrobbling history stats account sign in"),
     SettingsEntry("Libre.fm", "Integrations", scrobbleServiceRoute(ScrobbleSite.LIBREFM), "librefm scrobble scrobbling history stats account sign in"),

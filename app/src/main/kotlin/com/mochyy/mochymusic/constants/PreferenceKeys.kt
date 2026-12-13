@@ -237,6 +237,11 @@ val PreferredShareLinkSourceKey = stringPreferencesKey("preferredShareLinkSource
 val ShareToStreamingAppsKey = booleanPreferencesKey("shareToStreamingApps")
 // the link resolvers as ordered JSON, blank means the defaults
 val LinkResolversKey = stringPreferencesKey("linkResolvers")
+val SpotifyAutoSyncKey = booleanPreferencesKey("spotifyAutoSync")
+val SpotifySyncHistoryKey = booleanPreferencesKey("spotifySyncHistory")
+val SpotifySyncLikesKey = booleanPreferencesKey("spotifySyncLikes")
+val SpotifySyncPlaylistsKey = booleanPreferencesKey("spotifySyncPlaylists")
+val LastSpotifySyncKey = longPreferencesKey("lastSpotifySync")
 val AppleMusicAutoSyncKey = booleanPreferencesKey("appleMusicAutoSync")
 val AppleMusicSyncHistoryKey = booleanPreferencesKey("appleMusicSyncHistory")
 val AppleMusicSyncLikesKey = booleanPreferencesKey("appleMusicSyncLikes")

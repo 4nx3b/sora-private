@@ -582,6 +582,7 @@ fun MoodTile(
 ) {
     val tint = remember(stripeColor) { moodTint(stripeColor) }
 
+    var titleWraps by remember(title) { mutableStateOf(false) }
     var textRightPx by remember(title) { mutableFloatStateOf(0f) }
 
     val tileFill = blendOver(tint.copy(alpha = 0.30f), com.mochyy.mochymusic.ui.theme.ActivePalette.current.field)
@@ -684,6 +685,8 @@ fun MoodTile(
             onTextLayout = { result ->
                 val maxLineRight = (0 until result.lineCount).maxOfOrNull { result.getLineRight(it) } ?: 0f
                 if (maxLineRight != textRightPx) textRightPx = maxLineRight
+                val wraps = result.lineCount > 1
+                if (wraps != titleWraps) titleWraps = wraps
             },
             modifier = Modifier
                 .align(Alignment.CenterStart)
@@ -907,7 +910,7 @@ fun SearchLoadingDots(modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         repeat(3) { index ->
-            val phaseState = transition.animateFloat(
+            val phaseState = transition?.animateFloat(
                 initialValue = 0f,
                 targetValue = 1f,
                 animationSpec = androidx.compose.animation.core.infiniteRepeatable(
@@ -919,12 +922,12 @@ fun SearchLoadingDots(modifier: Modifier = Modifier) {
                     repeatMode = androidx.compose.animation.core.RepeatMode.Reverse,
                 ),
                 label = "searchLoadingDot$index",
-            )?.value ?: 1f
+            )
             Box(
                 modifier = Modifier
                     .size(7.dp)
                     .graphicsLayer {
-                        val p = phaseState.value
+                        val p = phaseState?.value ?: 1f
                         alpha = 0.3f + 0.7f * p
                         val s = 0.75f + 0.25f * p
                         scaleX = s

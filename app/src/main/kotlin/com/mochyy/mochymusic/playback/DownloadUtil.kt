@@ -59,6 +59,7 @@ import kotlinx.coroutines.Dispatchers
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.snapshots.Snapshot
 import kotlinx.coroutines.asExecutor
+import java.util.concurrent.Executor
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
@@ -135,9 +136,6 @@ constructor(
     // straight from the network and never through the player's cache, the cached stream is often another format than the download asks for and gluing the two made a song that played a few seconds then went silent
     private val dataSourceFactory =
         ResolvingDataSource.Factory(
-            // a deezer:// download (the Deezer module's encrypted cdn file) reads through the
-            // same ported decrypting reader the player plays it with
-            DeezerSchemeRouting(
             OkHttpDataSource.Factory(
                 com.mochyy.mochymusic.utils.AppProxy.sharedClient.newBuilder()
                     .addInterceptor(SoundCloudPlaybackHeaders.interceptor)
@@ -154,7 +152,6 @@ constructor(
                         }
                     })
                     .build(),
-            ),
             ),
         ) { dataSpec ->
             val mediaId = dataSpec.key ?: error("No media id")

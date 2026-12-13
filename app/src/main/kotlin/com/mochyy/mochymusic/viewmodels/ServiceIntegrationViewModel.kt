@@ -271,7 +271,6 @@ class ServiceIntegrationViewModel @Inject constructor(
         module(id)?.signOut()
         modules.setEnabled(id, false)
         when (id) {
-            ServiceIds.APPLE_MUSIC -> clearWebSession(AccountService.APPLE_MUSIC.webOrigins)
             ServiceIds.SPOTIFY -> {
                 clearWebSession(AccountService.SPOTIFY.webOrigins)
                 CanvasBackend.forgetSession()

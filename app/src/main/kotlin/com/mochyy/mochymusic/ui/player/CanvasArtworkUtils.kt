@@ -122,11 +122,12 @@ internal suspend fun findCanvas(
     )
     val found = withContext(Dispatchers.IO) {
         // the built-in providers sora ships take their turn first
-        order.sources.firstNotNullOfOrNull { source ->
+        orderKeys.firstNotNullOfOrNull { source ->
             when (source) {
-                CanvasSource.APPLE_MUSIC -> AppleMusicCanvasProvider.getBySongArtist(title, artist, album, storefront, durationSec)
-                CanvasSource.TIDAL -> MonochromeApiCanvas.getBySongArtist(title, artist, album, durationSec)
-                CanvasSource.SPOTIFY -> if (spotify) SpotifyCanvasProvider.getBySongArtist(context, title, artist, durationSec) else null
+                SlotItems.CanvasApple -> AppleMusicCanvasProvider.getBySongArtist(title, artist, album, storefront, durationSec)
+                SlotItems.CanvasTidal -> MonochromeApiCanvas.getBySongArtist(title, artist, album, durationSec)
+                SlotItems.CanvasSpotify -> if (spotify) SpotifyCanvasProvider.getBySongArtist(context, title, artist, durationSec) else null
+                else -> null
             }?.takeIf { !it.preferredAnimationUrl.isNullOrBlank() }?.toCatalogCanvas()
         } ?: mediaId?.takeIf { it.isNotBlank() }?.let { id ->
             // Neiro's last rung: keyed on the video id so it can never answer with another

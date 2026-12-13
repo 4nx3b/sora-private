@@ -186,7 +186,6 @@ class SourceModules @Inject constructor(
         }
 
     private suspend fun walk(
-        slot: Slot,
         order: List<String>,
         track: TrackQuery?,
         skip: Set<String>,
@@ -311,6 +310,8 @@ class SourceModules @Inject constructor(
 
     companion object {
         private const val Tag = "SourceModules"
+        // a saved provider order can still name the qobuz backup mirror; it is dropped as the order is read
+        private const val GoneQobuzBackupId = "qobuzbackup"
         // how long a module may take to find a song before the next provider in the order plays it
         private const val ModuleTimeoutMs = 12_000L
 

@@ -56,7 +56,6 @@ private val BlockDiamond = Color(0xFFC56C6C)
 private val BlockFill = Color(0x26FF453A)
 private val SafeAccent = Color(0xFF4CD964)
 private val SafeFill = Color(0x1F30D158)
-private val WarningCardShape = RoundedCornerShape(Radius.l)
 private val WarningCardShape by squarable { RoundedCornerShape(20.dp) }
 private const val MochyDevUrl = "https://mochy.dev"
 
@@ -235,6 +234,7 @@ internal fun BlockedModuleContent(
             fontFamily = InterFontFamily,
             fontSize = 14.sp,
             lineHeight = 20.sp,
+        )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(44.dp).clip(CircleShape).background(BlockFill),

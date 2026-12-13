@@ -45,7 +45,6 @@ fun PopupSheetState.showModuleSignInSheet(module: MochyModule, viewModel: Module
         return
     }
     val importService = when (id) {
-        ServiceIds.APPLE_MUSIC -> AccountService.APPLE_MUSIC
         ServiceIds.SPOTIFY -> AccountService.SPOTIFY
         else -> null
     }

@@ -262,13 +262,7 @@ internal fun AccountService.onSignInTick(
             openSpotifyLibraryWhenSignedIn(view)
         }
 
-        AccountService.APPLE_MUSIC -> {
-            // do NOT programmatically click Apple's sign-in button: CaptureWebView blocks non-user-gesture popups
-            view.evaluateJavascript(ApplePageProbeJs, onApplePageProbe)
-            onCookies(CookieManager.getInstance().getCookie("https://music.apple.com"))
-        }
-
-        AccountService.TIDAL, AccountService.YOUTUBE_MUSIC -> {
+        AccountService.YOUTUBE_MUSIC -> {
             Unit
         }
     }

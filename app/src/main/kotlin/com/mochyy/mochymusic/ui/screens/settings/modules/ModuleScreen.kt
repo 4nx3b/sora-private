@@ -69,7 +69,6 @@ import com.mochyy.mochymusic.module.ServiceIds
 import com.mochyy.mochymusic.modules.ModuleEntry
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.coverTintBackground
-import com.mochyy.mochymusic.ui.screens.settings.integrations.apple.AppleMusicIntegrationRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.navidrome.NavidromeIntegrationRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.spotify.SpotifyRoute
 import com.mochyy.mochymusic.ui.theme.CircleShape
@@ -163,7 +162,6 @@ fun ModuleScreen(navController: NavController, id: String, viewModel: ModulesVie
                     onSignOut = { viewModel.signOut(id) },
                 )
                 val integrationRoute = when (id) {
-                    ServiceIds.APPLE_MUSIC -> AppleMusicIntegrationRoute
                     ServiceIds.SPOTIFY -> SpotifyRoute
                     ServiceIds.NAVIDROME -> NavidromeIntegrationRoute
                     else -> null

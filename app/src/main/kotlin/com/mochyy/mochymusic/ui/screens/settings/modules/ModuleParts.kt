@@ -163,6 +163,11 @@ internal fun featureLabel(feature: ModuleFeature): Int = when (feature) {
     ModuleFeature.Integration -> R.string.module_adds_integration
 }
 
+/** "Songs · Lyrics", what a module adds in a few words */
+@Composable
+internal fun featureSummary(adds: Set<ModuleFeature>): String =
+    ModuleFeature.entries.filter { it in adds }.map { stringResource(featureLabel(it)) }.joinToString(" · ")
+
 /** on or off, and the account it's on, in one short line */
 @Composable
 internal fun moduleStatus(entry: ModuleEntry): String = when (val account = entry.account) {

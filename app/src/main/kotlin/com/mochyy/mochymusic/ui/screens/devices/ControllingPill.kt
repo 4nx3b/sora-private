@@ -63,6 +63,8 @@ fun ControllingPill(modifier: Modifier = Modifier) {
     // only the play state matters here, so the pill doesn't recompose on every position the device reports
     val playing by remember { link.remote.now.map { it?.playing == true }.distinctUntilChanged() }.collectAsState(initial = false)
     val menu = LocalMenuState.current
+    // a sheet over this one hides the pill: a tap on it would close the sheet and open another, stacking them
+    val sheets = LocalZoomOutOverlayState.current
     // the name stays put while the pill slides away
     var shown by remember { mutableStateOf<RemoteTarget?>(null) }
     LaunchedEffect(target) { target?.let { shown = it } }

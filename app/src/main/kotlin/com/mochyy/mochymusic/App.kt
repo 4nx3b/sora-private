@@ -15,6 +15,7 @@ import coil3.disk.DiskCache
 import coil3.disk.directory
 import coil3.memory.MemoryCache
 import coil3.svg.SvgDecoder
+import coil3.request.CachePolicy
 import coil3.request.allowHardware
 import coil3.request.transitionFactory
 import coil3.request.crossfade

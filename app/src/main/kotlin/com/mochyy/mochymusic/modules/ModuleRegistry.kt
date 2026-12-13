@@ -16,8 +16,10 @@ import com.mochyy.mochymusic.module.AccountState
 import com.mochyy.mochymusic.module.HttpRequest
 import com.mochyy.mochymusic.module.HttpResponse
 import com.mochyy.mochymusic.module.LookModule
+import com.mochyy.mochymusic.module.LyricsModule
 import com.mochyy.mochymusic.module.MODULE_API_VERSION
 import com.mochyy.mochymusic.module.MochyModule
+import com.mochyy.mochymusic.lyrics.LyricsProviderRegistry
 import com.mochyy.mochymusic.module.ModuleArt
 import com.mochyy.mochymusic.module.ModuleFeature
 import com.mochyy.mochymusic.module.ModuleField
@@ -435,7 +437,7 @@ class ModuleRegistry @Inject constructor(
             scope,
         )
         syncLooks(looks)
-RoutePublisher.publish(list, plan)
+        RoutePublisher.publish(list, plan)
         LyricsProviderRegistry.setKnownModules(
             list.filter { it.adds(ModuleFeature.Lyrics) && it.module is LyricsModule }.associate { "module:${it.module.info.id}" to it.module.info.name },
         )

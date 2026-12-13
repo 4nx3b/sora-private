@@ -44,9 +44,7 @@ fun ImportProvidersScreen(
         MuzoGroup(
             listOf(
                 AccountService.SPOTIFY,
-                AccountService.APPLE_MUSIC,
                 AccountService.YOUTUBE_MUSIC,
-                AccountService.TIDAL,
             ).map { service ->
                 @Composable {
                     MuzoRow(

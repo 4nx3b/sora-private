@@ -381,6 +381,7 @@ private fun lyricsItems(navController: NavController): List<SettingsItem> {
 }
 
 // the pages this one's settings belong beside
+@Composable
 private fun relatedItems(navController: NavController): List<SettingsItem> = listOf(
     linkItem(
         key = "Playback page",

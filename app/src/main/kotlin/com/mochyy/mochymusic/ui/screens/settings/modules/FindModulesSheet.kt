@@ -553,17 +553,6 @@ private fun AddModuleHomeStep(
         }
         problem?.let { ProblemText(it) }
 
-        Spacer(Modifier.height(26.dp))
-        SheetLabel(stringResource(R.string.modules_add_from_file))
-        Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.modules_add_from_file_body), color = SearchColors.Secondary, style = MaterialTheme.typography.bodyMedium, lineHeight = 18.sp, modifier = Modifier.padding(horizontal = Space.xs))
-        Spacer(Modifier.height(12.dp))
-        SheetPillButton(
-            text = stringResource(R.string.modules_choose_pack_or_zip),
-            onClick = { zipPicker.launch(ZipTypes) },
-            enabled = !checking,
-        )
-        problem?.takeIf { problemFromFile }?.let { ProblemText(it) }
         if (onOpenStore != null) {
             Spacer(Modifier.height(14.dp))
             Text(

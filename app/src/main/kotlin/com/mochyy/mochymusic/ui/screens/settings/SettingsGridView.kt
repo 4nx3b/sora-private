@@ -1,6 +1,8 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
 import androidx.annotation.DrawableRes
+import com.mochyy.mochymusic.ui.screens.devices.rememberDevicesLink
+import com.mochyy.mochymusic.ui.screens.devices.showDeviceIntegration
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -283,12 +285,14 @@ internal fun SettingsGridContent(
             }
 
             // Device integration opens as an overlay sheet, so it does not use a page container transform
+            val deviceSheets = com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState.current
+            val devicesLink = rememberDevicesLink()
             SettingsGridCard(
                 title = stringResource(R.string.devices_title),
                 iconRes = R.drawable.cast_connected,
                 selected = false,
                 transformKey = null,
-                onClick = { com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState.current.showDeviceIntegration(rememberDevicesLink()) },
+                onClick = { deviceSheets.showDeviceIntegration(devicesLink) },
                 modifier = Modifier.fillMaxWidth(),
                 artwork = { DeviceIntegrationCardArtwork() },
             )

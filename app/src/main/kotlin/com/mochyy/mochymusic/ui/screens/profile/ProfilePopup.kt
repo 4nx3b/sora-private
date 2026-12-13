@@ -66,6 +66,7 @@ import com.mochyy.mochymusic.muzo.MuzoProfile
 import com.mochyy.mochymusic.muzo.MuzoSession
 import com.mochyy.mochymusic.muzo.muzoCachedUser
 import com.mochyy.mochymusic.ui.screens.muzo.MuzoFriendsRoute
+import com.mochyy.mochymusic.ui.screens.devices.showDeviceIntegration
 import com.mochyy.mochymusic.ui.screens.settings.SettingsListRoute
 import com.mochyy.mochymusic.ui.screens.settings.SettingsPaneRoutes
 import com.mochyy.mochymusic.ui.screens.settings.openSettingsPage
