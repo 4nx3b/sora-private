@@ -40,8 +40,12 @@ class GlassState {
     // the backdrop render node typed as any on purpose, naming the api 29 class in a property type crashed android 8 and 9 with a missing class error all over the app
     var renderNode by mutableStateOf<Any?>(null)
     var rootPosition by mutableStateOf(Offset.Zero)
-    // bumped whenever glassRoot records a fresh display list so fallback gl surfaces skip idle captures
+    // bumped whenever glassRoot records a fresh display list so fallback gl surfaces skip idle captures; read in
+    // the draw phase (GlassPillBackground) where a bump redraws the glass without recomposing the bar above it
     internal var drawGeneration by mutableLongStateOf(0L)
+    // true while the recorded display list holds content. flips false only on discard() and back on the next
+    // recorded frame, so composition that reads it runs on those two edges alone, not on every recorded frame
+    internal var contentLanded by mutableStateOf(false)
     // count of active fallback glass readers; api 29-30 skips recording when zero
     internal val fallbackReaders = mutableIntStateOf(0)
     // notified whenever glassRoot records a fresh frame so api 29-32 fallback glass updates live instead of freezing on mount
@@ -70,6 +74,7 @@ class GlassState {
         val node = renderNode ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) glassNodeDiscard(node)
         drawGeneration++
+        contentLanded = false
     }
 }
 
@@ -188,6 +193,7 @@ fun Modifier.glassRoot(state: GlassState, isActive: () -> Boolean = { true }): M
                 if (state.fallbackReaders.intValue > 0) state.notifyFallbackReaders()
 
                 if (glassNodeHasContent(node)) {
+                    state.contentLanded = true
                     drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
                 }
             } else {
@@ -480,6 +486,10 @@ fun GlassPillBackground(
             )
             .onGloballyPositioned { position = it.positionInWindow() },
     ) { fullSize ->
+        // the live glass pump: reading the generation in the draw phase redraws this surface whenever
+        // the recorded backdrop changed, so the bars stay live without recomposing on every animated
+        // frame behind them (page switches above all)
+        state.drawGeneration
         if (foundationColor != null) {
             drawRect(color = foundationColor, size = fullSize)
         }

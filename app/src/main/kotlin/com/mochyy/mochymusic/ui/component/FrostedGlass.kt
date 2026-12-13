@@ -85,8 +85,10 @@ fun FrostedChromeGlass(
         return
     }
     val moduleGlass = rememberChromeModuleGlass()
-    // if the captured backdrop was discarded, keep mochy's own frosted chrome until a fresh capture lands
-    state.drawGeneration
+    // if the captured backdrop was discarded, keep mochy's own frosted chrome until a fresh capture lands.
+    // contentLanded only flips on discard and on the first frame that lands again, so this recomposes on
+    // those edges alone; the per-frame liveness of the glass is driven from the draw phase instead
+    state.contentLanded
     val backdropReady = state.renderNode?.let { Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || glassNodeHasContent(it) } ?: false
     if (moduleGlass != null && backdropReady) {
         if (moduleGlass.isNative && moduleGlass.shader != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
