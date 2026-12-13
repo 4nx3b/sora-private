@@ -381,7 +381,7 @@ private fun AddBusTile(stripWidth: Dp, onAdd: () -> Unit) {
             .border(1.dp, LabColors.StageLine, RoundedCornerShape(22.dp))
             .clickable(onClick = onAdd),
     ) {
-        Icon(painterResource(R.drawable.add), null, tint = LabColors.Primary, modifier = Modifier.size(26.dp))
+        Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.add), null, tint = LabColors.Primary, modifier = Modifier.size(26.dp))
         Spacer(Modifier.height(6.dp))
         Text(stringResource(R.string.mixer_add_bus), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium, color = LabColors.Primary)
     }

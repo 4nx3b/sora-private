@@ -137,7 +137,7 @@ internal fun PageSettingsSearchBlock(block: PageBlock.SettingsSearch, page: Page
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = Space.l, vertical = 14.dp),
             ) {
-                Icon(painterResource(R.drawable.search_filled), null, tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
+                Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.search_filled), null, tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(10.dp))
                 Box(Modifier.weight(1f)) {
                     if (query.isEmpty()) {
@@ -157,7 +157,7 @@ internal fun PageSettingsSearchBlock(block: PageBlock.SettingsSearch, page: Page
                 }
                 if (query.isNotEmpty()) {
                     Icon(
-                        painterResource(R.drawable.close),
+                        com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.close),
                         contentDescription = stringResource(R.string.settings_clear_search),
                         tint = Color.White.copy(alpha = 0.7f),
                         modifier = Modifier.size(18.dp).clip(CircleShape).clickable { query = "" },
@@ -197,7 +197,7 @@ internal fun PageSettingsSearchBlock(block: PageBlock.SettingsSearch, page: Page
                                 Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f)),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(painterResource(R.drawable.settings), null, tint = Color.White, modifier = Modifier.size(16.dp))
+                                Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.settings), null, tint = Color.White, modifier = Modifier.size(16.dp))
                             }
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
@@ -339,7 +339,7 @@ internal fun PageSettingsCategoriesBlock(block: PageBlock.SettingsCategories, pa
                                 fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = if (compact) 15.sp else 17.sp,
                                 color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                             )
-                            Icon(painterResource(R.drawable.navigate_next), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
+                            Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.navigate_next), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
                         }
                     }
                 }
@@ -543,7 +543,7 @@ internal fun PageSettingsLinkBlock(block: PageBlock.SettingsLink, page: PageCont
                     Text(subtitle, fontFamily = InterFontFamily, style = MaterialTheme.typography.bodySmall, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            Icon(painterResource(R.drawable.navigate_next), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
+            Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.navigate_next), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
         }
     }
 }

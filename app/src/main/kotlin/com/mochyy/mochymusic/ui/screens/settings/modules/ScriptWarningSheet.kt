@@ -120,7 +120,7 @@ private fun ScriptWarningContent(
                 Modifier.size(44.dp).clip(CircleShape).background(WarnFill),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(R.drawable.warning), null, tint = WarnAccent, modifier = Modifier.size(24.dp))
+                Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.warning), null, tint = WarnAccent, modifier = Modifier.size(24.dp))
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
@@ -240,7 +240,7 @@ internal fun BlockedModuleContent(
                 Modifier.size(44.dp).clip(CircleShape).background(BlockFill),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(R.drawable.warning), null, tint = BlockAccent, modifier = Modifier.size(24.dp))
+                Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.warning), null, tint = BlockAccent, modifier = Modifier.size(24.dp))
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {

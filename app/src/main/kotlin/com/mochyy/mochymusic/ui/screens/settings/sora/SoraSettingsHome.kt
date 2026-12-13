@@ -530,7 +530,7 @@ private fun Chevron(chevron: ChevronStyle) {
             .then(if (chevron == ChevronStyle.Circle) Modifier.clip(CircleShape).background(MuzoColors.Raised) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(R.drawable.navigate_next), null, tint = MuzoColors.Muted, modifier = Modifier.size(20.dp))
+        Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.navigate_next), null, tint = MuzoColors.Muted, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -592,7 +592,7 @@ private fun PageStyleCard(layout: SettingsLayout, onChange: (SettingsLayout) -> 
             }
             val turn by animateFloatAsState(if (expanded) 180f else 0f, SoraMotion.move(), label = "page-style-chevron")
             Icon(
-                painterResource(R.drawable.expand_more),
+                com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.expand_more),
                 stringResource(if (expanded) R.string.sora_collapse else R.string.sora_expand),
                 tint = MuzoColors.Text,
                 modifier = Modifier.graphicsLayer { rotationZ = turn },
@@ -741,7 +741,7 @@ internal fun SoraChip(text: String, selected: Boolean, onClick: () -> Unit) {
             exit = scaleOut(SoraMotion.move(), targetScale = 0.6f) + fadeOut(SoraMotion.fade()),
         ) {
             Row {
-                Icon(painterResource(R.drawable.check), null, tint = MuzoColors.Text, modifier = Modifier.size(18.dp))
+                Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.check), null, tint = MuzoColors.Text, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(10.dp))
             }
         }
@@ -818,7 +818,7 @@ internal fun SoraEditorBar(
                     .clickable { sHaptics.confirm(); onDone() }
                     .padding(horizontal = Space.l),
             ) {
-                Icon(painterResource(R.drawable.check), null, tint = MuzoColors.OnPrimary, modifier = Modifier.size(16.dp))
+                Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.check), null, tint = MuzoColors.OnPrimary, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.sora_done), color = MuzoColors.OnPrimary, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

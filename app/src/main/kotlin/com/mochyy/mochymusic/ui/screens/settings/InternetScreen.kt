@@ -127,7 +127,7 @@ fun InternetSettingsScreen(navController: NavController) {
                     SettingsItem(
                         title = { Text(stringResource(R.string.youtube_music_region)) },
                         descriptionText = stringResource(R.string.youtube_music_region_desc),
-                        icon = painterResource(R.drawable.music_note),
+                        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.music_note),
                         iconShape = CircleShape,
                         onClick = { dialog = InternetDialog.Region },
                         trailingContent = {
@@ -149,7 +149,7 @@ fun InternetSettingsScreen(navController: NavController) {
                     SettingsItem(
                         title = { Text(stringResource(R.string.on_wifi)) },
                         descriptionText = if (metered == false) stringResource(R.string.in_use) else null,
-                        icon = painterResource(R.drawable.wifi),
+                        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.wifi),
                         iconShape = CircleShape,
                         onClick = { dialog = InternetDialog.WifiQuality },
                         trailingContent = { QualityLabel(wifiQuality) },
@@ -157,7 +157,7 @@ fun InternetSettingsScreen(navController: NavController) {
                     SettingsItem(
                         title = { Text(stringResource(R.string.on_mobile_data)) },
                         descriptionText = if (metered == true) stringResource(R.string.in_use) else null,
-                        icon = painterResource(R.drawable.cellular),
+                        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.cellular),
                         iconShape = CircleShape,
                         onClick = { dialog = InternetDialog.CellularQuality },
                         trailingContent = { QualityLabel(cellularQuality) },
@@ -174,7 +174,7 @@ fun InternetSettingsScreen(navController: NavController) {
                         SettingsItem(
                             title = { Text(stringResource(R.string.dns_over_https)) },
                             descriptionText = stringResource(R.string.dns_over_https_desc),
-                            icon = painterResource(R.drawable.dns),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.dns),
                             iconShape = CircleShape,
                             onClick = { setDohEnabled(!dohEnabled) },
                             trailingContent = {
@@ -186,7 +186,7 @@ fun InternetSettingsScreen(navController: NavController) {
                         add(
                             SettingsItem(
                                 title = { Text(stringResource(R.string.dns_provider)) },
-                                icon = painterResource(R.drawable.language),
+                                icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.language),
                                 iconShape = CircleShape,
                                 onClick = { dialog = InternetDialog.DnsProvider },
                                 trailingContent = {
@@ -203,7 +203,7 @@ fun InternetSettingsScreen(navController: NavController) {
                                 SettingsItem(
                                     title = { Text(stringResource(R.string.dns_custom_url)) },
                                     descriptionText = dohCustomUrl,
-                                    icon = painterResource(R.drawable.link),
+                                    icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.link),
                                     iconShape = CircleShape,
                                     onClick = { dialog = InternetDialog.CustomDnsUrl },
                                 ),
@@ -220,7 +220,7 @@ fun InternetSettingsScreen(navController: NavController) {
                 items = listOf(
                     SettingsItem(
                         title = { Text(stringResource(R.string.enable_proxy)) },
-                        icon = painterResource(R.drawable.wifi_proxy),
+                        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.wifi_proxy),
                         iconShape = CircleShape,
                         onClick = { setProxyEnabled(!proxyEnabled) },
                         trailingContent = {
@@ -230,7 +230,7 @@ fun InternetSettingsScreen(navController: NavController) {
                     SettingsItem(
                         title = { Text(stringResource(R.string.proxy_settings)) },
                         descriptionText = stringResource(R.string.proxy_settings_desc),
-                        icon = painterResource(R.drawable.network_node),
+                        icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.network_node),
                         iconShape = CircleShape,
                         onClick = { navController.navigate(ProxySettingsRoute) },
                     ),
@@ -419,7 +419,7 @@ private fun InternetWarningCard() {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                painter = painterResource(R.drawable.warning),
+                painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.warning),
                 contentDescription = null,
                 tint = Color(0xFFFFB4AB),
                 modifier = Modifier.size(20.dp),

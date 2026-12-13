@@ -139,7 +139,7 @@ internal fun RepoFiguresCard(
             Text(title, style = devText(17f, tracking = -0.6f))
             if (showChevron) {
                 Icon(
-                    painter = painterResource(R.drawable.navigate_next),
+                    painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.navigate_next),
                     contentDescription = null,
                     tint = Color.White.copy(alpha = 0.6f),
                     modifier = Modifier.size(20.dp),

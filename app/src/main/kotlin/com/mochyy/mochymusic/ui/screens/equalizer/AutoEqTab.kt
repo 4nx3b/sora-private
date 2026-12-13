@@ -301,7 +301,7 @@ private fun FormGlyph(form: HeadphoneForm) {
         modifier = Modifier.size(40.dp).clip(CircleShape).background(com.mochyy.mochymusic.ui.theme.softOr(Color(0xFF2C2C2E), Color(0xFF262930))),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(R.drawable.headset_applemusic), null, tint = Color.White, modifier = Modifier.size(20.dp))
+        Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.headset_applemusic), null, tint = Color.White, modifier = Modifier.size(20.dp))
         if (form != HeadphoneForm.OverEar) {
             Text(if (form == HeadphoneForm.InEar) "IEM" else "BUD", fontFamily = InterFontFamily, fontWeight = FontWeight.Bold,
                 fontSize = 7.sp, color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp))
@@ -424,7 +424,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
         }
         if (query.isNotEmpty()) {
             Icon(
-                painterResource(R.drawable.close), stringResource(R.string.eqx_clear), tint = LabColors.Secondary,
+                com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.close), stringResource(R.string.eqx_clear), tint = LabColors.Secondary,
                 modifier = Modifier.size(18.dp).clip(CircleShape).clickable { onQueryChange("") },
             )
         }
@@ -449,7 +449,7 @@ private fun ModelRow(
                 .padding(horizontal = 14.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(painterResource(R.drawable.headset_applemusic), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
+            Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.headset_applemusic), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(model.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall,
@@ -463,10 +463,10 @@ private fun ModelRow(
                 model.entries.size == 1 && loadingPath == model.entries.first().path ->
                     CircularProgressIndicator(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
                 picked && model.entries.size == 1 ->
-                    Icon(painterResource(R.drawable.check), null, tint = Color.White, modifier = Modifier.size(18.dp))
+                    Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.check), null, tint = Color.White, modifier = Modifier.size(18.dp))
                 model.entries.size > 1 -> {
                     val turn by animateFloatAsState(if (expanded) 90f else 0f, tween(200), label = "chevron")
-                    Icon(painterResource(R.drawable.navigate_next), null, tint = LabColors.Faint,
+                    Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.navigate_next), null, tint = LabColors.Faint,
                         modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = turn })
                 }
             }
@@ -489,7 +489,7 @@ private fun ModelRow(
                         loadingPath == entry.path ->
                             CircularProgressIndicator(color = com.mochyy.mochymusic.ui.theme.ActivePalette.current.text, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
                         entry.path == selectedPath ->
-                            Icon(painterResource(R.drawable.check), null, tint = Color.White, modifier = Modifier.size(16.dp))
+                            Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.check), null, tint = Color.White, modifier = Modifier.size(16.dp))
                     }
                 }
             }

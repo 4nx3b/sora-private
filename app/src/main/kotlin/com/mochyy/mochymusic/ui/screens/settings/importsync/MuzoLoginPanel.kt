@@ -833,7 +833,7 @@ private fun MuzoField(
                 .clickable(role = androidx.compose.ui.semantics.Role.Switch) { shown = !shown },
         ) {
             Icon(
-                painterResource(R.drawable.solar_eye),
+                com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.solar_eye),
                 contentDescription = null,
                 tint = SearchColors.Secondary,
                 modifier = Modifier.size(20.dp),

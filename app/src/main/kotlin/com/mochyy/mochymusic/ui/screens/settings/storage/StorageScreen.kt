@@ -317,7 +317,7 @@ private fun CacheLimitCard(limit: Int, onLimitChange: (Int) -> Unit, appliesLate
                     .clip(CircleShape)
                     .background(Color(0xFFDADADA)),
             ) {
-                Icon(painterResource(R.drawable.cached), contentDescription = null, tint = StorageCard, modifier = Modifier.size(16.dp))
+                Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.cached), contentDescription = null, tint = StorageCard, modifier = Modifier.size(16.dp))
             }
             Spacer(Modifier.width(12.dp))
             Text(stringResource(R.string.storage_cache_limit), style = storageText(15f, FontWeight.SemiBold), modifier = Modifier.weight(1f))
@@ -503,7 +503,7 @@ private fun DownloadSpeedCard() {
                     .clip(CircleShape)
                     .background(Color(0xFFDADADA)),
             ) {
-                Icon(painterResource(R.drawable.download), contentDescription = null, tint = StorageCard, modifier = Modifier.size(16.dp))
+                Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.download), contentDescription = null, tint = StorageCard, modifier = Modifier.size(16.dp))
             }
             Spacer(Modifier.width(12.dp))
             Text(stringResource(R.string.storage_download_speed), style = storageText(15f, FontWeight.SemiBold), modifier = Modifier.weight(1f))
@@ -565,7 +565,7 @@ private fun CanvasCacheCard() {
                     .clip(CircleShape)
                     .background(Color(0xFFDADADA)),
             ) {
-                Icon(painterResource(R.drawable.sparks), contentDescription = null, tint = StorageCard, modifier = Modifier.size(16.dp))
+                Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.sparks), contentDescription = null, tint = StorageCard, modifier = Modifier.size(16.dp))
             }
             Spacer(Modifier.width(12.dp))
             Text(stringResource(R.string.storage_canvas_cache), style = storageText(15f, FontWeight.SemiBold), modifier = Modifier.weight(1f))

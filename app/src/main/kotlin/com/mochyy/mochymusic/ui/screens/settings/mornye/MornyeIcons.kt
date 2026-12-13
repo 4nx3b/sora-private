@@ -1,8 +1,7 @@
 // The Cupertino icon glyph set Mornye draws its settings and shared UI with, ported from
 // Flutter's cupertino_icons (the SF Symbols-derived glyphs Mornye renders through mornyeIconFor
 // in lib/theme/mornye_icons.dart). Each constant is its exact code point in the bundled
-// res/raw/mornye_cupertino_icons.ttf, whose own outlines [MornyeIcon] draws — parsed straight
-// from the face, so no text stack ever resolves them.
+// res/font/mornye_cupertino_icons.ttf, which [MornyeIcon] draws through Android's font engine.
 
 package com.mochyy.mochymusic.ui.screens.settings.mornye
 

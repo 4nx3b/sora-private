@@ -186,7 +186,7 @@ internal fun ServiceIntegrationPage(
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                painter = painterResource(R.drawable.sync),
+                                painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.sync),
                                 contentDescription = null,
                                 tint = Color.Black,
                                 modifier = Modifier.size(18.dp),

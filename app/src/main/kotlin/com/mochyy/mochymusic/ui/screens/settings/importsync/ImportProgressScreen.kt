@@ -162,7 +162,7 @@ fun ImportProgressScreen(
                         add(
                             SettingsItem(
                                 title = { Text(stringResource(R.string.import_progress_stop_import)) },
-                                icon = painterResource(R.drawable.close),
+                                icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.close),
                                 iconShape = CircleShape,
                                 onClick = viewModel::cancelImport,
                             ),
@@ -171,7 +171,7 @@ fun ImportProgressScreen(
                         add(
                             SettingsItem(
                                 title = { Text(stringResource(R.string.import_progress_done_btn)) },
-                                icon = painterResource(R.drawable.check),
+                                icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.check),
                                 iconShape = CircleShape,
                                 onClick = {
                                     viewModel.clearFinishedImport()
@@ -184,7 +184,7 @@ fun ImportProgressScreen(
                         add(
                             SettingsItem(
                                 title = { Text(stringResource(R.string.import_progress_copy_not_found)) },
-                                icon = painterResource(R.drawable.share),
+                                icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.share),
                                 iconShape = CircleShape,
                                 onClick = {
                                     val text =

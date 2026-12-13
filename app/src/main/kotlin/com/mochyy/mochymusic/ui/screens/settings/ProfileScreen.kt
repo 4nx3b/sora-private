@@ -779,7 +779,7 @@ fun ProfileScreen(navController: NavController) {
                                 },
                         ) {
                             Icon(
-                                painter = painterResource(R.drawable.expand_more),
+                                painter = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.expand_more),
                                 contentDescription = stringResource(R.string.profile_pull_down_cd),
                                 tint = Color.White.copy(alpha = 0.35f),
                                 modifier = Modifier
@@ -1749,7 +1749,7 @@ private fun OpenSettingsRow(onClick: () -> Unit) {
                 .background(Color(0xFFD9D9D9)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(R.drawable.settings), contentDescription = null, tint = Color(0xFF232323), modifier = Modifier.size(18.dp))
+            Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.settings), contentDescription = null, tint = Color(0xFF232323), modifier = Modifier.size(18.dp))
         }
         Text(stringResource(R.string.profile_open_settings), style = PageTitle.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
     }

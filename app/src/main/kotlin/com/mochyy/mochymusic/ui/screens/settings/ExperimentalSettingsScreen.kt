@@ -102,7 +102,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                             SettingsItem(
                                 title = { Text(stringResource(R.string.debug_crash_now)) },
                                 descriptionText = stringResource(R.string.debug_crash_now_desc),
-                                icon = painterResource(R.drawable.info),
+                                icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.info),
                                 iconShape = androidx.compose.foundation.shape.CircleShape,
                                 onClick = { throw RuntimeException("forced crash test") },
                             )
@@ -112,7 +112,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                         SettingsItem(
                             title = { Text(unlockLandscapeTitle) },
                             highlightKey = unlockLandscapeTitle,
-                            icon = painterResource(R.drawable.screen_rotation),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.screen_rotation),
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = { onLandscapeUnlockedChange(!landscapeUnlocked) },
                             trailingContent = {
@@ -124,7 +124,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                         SettingsItem(
                             title = { Text(stringResource(R.string.experimental_import_sync_title)) },
                             highlightKey = "Import & sync",
-                            icon = painterResource(R.drawable.sync),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.sync),
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.importsync.ImportSyncRoute) }
                         )
@@ -133,7 +133,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                         SettingsItem(
                             title = { Text(stringResource(R.string.experimental_crossmix_tools_title)) },
                             highlightKey = "Crossmix test tools",
-                            icon = painterResource(R.drawable.graphic_eq),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.graphic_eq),
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = { onCrossmixTestToolsChange(!crossmixTestTools) },
                             trailingContent = {
@@ -149,7 +149,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                         SettingsItem(
                             title = { Text(stringResource(R.string.experimental_show_stream_source_title)) },
                             highlightKey = "Show where songs play from",
-                            icon = painterResource(R.drawable.info),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.info),
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = { onSourceBannerChange(!sourceBanner) },
                             trailingContent = {
@@ -171,7 +171,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                                     )
                                 )
                             },
-                            icon = painterResource(R.drawable.key),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.key),
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = {
                                 onStreamBackendChange(
@@ -187,7 +187,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                         SettingsItem(
                             title = { Text(stringResource(R.string.experimental_force_playback_title)) },
                             highlightKey = "Force playback",
-                            icon = painterResource(R.drawable.play),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.play),
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = { onForcePlaybackChange(!forcePlayback) },
                             trailingContent = {
@@ -199,7 +199,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                         SettingsItem(
                             title = { Text(stringResource(R.string.experimental_simulate_fork_title)) },
                             highlightKey = "Pretend to be a fork",
-                            icon = painterResource(R.drawable.lock),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.lock),
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = { onSimulateForkChange(!simulateFork) },
                             trailingContent = {
@@ -211,7 +211,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                         SettingsItem(
                             title = { Text(stringResource(R.string.experimental_force_yt_blur_title)) },
                             highlightKey = "Force 1500 px YouTube blur",
-                            icon = painterResource(R.drawable.tune),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.tune),
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = { onForceYtBackdropBlur1500Change(!forceYtBackdropBlur1500) },
                             trailingContent = {
@@ -226,7 +226,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                         SettingsItem(
                             title = { Text(stringResource(R.string.experimental_force_recap_title)) },
                             highlightKey = "Force show monthly recap",
-                            icon = painterResource(R.drawable.history),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.history),
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = { onForceRecapChange(!forceRecap) },
                             trailingContent = {
@@ -241,7 +241,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                         SettingsItem(
                             title = { Text(stringResource(R.string.experimental_rewarp_title)) },
                             highlightKey = "Rewarp",
-                            icon = painterResource(R.drawable.ic_mochy_mark),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.ic_mochy_mark),
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = { sheetState.showRewarpStory(anytime = true) },
                         )
@@ -250,7 +250,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                         SettingsItem(
                             title = { Text(stringResource(R.string.experimental_big_disc_title)) },
                             highlightKey = "Big disc cover styles",
-                            icon = painterResource(R.drawable.album),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.album),
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = { onShowBigDiscStylesChange(!showBigDiscStyles) },
                             trailingContent = {
@@ -265,7 +265,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                         SettingsItem(
                             title = { Text(stringResource(R.string.experimental_music_haptics_title)) },
                             highlightKey = "Music haptics",
-                            icon = painterResource(R.drawable.music_note),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.music_note),
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = { onMusicHapticsEnabledChange(!musicHapticsEnabled) },
                             trailingContent = {
@@ -285,7 +285,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                                     }
                                 )
                             },
-                            icon = painterResource(R.drawable.sliders),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.sliders),
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             enabled = musicHapticsEnabled,
                             onClick = {
@@ -312,7 +312,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                                     }
                                 )
                             },
-                            icon = painterResource(R.drawable.equalizer),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.equalizer),
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             enabled = musicHapticsEnabled,
                             onClick = {
@@ -331,7 +331,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                         SettingsItem(
                             title = { Text(stringResource(R.string.experimental_cipher_title)) },
                             highlightKey = "Cipher",
-                            icon = painterResource(R.drawable.key),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.key),
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = { navController.navigate("cipher_settings") }
                         )
@@ -340,7 +340,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                         SettingsItem(
                             title = { Text(stringResource(R.string.experimental_playback_diagnostics_title)) },
                             highlightKey = "Playback diagnostics",
-                            icon = painterResource(R.drawable.info),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.info),
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = { navController.navigate("playback_diagnostics") }
                         )
@@ -349,7 +349,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                         SettingsItem(
                             title = { Text(stringResource(R.string.experimental_repeat_setup_title)) },
                             highlightKey = "Repeat initial setup",
-                            icon = painterResource(R.drawable.restore),
+                            icon = com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.restore),
                             iconShape = com.mochyy.mochymusic.ui.theme.CircleShape,
                             onClick = {
                                 coroutineScope.launch {

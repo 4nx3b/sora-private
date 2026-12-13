@@ -139,7 +139,7 @@ private fun ModuleSafetyBanner(
             .stableStatusBarsPadding()
             .padding(horizontal = Space.l, vertical = 10.dp),
     ) {
-        Icon(painterResource(R.drawable.puzzle), null, tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(16.dp))
+        Icon(com.mochyy.mochymusic.ui.screens.settings.mornye.settingsIcon(R.drawable.puzzle), null, tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(16.dp))
         Text(
             stringResource(R.string.module_settings_styled_by, moduleName),
             fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodySmall,
