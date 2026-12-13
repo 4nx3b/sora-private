@@ -92,7 +92,7 @@ fun ProviderOrder(
                     Modifier
                         .align(Alignment.TopCenter)
                         .offset(y = rowHeight * (i + 1) - 0.5.dp)
-                        .padding(start = DividerStart, end = GroupTokens.RowPaddingH)
+                        .padding(start = DividerStart, end = GroupTokens.DividerStart)
                         .fillMaxWidth()
                         .height(1.dp)
                         .background(GroupTokens.Divider),
@@ -135,7 +135,7 @@ fun ProviderOrder(
                             )
                             .pressBounce(press, pressedScale = 0.97f)
                             .clickable(interactionSource = press, indication = androidx.compose.foundation.LocalIndication.current) { onTap(id) }
-                            .padding(start = GroupTokens.RowPaddingH, end = 6.dp),
+                            .padding(start = GroupTokens.IconStart, end = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(Modifier.graphicsLayer { alpha = if (on) 1f else 0.45f }) {
