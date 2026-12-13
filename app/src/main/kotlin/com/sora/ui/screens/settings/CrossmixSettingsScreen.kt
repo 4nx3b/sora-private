@@ -36,7 +36,6 @@ import com.sora.constants.CrossmixAlwaysMixKey
 import com.sora.crossmix.CrossmixStyle
 import com.sora.crossmix.StyleUse
 import com.sora.ui.component.SettingsGroup
-import com.sora.ui.component.MuzoItemsGroup
 import com.sora.ui.component.SettingsGroupStyle
 import com.sora.ui.screens.audiolab.LabCard
 import com.sora.ui.screens.audiolab.LabCollapsible
@@ -146,7 +145,7 @@ fun CrossmixSettingsScreen(navController: NavController) {
                     CrossmixControls()
                     LabCollapsible(crossmixTools.any { it.isVisible }) {
                         Spacer(Modifier.height(8.dp))
-                        MuzoItemsGroup(style = SettingsGroupStyle.Grouped, items = crossmixTools)
+                        SettingsGroup(style = SettingsGroupStyle.Grouped, items = crossmixTools)
                     }
                 }
             }

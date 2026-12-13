@@ -1,30 +1,37 @@
+// SettingsGroup.kt — the original Mochy settings rows: grouped cards, the round icon holders, the sub-option pills
+
 package com.sora.ui.component
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import com.sora.R
-import com.sora.ui.motion.columnFold
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,18 +39,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.sora.ui.screens.settings.mornye.MornyeChevron
-import com.sora.ui.screens.settings.mornye.MornyeFontFamily
-import com.sora.ui.screens.settings.mornye.MornyeRowDivider
-import com.sora.ui.screens.settings.mornye.MornyeSettingsTokens as MT
+import com.sora.R
+import com.sora.ui.theme.LookTheme
+import com.sora.ui.theme.RoundedCornerShape
 
 enum class SettingsGroupStyle {
 
@@ -58,54 +63,139 @@ fun SettingsGroup(
     items: List<SettingsItem>,
     style: SettingsGroupStyle = SettingsGroupStyle.Classic,
 ) {
-    // inside a settings page each group leans back as it slides under the top bar
-    val fold = LocalSettingsScroll.current
-    val clearTopPx = with(androidx.compose.ui.platform.LocalDensity.current) { fold?.clearTop?.toPx() ?: 0f }
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (fold != null) Modifier.columnFold(fold.state, clearTopPx) else Modifier)
     ) {
 
         title?.let {
             Text(
                 text = it,
-                style = TextStyle(fontSize = MT.SectionHeading, fontWeight = FontWeight.W600, fontFamily = MornyeFontFamily),
-                // the section heading's secondary colour
-                color = MT.Secondary,
-                modifier = Modifier.padding(start = MT.SectionStart, end = MT.GroupInset, top = MT.SectionTop, bottom = MT.SectionBottom)
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(bottom = 8.dp, top = 8.dp)
             )
         }
 
-        MornyeItemsRows(items)
+        when (style) {
+            SettingsGroupStyle.Classic -> ClassicItems(items)
+            SettingsGroupStyle.Grouped -> GroupedItems(items)
+        }
     }
 }
 
 @Composable
-private fun MornyeItemsRows(items: List<SettingsItem>) {
-    // the group itself: a single 28dp rounded surface of the sheet's group fill
+private fun ClassicItems(items: List<SettingsItem>) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = MT.GroupInset, vertical = MT.GroupVerticalMargin)
-            .clip(RoundedCornerShape(MT.GroupRadius))
-            .background(MT.Group),
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(0.dp)
     ) {
-        val rows = items
-        rows.forEachIndexed { index, item ->
+        val visibleItems = items.filter { it.isVisible }
+        items.forEach { item ->
             AnimatedVisibility(
                 visible = item.isVisible,
                 enter = expandVertically(animationSpec = tween(300)) + fadeIn(animationSpec = tween(300)),
                 exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
             ) {
-                Column {
-                    SettingsItemRow(item = item)
-                    // the hairline parts a row from the one under it, while both are visible,
-                    // inset past a leading icon as the reference's rowIconDividerIndent does
-                    val nextVisible = rows.getOrNull(index + 1)?.isVisible == true
-                    if (index < rows.lastIndex && nextVisible) {
-                        MornyeRowDivider(iconInset = item.icon != null)
-                    }
+
+                val shape = RoundedCornerShape(20.dp)
+
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
+                    shape = shape,
+                    colors = CardDefaults.cardColors(
+                        containerColor = LookTheme.cardFill(com.sora.ui.screens.search.SearchColors.Field)
+                    ),
+                    border = LookTheme.border,
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                ) {
+                    SettingsItemRow(item = item, style = SettingsGroupStyle.Classic)
+                }
+            }
+        }
+    }
+}
+
+private class ItemCluster(
+    val parent: SettingsItem,
+    val subs: MutableList<SettingsItem> = mutableListOf(),
+)
+
+private fun clusterItems(items: List<SettingsItem>): List<ItemCluster> {
+    val clusters = mutableListOf<ItemCluster>()
+    items.forEach { item ->
+        if (item.isSubOption && clusters.isNotEmpty()) {
+            clusters.last().subs += item
+        } else {
+            clusters += ItemCluster(item)
+        }
+    }
+    return clusters
+}
+
+@Composable
+private fun GroupedItems(items: List<SettingsItem>) {
+    val clusters = clusterItems(items)
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(28.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = LookTheme.cardFill(com.sora.ui.screens.search.SearchColors.Field)
+        ),
+        border = LookTheme.border,
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Column(modifier = Modifier.padding(vertical = 6.dp)) {
+            clusters.forEach { cluster ->
+                AnimatedVisibility(
+                    visible = cluster.parent.isVisible,
+                    enter = expandVertically(animationSpec = tween(300)) + fadeIn(animationSpec = tween(300)),
+                    exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
+                ) {
+                    ClusterRows(cluster)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ClusterRows(cluster: ItemCluster) {
+    val hasVisibleSubs = cluster.subs.any { it.isVisible }
+
+    val pillAlpha by animateFloatAsState(
+        targetValue = if (hasVisibleSubs) 1f else 0f,
+        animationSpec = tween(300),
+        label = "pillAlpha"
+    )
+    val pillInset by animateDpAsState(
+        targetValue = if (hasVisibleSubs) 6.dp else 0.dp,
+        animationSpec = tween(300),
+        label = "pillInset"
+    )
+
+    // Expanded sub-menu background slightly brighter than accent surface, or pure outline under a look theme
+    val pillColor = LookTheme.cardFill(Color(0xFF282830)).copy(alpha = pillAlpha)
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = pillInset, vertical = pillInset / 2)
+            .clip(RoundedCornerShape(22.dp))
+            .background(pillColor)
+    ) {
+        Column {
+            SettingsItemRow(item = cluster.parent, style = SettingsGroupStyle.Grouped)
+            cluster.subs.forEach { sub ->
+                AnimatedVisibility(
+                    visible = sub.isVisible,
+                    enter = expandVertically(animationSpec = tween(300)) + fadeIn(animationSpec = tween(300)),
+                    exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
+                ) {
+                    SettingsItemRow(item = sub, style = SettingsGroupStyle.Grouped)
                 }
             }
         }
@@ -116,6 +206,7 @@ private fun MornyeItemsRows(items: List<SettingsItem>) {
 @Composable
 private fun SettingsItemRow(
     item: SettingsItem,
+    style: SettingsGroupStyle,
 ) {
     // a row arrived at from search or a related link claims the request once, scrolls into view and flashes
     val key = item.highlightKey
@@ -139,105 +230,136 @@ private fun SettingsItemRow(
         }
     }
 
-    val rowHaptics = rememberSettingsHaptics()
     val isFlashing = key != null && SettingsHighlight.active == key
     val highlightAlpha by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (isFlashing) 1f else 0f,
         animationSpec = androidx.compose.animation.core.tween(durationMillis = 450),
         label = "settingsHighlight",
     )
-    val highlightColor = MT.Check
-
-    // a switch row sits tighter than a page row, as Mornye's SettingsSwitchItem does
-    val vertical = if (item.isSwitchRow) MT.RowPaddingVCompact else MT.RowPaddingV
-
-    // a row whose action cannot run now greys out, as Mornye's SettingsDimmed draws it at half
-    val dimmed = Modifier.alpha(if (item.enabled) 1f else 0.5f)
-
-    // the press highlight Mornye's rows take: MornyeTheme.controlFill (onSurface at 0.10 dark)
-    val pressInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    val pressed by pressInteraction.collectIsPressedAsState()
+    val highlightColor = MaterialTheme.colorScheme.primary
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = MT.RowMinHeight)
-            .then(dimmed)
             .bringIntoViewRequester(requester)
             .onPlaced { placement.coords = it }
             .drawBehind {
                 if (highlightAlpha > 0.01f) {
-                    drawRect(color = highlightColor.copy(alpha = 0.12f * highlightAlpha))
-                }
-                if (pressed) {
-                    drawRect(color = MT.Text.copy(alpha = 0.10f))
+                    drawRect(color = highlightColor.copy(alpha = 0.22f * highlightAlpha))
                 }
             }
             .combinedClickable(
-                interactionSource = pressInteraction,
-                indication = null,
-                enabled = item.enabled && (item.onClick != null || item.descriptionText != null),
-                onClick = { if (item.onClick != null) rowHaptics.tap(); item.onClick?.invoke() },
+                enabled = item.enabled && (item.onClick != null || item.detail != null),
+                onClick = { item.onClick?.invoke() },
                 // holding a row shows its whole description, since the line under it is cut to one
-                onLongClick = (item.detail ?: item.descriptionText)?.let { full ->
+                onLongClick = item.detail?.let { full ->
                     { TopToaster.show(full, iconRes = R.drawable.info) }
                 },
             )
-            .padding(horizontal = MT.RowPaddingH, vertical = vertical),
+            .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
 
-        // the row's leading icon, as the reference's own rows carry beside their titles: 24dp in
-        // the secondary tone (tinted over only when the item asks), 12dp before the text — the
-        // slot the pages' SettingsItems have always carried, drawn again
         item.icon?.let { icon ->
-            Icon(
-                painter = icon,
-                contentDescription = null,
-                tint = if (item.tintIcon) MT.Secondary else androidx.compose.ui.graphics.Color.Unspecified,
-                modifier = Modifier.size(24.dp),
-            )
-            Spacer(modifier = Modifier.width(MT.RowIconGap))
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(com.sora.ui.theme.CircleShape)
+                    .background(Color(0xFFE5E5EA)),
+                contentAlignment = Alignment.Center
+            ) {
+                if (item.showBadge) {
+                    BadgedBox(
+                        badge = {
+                            Badge(
+                                containerColor = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    ) {
+                        if (item.tintIcon) {
+                            Icon(
+                                painter = icon,
+                                contentDescription = null,
+                                tint = if (!item.enabled)
+                                    Color(0xFF1C1C1E).copy(alpha = 0.38f)
+                                else
+                                    Color(0xFF1C1C1E),
+                                modifier = Modifier.size(20.dp)
+                            )
+                        } else {
+                            Image(
+                                painter = icon,
+                                contentDescription = null,
+                                modifier = Modifier.size(40.dp),
+                                contentScale = ContentScale.Crop
+                            )
+                        }
+                    }
+                } else {
+                    if (item.tintIcon) {
+                        Icon(
+                            painter = icon,
+                            contentDescription = null,
+                            tint = if (!item.enabled)
+                                Color(0xFF1C1C1E).copy(alpha = 0.38f)
+                            else
+                                Color(0xFF1C1C1E),
+                            modifier = Modifier.size(16.dp)
+                        )
+                    } else {
+                        Image(
+                            painter = icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(40.dp),
+                            contentScale = ContentScale.Crop
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.width(16.dp))
         }
 
         Column(
             modifier = Modifier.weight(1f)
         ) {
-            ProvideTextStyle(
-                TextStyle(
-                    fontSize = MT.RowTitle,
-                    fontWeight = MT.RowTitleWeight,
-                    fontFamily = MornyeFontFamily,
-                    color = MT.Text,
-                )
-            ) {
+
+            val titleBaseStyle = if (style == SettingsGroupStyle.Grouped) {
+                MaterialTheme.typography.titleSmall
+            } else {
+                MaterialTheme.typography.titleMedium
+            }
+            val titleColor = when {
+                !item.enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                style == SettingsGroupStyle.Grouped -> MaterialTheme.colorScheme.onSurfaceVariant
+                else -> MaterialTheme.colorScheme.onSurface
+            }
+            ProvideTextStyle(titleBaseStyle.copy(color = titleColor)) {
                 item.title()
             }
 
-            val descColor = MT.Secondary
+            val descColor = if (!item.enabled) {
+                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
 
             if (item.descriptionText != null) {
-                Spacer(modifier = Modifier.height(MT.SubtitleGap))
+                Spacer(modifier = Modifier.height(1.dp))
                 Text(
                     text = item.descriptionText,
-                    style = TextStyle(
-                        fontSize = if (item.isSwitchRow) MT.RowSubtitleMedium else MT.RowSubtitle,
-                        fontFamily = MornyeFontFamily,
-                    ),
+                    style = MaterialTheme.typography.labelMedium,
                     color = descColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             } else if (item.descriptionText == null) {
                 item.description?.let { desc ->
-                    Spacer(modifier = Modifier.height(MT.SubtitleGap))
+                    Spacer(modifier = Modifier.height(2.dp))
                     ProvideTextStyle(
-                        TextStyle(
-                            fontSize = if (item.isSwitchRow) MT.RowSubtitleMedium else MT.RowSubtitle,
-                            fontFamily = MornyeFontFamily,
-                            color = descColor,
-                        )
+                        MaterialTheme.typography.labelMedium.copy(color = descColor)
                     ) {
+
                         desc()
                     }
                 }
@@ -245,14 +367,8 @@ private fun SettingsItemRow(
         }
 
         item.trailingContent?.let { trailing ->
-            Spacer(modifier = Modifier.width(MT.SwitchGap))
+            Spacer(modifier = Modifier.width(8.dp))
             trailing()
-        } ?: run {
-            // a page row with nothing on its right carries the forward chevron
-            if (item.onClick != null) {
-                Spacer(modifier = Modifier.width(MT.SwitchGap))
-                MornyeChevron()
-            }
         }
     }
 }
@@ -274,45 +390,9 @@ data class SettingsItem(
     val enabled: Boolean = true,
     val isVisible: Boolean = true,
     val isSubOption: Boolean = false,
-    // a switch row takes the tighter Mornye SettingsSwitchItem padding
-    val isSwitchRow: Boolean = false,
     /** Identifier used by settings search to flash this row when the user arrives from a result. */
     val highlightKey: String? = null,
     // the title as shown in the app's language, so a page's own search finds it in any language
     val searchText: String? = null,
-    val onClick: (() -> Unit)? = null,
-    // a page link that shows a little screen of its page: drawn as a preview card above the section's rows
-    val preview: (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit)? = null,
-    val previewCategory: String? = null,
+    val onClick: (() -> Unit)? = null
 )
-
-/**
- * SettingsItem rows drawn as one Mornye group: a section heading, then a single 28dp rounded card
- * of the sheet's group fill holding the same rows (search keys, hold-to-read toasts, badges,
- * trailing controls, sub-option clusters and show/hide animation all kept). Same signature as the
- * old SettingsGroup, so calls swap by name.
- */
-@Composable
-fun MuzoItemsGroup(
-    title: String? = null,
-    items: List<SettingsItem>,
-    @Suppress("UNUSED_PARAMETER") style: SettingsGroupStyle = SettingsGroupStyle.Grouped,
-) {
-    val fold = LocalSettingsScroll.current
-    val clearTopPx = with(androidx.compose.ui.platform.LocalDensity.current) { fold?.clearTop?.toPx() ?: 0f }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(if (fold != null) Modifier.columnFold(fold.state, clearTopPx) else Modifier)
-    ) {
-        title?.let {
-            Text(
-                text = it,
-                style = TextStyle(fontSize = MT.SectionHeading, fontWeight = FontWeight.W600, fontFamily = MornyeFontFamily),
-                color = MT.Secondary,
-                modifier = Modifier.padding(start = MT.SectionStart, end = MT.GroupInset, top = MT.SectionTop, bottom = MT.SectionBottom),
-            )
-        }
-        MornyeItemsRows(items)
-    }
-}

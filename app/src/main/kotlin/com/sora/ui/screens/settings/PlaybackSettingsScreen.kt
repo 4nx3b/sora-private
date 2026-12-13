@@ -85,17 +85,15 @@ private fun playerPageItems(navController: NavController): List<SettingsItem> = 
         key = "Now playing",
         title = stringResource(R.string.settings_now_playing),
         description = stringResource(R.string.settings_now_playing_link_desc),
-        icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.lyrics),
+        icon = painterResource(R.drawable.lyrics),
         onClick = { navController.navigate(NowPlayingSettingsRoute) },
-        category = androidx.compose.ui.res.stringResource(com.sora.R.string.preview_cat_player),
     ),
     linkItem(
         key = "Modules",
         title = stringResource(R.string.settings_modules_category),
         description = stringResource(R.string.settings_modules_link_desc),
-        icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.library_add),
+        icon = painterResource(R.drawable.library_add),
         onClick = { navController.navigate(ModulesRoute) },
-        category = androidx.compose.ui.res.stringResource(com.sora.R.string.preview_cat_addons),
     ),
 )
 // where up next comes from once the queue runs out: the app graph's queue slot, in its sheet
@@ -159,7 +157,7 @@ private fun listeningItems(): List<SettingsItem> {
         switchItem(
             key = "Keep playing even when closed",
             title = stringResource(R.string.playback_keep_playing),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.clear_all),
+            icon = painterResource(R.drawable.clear_all),
             checked = !stopOnTaskRemoved,
             onCheckedChange = { onStopOnTaskRemoved(!it) },
         ),
@@ -176,28 +174,28 @@ private fun listeningItems(): List<SettingsItem> {
         switchItem(
             key = "Play alongside other apps",
             title = stringResource(R.string.playback_mix_other_apps),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.volume_up),
+            icon = painterResource(R.drawable.volume_up),
             checked = mixWithOtherApps,
             onCheckedChange = onMixWithOtherAppsChange,
         ),
         switchItem(
             key = "Resume on Bluetooth connection",
             title = stringResource(R.string.playback_resume_bluetooth),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.bluetooth),
+            icon = painterResource(R.drawable.bluetooth),
             checked = resumeOnBluetooth,
             onCheckedChange = onResumeOnBluetoothChange,
         ),
         switchItem(
             key = "Pause when muted",
             title = stringResource(R.string.pause_music_when_media_is_muted),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.volume_off),
+            icon = painterResource(R.drawable.volume_off),
             checked = pauseOnMute,
             onCheckedChange = onPauseOnMuteChange,
         ),
         switchItem(
             key = "Save Player's last state",
             title = stringResource(R.string.playback_save_state),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.cached),
+            icon = painterResource(R.drawable.cached),
             checked = persistentQueue,
             onCheckedChange = onPersistentQueueChange,
         ),
@@ -206,7 +204,7 @@ private fun listeningItems(): List<SettingsItem> {
             key = "Keep CPU awake",
             title = stringResource(R.string.playback_keep_cpu_awake),
             description = stringResource(R.string.playback_keep_cpu_awake_desc),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.bolt),
+            icon = painterResource(R.drawable.bolt),
             checked = keepCpuAwake,
             onCheckedChange = onKeepCpuAwakeChange,
         ),
@@ -214,14 +212,14 @@ private fun listeningItems(): List<SettingsItem> {
         switchItem(
             key = "Keep shuffle on",
             title = stringResource(R.string.settings_persistent_shuffle),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.shuffle),
+            icon = painterResource(R.drawable.shuffle),
             checked = persistentShuffle,
             onCheckedChange = onPersistentShuffleChange,
         ),
         switchItem(
             key = "Skip Silence",
             title = stringResource(R.string.playback_skip_silence),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.skip_next),
+            icon = painterResource(R.drawable.skip_next),
             checked = skipSilence,
             onCheckedChange = onSkipSilenceChange,
         ),
@@ -239,7 +237,7 @@ private fun listeningItems(): List<SettingsItem> {
                     modifier = Modifier.padding(top = Space.s),
                 )
             },
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.history),
+            icon = painterResource(R.drawable.history),
             iconShape = CircleShape,
         ),
         // upcoming songs found and their first seconds cached ahead, so the next one starts at once (Neiro's preload)
@@ -264,7 +262,7 @@ private fun listeningItems(): List<SettingsItem> {
                 )
                 }
             },
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.speed),
+            icon = painterResource(R.drawable.speed),
             iconShape = CircleShape,
         ),
     )
@@ -282,17 +280,17 @@ private fun contentItems(): List<SettingsItem> {
     val (studioForVideos, onStudioForVideos) = rememberPreference(com.sora.constants.StudioForVideosKey, defaultValue = false)
     return listOf(
         switchItem(key = "Studio version for music videos", title = stringResource(R.string.settings_studio_for_videos), description = stringResource(R.string.settings_studio_for_videos_desc),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.music_note), checked = studioForVideos, onCheckedChange = onStudioForVideos),
+            icon = painterResource(R.drawable.music_note), checked = studioForVideos, onCheckedChange = onStudioForVideos),
         switchItem(key = "Hide videos", title = stringResource(R.string.hide_videos), description = stringResource(R.string.hide_videos_desc),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.volume_off), checked = hideVideos, onCheckedChange = onHideVideos),
+            icon = painterResource(R.drawable.volume_off), checked = hideVideos, onCheckedChange = onHideVideos),
         switchItem(key = "Hide Recents", title = stringResource(R.string.hide_recents), description = stringResource(R.string.hide_recents_desc),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.history), checked = hideRecents, onCheckedChange = onHideRecents),
+            icon = painterResource(R.drawable.history), checked = hideRecents, onCheckedChange = onHideRecents),
         switchItem(key = "Hide Top Picks for You", title = stringResource(R.string.hide_top_picks), description = stringResource(R.string.hide_top_picks_desc),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.speed), checked = hideTopPicks, onCheckedChange = onHideTopPicks),
+            icon = painterResource(R.drawable.speed), checked = hideTopPicks, onCheckedChange = onHideTopPicks),
         switchItem(key = "Hide Find Your Mood", title = stringResource(R.string.hide_home_moods), description = stringResource(R.string.hide_home_moods_desc),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.clear_all), checked = hideMoods, onCheckedChange = onHideMoods),
+            icon = painterResource(R.drawable.clear_all), checked = hideMoods, onCheckedChange = onHideMoods),
         switchItem(key = "Square video thumbnails", title = stringResource(R.string.square_video_thumbnails), description = stringResource(R.string.square_video_thumbnails_desc),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.library_music), checked = squareVideos, onCheckedChange = onSquareVideos),
+            icon = painterResource(R.drawable.library_music), checked = squareVideos, onCheckedChange = onSquareVideos),
     )
 }
 
@@ -318,9 +316,9 @@ private fun localMusicItems(): List<SettingsItem> {
     }
     return listOf(
         linkItem(key = "Local music folder", title = stringResource(R.string.local_music_folder), description = folderSummary,
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.library_music), onClick = { picker.launch(null) }),
+            icon = painterResource(R.drawable.library_music), onClick = { picker.launch(null) }),
         switchItem(key = "Filter non-music audio", title = stringResource(R.string.filter_non_music_audio), description = stringResource(R.string.filter_non_music_audio_desc),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.clear_all), checked = filterNonMusic, onCheckedChange = onFilterNonMusic),
+            icon = painterResource(R.drawable.clear_all), checked = filterNonMusic, onCheckedChange = onFilterNonMusic),
     )
 }
 
@@ -350,7 +348,7 @@ private fun failureItems(): List<SettingsItem> {
         switchItem(
             key = "Don't skip on failure",
             title = stringResource(R.string.settings_dont_skip_failure),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.skip_next),
+            icon = painterResource(R.drawable.skip_next),
             checked = dontSkipOnFailure,
             onCheckedChange = onDontSkipOnFailureChange,
         ),
@@ -367,7 +365,7 @@ private fun failureItems(): List<SettingsItem> {
                     modifier = Modifier.padding(top = Space.s),
                 )
             },
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.speed),
+            icon = painterResource(R.drawable.speed),
             iconShape = CircleShape,
             isVisible = !dontSkipOnFailure,
             isSubOption = true,
@@ -381,7 +379,7 @@ private fun relatedItems(navController: NavController): List<SettingsItem> = lis
     linkItem(
         key = "Transition crossfade",
         title = stringResource(R.string.transition_title),
-        icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.linear_scale),
+        icon = painterResource(R.drawable.linear_scale),
         onClick = { navController.navigate("crossmix_settings") },
     ),
     linkItem(

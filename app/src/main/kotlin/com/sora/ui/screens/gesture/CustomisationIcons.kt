@@ -67,7 +67,7 @@ import com.sora.ui.component.pressBounce
 import com.sora.ui.component.rememberResourcePainter
 import com.sora.ui.player.findActivity
 import com.sora.ui.screens.audiolab.LabCard
-import com.sora.ui.screens.settings.mornye.MornyeFontFamily
+import com.sora.ui.theme.InterFontFamily
 import com.sora.ui.screens.settings.mornye.MornyeSettingsTokens
 import com.sora.ui.screens.settings.muzostyle.MuzoSectionHeading
 import com.sora.ui.theme.CircleShape
@@ -141,7 +141,7 @@ internal fun IconsSection() {
                     Text(
                         text = stringResource(R.string.customise_icons_caption),
                         color = MornyeSettingsTokens.Secondary,
-                        style = TextStyle(fontSize = 12.sp, fontFamily = MornyeFontFamily),
+                        style = TextStyle(fontSize = 12.sp, fontFamily = InterFontFamily),
                         modifier = Modifier.padding(start = RowInset, end = RowInset, top = 16.dp, bottom = 8.dp),
                     )
                 }
@@ -175,7 +175,7 @@ private fun PickedIcon(icon: AppIcon, art: Map<Int, Painter>, expanded: Boolean,
             Text(
                 text = stringResource(icon.label),
                 color = MornyeSettingsTokens.Text,
-                style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.W400, fontFamily = MornyeFontFamily),
+                style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.W400, fontFamily = InterFontFamily),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -183,7 +183,7 @@ private fun PickedIcon(icon: AppIcon, art: Map<Int, Painter>, expanded: Boolean,
             Text(
                 text = stringResource(icon.family.title),
                 color = MornyeSettingsTokens.Secondary,
-                style = TextStyle(fontSize = 12.sp, fontFamily = MornyeFontFamily),
+                style = TextStyle(fontSize = 12.sp, fontFamily = InterFontFamily),
                 maxLines = 1,
             )
         }
@@ -222,7 +222,7 @@ private fun FamilyIcons(
     Text(
         text = stringResource(family.title),
         color = MornyeSettingsTokens.Secondary,
-        style = TextStyle(fontSize = 12.sp, fontFamily = MornyeFontFamily),
+        style = TextStyle(fontSize = 12.sp, fontFamily = InterFontFamily),
         modifier = Modifier.padding(horizontal = RowInset),
     )
     Spacer(Modifier.height(10.dp))
@@ -302,7 +302,7 @@ private fun TileLabel(text: String, picked: Boolean) {
     Text(
         text = text,
         color = if (picked) MornyeSettingsTokens.Text else MornyeSettingsTokens.Secondary,
-        style = TextStyle(fontSize = 12.sp, fontFamily = MornyeFontFamily),
+        style = TextStyle(fontSize = 12.sp, fontFamily = InterFontFamily),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
@@ -316,7 +316,7 @@ private fun CustomizeButton(open: Boolean, onClick: () -> Unit) {
     Text(
         text = stringResource(R.string.app_icon_customize),
         color = if (open) Color.Black else MornyeSettingsTokens.Text,
-        style = TextStyle(fontSize = 12.sp, fontFamily = MornyeFontFamily),
+        style = TextStyle(fontSize = 12.sp, fontFamily = InterFontFamily),
         maxLines = 1,
         modifier = Modifier
             .pressBounce(interaction, pressedScale = 0.92f)

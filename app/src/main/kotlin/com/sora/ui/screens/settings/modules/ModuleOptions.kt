@@ -49,7 +49,6 @@ import com.mochyy.mochymusic.module.ModuleField
 import com.mochyy.mochymusic.module.StreamOption
 import com.sora.modules.ModuleEntry
 import com.sora.modules.web.FieldRange
-import com.sora.ui.screens.settings.mornye.MornyeSwitch
 import com.sora.ui.screens.audiolab.LabSlider
 import com.sora.ui.theme.InterFontFamily
 import com.sora.ui.theme.RoundedCornerShape
@@ -58,6 +57,7 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
 import kotlin.math.roundToInt
+import com.sora.ui.component.AppSwitch
 
 private val RowShape by squarable { RoundedCornerShape(50) }
 
@@ -137,7 +137,7 @@ private fun OptionList(options: List<StreamOption>, picked: String, onPick: (Str
                     option.label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium,
                     color = if (lit) Color.Black else Color.White, modifier = Modifier.weight(1f),
                 )
-                if (lit) Icon(com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.check), null, tint = Color.Black, modifier = Modifier.size(16.dp))
+                if (lit) Icon(painterResource(R.drawable.check), null, tint = Color.Black, modifier = Modifier.size(16.dp))
             }
         }
         options.firstOrNull { it.id == picked }?.description?.takeIf { it.isNotBlank() }?.let {
@@ -157,7 +157,7 @@ private fun ToggleField(field: ModuleField, on: Boolean, onChange: (Boolean) -> 
                 }
             }
             Spacer(Modifier.width(12.dp))
-            MornyeSwitch(checked = on, onCheckedChange = onChange)
+            AppSwitch(checked = on, onCheckedChange = onChange)
         }
     }
 }

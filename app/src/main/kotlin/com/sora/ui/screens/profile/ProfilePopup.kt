@@ -78,7 +78,6 @@ import com.sora.ui.screens.settings.mornye.MornyeIcon
 import com.sora.ui.screens.settings.mornye.MornyeIcons
 import com.sora.ui.screens.settings.mornye.MornyePageSheetOverlay
 import com.sora.ui.screens.settings.mornye.MornyeRowDivider
-import com.sora.ui.screens.settings.mornye.MornyeSearchField
 import com.sora.ui.screens.settings.mornye.MornyeSettingsGroup
 import com.sora.ui.screens.settings.mornye.MornyeSettingsTokens as MT
 import com.sora.ui.screens.settings.mornye.mornyeGlyph
@@ -89,7 +88,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.Image
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
 
@@ -505,8 +503,8 @@ private fun SheetAvatar(url: String?, size: androidx.compose.ui.unit.Dp) {
 }
 
 /**
- * The main settings page pushed inside the sheet: the glass search pill, then the categories as
- * one inset group of tinted Cupertino-glyph rows — the same rows the app's settings home draws.
+ * The main settings page pushed inside the sheet: the Mochy search pill, then the categories as
+ * the same bubble rows the app's settings home draws.
  */
 @Composable
 private fun SettingsSheetPageContent(
@@ -515,78 +513,80 @@ private fun SettingsSheetPageContent(
 ) {
     var query by remember { mutableStateOf("") }
     SheetPage(header = header) {
-        MornyeSearchField(
+        com.sora.ui.component.SubSettingsSearchBar(
             query = query,
             onQueryChange = { query = it },
-            hint = stringResource(R.string.settings_search_placeholder),
+            modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(Modifier.height(8.dp))
-        MornyeSettingsGroup {
-            val specs = com.sora.ui.screens.settings.sora.SettingsTileSpecs
-            specs.values.forEachIndexed { index, spec ->
+        Spacer(Modifier.height(18.dp))
+        val specs = com.sora.ui.screens.settings.sora.SettingsTileSpecs
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+        ) {
+            specs.values.forEach { spec ->
                 val title = stringResource(spec.title)
                 if (query.isBlank() || title.contains(query, ignoreCase = true)) {
                     CategoryRow(
                         title = title,
-                        glyph = SheetCategoryGlyphs[spec.id] ?: MornyeIcons.gearAlt,
-                        tint = SheetCategoryTints[spec.id] ?: MT.Text,
+                        iconRes = sheetCategoryIcon(spec.id),
                         onClick = { onOpen(spec.route) },
                     )
-                    if (index < specs.size - 1) MornyeRowDivider()
                 }
             }
         }
     }
 }
 
-/** one category row of the settings page inside the sheet, as the settings home draws them */
+// the icon each category's bubble carries inside the sheet, from the settings catalog
+private fun sheetCategoryIcon(id: String): Int =
+    com.sora.ui.screens.settings.SettingsCategoriesCatalog
+        .firstOrNull { it.id == id }?.iconRes ?: R.drawable.settings
+
+/** one category row of the settings page inside the sheet, as the settings home's bubbles read */
 @Composable
-private fun CategoryRow(title: String, glyph: Int, tint: Color, onClick: () -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
+private fun CategoryRow(title: String, iconRes: Int, onClick: () -> Unit) {
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = MT.RowMinHeight)
-            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
-            .padding(horizontal = MT.RowPaddingH, vertical = MT.RowPaddingV),
+            .height(64.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .background(Color(0xFF1C1C1E))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp),
+        contentAlignment = Alignment.CenterStart,
     ) {
-        // the category's coloured tile, as the settings home's rows carry theirs
-        com.sora.ui.screens.settings.mornye.MornyeCategoryTile(glyph = glyph, color = tint)
-        Spacer(Modifier.width(MT.RowIconGap))
-        androidx.compose.foundation.text.BasicText(
-            title,
-            style = TextStyle(
-                fontSize = MT.RowTitle,
-                fontFamily = MornyeFontFamily,
-                color = MT.Text,
-            ),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        Spacer(Modifier.width(MT.SwitchGap))
-        MornyeChevron()
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(Color(0xFF333338)),
+                contentAlignment = Alignment.Center,
+            ) {
+                androidx.compose.material3.Icon(
+                    painter = painterResource(iconRes),
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            androidx.compose.material3.Text(
+                text = title,
+                fontFamily = com.sora.ui.theme.InterFontFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 17.sp,
+                color = Color.White,
+            )
+        }
     }
 }
-
-// the colour[600] each category's tile wears inside the sheet, matching the settings home's
-private val SheetCategoryTints = mapOf(
-    com.sora.ui.screens.settings.layout.SettingsCatalog.AudioLab to Color(0xFFF4511E),      // deepOrange600
-    com.sora.ui.screens.settings.layout.SettingsCatalog.Playback to Color(0xFF3949AB),     // indigo600
-    com.sora.ui.screens.settings.layout.SettingsCatalog.Behaviour to Color(0xFF1E88E5),   // blue600
-    com.sora.ui.screens.settings.layout.SettingsCatalog.Customisation to Color(0xFF8E24AA), // purple600
-    com.sora.ui.screens.settings.layout.SettingsCatalog.Storage to Color(0xFF546E7A),      // blueGrey600
-    com.sora.ui.screens.settings.layout.SettingsCatalog.Integrations to Color(0xFF00ACC1), // cyan600
-)
-
-private val SheetCategoryGlyphs = mapOf(
-    com.sora.ui.screens.settings.layout.SettingsCatalog.AudioLab to MornyeIcons.sliderHorizontal3,
-    com.sora.ui.screens.settings.layout.SettingsCatalog.Playback to MornyeIcons.gauge,
-    com.sora.ui.screens.settings.layout.SettingsCatalog.Behaviour to MornyeIcons.gearAlt,
-    com.sora.ui.screens.settings.layout.SettingsCatalog.Customisation to MornyeIcons.paintbrush,
-    com.sora.ui.screens.settings.layout.SettingsCatalog.Storage to MornyeIcons.tray,
-    com.sora.ui.screens.settings.layout.SettingsCatalog.Integrations to MornyeIcons.link,
-)
 
 /**
  * MainActivity applies this to the page behind the sheet: a 32 dp blur that follows the sheet's

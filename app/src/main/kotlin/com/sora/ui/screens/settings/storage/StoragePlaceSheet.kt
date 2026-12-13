@@ -299,9 +299,9 @@ private fun PlaceRow(place: StoragePlace, selected: Boolean, isCurrent: Boolean,
     ) {
         PlaceIcon(
             when {
-                place.isPhone -> com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.smartphone)
+                place.isPhone -> painterResource(R.drawable.smartphone)
                 place.isFolder -> rememberVectorPainter(Icons.Rounded.Folder)
-                else -> com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.sd_card)
+                else -> painterResource(R.drawable.sd_card)
             },
         )
         Spacer(Modifier.width(14.dp))

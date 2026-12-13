@@ -38,7 +38,6 @@ import com.sora.backup.GoogleDriveSignIn
 import com.sora.ui.component.LocalZoomOutOverlayState
 import com.sora.ui.component.PopupSheetHandle
 import com.sora.ui.component.SettingsGroup
-import com.sora.ui.component.MuzoItemsGroup
 import com.sora.ui.component.SettingsGroupStyle
 import com.sora.ui.component.SettingsItem
 import com.sora.ui.screens.settings.integrations.IntegrationPageSubtitle
@@ -205,7 +204,7 @@ private fun CloudGroup(
             // tapping the connected one signs in again, to switch accounts or fix a login that stopped working
             onClick = { onSignIn(kind) },
             trailingContent = if (connected) {
-                { Icon(com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.check), contentDescription = null) }
+                { Icon(painterResource(R.drawable.check), contentDescription = null) }
             } else {
                 null
             },
@@ -214,12 +213,12 @@ private fun CloudGroup(
     val disconnect = account?.let {
         SettingsItem(
             title = { Text(stringResource(R.string.backup_disconnect)) },
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.logout),
+            icon = painterResource(R.drawable.logout),
             iconShape = CircleShape,
             onClick = onDisconnect,
         )
     }
-    MuzoItemsGroup(
+    SettingsGroup(
         title = stringResource(R.string.backup_group_where),
         style = SettingsGroupStyle.Grouped,
         items = clouds + listOfNotNull(disconnect),
@@ -252,7 +251,7 @@ private fun BackupsGroup(
         )
         else -> stringResource(R.string.backup_never)
     }
-    MuzoItemsGroup(
+    SettingsGroup(
         title = stringResource(R.string.backup_group_backups),
         style = SettingsGroupStyle.Grouped,
         items = listOf(
@@ -260,7 +259,7 @@ private fun BackupsGroup(
                 title = { Text(stringResource(R.string.backup_now)) },
                 highlightKey = "Back up now",
                 descriptionText = status,
-                icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.backup),
+                icon = painterResource(R.drawable.backup),
                 iconShape = CircleShape,
                 enabled = account != null && resting,
                 onClick = onBackUp,
@@ -268,7 +267,7 @@ private fun BackupsGroup(
             SettingsItem(
                 title = { Text(stringResource(R.string.backup_restore_title)) },
                 highlightKey = "Restore a backup",
-                icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.restore),
+                icon = painterResource(R.drawable.restore),
                 iconShape = CircleShape,
                 enabled = account != null && resting,
                 onClick = onRestore,

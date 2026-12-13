@@ -15,7 +15,6 @@ import com.sora.ui.screens.settings.integrations.discord.DiscordRoute
 import com.sora.ui.screens.settings.integrations.navidrome.NavidromeIntegrationRoute
 import com.sora.ui.screens.settings.integrations.spotify.SpotifyRoute
 import com.sora.ui.screens.settings.integrations.scrobbleServiceRoute
-import com.sora.ui.screens.settings.modules.ModuleBrowserRoute
 
 internal data class SettingsEntry(
     val title: String,
@@ -46,7 +45,6 @@ internal val SettingsCategoriesCatalog: List<SettingsCategoryDef> = listOf(
     SettingsCategoryDef("integrations", IntegrationsRoute, R.string.integrations, R.drawable.integration),
     SettingsCategoryDef("devices", DeviceIntegrationRoute, R.string.devices_title, R.drawable.cast_connected),
     SettingsCategoryDef("modules", "modules", R.string.settings_modules_category, R.drawable.library_add),
-    SettingsCategoryDef("module_store", ModuleBrowserRoute, R.string.settings_module_store, R.drawable.puzzle),
 )
 
 internal fun findSettingsCategory(raw: String): SettingsCategoryDef? {
@@ -62,7 +60,6 @@ internal fun findSettingsCategory(raw: String): SettingsCategoryDef? {
         "integrations" -> "integrations"
         "devices", "device_integration" -> "devices"
         "modules" -> "modules"
-        "store", "module_store", "module_browser" -> "module_store"
         else -> clean
     }
     return SettingsCategoriesCatalog.firstOrNull { it.id == mapped || it.route == clean }
@@ -275,6 +272,19 @@ internal val SettingsIndex = listOf(
     SettingsEntry("Repeat initial setup", "Experimental", "experimental_settings", "onboarding wizard setup"),
     SettingsEntry("Show where songs play from", "Experimental", "experimental_settings", "source banner toast apple music monochrome youtube"),
     SettingsEntry("Force playback", "Experimental", "experimental_settings", "fallback skip error stream failed youtube"),
+
+    // sora's own pages, so the search finds them too
+    SettingsEntry("Navigation bar", "Customisation", NavigationBarSettingsRoute, "navigation bar nav tabs bottom bar size shape", R.string.navigation_bar_settings_title),
+    SettingsEntry("Tab bar and Mini player in Settings", "Navigation bar", NavigationBarSettingsRoute, "hide show tab bar navigation mini player settings pages full screen", R.string.navigation_bar_in_settings),
+    SettingsEntry("Glass glow", "Navigation bar", NavigationBarSettingsRoute, "glass glow rim light sheen intensity navigation bar", R.string.navigation_bar_glass_glow),
+    SettingsEntry("Show labels", "Navigation bar", NavigationBarSettingsRoute, "labels tab names under icons navigation bar", R.string.navigation_bar_labels),
+    SettingsEntry("Navigation bar dimensions", "Navigation bar", NavigationBarSettingsRoute, "width height opacity transparency label spacing corner radius reset navigation bar", R.string.navigation_bar_dimensions),
+    SettingsEntry("AOD custom", "Customisation", AodSettingsRoute, "aod always on display screen saver dream bedside clock battery brightness dimming pixel shift touch lock", R.string.aod_title),
+    SettingsEntry("SF Pro fonts", "Customisation", FontCatalogRoute, "sf pro apple font catalog download kouzu", R.string.sf_pro_fonts),
+    SettingsEntry("Internet", "App behaviour", InternetSettingsRoute, "internet connections wifi mobile data metered network quality streaming", R.string.internet),
+    SettingsEntry("Listen Together", "Integrations", "listen_together", "listen together party group sync queue chat friends invite", R.string.listen_together),
+    SettingsEntry("Listen Together settings", "Integrations", "listen_together_settings", "listen together party host settings rules", R.string.listen_together),
+    SettingsEntry("Telegram", "Integrations", com.sora.ui.screens.settings.telegram.TelegramSettingsRoute, "telegram chat bot alerts send receive songs", R.string.telegram_title),
 )
 
 internal fun searchSettings(context: Context, query: String): List<SettingsEntry> {

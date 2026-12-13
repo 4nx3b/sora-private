@@ -197,7 +197,7 @@ private fun NavOrderList(order: List<String>, listen: Boolean, onListen: (Boolea
                         .background(if (lifted) scheme.surfaceVariant else Color.Transparent),
                 ) {
                     Icon(
-                        com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.drag_handle),
+                        painterResource(R.drawable.drag_handle),
                         contentDescription = stringResource(R.string.nav_editor_drag, label),
                         tint = scheme.onSurfaceVariant,
                         modifier = Modifier
@@ -236,10 +236,10 @@ private fun NavOrderList(order: List<String>, listen: Boolean, onListen: (Boolea
                     )
                     if (id == ListenId) Switch(checked = listen, onCheckedChange = onListen)
                     IconButton(onClick = { write(moveNavTab(current, i, i - 1)) }, enabled = i > 0) {
-                        Icon(com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.arrow_upward), contentDescription = stringResource(R.string.nav_editor_move_up, label))
+                        Icon(painterResource(R.drawable.arrow_upward), contentDescription = stringResource(R.string.nav_editor_move_up, label))
                     }
                     IconButton(onClick = { write(moveNavTab(current, i, i + 1)) }, enabled = i < order.lastIndex) {
-                        Icon(com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.arrow_downward), contentDescription = stringResource(R.string.nav_editor_move_down, label))
+                        Icon(painterResource(R.drawable.arrow_downward), contentDescription = stringResource(R.string.nav_editor_move_down, label))
                     }
                 }
             }

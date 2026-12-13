@@ -285,7 +285,7 @@ internal fun BackButton(onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.arrow_back_ios), stringResource(R.string.back_content_desc),
+            painterResource(R.drawable.arrow_back_ios), stringResource(R.string.back_content_desc),
             tint = Color.White, modifier = Modifier.size(18.dp),
         )
     }
@@ -303,7 +303,7 @@ private fun OpenIntegrationCard(onClick: () -> Unit) {
             .padding(horizontal = 18.dp, vertical = 14.dp),
     ) {
         Icon(
-            com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.integration),
+            painterResource(R.drawable.integration),
             contentDescription = null,
             tint = Color.White,
             modifier = Modifier.size(20.dp),
@@ -327,7 +327,7 @@ private fun OpenIntegrationCard(onClick: () -> Unit) {
         }
         Spacer(Modifier.width(8.dp))
         Icon(
-            com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.ic_chevron_right),
+            painterResource(R.drawable.ic_chevron_right),
             contentDescription = null,
             tint = Color.White.copy(alpha = 0.7f),
             modifier = Modifier.size(18.dp),
@@ -345,7 +345,7 @@ private fun RemoveButton(onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 15.dp),
     ) {
-        Icon(com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.delete), null, tint = Color(0xFFFF8A80), modifier = Modifier.size(18.dp))
+        Icon(painterResource(R.drawable.delete), null, tint = Color(0xFFFF8A80), modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(12.dp))
         Text(stringResource(R.string.module_remove), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, color = Color(0xFFFF8A80))
     }

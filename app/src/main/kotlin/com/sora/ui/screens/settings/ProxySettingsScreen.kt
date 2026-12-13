@@ -41,10 +41,8 @@ import com.sora.constants.ProxyTypeKey
 import com.sora.constants.ProxyUrlKey
 import com.sora.constants.ProxyUsernameKey
 import com.sora.extensions.toEnum
-import com.sora.ui.screens.settings.mornye.MornyeSwitch
 import com.sora.ui.component.DefaultDialog
 import com.sora.ui.component.SettingsGroup
-import com.sora.ui.component.MuzoItemsGroup
 import com.sora.ui.component.SettingsGroupStyle
 import com.sora.ui.component.SettingsItem
 import com.sora.ui.component.TextFieldDialog
@@ -59,6 +57,7 @@ import java.net.NoRouteToHostException
 import java.net.Proxy
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import com.sora.ui.component.AppSwitch
 
 // the route the app behaviour row opens
 const val ProxySettingsRoute = "proxy_settings"
@@ -104,38 +103,38 @@ fun ProxySettingsScreen(navController: NavController) {
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
         )
 
-        MuzoItemsGroup(
+        SettingsGroup(
             style = SettingsGroupStyle.Grouped,
             items = listOf(
                 SettingsItem(
                     title = { Text(stringResource(R.string.proxy_use)) },
                     descriptionText = if (config == null) stringResource(R.string.proxy_use_needs_address) else null,
-                    icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.wifi_proxy),
+                    icon = painterResource(R.drawable.wifi_proxy),
                     iconShape = CircleShape,
                     enabled = config != null,
                     onClick = { enabled = !enabled },
                     trailingContent = {
-                        MornyeSwitch(checked = enabled && config != null, onCheckedChange = { enabled = it }, enabled = config != null)
+                        AppSwitch(checked = enabled && config != null, onCheckedChange = { enabled = it }, enabled = config != null)
                     },
                 ),
                 SettingsItem(
                     title = { Text(stringResource(R.string.proxy_address)) },
                     descriptionText = config?.let { AppProxy.addressLabel(it.address) } ?: stringResource(R.string.proxy_address_not_set),
-                    icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.link),
+                    icon = painterResource(R.drawable.link),
                     iconShape = CircleShape,
                     onClick = { dialog = ProxyDialog.Address },
                 ),
                 SettingsItem(
                     title = { Text(stringResource(R.string.proxy_type)) },
                     descriptionText = stringResource(type.labelRes()),
-                    icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.network_node),
+                    icon = painterResource(R.drawable.network_node),
                     iconShape = CircleShape,
                     onClick = { dialog = ProxyDialog.Type },
                 ),
                 SettingsItem(
                     title = { Text(stringResource(R.string.proxy_login)) },
                     descriptionText = if (username.isEmpty()) stringResource(R.string.proxy_login_none) else stringResource(R.string.proxy_login_set, username),
-                    icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.key),
+                    icon = painterResource(R.drawable.key),
                     iconShape = CircleShape,
                     onClick = { dialog = ProxyDialog.Login },
                 ),
@@ -144,7 +143,7 @@ fun ProxySettingsScreen(navController: NavController) {
 
         Spacer(Modifier.height(18.dp))
 
-        MuzoItemsGroup(
+        SettingsGroup(
             style = SettingsGroupStyle.Grouped,
             items = listOf(
                 SettingsItem(
@@ -154,7 +153,7 @@ fun ProxySettingsScreen(navController: NavController) {
                         is ProxyCheck.Failed -> stringResource(result.reason)
                         else -> null
                     },
-                    icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.network_update),
+                    icon = painterResource(R.drawable.network_update),
                     iconShape = CircleShape,
                     enabled = config != null && check != ProxyCheck.Running,
                     onClick = {

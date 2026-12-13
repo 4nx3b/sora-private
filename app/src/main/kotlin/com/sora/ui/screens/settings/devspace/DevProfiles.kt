@@ -54,7 +54,7 @@ import com.sora.core.updater.ThreadsUrl
 import com.sora.ui.component.LocalZoomOutOverlayState
 import com.sora.ui.component.pressBounce
 import com.sora.ui.screens.donate.showDonateSheet
-import com.sora.ui.screens.settings.mornye.MornyeFontFamily
+import com.sora.ui.theme.InterFontFamily
 import com.sora.ui.screens.settings.mornye.MornyeSettingsTokens
 import com.sora.ui.theme.CircleShape
 import com.sora.ui.theme.RoundedCornerShape
@@ -131,7 +131,7 @@ internal fun DevProfilePage(
             Text(
                 person.name,
                 color = MornyeSettingsTokens.Text,
-                style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.W400, fontFamily = MornyeFontFamily),
+                style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.W400, fontFamily = InterFontFamily),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 10.dp).rise(0),
@@ -141,7 +141,7 @@ internal fun DevProfilePage(
                 Text(
                     person.bio,
                     color = MornyeSettingsTokens.Secondary,
-                    style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.W400, fontFamily = MornyeFontFamily),
+                    style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.W400, fontFamily = InterFontFamily),
                     modifier = Modifier.padding(vertical = 22.dp),
                 )
                 Rule()
@@ -241,7 +241,7 @@ private fun SectionTitle(text: String) {
     Text(
         text,
         color = MornyeSettingsTokens.Secondary,
-        style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.W600, fontFamily = MornyeFontFamily),
+        style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.W600, fontFamily = InterFontFamily),
         modifier = Modifier.padding(bottom = 10.dp),
     )
 }
@@ -264,7 +264,7 @@ private fun DevLinkRow(label: String, onClick: () -> Unit) {
         Text(
             label,
             color = MornyeSettingsTokens.Text,
-            style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.W400, fontFamily = MornyeFontFamily),
+            style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.W400, fontFamily = InterFontFamily),
             maxLines = 1,
         )
     }

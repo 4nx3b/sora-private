@@ -76,7 +76,6 @@ import com.sora.discord.PresenceButtonTarget
 import com.sora.discord.PresenceImage
 import com.sora.discord.PresenceSettings
 import com.sora.discord.SpinStyle
-import com.sora.ui.screens.settings.mornye.MornyeSwitch
 import com.sora.ui.component.sliderDragScrollLock
 import com.sora.ui.theme.CircleShape
 import com.sora.ui.theme.InterFontFamily
@@ -84,6 +83,7 @@ import com.sora.ui.theme.RoundedCornerShape
 import com.sora.ui.theme.squarable
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
+import com.sora.ui.component.AppSwitch
 
 /** the Discord cards' colours, on the Mornye settings palette (the sheet's groups and hairlines) */
 internal object DiscordColors {
@@ -119,7 +119,7 @@ internal fun DiscordSectionTitle(
         text = text,
         color = Color(0xFF98989F),
         style = MaterialTheme.typography.titleMedium,
-        fontFamily = com.sora.ui.screens.settings.mornye.MornyeFontFamily,
+        fontFamily = com.sora.ui.theme.InterFontFamily,
         fontWeight = FontWeight.W600,
         modifier = modifier.padding(start = 32.dp, top = 24.dp, bottom = 8.dp),
     )
@@ -148,7 +148,7 @@ internal fun DiscordCard(
 @Composable
 internal fun DiscordCardTitle(text: String) {
     // a Mornye row title: 16sp w400 on Google Sans Flex
-    Text(text, color = DiscordColors.Primary, style = MaterialTheme.typography.titleSmall, fontFamily = com.sora.ui.screens.settings.mornye.MornyeFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp)
+    Text(text, color = DiscordColors.Primary, style = MaterialTheme.typography.titleSmall, fontFamily = com.sora.ui.theme.InterFontFamily, fontWeight = FontWeight.W400, fontSize = 16.sp)
 }
 
 /** a card that turns one behaviour on or off, with a line saying what it does */
@@ -181,7 +181,7 @@ internal fun DiscordSwitchCard(
                     modifier = Modifier.padding(top = 2.dp),
                 )
             }
-            MornyeSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+            AppSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
         }
     }
 }
@@ -289,7 +289,7 @@ internal fun <T> DiscordDropdown(
             onClick = { open = !open },
         ) {
             Icon(
-                painter = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.expand_more),
+                painter = painterResource(R.drawable.expand_more),
                 contentDescription = if (open) stringResource(R.string.discord_cd_close) else stringResource(R.string.discord_cd_open),
                 tint = Color.White,
                 modifier =

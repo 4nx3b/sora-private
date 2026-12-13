@@ -42,7 +42,6 @@ import com.mochyy.mochymusic.module.ModuleFeature
 import com.mochyy.mochymusic.module.ServiceIds
 import com.sora.modules.ModuleEntry
 import com.sora.modules.ModuleOrigin
-import com.sora.modules.browser.ModuleFeed
 import com.sora.modules.security.ModuleUrlGuard
 import com.sora.ui.screens.audiolab.LabColors
 import com.sora.ui.theme.CircleShape
@@ -77,8 +76,8 @@ internal fun artModel(art: String?): Any? {
     return raw.takeIf(ModuleUrlGuard::isSafeRemoteUrl)
 }
 
-/** a store picture as coil reads it: the feed's host is blocked for modules, so its own pictures are let through here and only here */
-internal fun storeArtModel(art: String?): Any? = art?.trim()?.takeIf(ModuleFeed::isOwnPicture) ?: artModel(art)
+/** the module's art as coil reads it; the module store's pictures are long gone, so it is only ever this */
+internal fun storeArtModel(art: String?): Any? = artModel(art)
 
 /** the module's own icon, a built-in logo, or its first letter on a colour of its own when it has neither */
 @Composable

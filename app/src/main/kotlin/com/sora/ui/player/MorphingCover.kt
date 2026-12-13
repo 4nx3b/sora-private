@@ -1896,25 +1896,37 @@ private fun SheetPillGlass(
     ) {
         val liquid = com.sora.ui.component.liquid.LocalGlass.current
         val liquidPill = liquid.surface(liquid.miniPlayer)
-        FrostedChromeGlass(
-            state = glassState,
-            pureBlack = pureBlack,
-            accentWash = accentWash,
-            modifier = if (liquidPill) {
-                // 0 at rest: the collapsed pill is pure acrylic, never a blend of two blurs
-                Modifier.fillMaxSize().graphicsLayer { alpha = 1f - com.sora.ui.component.liquid.chromeGlassLayerAlpha(com.sora.ui.component.ChromeSurface.MiniPlayer, sheetProgress = progressProvider()) }
-            } else {
-                Modifier.fillMaxSize()
-            },
-            surface = com.sora.ui.component.ChromeSurface.MiniPlayer,
-        )
+        // the acrylic and frosted chrome materials are the pill's one glass from rest through the
+        // whole morph: swapping them for mochy's frosted mid swipe read as the background changing
+        // for a split second, so under those two the pane never fades and the frosted layer stays
+        // out; liquid glass keeps its quick hand-over to the frosted layer as before
+        val stablePane = liquidPill && com.sora.ui.chrome.rememberChromeMaterial().let {
+            it == com.sora.ui.chrome.ChromeMaterial.ACRYLIC || it == com.sora.ui.chrome.ChromeMaterial.FROSTED
+        }
+        if (!liquidPill || !stablePane) {
+            FrostedChromeGlass(
+                state = glassState,
+                pureBlack = pureBlack,
+                accentWash = accentWash,
+                modifier = if (liquidPill) {
+                    // 0 at rest: the collapsed pill is pure acrylic, never a blend of two blurs
+                    Modifier.fillMaxSize().graphicsLayer { alpha = 1f - com.sora.ui.component.liquid.chromeGlassLayerAlpha(com.sora.ui.component.ChromeSurface.MiniPlayer, sheetProgress = progressProvider()) }
+                } else {
+                    Modifier.fillMaxSize()
+                },
+                surface = com.sora.ui.component.ChromeSurface.MiniPlayer,
+            )
+        }
         if (liquidPill) {
             // the same corner the sheet clips to, whatever look or module mini draws the pill, so the
             // two glass layers crossfading at the end of a swipe never show two different radii
             Box(
                 Modifier
                     .fillMaxSize()
-                    .graphicsLayer { alpha = com.sora.ui.component.liquid.chromeGlassLayerAlpha(com.sora.ui.component.ChromeSurface.MiniPlayer, sheetProgress = progressProvider()) }
+                    .then(
+                        if (stablePane) Modifier
+                        else Modifier.graphicsLayer { alpha = com.sora.ui.component.liquid.chromeGlassLayerAlpha(com.sora.ui.component.ChromeSurface.MiniPlayer, sheetProgress = progressProvider()) }
+                    )
                     .chromeMaterialSurface(androidx.compose.foundation.shape.RoundedCornerShape(com.sora.ui.component.miniPillCorner(pillFrame))),
             )
         }

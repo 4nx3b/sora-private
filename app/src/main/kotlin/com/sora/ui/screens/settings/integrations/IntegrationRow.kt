@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sora.ui.theme.RoundedCornerShape
 import com.sora.ui.theme.squarable
+import com.sora.ui.component.AppSwitch
 
 private val CardColor = Color(0xFF232323)
 private val CardShape = RoundedCornerShape(16.dp)
@@ -41,7 +42,7 @@ internal fun IntegrationPageSubtitle(text: String) {
         text = text,
         color = Color(0xFF98989F),
         style = MaterialTheme.typography.bodyMedium,
-        fontFamily = com.sora.ui.screens.settings.mornye.MornyeFontFamily,
+        fontFamily = com.sora.ui.theme.InterFontFamily,
         modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 18.dp),
     )
 }
@@ -150,6 +151,6 @@ internal fun IntegrationSwitchRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        com.sora.ui.screens.settings.mornye.MornyeSwitch(checked = checked, onCheckedChange = onCheckedChange)
+        com.sora.ui.screens.settings.mornye.AppSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }

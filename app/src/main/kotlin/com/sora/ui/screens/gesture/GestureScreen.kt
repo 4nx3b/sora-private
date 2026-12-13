@@ -70,7 +70,7 @@ import com.sora.ui.component.SettingsPlacement
 import com.sora.ui.component.SongSwipeAction
 import com.sora.ui.component.reveal
 import com.sora.ui.screens.settings.mornye.MornyeChoiceChips
-import com.sora.ui.screens.settings.mornye.MornyeFontFamily
+import com.sora.ui.theme.InterFontFamily
 import com.sora.ui.screens.settings.mornye.MornyeIcons
 import com.sora.ui.screens.settings.mornye.MornyeSettingsTokens
 import com.sora.ui.screens.settings.muzostyle.MuzoGroup
@@ -139,7 +139,7 @@ fun CustomisationScreen(navController: NavController) {
             Text(
                 text = stringResource(R.string.customise_nothing_matches, query),
                 color = MornyeSettingsTokens.Secondary,
-                style = TextStyle(fontSize = 16.sp, fontFamily = MornyeFontFamily),
+                style = TextStyle(fontSize = 16.sp, fontFamily = InterFontFamily),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             )
         } else if (landscape && shown.size > 1) {
@@ -341,14 +341,14 @@ private fun SwipePickerRow(title: String, subtitle: String, action: SongSwipeAct
                 Text(
                     text = title,
                     color = MornyeSettingsTokens.Text,
-                    style = TextStyle(fontSize = MornyeSettingsTokens.RowTitle, fontWeight = MornyeSettingsTokens.RowTitleWeight, fontFamily = MornyeFontFamily),
+                    style = TextStyle(fontSize = MornyeSettingsTokens.RowTitle, fontWeight = MornyeSettingsTokens.RowTitleWeight, fontFamily = InterFontFamily),
                 )
             }
             Spacer(Modifier.height(2.dp))
             Text(
                 text = subtitle,
                 color = MornyeSettingsTokens.Secondary,
-                style = TextStyle(fontSize = MornyeSettingsTokens.RowSubtitle, fontWeight = MornyeSettingsTokens.RowSubtitleWeight, fontFamily = MornyeFontFamily),
+                style = TextStyle(fontSize = MornyeSettingsTokens.RowSubtitle, fontWeight = MornyeSettingsTokens.RowSubtitleWeight, fontFamily = InterFontFamily),
                 modifier = Modifier.padding(start = 24.dp + MornyeSettingsTokens.RowIconGap),
             )
         }

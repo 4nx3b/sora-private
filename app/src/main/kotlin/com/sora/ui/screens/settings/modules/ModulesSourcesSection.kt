@@ -46,13 +46,13 @@ import com.sora.remote.SmbLibrary
 import com.sora.ui.component.AppSwitch
 import com.sora.ui.component.DefaultDialog
 import com.sora.ui.component.SettingsGroup
-import com.sora.ui.component.MuzoItemsGroup
 import com.sora.ui.component.SettingsGroupStyle
 import com.sora.ui.component.SettingsItem
 import com.sora.ui.screens.audiolab.ProviderOrder
 import com.sora.ui.screens.audiolab.providerLogo
 import com.sora.viewmodels.ModulesViewModel
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.painterResource
 
 @Composable
 internal fun ModulesSourcesSection(
@@ -92,7 +92,7 @@ internal fun ModulesSourcesSection(
             modules = modules,
             onOpenModule = { id -> navController.navigate(com.sora.ui.screens.settings.modules.moduleRoute(id)) },
         )
-        MuzoItemsGroup(
+        SettingsGroup(
             title = stringResource(R.string.remote_libraries),
             style = SettingsGroupStyle.Grouped,
             items = buildList {
@@ -101,7 +101,7 @@ internal fun ModulesSourcesSection(
                         SettingsItem(
                             title = { Text(server.id) },
                             descriptionText = serverStatus[server.id] ?: server.address,
-                            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.cloud),
+                            icon = painterResource(R.drawable.cloud),
                             iconShape = CircleShape,
                             onClick = { testServer(server) },
                             trailingContent = {
@@ -119,7 +119,7 @@ internal fun ModulesSourcesSection(
                     SettingsItem(
                         title = { Text(stringResource(R.string.add_remote_library)) },
                         descriptionText = stringResource(R.string.remote_libraries_desc),
-                        icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.add),
+                        icon = painterResource(R.drawable.add),
                         iconShape = CircleShape,
                         onClick = { dialog = "webdav" },
                     ),
@@ -211,7 +211,7 @@ private fun SourcesTab(
         )
 
         // one switch per source, in the same order; YouTube Music is the one source that's always here
-        MuzoItemsGroup(
+        SettingsGroup(
             title = null,
             style = SettingsGroupStyle.Grouped,
             items = buildList {
@@ -219,7 +219,7 @@ private fun SourcesTab(
                     SettingsItem(
                         title = { Text("YouTube Music") },
                         descriptionText = if (youTubeOn) statusOn else statusOff,
-                        icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.provider_youtube_music),
+                        icon = painterResource(R.drawable.provider_youtube_music),
                         iconShape = CircleShape,
                         onClick = { modules.setEnabled(SourceModules.YouTubeId, !youTubeOn) },
                         trailingContent = {

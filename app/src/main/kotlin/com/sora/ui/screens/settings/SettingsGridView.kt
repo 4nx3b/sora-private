@@ -65,14 +65,12 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.navigation.NavBackStackEntry
 import com.sora.R
-import com.sora.modules.browser.ModuleFeed
 import com.sora.ui.component.SettingsHighlight
 import com.sora.ui.component.containerTransformSource
 import com.sora.ui.component.rememberResourcePainter
 import com.sora.ui.screens.devices.DeviceIntegrationRoute
 import com.sora.ui.screens.settings.appmanager.AppManagerRoute
 import com.sora.ui.screens.settings.integrations.IntegrationsRoute
-import com.sora.ui.screens.settings.modules.ModuleBrowserRoute
 import com.sora.ui.screens.settings.modules.ModuleSettingsGridPages
 import com.sora.ui.screens.settings.modules.ModulesRoute
 import com.sora.ui.screens.settings.storage.StorageRoute
@@ -296,28 +294,6 @@ internal fun SettingsGridContent(
                 modifier = Modifier.fillMaxWidth(),
                 artwork = { DeviceIntegrationCardArtwork() },
             )
-
-            if (ModuleFeed.FeedUrl.isNotBlank()) {
-                SettingsGridCard(
-                    title = stringResource(R.string.settings_module_store),
-                    iconRes = R.drawable.puzzle,
-                    selected = selected == ModuleBrowserRoute,
-                    transformKey = if (enableExpandTransform) settingsCardTransformKey(ModuleBrowserRoute) else null,
-                    onClick = { openFromGridCard(ModuleBrowserRoute) },
-                    modifier = Modifier.fillMaxWidth(),
-                    artwork = {
-                        Image(
-                            painter = rememberResourcePainter(R.drawable.mochy_discord),
-                            contentDescription = null,
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier
-                                .align(Alignment.BottomEnd)
-                                .padding(end = 18.dp, top = 8.dp)
-                                .fillMaxHeight(),
-                        )
-                    },
-                )
-            }
 
             ModuleSettingsGridPages(
                 open = openFromGridCard,

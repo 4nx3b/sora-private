@@ -186,7 +186,7 @@ internal fun ServiceIntegrationPage(
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                painter = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.sync),
+                                painter = painterResource(R.drawable.sync),
                                 contentDescription = null,
                                 tint = Color.Black,
                                 modifier = Modifier.size(18.dp),

@@ -31,7 +31,6 @@ import com.sora.backup.CloudBackupSchedule
 import com.sora.constants.CloudBackupAutoKey
 import com.sora.constants.CloudBackupEveryMinutesKey
 import com.sora.constants.CloudBackupKeepKey
-import com.sora.ui.screens.settings.mornye.MornyeSwitch
 import com.sora.ui.screens.settings.storage.StepSlider
 import com.sora.ui.screens.settings.storage.StorageCard
 import com.sora.ui.screens.settings.storage.StorageCardColumn
@@ -39,6 +38,7 @@ import com.sora.ui.screens.settings.storage.StorageMuted
 import com.sora.ui.screens.settings.storage.storageText
 import com.sora.ui.theme.CircleShape
 import com.sora.utils.rememberPreference
+import com.sora.ui.component.AppSwitch
 
 private const val MinutesInHour = 60
 private const val MinutesInDay = 24 * MinutesInHour
@@ -53,7 +53,7 @@ internal fun BackupScheduleCards(connected: Boolean) {
 
     StorageCardColumn {
         CardHeader(icon = R.drawable.update, title = stringResource(R.string.backup_auto_title)) {
-            MornyeSwitch(checked = scheduled, onCheckedChange = onAutoChange, enabled = connected)
+            AppSwitch(checked = scheduled, onCheckedChange = onAutoChange, enabled = connected)
         }
         Text(
             stringResource(R.string.backup_auto_desc),

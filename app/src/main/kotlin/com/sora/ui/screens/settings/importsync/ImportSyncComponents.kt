@@ -45,13 +45,13 @@ import com.sora.R
 import com.sora.constants.InnerTubeCookieKey
 import com.sora.importer.LinkSource
 import com.sora.importer.ParsedImport
-import com.sora.ui.screens.settings.mornye.MornyeSwitch
 import com.sora.ui.component.DefaultDialog
 import com.sora.ui.theme.RoundedCornerShape
 import com.sora.utils.rememberPreference
 import com.sora.viewmodels.ImportSyncViewModel
 import com.sora.viewmodels.PendingImport
 import com.mochyy.mochymusic.module.catalog.hasYouTubeAuthCookie
+import com.sora.ui.component.AppSwitch
 
 const val ImportSyncRoute = "import_sync"
 const val ImportProvidersRoute = "import_providers"
@@ -277,7 +277,7 @@ private fun ImportReviewDialog(
                         )
                     }
                     Spacer(Modifier.width(12.dp))
-                    MornyeSwitch(checked = mirror, onCheckedChange = { mirror = it })
+                    AppSwitch(checked = mirror, onCheckedChange = { mirror = it })
                 }
                 if (!mirror && parsed.likedSongs.isNotEmpty()) {
                     Text(

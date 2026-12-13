@@ -47,7 +47,7 @@ import com.mochyy.mochymusic.module.ServiceIds
 import com.sora.ui.screens.settings.SecuritySettingsRoute
 import com.sora.ui.screens.settings.integrations.ServiceIntegrationPage
 import com.sora.ui.screens.settings.integrations.discord.DiscordTextField
-import com.sora.ui.screens.settings.mornye.MornyeFontFamily
+import com.sora.ui.theme.InterFontFamily
 import com.sora.ui.screens.settings.mornye.MornyeSegmentedControl
 import com.sora.ui.screens.settings.mornye.MornyeSettingsTokens
 import com.sora.ui.screens.settings.muzostyle.MuzoGroup
@@ -117,7 +117,7 @@ fun NavidromeScreen(
                             Text(
                                 text = stringResource(R.string.navidrome_connect_title),
                                 color = MornyeSettingsTokens.Text,
-                                style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.W400, fontFamily = MornyeFontFamily),
+                                style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.W400, fontFamily = InterFontFamily),
                             )
                             Spacer(Modifier.height(10.dp))
                             DiscordTextField(
@@ -160,7 +160,7 @@ fun NavidromeScreen(
                                     Text(
                                         text = stringResource(R.string.navidrome_network_hint),
                                         color = Color(0xFFFFD580),
-                                        style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontFamily = MornyeFontFamily),
+                                        style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontFamily = InterFontFamily),
                                     )
                                 }
                             }
@@ -170,7 +170,7 @@ fun NavidromeScreen(
                                 Text(
                                     text = err,
                                     color = Color(0xFFFF6961),
-                                    style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontFamily = MornyeFontFamily),
+                                    style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontFamily = InterFontFamily),
                                 )
                             }
 

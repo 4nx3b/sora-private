@@ -58,11 +58,9 @@ import com.sora.modules.graph.Spot
 import com.sora.profiles.Profiles
 import com.sora.ui.component.LocalZoomOutOverlayState
 import com.sora.ui.screens.settings.integrations.integrationManageRoute
-import com.sora.ui.screens.settings.modules.ModuleBrowserRoute
 import com.sora.ui.screens.settings.modules.ModulesRoute
 import com.sora.ui.screens.settings.modules.moduleCategoryRoute
 import com.sora.ui.screens.settings.modules.moduleRoute
-import com.sora.ui.screens.settings.modules.ModuleBrowserRoute
 import com.sora.ui.screens.settings.modules.showFindModulesSheet
 import com.sora.ui.theme.CircleShape
 import com.sora.ui.theme.InterFontFamily
@@ -158,7 +156,7 @@ fun AppManagerScreen(
                     addModules = {
                         overlay.showFindModulesSheet(
                             viewModel = modulesViewModel,
-                            onOpenStore = { navController.navigate(ModuleBrowserRoute) },
+    
                         ) { id -> openModule(id) }
                     },
                     openPack = { navController.navigate(moduleCategoryRoute(ModuleCategory.Packs)) },
@@ -175,7 +173,7 @@ fun AppManagerScreen(
                         overlay.showAddNodeSheet(
                             viewModel, only,
                             onPick = { slot -> viewModel.addNode(slot, spot, wide) },
-                            onGetModules = { navController.navigate(ModuleBrowserRoute) },
+                            onGetModules = { navController.navigate(ModulesRoute) },
                         )
                     },
                     setSplit = viewModel::setSplit,
@@ -206,7 +204,7 @@ fun AppManagerScreen(
                     overlay.showAddNodeSheet(
                         viewModel, null,
                         onPick = { slot -> viewModel.addNode(slot, Spot(center.x / density, center.y / density), wide) },
-                        onGetModules = { navController.navigate(ModuleBrowserRoute) },
+                        onGetModules = { navController.navigate(ModulesRoute) },
                     )
                 },
             )

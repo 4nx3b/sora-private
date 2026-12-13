@@ -26,7 +26,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.sora.R
 import com.sora.ui.component.SettingsGroup
-import com.sora.ui.component.MuzoItemsGroup
 import com.sora.ui.component.SettingsGroupStyle
 import com.sora.ui.component.SettingsItem
 import com.sora.ui.theme.CircleShape
@@ -154,7 +153,7 @@ fun ImportProgressScreen(
 
         Spacer(Modifier.height(16.dp))
 
-        MuzoItemsGroup(
+        SettingsGroup(
             style = SettingsGroupStyle.Grouped,
             items =
                 buildList {
@@ -162,7 +161,7 @@ fun ImportProgressScreen(
                         add(
                             SettingsItem(
                                 title = { Text(stringResource(R.string.import_progress_stop_import)) },
-                                icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.close),
+                                icon = painterResource(R.drawable.close),
                                 iconShape = CircleShape,
                                 onClick = viewModel::cancelImport,
                             ),
@@ -171,7 +170,7 @@ fun ImportProgressScreen(
                         add(
                             SettingsItem(
                                 title = { Text(stringResource(R.string.import_progress_done_btn)) },
-                                icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.check),
+                                icon = painterResource(R.drawable.check),
                                 iconShape = CircleShape,
                                 onClick = {
                                     viewModel.clearFinishedImport()
@@ -184,7 +183,7 @@ fun ImportProgressScreen(
                         add(
                             SettingsItem(
                                 title = { Text(stringResource(R.string.import_progress_copy_not_found)) },
-                                icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.share),
+                                icon = painterResource(R.drawable.share),
                                 iconShape = CircleShape,
                                 onClick = {
                                     val text =
@@ -213,7 +212,7 @@ fun ImportProgressScreen(
         if (progress.unmatched.isNotEmpty() && !progress.isRunning) {
             val fallbackName = stringResource(R.string.import_progress_liked_songs_fallback)
             Spacer(Modifier.height(16.dp))
-            MuzoItemsGroup(
+            SettingsGroup(
                 title = stringResource(R.string.import_progress_not_found),
                 style = SettingsGroupStyle.Grouped,
                 items =

@@ -47,7 +47,6 @@ import com.sora.ui.component.DefaultDialog
 import com.sora.ui.component.LocalZoomOutOverlayState
 import com.sora.ui.component.PopupSheetHandle
 import com.sora.ui.component.SettingsGroup
-import com.sora.ui.component.MuzoItemsGroup
 import com.sora.ui.component.SettingsGroupStyle
 import com.sora.ui.component.SettingsItem
 import com.sora.ui.menu.ResyncLinkDialog
@@ -384,13 +383,13 @@ fun AccountImportScreen(
                     )
                 }
                 Spacer(Modifier.height(16.dp))
-                MuzoItemsGroup(
+                SettingsGroup(
                     style = SettingsGroupStyle.Grouped,
                     items =
                         listOf(
                             SettingsItem(
                                 title = { Text(stringResource(R.string.yt_sync_sign_in_title)) },
-                                icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.login),
+                                icon = painterResource(R.drawable.login),
                                 iconShape = CircleShape,
                                 onClick = { overlay.showYouTubeSignInSheet() },
                             ),
@@ -414,13 +413,13 @@ fun AccountImportScreen(
                     fraction = current.done.toFloat() / current.total.coerceAtLeast(1),
                 )
                 Spacer(Modifier.height(16.dp))
-                MuzoItemsGroup(
+                SettingsGroup(
                     style = SettingsGroupStyle.Grouped,
                     items =
                         listOf(
                             SettingsItem(
                                 title = { Text(stringResource(R.string.account_import_stop)) },
-                                icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.close),
+                                icon = painterResource(R.drawable.close),
                                 iconShape = CircleShape,
                                 onClick = viewModel::cancelReading,
                             ),
@@ -433,7 +432,7 @@ fun AccountImportScreen(
                     Text(current.message, style = MaterialTheme.typography.bodyLarge)
                 }
                 Spacer(Modifier.height(16.dp))
-                MuzoItemsGroup(
+                SettingsGroup(
                     style = SettingsGroupStyle.Grouped,
                     items =
                         buildList {
@@ -441,7 +440,7 @@ fun AccountImportScreen(
                                 add(
                                     SettingsItem(
                                         title = { Text(stringResource(R.string.account_import_try_again)) },
-                                        icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.refresh),
+                                        icon = painterResource(R.drawable.refresh),
                                         iconShape = CircleShape,
                                         onClick = viewModel::retry,
                                     ),
@@ -450,7 +449,7 @@ fun AccountImportScreen(
                             add(
                                 SettingsItem(
                                     title = { Text(stringResource(R.string.account_import_signin_again)) },
-                                    icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.login),
+                                    icon = painterResource(R.drawable.login),
                                     iconShape = CircleShape,
                                     onClick = {
                                         if (service == AccountService.YOUTUBE_MUSIC) {
@@ -536,13 +535,13 @@ private fun PickForResyncContent(
         )
     }
     Spacer(Modifier.height(16.dp))
-    MuzoItemsGroup(
+    SettingsGroup(
         style = SettingsGroupStyle.Grouped,
         items =
             listOf(
                 SettingsItem(
                     title = { Text(stringResource(R.string.account_import_not_in_account)) },
-                    icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.link),
+                    icon = painterResource(R.drawable.link),
                     iconShape = CircleShape,
                     onClick = onPasteLink,
                 ),
@@ -550,7 +549,7 @@ private fun PickForResyncContent(
     )
     if (state.playlists.isEmpty()) return
     Spacer(Modifier.height(16.dp))
-    MuzoItemsGroup(
+    SettingsGroup(
         title = stringResource(R.string.account_import_in_library_count, state.playlists.size),
         style = SettingsGroupStyle.Grouped,
         items =
@@ -570,7 +569,7 @@ private fun PickForResyncContent(
                             },
                             playlist.subtitle,
                         ).joinToString(" · ").ifEmpty { null },
-                    icon = playlist.coverUrl?.let { rememberAsyncImagePainter(it) } ?: com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.playlist_play),
+                    icon = playlist.coverUrl?.let { rememberAsyncImagePainter(it) } ?: painterResource(R.drawable.playlist_play),
                     tintIcon = playlist.coverUrl == null,
                     iconShape = CircleShape,
                     onClick = { onPick(playlist.id) },
@@ -611,7 +610,7 @@ private fun ChoosingContent(
     val selectedCount = state.selected.size
     val allSelected = selectedCount == state.playlists.size && selectedCount > 0
 
-    MuzoItemsGroup(
+    SettingsGroup(
         style = SettingsGroupStyle.Grouped,
         items =
             listOf(
@@ -622,7 +621,7 @@ private fun ChoosingContent(
                                 ?: stringResource(R.string.account_import_signed_in_service, service.label),
                         )
                     },
-                    icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.account),
+                    icon = painterResource(R.drawable.account),
                     iconShape = CircleShape,
                     onClick = onSwitchAccount,
                 ),
@@ -636,7 +635,7 @@ private fun ChoosingContent(
                             },
                         )
                     },
-                    icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.playlist_add),
+                    icon = painterResource(R.drawable.playlist_add),
                     iconShape = CircleShape,
                     enabled = selectedCount > 0,
                     onClick = onImport,
@@ -653,7 +652,7 @@ private fun ChoosingContent(
                             },
                         )
                     },
-                    icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.check),
+                    icon = painterResource(R.drawable.check),
                     iconShape = CircleShape,
                     onClick = if (allSelected) onSelectNone else onSelectAll,
                 ),
@@ -679,7 +678,7 @@ private fun ChoosingContent(
         return
     }
 
-    MuzoItemsGroup(
+    SettingsGroup(
         title = stringResource(R.string.account_import_in_library_count, state.playlists.size),
         style = SettingsGroupStyle.Grouped,
         items =

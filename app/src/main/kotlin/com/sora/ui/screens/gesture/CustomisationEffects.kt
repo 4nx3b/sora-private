@@ -43,7 +43,7 @@ import com.sora.constants.PlayerNavBarKey
 import com.sora.constants.PlayerStatusBarDefault
 import com.sora.constants.PlayerStatusBarKey
 import com.sora.ui.screens.settings.mornye.MornyeChoiceChips
-import com.sora.ui.screens.settings.mornye.MornyeFontFamily
+import com.sora.ui.theme.InterFontFamily
 import com.sora.ui.screens.settings.mornye.MornyeIcons
 import com.sora.ui.screens.settings.mornye.MornyeSettingsTokens
 import com.sora.ui.screens.settings.muzostyle.MuzoFooterNote
@@ -182,7 +182,7 @@ private fun QualityChipsBlock(quality: BlurQuality, onQuality: (BlurQuality) -> 
         Text(
             text = stringResource(R.string.appearance_blur_quality),
             color = MornyeSettingsTokens.Text,
-            style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.W400, fontFamily = MornyeFontFamily),
+            style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.W400, fontFamily = InterFontFamily),
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp),
         )
         MornyeChoiceChips(

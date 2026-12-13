@@ -23,8 +23,8 @@ import androidx.compose.ui.unit.sp
 import com.sora.R
 import com.sora.modules.pack.BundledModule
 import com.sora.pack.PackModuleEntry
-import com.sora.ui.screens.settings.mornye.MornyeSwitch
 import com.sora.ui.screens.search.SearchColors
+import com.sora.ui.component.AppSwitch
 
 /** why a bundled module can't be picked right now, or null when it can */
 internal fun bundledProblem(context: Context, module: BundledModule, storeReady: Boolean, isTaken: (String?) -> Boolean): String? = when {
@@ -65,7 +65,7 @@ internal fun PackBundledList(
                 )
             }
             Spacer(Modifier.width(12.dp))
-            MornyeSwitch(
+            AppSwitch(
                 checked = problem == null && module.entry in chosen,
                 onCheckedChange = { on -> onToggle(module.entry, on) },
                 enabled = problem == null,

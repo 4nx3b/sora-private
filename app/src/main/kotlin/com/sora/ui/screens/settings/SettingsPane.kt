@@ -1,6 +1,5 @@
 package com.sora.ui.screens.settings
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -138,7 +137,7 @@ fun SettingsPanePlaceholder() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(com.sora.ui.theme.ActivePalette.current.page),
+            .background(Color.Black),
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -147,7 +146,7 @@ fun SettingsPanePlaceholder() {
             modifier = Modifier.padding(horizontal = 40.dp),
         ) {
             Icon(
-                painter = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.ic_mochy_mark),
+                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_mochy_mark),
                 contentDescription = null,
                 tint = Color.White.copy(alpha = 0.35f),
                 modifier = Modifier.size(40.dp),
@@ -156,7 +155,7 @@ fun SettingsPanePlaceholder() {
                 text = stringResource(R.string.settings_pane_hint),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Medium,
-                style = MaterialTheme.typography.titleSmall,
+                fontSize = 15.sp,
                 color = Color.White.copy(alpha = 0.5f),
                 textAlign = TextAlign.Center,
             )

@@ -108,12 +108,6 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
             sortingLooks = false
             sortingSources = false
         }
-        if (com.sora.modules.browser.ModuleFeed.FeedUrl.isNotBlank()) {
-            com.sora.ui.screens.settings.ModuleStoreCard(
-                onClick = { navController.navigate(com.sora.ui.screens.settings.modules.ModuleBrowserRoute) },
-            )
-            Spacer(Modifier.height(16.dp))
-        }
         ThirdPartyCard { context.openDevUrl(ModuleDocsUrl) }
 
         ModuleSectionTitle(stringResource(R.string.modules_packs_section))
@@ -169,14 +163,14 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
         Spacer(Modifier.height(12.dp))
         DashedSlot(stringResource(R.string.modules_add_more), onClick = findMore, compact = true)
         Spacer(Modifier.height(24.dp))
-        com.sora.ui.component.MuzoItemsGroup(
+        com.sora.ui.component.SettingsGroup(
             title = null,
             style = com.sora.ui.component.SettingsGroupStyle.Grouped,
             items = listOf(
                 com.sora.ui.component.SettingsItem(
                     title = { androidx.compose.material3.Text(stringResource(R.string.telegram_title)) },
                     descriptionText = stringResource(R.string.telegram_desc),
-                    icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.provider_telegram),
+                    icon = painterResource(R.drawable.provider_telegram),
                     iconShape = androidx.compose.foundation.shape.CircleShape,
                     onClick = { navController.navigate(com.sora.ui.screens.settings.telegram.TelegramSettingsRoute) },
                 ),

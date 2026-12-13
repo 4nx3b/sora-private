@@ -47,7 +47,6 @@ import com.sora.BuildConfig
 import com.sora.R
 import com.sora.constants.DebugLogsCapacityKey
 import com.sora.constants.DebugLogsEnabledKey
-import com.sora.ui.screens.settings.mornye.MornyeSwitch
 import com.sora.ui.component.rememberSettingsHaptics
 import com.sora.ui.motion.pressScale
 import com.sora.ui.screens.muzo.MuzoColors
@@ -64,6 +63,7 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.sora.ui.component.AppSwitch
 
 const val DebugLogsRoute = "debug_logs"
 
@@ -123,7 +123,7 @@ fun DebugLogsScreen(navController: NavController) {
                     Text(stringResource(R.string.debug_logs_capture), color = MuzoColors.Text, style = MaterialTheme.typography.bodyLarge)
                     Text(stringResource(R.string.debug_logs_capture_desc), color = MuzoColors.Muted, style = MaterialTheme.typography.bodyMedium)
                 }
-                MornyeSwitch(checked = enabled, onCheckedChange = { setEnabled(it) })
+                AppSwitch(checked = enabled, onCheckedChange = { setEnabled(it) })
             }
             Text(stringResource(R.string.debug_logs_keep), color = MuzoColors.Muted, style = MaterialTheme.typography.bodyMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {

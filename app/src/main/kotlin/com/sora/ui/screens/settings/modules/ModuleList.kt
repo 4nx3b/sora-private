@@ -66,6 +66,7 @@ import com.sora.modules.ModuleFlairs
 import com.sora.ui.theme.InterFontFamily
 import com.sora.ui.theme.RoundedCornerShape
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.painterResource
 
 private val RowGap = 12.dp
 private val HandleWidth = 44.dp
@@ -290,7 +291,7 @@ private fun UpdatePill(updating: Boolean, onClick: () -> Unit) {
             androidx.compose.material3.CircularProgressIndicator(color = Color.Black, strokeWidth = 1.5.dp, modifier = Modifier.size(11.dp))
         } else {
             androidx.compose.material3.Icon(
-                com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.download), null, tint = Color.Black, modifier = Modifier.size(12.dp),
+                painterResource(R.drawable.download), null, tint = Color.Black, modifier = Modifier.size(12.dp),
             )
         }
         Spacer(Modifier.width(5.dp))

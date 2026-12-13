@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.util.lerp
 import com.sora.ui.component.pressBounce
-import com.sora.ui.screens.settings.mornye.MornyeFontFamily
+import com.sora.ui.theme.InterFontFamily
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -124,7 +124,7 @@ internal fun DevPersonPicker(
                     Text(
                         person.name,
                         color = Color.White,
-                        style = TextStyle(fontFamily = MornyeFontFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp),
+                        style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp),
                         maxLines = 1,
                         modifier = Modifier.padding(start = 7.dp, end = 11.dp),
                     )

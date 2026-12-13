@@ -1,6 +1,5 @@
 package com.sora.ui.screens
 
-import com.sora.ui.component.haze.hazeSourceCompat
 import android.app.Activity
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -76,11 +75,6 @@ import com.sora.ui.theme.RoundedCornerShape
 import com.sora.ui.utils.motionEnter
 import com.sora.ui.utils.motionExit
 import androidx.navigation.navArgument
-import com.sora.ui.motion.MornyePage
-import com.sora.ui.motion.mornyeEnter
-import com.sora.ui.motion.mornyeExit
-import com.sora.ui.motion.mornyePopEnter
-import com.sora.ui.motion.mornyePopExit
 import com.sora.R
 import com.sora.LocalDatabase
 import com.sora.constants.DarkModeKey
@@ -260,34 +254,21 @@ private fun NavGraphBuilder.composable(
     popEnterTransition: NavEnter? = enterTransition,
     popExitTransition: NavExit? = exitTransition,
     content: @Composable androidx.compose.animation.AnimatedContentScope.(androidx.navigation.NavBackStackEntry) -> Unit,
-): Unit {
-    val settings = com.sora.ui.motion.isSettingsRoute(route)
-    val tabs = com.sora.ui.screens.Screens.MainScreens.map { it.route }.toSet() + "library"
-    navigationComposable(
-        route = route,
-        arguments = arguments,
-        enterTransition = { motionEnter { enterTransition?.invoke(this) ?: if (com.sora.ui.motion.isTabSwitch(initialState.destination.route, targetState.destination.route, tabs)) com.sora.ui.motion.tabFadeIn() else if (settings) mornyeEnter() else null } },
-        exitTransition = { motionExit { exitTransition?.invoke(this) ?: if (com.sora.ui.motion.isTabSwitch(initialState.destination.route, targetState.destination.route, tabs)) com.sora.ui.motion.tabFadeOut() else if (settings && com.sora.ui.motion.isSettingsRoute(targetState.destination.route)) mornyeExit() else null } },
-        popEnterTransition = { motionEnter { popEnterTransition?.invoke(this) ?: if (settings && com.sora.ui.motion.isSettingsRoute(initialState.destination.route)) mornyePopEnter() else null } },
-        popExitTransition = { motionExit { popExitTransition?.invoke(this) ?: if (settings) mornyePopExit() else null } },
-        content = { entry ->
-            val scope = this
-            com.sora.ui.theme.DetailAccentHost(entry, scope) {
-                if (settings && com.sora.ui.utils.AppMotion.enabled) {
-                    androidx.compose.runtime.CompositionLocalProvider(
-                        androidx.compose.foundation.LocalOverscrollFactory provides com.sora.ui.component.rememberIosOverscrollFactory(),
-                    ) {
-                        scope.MornyePage {
-                            com.sora.ui.screens.settings.modules.ModuleTakeover(route, entry) { scope.content(entry) }
-                        }
-                    }
-                } else {
-                    com.sora.ui.screens.settings.modules.ModuleTakeover(route, entry) { scope.content(entry) }
-                }
-            }
-        },
-    )
-}
+) = navigationComposable(
+    route = route,
+    arguments = arguments,
+    enterTransition = { motionEnter { enterTransition?.invoke(this) } },
+    exitTransition = { motionExit { exitTransition?.invoke(this) } },
+    popEnterTransition = { motionEnter { popEnterTransition?.invoke(this) } },
+    popExitTransition = { motionExit { popExitTransition?.invoke(this) } },
+    // a module's page can stand in for any page here, every route at once (ModuleTakeover)
+    content = { entry ->
+        val scope = this
+        com.sora.ui.theme.DetailAccentHost(entry, scope) {
+            com.sora.ui.screens.settings.modules.ModuleTakeover(route, entry) { scope.content(entry) }
+        }
+    },
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.navigationBuilder(
@@ -375,15 +356,10 @@ fun NavGraphBuilder.navigationBuilder(
         val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
         val useDarkTheme = ForceDarkTheme
         CompositionLocalProvider(LocalNavAnimatedContentScope provides this) {
-            // the Library's top-fade haze lives in LibraryScaffold: only its list is the source, the fade sits under the header
-            androidx.compose.foundation.layout.Box(
-                Modifier.fillMaxSize()
-            ) {
-                com.sora.ui.screens.library.LibraryHomeScreen(
-                    navController = navController,
-                    pureBlack = remember(pureBlackEnabled, useDarkTheme) { pureBlackEnabled && useDarkTheme },
-                )
-            }
+            com.sora.ui.screens.library.LibraryHomeScreen(
+                navController = navController,
+                pureBlack = remember(pureBlackEnabled, useDarkTheme) { pureBlackEnabled && useDarkTheme },
+            )
         }
     }
 
@@ -878,46 +854,6 @@ fun NavGraphBuilder.navigationBuilder(
             focus = com.sora.modules.graph.Slot.fromWire(entry.arguments?.getString("focus")),
         )
     }
-    // expands from the Module store card in Settings grid, and also acts as a cover source when a module opens its store page
-    settingsGridComposable(
-        route = com.sora.ui.screens.settings.modules.ModuleBrowserRoute,
-        exitTransition = { libraryExitTo(targetState.destination.route) },
-        popEnterTransition = { coverReturnFrom(initialState.destination.route) },
-    ) {
-        com.sora.ui.screens.settings.modules.ModuleBrowserScreen(navController = navController)
-    }
-    // one of the store's charts on its own page, on the store's own list so it never asks the feed again
-    coverSourceComposable(
-        route = com.sora.ui.screens.settings.modules.ModuleChartRoutePattern,
-        arguments = listOf(navArgument("chart") { type = NavType.StringType }),
-    ) { entry ->
-        val browser = remember(entry) { navController.getBackStackEntry(com.sora.ui.screens.settings.modules.ModuleBrowserRoute) }
-        com.sora.ui.screens.settings.modules.ModuleChartScreen(
-            navController = navController,
-            chart = com.sora.modules.browser.StoreChart.fromWire(entry.arguments?.getString("chart"))
-                ?: com.sora.modules.browser.StoreChart.Popular,
-            viewModel = hiltViewModel(browser),
-        )
-    }
-    composable(
-        route = com.sora.ui.screens.settings.modules.ModuleStoreRoutePattern,
-        arguments = listOf(navArgument("post") { type = NavType.StringType }),
-        enterTransition = { fadeIn(tween(300)) },
-        popExitTransition = {
-            scaleOut(animationSpec = tween(260), targetScale = 0.82f, transformOrigin = TransformOrigin(0.5f, 0.22f)) + fadeOut(tween(180))
-        },
-    ) { entry ->
-        // the store page borrows the browser's list, so opening a module never waits on the feed again
-        val browser = remember(entry) { navController.getBackStackEntry(com.sora.ui.screens.settings.modules.ModuleBrowserRoute) }
-        CompositionLocalProvider(LocalNavAnimatedContentScope provides this) {
-            com.sora.ui.screens.settings.modules.ModuleStoreScreen(
-                navController = navController,
-                post = entry.arguments?.getString("post").orEmpty(),
-                viewModel = hiltViewModel(browser),
-            )
-        }
-    }
-
     composable(
         route = com.sora.ui.screens.settings.modules.ModuleRoutePattern,
         arguments = listOf(navArgument("id") { type = NavType.StringType }),

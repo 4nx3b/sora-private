@@ -138,7 +138,6 @@ import com.sora.constants.ProfileCardNumberKey
 import com.sora.constants.ProfileJoinedEpochDayKey
 import com.sora.constants.ProfilePicUriKey
 import com.sora.constants.UsernameKey
-import com.sora.modules.browser.ModuleFeed
 import com.sora.ui.component.BlurDirection
 import com.sora.ui.component.GlassState
 import com.sora.ui.component.HomeContentInset
@@ -178,7 +177,6 @@ import com.sora.ui.screens.settings.devspace.DevAvatar
 import com.sora.ui.screens.settings.devspace.DevPeople
 import com.sora.ui.screens.settings.devspace.DevPlaygroundRoute
 import com.sora.ui.screens.settings.devspace.openDevUrl
-import com.sora.ui.screens.settings.modules.ModuleBrowserRoute
 import com.sora.ui.screens.setup.onboarding.IdCardAspect
 import com.sora.ui.screens.setup.onboarding.ProfileIdCard
 import com.sora.ui.screens.update.rememberUpdateState
@@ -779,7 +777,7 @@ fun ProfileScreen(navController: NavController) {
                                 },
                         ) {
                             Icon(
-                                painter = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.expand_more),
+                                painter = painterResource(R.drawable.expand_more),
                                 contentDescription = stringResource(R.string.profile_pull_down_cd),
                                 tint = Color.White.copy(alpha = 0.35f),
                                 modifier = Modifier
@@ -911,11 +909,7 @@ fun ProfileScreen(navController: NavController) {
                         MascotBannerCard(
                             mascotRes = R.drawable.mochy_box,
                             title = stringResource(R.string.profile_module_store),
-                            onClick = {
-                                navController.navigate(
-                                    if (ModuleFeed.FeedUrl.isNotBlank()) ModuleBrowserRoute else "modules",
-                                )
-                            },
+                            onClick = { navController.navigate("modules") },
                         )
 
                         Spacer(Modifier.height(26.dp))
@@ -1749,7 +1743,7 @@ private fun OpenSettingsRow(onClick: () -> Unit) {
                 .background(Color(0xFFD9D9D9)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.settings), contentDescription = null, tint = Color(0xFF232323), modifier = Modifier.size(18.dp))
+            Icon(painterResource(R.drawable.settings), contentDescription = null, tint = Color(0xFF232323), modifier = Modifier.size(18.dp))
         }
         Text(stringResource(R.string.profile_open_settings), style = PageTitle.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
     }

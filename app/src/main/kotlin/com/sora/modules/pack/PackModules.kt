@@ -8,7 +8,6 @@ import androidx.annotation.StringRes
 import androidx.core.content.edit
 import com.sora.R
 import com.sora.modules.ModuleRegistry
-import com.sora.modules.browser.ModuleFeed
 import com.sora.pack.BundledModuleRules
 import com.sora.pack.BundledZipCheck
 import com.sora.pack.PackModuleEntry
@@ -23,15 +22,14 @@ import javax.inject.Singleton
 class PackModules @Inject constructor(
     @ApplicationContext private val context: Context,
     private val registry: ModuleRegistry,
-    private val feed: ModuleFeed,
 ) {
     private val prefs = context.getSharedPreferences("pack_modules", Context.MODE_PRIVATE)
 
     /** a module the pack wanted that didn't go in, and why */
     data class Skipped(val name: String, val reason: String)
 
-    /** store modules can only be fetched by an official build that's signed in to the store */
-    val storeReady: Boolean get() = feed.session.value != null
+    /** the module store is gone: a pack entry that pointed at it can only say so */
+    val storeReady: Boolean get() = false
 
     /** whether a module with this id is already here and didn't come from this pack, so adding it would replace someone's own */
     fun isTaken(packId: String, moduleId: String?): Boolean = moduleId != null && registry.module(moduleId) != null && owner(moduleId) != packId
@@ -70,10 +68,8 @@ class PackModules @Inject constructor(
             (BundledModuleRules.check(zip) as? BundledZipCheck.Refused)?.let { return it.reason }
             zip
         } else {
-            val post = entry.storePost ?: return text(R.string.pack_module_broken)
-            // only mochy's own store client fetches it, by number, so a pack can't point at a download of its choosing
-            feed.download(post, entry.storeItem)
-                ?: return text(if (storeReady) R.string.pack_module_store_failed else R.string.pack_module_store_signed_out)
+            // the module store is gone from this build, so an entry that pointed at it can only be skipped
+            return text(R.string.pack_module_store_signed_out)
         }
         val ready = when (val checked = registry.checkZip(Uri.fromFile(file))) {
             is ModuleRegistry.LinkCheck.Ready -> checked

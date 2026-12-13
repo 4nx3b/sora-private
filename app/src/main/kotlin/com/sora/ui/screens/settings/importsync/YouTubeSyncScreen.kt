@@ -80,7 +80,6 @@ import com.sora.ui.component.DefaultDialog
 import com.sora.ui.component.LocalZoomOutOverlayState
 import com.sora.ui.component.TopToaster
 import com.sora.ui.component.SettingsGroup
-import com.sora.ui.component.MuzoItemsGroup
 import com.sora.ui.component.SettingsGroupStyle
 import com.sora.ui.component.SettingsItem
 import com.sora.ui.screens.settings.integrations.IntegrationPageSubtitle
@@ -199,7 +198,7 @@ fun YouTubeSyncScreen(
         Spacer(Modifier.height(12.dp))
 
         // the Muzo login, just below the YouTube Music one, expanding in place
-        MuzoItemsGroup(
+        SettingsGroup(
             title = stringResource(R.string.muzo_title),
             style = SettingsGroupStyle.Grouped,
             items =
@@ -207,7 +206,7 @@ fun YouTubeSyncScreen(
                     SettingsItem(
                         title = { Text(stringResource(R.string.muzo_title)) },
                         descriptionText = muzoLabel,
-                        icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.person),
+                        icon = painterResource(R.drawable.person),
                         iconShape = CircleShape,
                         highlightKey = "Muzo",
                         onClick = { muzoExpanded = !muzoExpanded },
@@ -224,7 +223,7 @@ fun YouTubeSyncScreen(
                         SettingsItem(
                             title = { Text(stringResource(R.string.muzo_friends_title)) },
                             descriptionText = stringResource(R.string.muzo_friends_row_desc),
-                            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.group_outlined),
+                            icon = painterResource(R.drawable.group_outlined),
                             iconShape = CircleShape,
                             onClick = { navController.navigate(com.sora.ui.screens.muzo.MuzoFriendsRoute) },
                         )
@@ -611,7 +610,7 @@ private fun YouTubeAccountHeroCard(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Image(
-                painter = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.provider_youtube_music),
+                painter = painterResource(R.drawable.provider_youtube_music),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
@@ -650,7 +649,7 @@ private fun YouTubeAccountHeroCard(
             if (signedIn && accountHandle.isNotBlank()) {
                 IconButton(onClick = { onCopyChannel(accountHandle) }) {
                     Icon(
-                        painter = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.link),
+                        painter = painterResource(R.drawable.link),
                         contentDescription = stringResource(R.string.copy_link),
                         tint = DiscordColors.Secondary,
                         modifier = Modifier.size(20.dp),
@@ -828,7 +827,7 @@ private fun PrimaryPillButton(
                 color = Color.White,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold,
-                fontFamily = com.sora.ui.screens.settings.mornye.MornyeFontFamily,
+                fontFamily = com.sora.ui.theme.InterFontFamily,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -864,7 +863,7 @@ private fun SecondaryPillButton(
             color = mt.Text,
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
-            fontFamily = com.sora.ui.screens.settings.mornye.MornyeFontFamily,
+            fontFamily = com.sora.ui.theme.InterFontFamily,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

@@ -87,7 +87,7 @@ fun AppBehaviourSettingsScreen(navController: NavController) {
                     highlightKey = "Debug logs",
                     searchText = stringResource(R.string.debug_logs_title),
                     descriptionText = stringResource(R.string.debug_logs_capture_desc),
-                    icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.bug_report),
+                    icon = painterResource(R.drawable.bug_report),
                     iconShape = CircleShape,
                     onClick = { navController.navigate(DebugLogsRoute) },
                 ),
@@ -143,7 +143,7 @@ private fun generalItems(): List<SettingsItem> {
         switchItem(
             key = "Disable App Updates notice",
             title = stringResource(R.string.settings_updates_notice),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.update),
+            icon = painterResource(R.drawable.update),
             checked = noticeHidden,
             onCheckedChange = setNoticeHidden,
         ),
@@ -178,7 +178,7 @@ private fun languageItem(): SettingsItem {
         highlightKey = "App language",
         descriptionText = languageName,
         searchText = stringResource(R.string.app_language),
-        icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.translate),
+        icon = painterResource(R.drawable.translate),
         iconShape = CircleShape,
         enabled = activity != null,
         onClick = { overlay.showAppLanguageSheet(selected = language, onSelect = { pick(it) }) },
@@ -196,7 +196,7 @@ private fun networkItems(navController: NavController): List<SettingsItem> {
         switchItem(
             key = "Offline mode",
             title = stringResource(R.string.settings_offline_mode),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.download),
+            icon = painterResource(R.drawable.download),
             checked = offlineMode,
             onCheckedChange = onOfflineModeChange,
         ),
@@ -220,9 +220,8 @@ private fun networkItems(navController: NavController): List<SettingsItem> {
             key = "Internet",
             title = stringResource(R.string.internet),
             description = stringResource(R.string.settings_internet_link_desc),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.language),
+            icon = painterResource(R.drawable.language),
             onClick = { navController.navigate(com.sora.ui.screens.settings.InternetSettingsRoute) },
-            category = androidx.compose.ui.res.stringResource(com.sora.R.string.preview_cat_network),
         ),
         linkItem(
             key = "Proxy",
@@ -232,7 +231,7 @@ private fun networkItems(navController: NavController): List<SettingsItem> {
             } else {
                 stringResource(R.string.proxy_status_off)
             },
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.wifi_proxy),
+            icon = painterResource(R.drawable.wifi_proxy),
             onClick = { navController.navigate(ProxySettingsRoute) },
             category = if (proxyOn && AppProxy.parseAddress(proxyAddress) != null) {
                 stringResource(R.string.proxy_status_on, proxyAddress)
@@ -253,21 +252,21 @@ private fun libraryItems(): List<SettingsItem> {
         switchItem(
             key = "Albums from liked songs",
             title = stringResource(R.string.settings_albums_from_likes),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.album),
+            icon = painterResource(R.drawable.album),
             checked = albumsFromLikes,
             onCheckedChange = onAlbumsFromLikesChange,
         ),
         switchItem(
             key = "Local song auto metadata",
             title = stringResource(R.string.settings_local_auto_metadata),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.cached),
+            icon = painterResource(R.drawable.cached),
             checked = autoMetadata,
             onCheckedChange = onAutoMetadataChange,
         ),
         switchItem(
             key = "Pause search history",
             title = stringResource(R.string.pause_search_history),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.history),
+            icon = painterResource(R.drawable.history),
             checked = pauseSearchHistory,
             onCheckedChange = onPauseSearchHistoryChange,
         ),
@@ -275,7 +274,7 @@ private fun libraryItems(): List<SettingsItem> {
         switchItem(
             key = "Count plays on YouTube views",
             title = stringResource(R.string.settings_youtube_plays),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.trending_up),
+            icon = painterResource(R.drawable.trending_up),
             checked = reportPlays,
             onCheckedChange = onReportPlaysChange,
         ),
@@ -297,7 +296,7 @@ private fun recommendationItems(): List<SettingsItem> {
             highlightKey = "Hide AI music",
             searchText = title,
             descriptionText = stringResource(R.string.settings_hide_ai_music_desc),
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.sparks),
+            icon = painterResource(R.drawable.sparks),
             iconShape = CircleShape,
             onClick = { setAiFilterOff(!aiFilterOff) },
             trailingContent = { AppSwitch(checked = !aiFilterOff, onCheckedChange = { on -> setAiFilterOff(!on) }) },
@@ -310,7 +309,7 @@ private fun recommendationItems(): List<SettingsItem> {
             } else {
                 pluralStringResource(R.plurals.settings_ai_artists_count, markedCount, markedCount)
             },
-            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.artist),
+            icon = painterResource(R.drawable.artist),
             onClick = { overlay.showAiArtistsSheet() },
             visible = !aiFilterOff,
             isSubOption = true,

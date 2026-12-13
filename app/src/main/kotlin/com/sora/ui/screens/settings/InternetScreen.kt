@@ -61,7 +61,6 @@ import com.sora.constants.SYSTEM_DEFAULT
 import com.sora.ui.component.AppSwitch
 import com.sora.ui.component.DefaultDialog
 import com.sora.ui.component.SettingsGroup
-import com.sora.ui.component.MuzoItemsGroup
 import com.sora.ui.component.SettingsGroupStyle
 import com.sora.ui.component.SettingsItem
 import com.sora.ui.component.TextFieldDialog
@@ -72,7 +71,6 @@ import com.sora.utils.rememberPreference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.system.exitProcess
@@ -120,14 +118,14 @@ fun InternetSettingsScreen(navController: NavController) {
             InternetWarningCard()
 
             // ── the region the YouTube Music requests pin themselves to ──
-            MuzoItemsGroup(
+            SettingsGroup(
                 title = stringResource(R.string.youtube_music_region),
                 style = SettingsGroupStyle.Grouped,
                 items = listOf(
                     SettingsItem(
                         title = { Text(stringResource(R.string.youtube_music_region)) },
                         descriptionText = stringResource(R.string.youtube_music_region_desc),
-                        icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.music_note),
+                        icon = painterResource(R.drawable.music_note),
                         iconShape = CircleShape,
                         onClick = { dialog = InternetDialog.Region },
                         trailingContent = {
@@ -142,14 +140,14 @@ fun InternetSettingsScreen(navController: NavController) {
             )
 
             // ── the quality ceilings, one per connection, the one in force badged ──
-            MuzoItemsGroup(
+            SettingsGroup(
                 title = stringResource(R.string.audio_quality),
                 style = SettingsGroupStyle.Grouped,
                 items = listOf(
                     SettingsItem(
                         title = { Text(stringResource(R.string.on_wifi)) },
                         descriptionText = if (metered == false) stringResource(R.string.in_use) else null,
-                        icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.wifi),
+                        icon = painterResource(R.drawable.wifi),
                         iconShape = CircleShape,
                         onClick = { dialog = InternetDialog.WifiQuality },
                         trailingContent = { QualityLabel(wifiQuality) },
@@ -157,7 +155,7 @@ fun InternetSettingsScreen(navController: NavController) {
                     SettingsItem(
                         title = { Text(stringResource(R.string.on_mobile_data)) },
                         descriptionText = if (metered == true) stringResource(R.string.in_use) else null,
-                        icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.cellular),
+                        icon = painterResource(R.drawable.cellular),
                         iconShape = CircleShape,
                         onClick = { dialog = InternetDialog.CellularQuality },
                         trailingContent = { QualityLabel(cellularQuality) },
@@ -166,7 +164,7 @@ fun InternetSettingsScreen(navController: NavController) {
             )
 
             // ── DNS over HTTPS, and the provider that answers it ──
-            MuzoItemsGroup(
+            SettingsGroup(
                 title = stringResource(R.string.dns_over_https),
                 style = SettingsGroupStyle.Grouped,
                 items = buildList {
@@ -174,7 +172,7 @@ fun InternetSettingsScreen(navController: NavController) {
                         SettingsItem(
                             title = { Text(stringResource(R.string.dns_over_https)) },
                             descriptionText = stringResource(R.string.dns_over_https_desc),
-                            icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.dns),
+                            icon = painterResource(R.drawable.dns),
                             iconShape = CircleShape,
                             onClick = { setDohEnabled(!dohEnabled) },
                             trailingContent = {
@@ -186,7 +184,7 @@ fun InternetSettingsScreen(navController: NavController) {
                         add(
                             SettingsItem(
                                 title = { Text(stringResource(R.string.dns_provider)) },
-                                icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.language),
+                                icon = painterResource(R.drawable.language),
                                 iconShape = CircleShape,
                                 onClick = { dialog = InternetDialog.DnsProvider },
                                 trailingContent = {
@@ -203,7 +201,7 @@ fun InternetSettingsScreen(navController: NavController) {
                                 SettingsItem(
                                     title = { Text(stringResource(R.string.dns_custom_url)) },
                                     descriptionText = dohCustomUrl,
-                                    icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.link),
+                                    icon = painterResource(R.drawable.link),
                                     iconShape = CircleShape,
                                     onClick = { dialog = InternetDialog.CustomDnsUrl },
                                 ),
@@ -214,13 +212,13 @@ fun InternetSettingsScreen(navController: NavController) {
             )
 
             // ── the proxy: its switch here, its own page for the details ──
-            MuzoItemsGroup(
+            SettingsGroup(
                 title = stringResource(R.string.proxy),
                 style = SettingsGroupStyle.Grouped,
                 items = listOf(
                     SettingsItem(
                         title = { Text(stringResource(R.string.enable_proxy)) },
-                        icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.wifi_proxy),
+                        icon = painterResource(R.drawable.wifi_proxy),
                         iconShape = CircleShape,
                         onClick = { setProxyEnabled(!proxyEnabled) },
                         trailingContent = {
@@ -230,7 +228,7 @@ fun InternetSettingsScreen(navController: NavController) {
                     SettingsItem(
                         title = { Text(stringResource(R.string.proxy_settings)) },
                         descriptionText = stringResource(R.string.proxy_settings_desc),
-                        icon = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.network_node),
+                        icon = painterResource(R.drawable.network_node),
                         iconShape = CircleShape,
                         onClick = { navController.navigate(ProxySettingsRoute) },
                     ),
@@ -419,7 +417,7 @@ private fun InternetWarningCard() {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                painter = com.sora.ui.screens.settings.mornye.settingsIcon(R.drawable.warning),
+                painter = painterResource(R.drawable.warning),
                 contentDescription = null,
                 tint = Color(0xFFFFB4AB),
                 modifier = Modifier.size(20.dp),
