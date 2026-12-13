@@ -43,7 +43,7 @@ Status: `fixed <sha>` / `intended: reason` / `not checked`.
 |---|---|
 | share/ and share/song/ incl. export/ | reviewed, none found: frameAt stops on cancel (ShareExportParts.kt L125, L140-142); GPU frame recycled only after the next capture, software buffers reused (OffscreenFrames.kt L179-206); release() frees all (L130-139); failed frames fall back to the last good one (ShareExportParts L131-136). Pattern hits F24-F26 intended |
 | LyricsScreen.kt and the Accompanist ticker | reviewed (ticker only), none found: LaunchedEffect keyed on the built lyrics, so it stops on dispose; paused while the page moves. Rest of LyricsScreen not checked |
-| GlassChrome, GlassChromeConfig, AppNavigation, MorphingCover, MainActivity L1090-1460 | not checked |
+| GlassChrome, GlassChromeConfig, AppNavigation, MorphingCover, MainActivity L1090-1460 | partly checked: the chrome's per-frame recomposition found and fixed (FrostedGlass read drawGeneration in composition, bumping on every recorded frame, so the nav bar and the mini player recomposed during every scroll, page switch and the whole launch intro; the live-glass pump now reads the generation in GlassPillBackground's draw phase and composition only re-runs on discard/first-land via contentLanded — 739fc5af). The rest of the round's list is still unread |
 | playback/MusicService.kt, PreloadPlanner.kt, Mp4FlacRemux.kt | not checked |
 | ported/together (Listen Together) | not checked |
 
@@ -51,7 +51,7 @@ Status: `fixed <sha>` / `intended: reason` / `not checked`.
 
 These produced most of this session's defects and are still unread, so they come first in the next scan pass:
 
-1. Chrome: ui/component/liquid/GlassChrome.kt, GlassChromeConfig.kt, ui/component/AppNavigation.kt, ui/player/MorphingCover.kt, MainActivity.kt L1090-1460 (nav bar and mini player parity, first-frame opacity, no glassChrome/drawBackdrop inside the content appBackdrop records).
+1. Chrome: ui/component/liquid/GlassChrome.kt, GlassChromeConfig.kt, ui/player/MorphingCover.kt, MainActivity.kt L1090-1460 minus the recomposition question now answered (nav bar and mini player parity, first-frame opacity, no glassChrome/drawBackdrop inside the content appBackdrop records); AppNavigation.kt read, nothing found beyond the pump.
 2. Playback: playback/MusicService.kt, PreloadPlanner.kt, Mp4FlacRemux.kt.
 3. ported/together (Listen Together).
 4. The rest of ui/player/LyricsScreen.kt beyond the Accompanist ticker.
@@ -62,4 +62,5 @@ These produced most of this session's defects and are still unread, so they come
 |---|---|
 | Acrylic blur / Frosted glass as independent packages | done earlier (8df54c9): ui/chrome/acrylic, ui/chrome/frosted, guarded by MaterialIndependenceTest; only header comments mention the other package |
 | 120 Hz share preview clock | done earlier (8df54c9): `ShareClock()` drives the playhead (ui/player/share/song/SongShare.kt:186), `HighRefreshWhileShown()` at :168 restores the previous mode on dispose |
-| Existing tests and lint | not checked here (no JDK in the sandbox; CI runs lint in Build PR, which keeps being cancelled) |
+| Existing tests and lint | not checked here (the sandbox has no Android SDK; CI runs lint in Build PR, which keeps being cancelled) |
+| Private main (e08ca18c, PRs #34 and #35) merged into dev | done (b377e9f4): six conflicts resolved on dev's side (see the merge message); main's hand-written glyf reader dropped along with the raw copy of the icon face |
