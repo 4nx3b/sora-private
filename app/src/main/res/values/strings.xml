@@ -271,6 +271,9 @@
     <string name="error_premium_only_login">YouTube only plays this song for Music Premium members. Log in with a Premium account to play it.</string>
     <string name="error_premium_only">YouTube only plays this song for Music Premium members, and it wouldn\'t play it for your account.</string>
     <string name="error_rate_limited">YouTube is limiting requests from this network. Try again in a few minutes.</string>
+    <string name="error_provider_refused">%1$s turned this song down. If it keeps happening, sign out of %1$s and sign in again.</string>
+    <string name="error_no_stream_signed_in">%1$s didn\'t send this song. If it keeps happening, sign out of your account there and sign in again.</string>
+    <string name="error_no_stream_from">%1$s didn\'t send this song. Try again in a moment.</string>
 
     <!-- Player action -->
     <string name="action_like">Like</string>
@@ -388,7 +391,7 @@
     <string name="use_login_for_browse">Use login for browsing content</string>
     <string name="use_login_for_browse_desc">This can influence what content you see and for example shows premium-only albums if you are logged in with a Premium account</string>
     <string name="disable_screenshot">Hide from screenshots</string>
-    <string name="disable_screenshot_desc">Screenshots and screen recordings of Mochy come out black, and its preview in recent apps is hidden.</string>
+    <string name="disable_screenshot_desc">Screenshots and screen recordings of sora come out black, and its preview in recent apps is hidden.</string>
     <string name="enable_lrclib">Enable LrcLib lyrics provider</string>
     <string name="enable_kugou">Enable KuGou lyrics provider</string>
     <string name="hide_explicit">Hide explicit content</string>
@@ -430,6 +433,7 @@
     <string name="listen_together_smart_resync">Smart Network Resync</string>
     <string name="listen_together_smart_resync_desc">Automatically catch up with the host after a connection drop</string>
     <string name="error_stream_unavailable_title">Couldn\'t play this track</string>
+    <string name="error_stream_unavailable_song_title">Couldn\'t play “%1$s”</string>
     <string name="playback_error_channel_name">Playback errors</string>
     <string name="playing_music_video_audio">YouTube wouldn\'t play this song, so you\'re hearing its music video instead</string>
     <string name="storage_clear_canvas_gifs">Clear Canvas GIFs</string>
@@ -602,7 +606,7 @@
     <string name="work_out_genres_on_desc">Asks Last.fm for an artist\'s genres. Only the artist name is sent.</string>
     <string name="work_out_genres_off_desc">The stats genre chart keeps to iTunes\' own answers while this is off</string>
     <string name="debug_crash_now">Crash now</string>
-    <string name="debug_crash_now_desc">Debug builds only: throws on the main thread so a crash log is written, then saved to Download/Mochy on the next launch</string>
+    <string name="debug_crash_now_desc">Debug builds only: throws on the main thread so a crash log is written, then saved to Download/sora on the next launch</string>
     <string name="customise_liquid_glass">Blur customisation</string>
     <string name="customise_acrylic_on">Acrylic on</string>
     <string name="customise_liquid_glass_desc">Acrylic blur behind the bars, the mini player and the pills</string>
@@ -913,4 +917,5 @@
     <string name="integrations_section_sharing">Sharing</string>
     <string name="integrations_section_scrobbling">Scrobbling</string>
     <string name="integrations_section_sync">Sync and devices</string>
+    <string name="settings_section_streaming">Streaming Link Resolver</string>
 </resources>

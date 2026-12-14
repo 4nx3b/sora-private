@@ -10,7 +10,7 @@ Status: `fixed <sha>` / `intended: reason` / `not checked`.
 
 | id | file:line | category | symptom | status | test or check |
 |---|---|---|---|---|---|
-| F1 | ui/screens/muzo/MuzoProfileScreen.kt:332 | dead control | Top-artist rows show a press effect but do nothing; `MuzoTopArtist` (muzo/MuzoSocialModels.kt:26) has no artist id, so there is no page to open | fixed (this commit): `TrackRow.onClick` is nullable (ui/design/LinerKit.kt:75), a null row passes `enabled = false`; top artists pass `null` | `grep -c 'onClick = {},' app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/muzo/MuzoProfileScreen.kt` gives 0 (was 1). Device: Muzo profile > Top artists, tapping a row shows no ripple |
+| F1 | ui/screens/muzo/MuzoProfileScreen.kt:332 | dead control | Top-artist rows show a press effect but do nothing; `MuzoTopArtist` (muzo/MuzoSocialModels.kt:26) has no artist id, so there is no page to open | fixed (this commit): `TrackRow.onClick` is nullable (ui/design/LinerKit.kt:75), a null row passes `enabled = false`; top artists pass `null` | `grep -c 'onClick = {},' app/src/main/kotlin/com/sora/ui/screens/muzo/MuzoProfileScreen.kt` gives 0 (was 1). Device: Muzo profile > Top artists, tapping a row shows no ripple |
 | F2 | modules/ModuleRegistry.kt:710 | runBlocking | One-time Muzo switch migration blocks on a DataStore read | intended: runs inside the first module load, started on the registry's IO scope in `init` (L145, L179); one read, once (`migrated_muzo`). A main-thread caller only waits if Modules opens during cold start, and then waits for the whole load, not this read | none needed |
 | F3 | importer/transfer/TransferRestore.kt:104 | runBlocking | Blocking settings write during restore | intended: must finish before the database is replaced on the next line; callers run off the main thread (profiles/ProfileActions.kt:108 only hops to Main for the restart) | none needed |
 | F4 | link/phone/PhoneLinkHost.kt:453, :495 | runBlocking | Blocking DataStore reads | intended: link server request threads, not the main thread | none needed |
@@ -43,7 +43,7 @@ Status: `fixed <sha>` / `intended: reason` / `not checked`.
 |---|---|
 | share/ and share/song/ incl. export/ | reviewed, none found: frameAt stops on cancel (ShareExportParts.kt L125, L140-142); GPU frame recycled only after the next capture, software buffers reused (OffscreenFrames.kt L179-206); release() frees all (L130-139); failed frames fall back to the last good one (ShareExportParts L131-136). Pattern hits F24-F26 intended |
 | LyricsScreen.kt and the Accompanist ticker | reviewed (ticker only), none found: LaunchedEffect keyed on the built lyrics, so it stops on dispose; paused while the page moves. Rest of LyricsScreen not checked |
-| GlassChrome, GlassChromeConfig, AppNavigation, MorphingCover, MainActivity L1090-1460 | not checked |
+| GlassChrome, GlassChromeConfig, AppNavigation, MorphingCover, MainActivity L1090-1460 | partly checked: the chrome's per-frame recomposition found and fixed (FrostedGlass read drawGeneration in composition, bumping on every recorded frame, so the nav bar and the mini player recomposed during every scroll, page switch and the whole launch intro; the live-glass pump now reads the generation in GlassPillBackground's draw phase and composition only re-runs on discard/first-land via contentLanded — 739fc5af). The rest of the round's list is still unread |
 | playback/MusicService.kt, PreloadPlanner.kt, Mp4FlacRemux.kt | not checked |
 | ported/together (Listen Together) | not checked |
 
@@ -51,7 +51,7 @@ Status: `fixed <sha>` / `intended: reason` / `not checked`.
 
 These produced most of this session's defects and are still unread, so they come first in the next scan pass:
 
-1. Chrome: ui/component/liquid/GlassChrome.kt, GlassChromeConfig.kt, ui/component/AppNavigation.kt, ui/player/MorphingCover.kt, MainActivity.kt L1090-1460 (nav bar and mini player parity, first-frame opacity, no glassChrome/drawBackdrop inside the content appBackdrop records).
+1. Chrome: ui/component/liquid/GlassChrome.kt, GlassChromeConfig.kt, ui/player/MorphingCover.kt, MainActivity.kt L1090-1460 minus the recomposition question now answered (nav bar and mini player parity, first-frame opacity, no glassChrome/drawBackdrop inside the content appBackdrop records); AppNavigation.kt read, nothing found beyond the pump.
 2. Playback: playback/MusicService.kt, PreloadPlanner.kt, Mp4FlacRemux.kt.
 3. ported/together (Listen Together).
 4. The rest of ui/player/LyricsScreen.kt beyond the Accompanist ticker.
@@ -62,4 +62,5 @@ These produced most of this session's defects and are still unread, so they come
 |---|---|
 | Acrylic blur / Frosted glass as independent packages | done earlier (8df54c9): ui/chrome/acrylic, ui/chrome/frosted, guarded by MaterialIndependenceTest; only header comments mention the other package |
 | 120 Hz share preview clock | done earlier (8df54c9): `ShareClock()` drives the playhead (ui/player/share/song/SongShare.kt:186), `HighRefreshWhileShown()` at :168 restores the previous mode on dispose |
-| Existing tests and lint | not checked here (no JDK in the sandbox; CI runs lint in Build PR, which keeps being cancelled) |
+| Existing tests and lint | not checked here (the sandbox has no Android SDK; CI runs lint in Build PR, which keeps being cancelled) |
+| Private main (e08ca18c, PRs #34 and #35) merged into dev | done (b377e9f4): six conflicts resolved on dev's side (see the merge message); main's hand-written glyf reader dropped along with the raw copy of the icon face |

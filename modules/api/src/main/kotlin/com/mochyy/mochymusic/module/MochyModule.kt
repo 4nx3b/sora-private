@@ -38,6 +38,13 @@ interface ModuleArt : MochyModule {
     val banner: String? get() = null
 }
 
+/** what shelf a module sits on (looks, sources, integrations, audio_fx, minigames, lyrics, info, tools), the row inside it (subcategory, like player or theme under looks) and up to three short flairs; mochy works them out from adds when they're missing */
+interface ModuleIdentity : MochyModule {
+    val category: String? get() = null
+    val subcategory: String? get() = null
+    val flairs: List<String> get() = emptyList()
+}
+
 /** how a module's setting is shown: a line to type in, a list to pick from, or a switch */
 enum class FieldKind { Text, Select, Toggle }
 
@@ -75,7 +82,13 @@ interface ModuleHost {
 
     /** optional android application context handed to user-trusted .mochypck code modules (for webview/potoken/cookies); null for untrusted/jvm hosts */
     val platformContext: Any? get() = null
+
+    /** runs a site's own bot check in mochy's browser, out of sight unless it wants a tap, blocking; its token, or null when it failed, nobody passed it or the module isn't mochy's own (a default, so modules built for this version before it still load) */
+    fun webCheck(check: WebCheck): String? = null
 }
+
+/** a site's own check page, like cloudflare's turnstile, and the hidden field it fills with its token once passed; [site] is the name people see on the check */
+data class WebCheck(val url: String, val tokenField: String, val site: String)
 
 interface ModuleStorage {
     fun get(key: String): String?

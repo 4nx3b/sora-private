@@ -12,6 +12,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- the floating lyrics pill, only asked for when someone turns it on -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- lets android auto draw mochy's own player from the media session -->
@@ -62,7 +63,7 @@
         </intent>
         <!-- source modules installed as their own app (modules/SourceModules.kt) -->
         <intent>
-            <action android:name="com.mochyy.mochymusic.SOURCE_MODULE" />
+            <action android:name="com.sora.SOURCE_MODULE" />
         </intent>
         <!-- the song share sends straight to these three -->
         <package android:name="com.instagram.android" />
@@ -97,7 +98,7 @@
 
         <!-- community .mochypck code runs here: its own isolated process with no files, keys or network of its own -->
         <service
-            android:name=".modules.pack.sandbox.PackSandboxService"
+            android:name="com.mochyy.mochymusic.modules.pack.sandbox.PackSandboxService"
             android:exported="false"
             android:isolatedProcess="true"
             android:process=":pack_sandbox" />
@@ -108,6 +109,17 @@
             android:theme="@style/Theme.mochy"
             android:excludeFromRecents="true"
             android:process=":crash" />
+
+        <!-- dedicated lock screen player host in its own task so dismissing it never exposes the app library while locked -->
+        <activity
+            android:name=".ui.player.lockscreen.LockScreenActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:showWhenLocked="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:theme="@style/Theme.mochy" />
 
         <!-- the big-screen app; the tv home screen only lists main + leanback launcher, so this is what a tv opens -->
         <activity
@@ -1065,7 +1077,7 @@
 
         <!-- local songs' covers for Android Auto, widgets and the lock screen, which can't open files in Mochy's own folder; read only, covers folder only -->
         <provider
-            android:name="com.mochyy.mochymusic.importer.LocalArtworkProvider"
+            android:name="com.sora.importer.LocalArtworkProvider"
             android:authorities="${applicationId}.localartwork"
             android:exported="true"
             tools:ignore="ExportedContentProvider" />
@@ -1111,25 +1123,6 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data android:scheme="mochy-backup" />
-            </intent-filter>
-        </activity>
-
-        <!-- the module feed's discord sign-in sends the browser back here with a session -->
-        <activity
-            android:name=".modules.browser.ModuleBrowserLoginActivity"
-            android:exported="true"
-            android:excludeFromRecents="true"
-            android:launchMode="singleTask"
-            android:noHistory="true"
-            android:taskAffinity=""
-            android:theme="@android:style/Theme.Translucent.NoTitleBar">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-
-                <data android:scheme="mochy-modules" android:host="signed-in" />
             </intent-filter>
         </activity>
 
@@ -1223,9 +1216,9 @@
             android:label="@string/widget_music_player">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.mochyy.mochymusic.widget.PLAY_PAUSE" />
-                <action android:name="com.mochyy.mochymusic.widget.LIKE" />
-                <action android:name="com.mochyy.mochymusic.widget.UPDATE_WIDGET" />
+                <action android:name="com.sora.widget.PLAY_PAUSE" />
+                <action android:name="com.sora.widget.LIKE" />
+                <action android:name="com.sora.widget.UPDATE_WIDGET" />
             </intent-filter>
 
             <meta-data
@@ -1240,9 +1233,9 @@
             android:label="@string/widget_turntable">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.mochyy.mochymusic.widget.TURNTABLE_PLAY_PAUSE" />
-                <action android:name="com.mochyy.mochymusic.widget.TURNTABLE_LIKE" />
-                <action android:name="com.mochyy.mochymusic.widget.UPDATE_TURNTABLE_WIDGET" />
+                <action android:name="com.sora.widget.TURNTABLE_PLAY_PAUSE" />
+                <action android:name="com.sora.widget.TURNTABLE_LIKE" />
+                <action android:name="com.sora.widget.UPDATE_TURNTABLE_WIDGET" />
             </intent-filter>
 
             <meta-data
@@ -1293,7 +1286,7 @@
         <!-- Google Cast Options Provider -->
         <meta-data
             android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
-            android:value="com.mochyy.mochymusic.cast.CastOptionsProvider" />
+            android:value="com.sora.cast.CastOptionsProvider" />
 
         <!--
           Receiver for the Listen Together port's notification actions (Approve /
@@ -1301,11 +1294,11 @@
           this app's own, so it never needs to answer another app.
         -->
         <receiver
-            android:name="com.mochyy.mochymusic.ported.together.ListenTogetherActionReceiver"
+            android:name="com.sora.ported.together.ListenTogetherActionReceiver"
             android:exported="false" />
         <!-- Neiro's always-on playing screen: shown by the system in place of its screen saver -->
         <service
-            android:name="com.mochyy.mochymusic.aod.AodDreamService"
+            android:name="com.sora.aod.AodDreamService"
             android:exported="true"
             android:label="@string/aod_title"
             android:permission="android.permission.BIND_DREAM_SERVICE">

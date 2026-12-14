@@ -54,7 +54,7 @@
     <string name="fx_curve_steep">Íngreme</string>
     <string name="fx_curve">Curva</string>
     <string name="fx_volume_limit">Limite de volume</string>
-    <string name="fx_volume_note">Controla o volume próprio do Mochy (controle do player, fades e redução automática). O limite restringe o volume máximo que o app pode reproduzir.</string>
+    <string name="fx_volume_note">Controla o volume próprio do sora (controle do player, fades e redução automática). O limite restringe o volume máximo que o app pode reproduzir.</string>
     <string name="fx_reverb_title">Reverberação</string>
     <string name="fx_reverb_room">Sala</string>
     <string name="fx_reverb_studio">Estúdio</string>
@@ -74,4 +74,7 @@
     <string name="fx_width">Largura</string>
     <string name="fx_pre_delay">Pré-atraso</string>
     <string name="fx_low_cut">Corte de graves</string>
+    <string name="fx_presets">Predefinições</string>
+    <string name="fx_presets_place">Efeitos de áudio</string>
+    <string name="fx_preset_hint">Passeio noturno de carro</string>
 </resources>

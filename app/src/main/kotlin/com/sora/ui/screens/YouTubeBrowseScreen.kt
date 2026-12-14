@@ -1,0 +1,173 @@
+package com.sora.ui.screens
+
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation.NavController
+import com.mochyy.mochymusic.module.catalog.AlbumItem
+import com.mochyy.mochymusic.module.catalog.ArtistItem
+import com.mochyy.mochymusic.module.catalog.PlaylistItem
+import com.mochyy.mochymusic.module.catalog.SongItem
+import com.sora.LocalPlayerAwareWindowInsets
+import com.sora.LocalPlayerConnection
+import com.sora.R
+import com.sora.constants.GridItemSize
+import com.sora.constants.GridItemsSizeKey
+import com.sora.constants.GridThumbnailHeight
+import com.sora.models.toMediaMetadata
+import com.sora.playback.queues.YouTubeQueue
+import com.sora.ui.component.IconButton
+import com.sora.ui.component.LocalMenuState
+import com.sora.ui.component.YouTubeGridItem
+import com.sora.ui.component.shimmer.GridItemPlaceHolder
+import com.sora.ui.component.shimmer.ShimmerHost
+import com.sora.ui.menu.YouTubeAlbumMenu
+import com.sora.ui.menu.YouTubeArtistMenu
+import com.sora.ui.menu.YouTubePlaylistMenu
+import com.sora.ui.menu.YouTubeSongMenu
+import com.sora.ui.utils.backToMain
+import com.sora.utils.rememberEnumPreference
+import com.sora.viewmodels.YouTubeBrowseViewModel
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@Composable
+fun YouTubeBrowseScreen(
+    navController: NavController,
+    viewModel: YouTubeBrowseViewModel = hiltViewModel(),
+) {
+    val menuState = LocalMenuState.current
+    val haptic = LocalHapticFeedback.current
+    val playerConnection = LocalPlayerConnection.current ?: return
+    val isPlaying by playerConnection.isEffectivelyPlaying.collectAsStateWithLifecycle()
+    val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+
+    val browseResult by viewModel.result.collectAsStateWithLifecycle()
+
+    val coroutineScope = rememberCoroutineScope()
+    val gridItemSize by rememberEnumPreference(GridItemsSizeKey, GridItemSize.BIG)
+
+    val allItems = remember(browseResult) {
+        browseResult?.items?.flatMap { it.items }?.distinctBy { it.id } ?: emptyList()
+    }
+
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = GridThumbnailHeight + if (gridItemSize == GridItemSize.BIG) 24.dp else (-24).dp),
+        contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
+    ) {
+        if (browseResult == null) {
+            items(8, contentType = { "row" }) {
+                ShimmerHost {
+                    GridItemPlaceHolder(fillMaxWidth = true)
+                }
+            }
+        }
+
+        items(
+            items = allItems,
+            key = { it.id },
+            contentType = { it::class }
+        ) { item ->
+            val active = when (item) {
+                is SongItem -> mediaMetadata?.id == item.id
+                is AlbumItem -> mediaMetadata?.album?.id == item.id
+                else -> false
+            }
+            YouTubeGridItem(
+                item = item,
+                isActive = active,
+                isPlaying = active && isPlaying,
+                fillMaxWidth = true,
+                coroutineScope = coroutineScope,
+                modifier = Modifier
+                    .combinedClickable(
+                        onClick = {
+                            when (item) {
+                                is SongItem -> {
+                                    if (item.id == mediaMetadata?.id) {
+                                        playerConnection.togglePlayPause()
+                                    } else {
+                                        playerConnection.playQueue(
+                                            YouTubeQueue.radio(item.toMediaMetadata())
+                                        )
+                                    }
+                                }
+                                is AlbumItem -> navController.navigate("album/${item.id}")
+                                is ArtistItem -> navController.navigate("artist/${item.id}")
+                                is PlaylistItem -> navController.navigate("online_playlist/${item.id}")
+                            }
+                        },
+                        onLongClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            menuState.show {
+                                when (item) {
+                                    is SongItem ->
+                                        YouTubeSongMenu(
+                                            song = item,
+                                            navController = navController,
+                                            onDismiss = menuState::dismiss,
+                                        )
+                                    is AlbumItem ->
+                                        YouTubeAlbumMenu(
+                                            albumItem = item,
+                                            navController = navController,
+                                            onDismiss = menuState::dismiss,
+                                        )
+                                    is ArtistItem ->
+                                        YouTubeArtistMenu(
+                                            artist = item,
+                                            onDismiss = menuState::dismiss,
+                                        )
+                                    is PlaylistItem ->
+                                        YouTubePlaylistMenu(
+                                            playlist = item,
+                                            coroutineScope = coroutineScope,
+                                            onDismiss = menuState::dismiss,
+                                            onImportedPlaylist = { playlistId ->
+                                                navController.navigate("local_playlist/$playlistId")
+                                            },
+                                        )
+                                }
+                            }
+                        }
+                    )
+                    .animateItem()
+            )
+        }
+    }
+
+    if (!com.sora.ui.theme.LookTheme.hideTopBar) {
+    TopAppBar(
+        title = { Text(browseResult?.title.orEmpty()) },
+        navigationIcon = {
+            IconButton(
+                onClick = navController::navigateUp,
+                onLongClick = navController::backToMain
+            ) {
+                Icon(
+                    painterResource(R.drawable.arrow_back_ios),
+                    contentDescription = null
+                )
+            }
+        }
+    )
+    }
+}

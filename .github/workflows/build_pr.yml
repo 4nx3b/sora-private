@@ -79,10 +79,18 @@ jobs:
           trap 'kill $DISKWATCH 2>/dev/null || true' EXIT
           # 4G heap is the proven compile size on these 7.7G runners; lint pages through the
           # 10G swap during its peak instead of OOM-killing the agent
-          ./gradlew \
+          # the retry is for maven central and its mirrors throwing transient 429/502 bursts
+          # at the github runner pool - a rerun minutes later goes through
+          attempt=1
+          until ./gradlew \
             -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
             -Dkotlin.compiler.execution.strategy=in-process \
-            --console=plain assembleUniversalFossDebug :app:lintUniversalFossDebug --warning-mode summary
+            --console=plain assembleUniversalFossDebug :app:lintUniversalFossDebug --warning-mode summary; do
+            if [ "$attempt" -ge 3 ]; then echo "::error::the build failed on all $attempt attempts"; exit 1; fi
+            echo "::warning::attempt $attempt failed, transient repository failures are common on the runner pool; retrying"
+            attempt=$((attempt+1))
+            sleep 30
+          done
         env:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           PULL_REQUEST: "true"

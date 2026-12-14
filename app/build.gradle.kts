@@ -25,17 +25,17 @@ val releaseKeystore = file("keystore/release.keystore")
 val hasReleaseSigning = releaseKeystore.exists() && listOf("STORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD").all { releaseSecret(it) != null }
 
 extensions.configure<ApplicationExtension> {
-    namespace = "com.mochyy.mochymusic"
+    namespace = "com.sora"
     compileSdk = 37
     ndkVersion = "27.0.12077973"
 
     defaultConfig {
         // a new id since 10.0.0's own key, so it installs next to the old debug-key mochy and people can still back that one up
-        applicationId = "com.mochyy.mochymusic"
+        applicationId = "com.sora"
         minSdk = 24
         targetSdk = 37
-        versionCode = 78
-        versionName = "10.0.0 build#1318"
+        versionCode = 82
+        versionName = "10.2.2 build#1322"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
@@ -130,10 +130,6 @@ extensions.configure<ApplicationExtension> {
             ?: (project.findProperty("DISCORD_APPLICATION_ID") as String?)?.takeIf { it.isNotBlank() }
             ?: "1165706613961789445"
         buildConfigField("String", "DISCORD_CLIENT_ID", "\"$discordClientId\"")
-        val archivePoolKey = localProperties.getProperty("ARCHIVEPOOL_API_KEY")
-            ?: (project.findProperty("ARCHIVEPOOL_API_KEY") as String?)
-            ?: System.getenv("ARCHIVEPOOL_API_KEY") ?: ""
-        buildConfigField("String", "ARCHIVEPOOL_API_KEY", "\"$archivePoolKey\"")
         // Telegram: TDLib's public test credentials from the ArchiveTune reference unless local.properties or the env set your own
         val telegramApiId = (localProperties.getProperty("TELEGRAM_API_ID")?.takeIf { it.isNotBlank() }
             ?: System.getenv("TELEGRAM_API_ID")?.takeIf { it.isNotBlank() } ?: "2040").trim()
@@ -223,6 +219,12 @@ extensions.configure<ApplicationExtension> {
         getByName("fdroid") {
             java.directories.add("src/foss/kotlin")
             res.directories.add("src/foss/res")
+        }
+        listOf("release", "profileable", "fast").forEach { buildType ->
+            maybeCreate(buildType).apply {
+                java.directories.add("src/noDriveBackup/kotlin")
+                kotlin.directories.add("src/noDriveBackup/kotlin")
+            }
         }
     }
 
@@ -458,6 +460,8 @@ dependencies {
     // debug diagnostics, ported from Neiro: memory leaks in debug builds, its
     // launcher icon kept off in app/src/debug/res/values/leakcanary.xml
     debugImplementation("com.squareup.leakcanary:leakcanary-android:2.14")
+    debugImplementation("com.google.android.gms:play-services-auth:22.0.0")
+    implementation("com.sora:google-drive-backup")
     implementation(libs.compose.animation)
     implementation(libs.compose.reorderable)
     implementation(libs.squigglyslider)
@@ -511,7 +515,6 @@ dependencies {
     implementation(libs.room.ktx)
 
     implementation(libs.hilt)
-    implementation(libs.jsoup)
     ksp(libs.hilt.compiler)
 
     implementation(project(":providers:innertube"))
@@ -533,14 +536,8 @@ dependencies {
     implementation(project(":modules:api"))
     implementation(project(":modules:tdlib"))
     implementation(project(":modules:pack"))
-    implementation(project(":modules:applemusic"))
-    implementation(project(":modules:monochrome"))
     implementation(project(":modules:jiosaavn"))
     implementation(project(":modules:navidrome"))
-    implementation(project(":modules:qobuz"))
-    implementation(project(":modules:pool"))
-    implementation(project(":modules:tidal"))
-    implementation(project(":modules:deezer"))
     implementation(project(":modules:soundcloud"))
     implementation(project(":modules:spotify"))
     implementation(project(":modules:bridge"))

@@ -1,0 +1,2033 @@
+/*
+ * ArchiveTune (2026)
+ * © vossgraves — github.com/vossgraves
+ * © Rukamori — github.com/rukamori
+ * GPL-3.0 License | Contributors: see git history
+ * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
+ *
+ * Ported from vivi-music (beta branch) ui/screens/ListenTogetherScreen.kt (GPL-3.0),
+ * via ArchiveTune's port of it.
+ *
+ * PORT-NOTE (Neiro): the screen reaches the engine through this app's own
+ * [ListenTogether] facade rather than a CompositionLocal-injected Hilt manager,
+ * the reference's rememberPreference reads are AppSettings flows, the
+ * room-creation clipboard copy keeps its behaviour minus the nav-specific
+ * scrollToTop saved-state handle, and the "settings" link at the bottom is the
+ * [onOpenSettings] callback this app's navigator hands the screen. The
+ * reference's drawable avatars became a small emoji table — this app ships no
+ * person-asset drawables — and song search goes through the app's own active
+ * [SourceRegistry][com.sora.ported.together.sources.SourceRegistry] sources
+ * instead of a YouTube-only innertube call.
+ */
+
+package com.sora.ported.together.ui
+
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.border
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.widget.Toast
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.asPaddingValues
+import com.sora.ui.component.hazeSource
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ChatBubble
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Cloud
+import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.Group
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Login
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import com.sora.R
+import com.sora.ui.screens.muzo.MuzoColors
+import com.sora.ui.motion.pressDepth
+import com.sora.ported.together.ConnectionState
+import com.sora.ported.together.JoinRequestPayload
+import com.sora.ported.together.ListenTogether
+import com.sora.ported.together.ListenTogetherAvatar
+import com.sora.ported.together.ListenTogetherEvent
+import com.sora.ported.together.ListenTogetherInvite
+import com.sora.ported.together.ListenTogetherManager
+import com.sora.ported.together.ListenTogetherServers
+import com.sora.ported.together.SuggestionReceivedPayload
+import com.sora.ported.together.TrackInfo
+import com.sora.ported.together.UserInfo
+import com.sora.ported.together.model.Song
+import com.sora.ported.together.settings.AppSettings
+import com.sora.ported.together.sources.TrackMatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * PORT-NOTE (Neiro): the reference held these in a Hilt ViewModel; this app has
+ * no per-screen viewmodels, so the same fields and event translation live in
+ * this plain holder the screen owns, with its scope cancelled on leave.
+ */
+private class ListenTogetherScreenModel(
+    private val manager: ListenTogetherManager,
+) {
+    var roomCodeInput by mutableStateOf("")
+    var usernameInput by mutableStateOf("")
+    var isCreatingRoom by mutableStateOf(false)
+    var isJoiningRoom by mutableStateOf(false)
+    var joinErrorMessage by mutableStateOf<String?>(null)
+
+    var selectedUserForMenu by mutableStateOf<String?>(null)
+    var selectedUsername by mutableStateOf<String?>(null)
+
+    /**
+     * The room-code box accepts a code handed over from outside — an invite
+     * link, in practice — exactly as if it had been typed, and [joinRoom] is
+     * what a link's tap ultimately drives. The reference's ViewModel had the
+     * same reachability through its own fields.
+     */
+    fun offerRoomCode(code: String) {
+        if (roomCodeInput.isBlank()) roomCodeInput = code.take(8).uppercase()
+    }
+
+    suspend fun collectEvents() {
+        manager.events.collect { event ->
+            event.listenTogetherRequestFailureMessage()?.let { message ->
+                joinErrorMessage = message
+                isJoiningRoom = false
+                isCreatingRoom = false
+            }
+            when (event) {
+                is ListenTogetherEvent.JoinRejected -> {
+                    val reason = event.reason
+                    joinErrorMessage = when {
+                        reason.isNullOrBlank() -> "Join request denied"
+                        reason.contains("invalid", ignoreCase = true) -> "Invalid room code"
+                        else -> "Join request denied: $reason"
+                    }
+                    isJoiningRoom = false
+                    isCreatingRoom = false
+                }
+                is ListenTogetherEvent.JoinApproved -> {
+                    isJoiningRoom = false
+                    isCreatingRoom = false
+                    joinErrorMessage = null
+                }
+                is ListenTogetherEvent.RoomCreated -> {
+                    isCreatingRoom = false
+                    isJoiningRoom = false
+                }
+                is ListenTogetherEvent.Disconnected -> {
+                    isJoiningRoom = false
+                    isCreatingRoom = false
+                }
+                else -> {}
+            }
+        }
+    }
+
+    suspend fun collectConnection() {
+        manager.connectionState.collect { state ->
+            if (state == ConnectionState.ERROR || state == ConnectionState.DISCONNECTED) {
+                isJoiningRoom = false
+                isCreatingRoom = false
+            }
+        }
+    }
+
+    fun createRoom(username: String) {
+        if (isCreatingRoom || isJoiningRoom) return
+        isCreatingRoom = true
+        isJoiningRoom = false
+        joinErrorMessage = null
+        manager.createRoom(username)
+    }
+
+    fun joinRoom(roomCode: String, username: String) {
+        if (isCreatingRoom || isJoiningRoom) return
+        isJoiningRoom = true
+        isCreatingRoom = false
+        joinErrorMessage = null
+        manager.joinRoom(roomCode, username)
+    }
+}
+
+/**
+ * The request-failure text of an event, as the reference's top-level
+ * `listenTogetherRequestFailure` helper produced it — null when the event is
+ * not a failure the join flow should surface.
+ */
+private fun ListenTogetherEvent.listenTogetherRequestFailureMessage(): String? = when (this) {
+    is ListenTogetherEvent.ConnectionError -> error
+    is ListenTogetherEvent.ServerError -> message
+    is ListenTogetherEvent.JoinRejected -> reason
+    is ListenTogetherEvent.Kicked -> reason
+    else -> null
+}
+
+/**
+ * The Listen Together page: the connection card, the join/create room section
+ * with its 8-box room code, and — once in a room — the members, the host's
+ * pending join requests and song suggestions, the room queue and the guest's
+ * suggest-a-song card. A single scrolling list that fills the page; the
+ * [contentPadding] it is handed keeps the first and last rows clear of the
+ * app's floating bars.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun ListenTogetherScreen(
+    onOpenChat: () -> Unit,
+    onOpenSettings: () -> Unit,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
+) {
+    val context = LocalContext.current
+    val manager = ListenTogether.manager
+
+    if (manager == null) {
+        NotConfiguredContent(modifier)
+        return
+    }
+
+    val connectionState by manager.connectionState.collectAsStateWithLifecycle()
+    val roomState by manager.roomState.collectAsStateWithLifecycle()
+    val userId by manager.userId.collectAsStateWithLifecycle()
+    val pendingJoinRequests by manager.pendingJoinRequests.collectAsStateWithLifecycle()
+    val pendingSuggestions by manager.pendingSuggestions.collectAsStateWithLifecycle()
+    val unreadMessageCount by manager.unreadMessageCount.collectAsStateWithLifecycle()
+
+    val savedUsername by AppSettings.listenTogetherUsername.collectAsStateWithLifecycle()
+    val pendingInviteCode by ListenTogetherInvite.pending.collectAsStateWithLifecycle()
+
+    val model = remember(manager) { ListenTogetherScreenModel(manager) }
+    val scope = rememberCoroutineScope()
+    DisposableEffect(manager) {
+        val jobs = listOf(
+            scope.launch { model.collectEvents() },
+            scope.launch { model.collectConnection() },
+        )
+        onDispose { jobs.forEach { it.cancel() } }
+    }
+
+    LaunchedEffect(savedUsername) {
+        val name = savedUsername.ifBlank { com.sora.muzo.muzoCachedUser(context)?.username.orEmpty() }
+        if (model.usernameInput.isBlank() && name.isNotBlank()) {
+            model.usernameInput = name
+        }
+    }
+
+    // An invite link's code lands in the room-code box as if typed, then joins
+    // with whatever name the room already knows this listener by — the
+    // reference's deep link path, kept but routed through the screen so the
+    // join shows up in the same waiting-for-approval flow a manual join does.
+    LaunchedEffect(pendingInviteCode) {
+        val code = pendingInviteCode ?: return@LaunchedEffect
+        if (!manager.isInRoom) {
+            model.offerRoomCode(code)
+            val username = model.usernameInput.takeIf { it.isNotBlank() } ?: savedUsername
+            val finalUsername = username.trim().ifBlank { "Guest" }
+            Toast.makeText(context, context.getString(R.string.joining_room, code), Toast.LENGTH_SHORT).show()
+            model.joinRoom(code, finalUsername)
+        }
+        ListenTogetherInvite.handled()
+    }
+
+    LaunchedEffect(manager) {
+        manager.events.collect { event ->
+            if (event is ListenTogetherEvent.RoomCreated) {
+                // The code is on screen in a moment; copying it on arrival is one
+                // fewer tap on the way to sharing it with the first listener.
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                val clip = ClipData.newPlainText("ListenTogetherRoom", event.roomCode)
+                clipboard.setPrimaryClip(clip)
+            }
+        }
+    }
+
+    val isInRoom = manager.isInRoom
+    val isHost = roomState?.hostId == userId
+
+    if (model.selectedUserForMenu != null && model.selectedUsername != null) {
+        UserActionDialog(
+            username = model.selectedUsername ?: "",
+            onKick = {
+                model.selectedUserForMenu?.let { manager.kickUser(it, "Removed by host") }
+                model.selectedUserForMenu = null
+                model.selectedUsername = null
+            },
+            onPermanentKick = {
+                model.selectedUserForMenu?.let { blockedId ->
+                    model.selectedUsername?.let { username ->
+                        manager.blockUser(username)
+                        manager.kickUser(blockedId, context.getString(R.string.user_blocked_by_host))
+                    }
+                }
+                model.selectedUserForMenu = null
+                model.selectedUsername = null
+            },
+            onTransferOwnership = {
+                model.selectedUserForMenu?.let { manager.transferHost(it) }
+                model.selectedUserForMenu = null
+                model.selectedUsername = null
+            },
+            onDismiss = {
+                model.selectedUserForMenu = null
+                model.selectedUsername = null
+            },
+        )
+    }
+
+    var showSuggestSearch by rememberSaveable { mutableStateOf(false) }
+
+    if (showSuggestSearch) {
+        SuggestSongDialog(
+            onDismiss = { showSuggestSearch = false },
+            onSuggest = { track ->
+                showSuggestSearch = false
+                manager.suggestTrack(track)
+            },
+        )
+    }
+
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+
+    val roomList = rememberLazyListState()
+    val haze = com.sora.ui.component.rememberListScrollHaze(roomList)
+    Box(modifier.fillMaxSize()) {
+    LazyColumn(
+        state = roomList,
+        modifier = Modifier
+            .fillMaxSize()
+            .hazeSource(haze)
+            .background(MuzoColors.Surface)
+            .imePadding(),
+        contentPadding = contentPadding,
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        // Header (always visible)
+        item {
+            SoraTogetherHeader(
+                title = stringResource(R.string.ported_listen_together),
+                subtitle = stringResource(R.string.listen_together_description),
+                onBack = onBack,
+                actions = {
+                    val headerAvatarIndex by AppSettings.listenTogetherAvatarIndex.collectAsStateWithLifecycle()
+                    val avatarLabel = stringResource(R.string.username)
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .clickable(onClick = onOpenSettings)
+                            .semantics { contentDescription = avatarLabel },
+                    ) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(CircleShape)
+                                .background(MuzoColors.Raised)
+                                .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape),
+                        ) {
+                            AvatarFace(
+                                avatarIndex = headerAvatarIndex,
+                                userId = null,
+                                fallbackName = model.usernameInput.takeIf { it.isNotBlank() } ?: savedUsername,
+                                contentColor = MuzoColors.Text,
+                                fontSize = 14.sp,
+                            )
+                        }
+                    }
+                },
+            )
+        }
+
+        // Join/Create section (always visible, morphs based on state)
+        item {
+            JoinCreateRoomSection(
+                usernameInput = model.usernameInput,
+                onUsernameChange = { model.usernameInput = it },
+                roomCodeInput = model.roomCodeInput,
+                onRoomCodeChange = { model.roomCodeInput = it },
+                savedUsername = savedUsername,
+                isJoiningRoom = model.isJoiningRoom,
+                joinErrorMessage = model.joinErrorMessage,
+                bringIntoViewRequester = bringIntoViewRequester,
+                isInRoom = isInRoom,
+                activeRoomCode = roomState?.roomCode ?: "",
+                onCreateRoom = {
+                    val username = model.usernameInput.takeIf { it.isNotBlank() } ?: savedUsername
+                    val finalUsername = username.trim()
+                    if (finalUsername.isNotBlank()) {
+                        AppSettings.setListenTogetherUsername(finalUsername)
+                        Toast.makeText(context, R.string.creating_room, Toast.LENGTH_SHORT).show()
+                        model.createRoom(finalUsername)
+                    } else {
+                        Toast.makeText(context, R.string.error_username_empty, Toast.LENGTH_SHORT).show()
+                    }
+                },
+                onJoinRoom = {
+                    val username = model.usernameInput.takeIf { it.isNotBlank() } ?: savedUsername
+                    val finalUsername = username.trim()
+                    if (finalUsername.isNotBlank()) {
+                        AppSettings.setListenTogetherUsername(finalUsername)
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.joining_room, model.roomCodeInput),
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                        model.joinRoom(model.roomCodeInput, finalUsername)
+                    } else {
+                        Toast.makeText(context, R.string.error_username_empty, Toast.LENGTH_SHORT).show()
+                    }
+                },
+                onLeaveRoom = { manager.leaveRoom() },
+                onCancelJoin = {
+                    if (model.isJoiningRoom) {
+                        model.isJoiningRoom = false
+                        model.joinErrorMessage = null
+                        manager.leaveRoom()
+                    }
+                },
+                onFieldFocused = {
+                    scope.launch { bringIntoViewRequester.bringIntoView() }
+                },
+            )
+        }
+
+        item {
+            ConnectionStatusCard(
+                connectionState = connectionState,
+                onConnect = { manager.connect() },
+                onDisconnect = { manager.disconnect() },
+                onReconnect = { manager.forceReconnect() },
+                errorMessage = model.joinErrorMessage,
+            )
+        }
+
+        if (connectionState == ConnectionState.CONNECTED) {
+            item {
+                Text(
+                    text = stringResource(R.string.ported_listen_together_background_disconnect_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+
+        // Room details (visible when in a room)
+        if (isInRoom) {
+            roomState?.let { room ->
+                // Room status (copy/share/chat actions)
+                item {
+                    RoomStatusCard(
+                        roomCode = room.roomCode,
+                        context = context,
+                        onOpenChat = onOpenChat,
+                        unreadMessageCount = unreadMessageCount,
+                    )
+                }
+
+                // Connected users
+                val connectedUsers = room.users.filter { it.isConnected }
+                val currentUserIdValue = userId ?: ""
+                item {
+                    ConnectedUsersSection(
+                        users = connectedUsers,
+                        isHost = isHost,
+                        currentUserId = currentUserIdValue,
+                        onUserClick = { clickedUserId, username ->
+                            if (isHost && clickedUserId != currentUserIdValue) {
+                                model.selectedUserForMenu = clickedUserId
+                                model.selectedUsername = username
+                            }
+                        },
+                    )
+                }
+
+                // Pending join requests (host only)
+                if (isHost && pendingJoinRequests.isNotEmpty()) {
+                    item {
+                        PendingJoinRequestsSection(
+                            requests = pendingJoinRequests,
+                            onApprove = { manager.approveJoin(it) },
+                            onReject = { manager.rejectJoin(it, "Rejected by host") },
+                        )
+                    }
+                }
+
+                // Pending suggestions (host only)
+                if (isHost && pendingSuggestions.isNotEmpty()) {
+                    item {
+                        PendingSuggestionsSection(
+                            suggestions = pendingSuggestions,
+                            onApprove = { manager.approveSuggestion(it) },
+                            onReject = { manager.rejectSuggestion(it, "Rejected by host") },
+                        )
+                    }
+                }
+
+                item {
+                    RoomQueueSection(
+                        queue = room.queue,
+                        currentTrackId = room.currentTrack?.id,
+                    )
+                }
+
+                if (!isHost) {
+                    item {
+                        SuggestSongCard(
+                            onOpenSearch = { showSuggestSearch = true },
+                        )
+                    }
+                }
+            }
+        }
+
+        // Settings link
+        item(key = "settings_group", contentType = "settingsGroup") {
+            com.sora.ui.design.SettingsGroup(
+                title = stringResource(R.string.settings),
+                horizontalPadding = 0.dp,
+            ) {
+                com.sora.ui.design.SettingsRow(
+                    icon = androidx.compose.ui.graphics.vector.rememberVectorPainter(Icons.Rounded.Settings),
+                    title = stringResource(R.string.settings),
+                    summary = stringResource(R.string.listen_together_settings_desc),
+                    onClick = onOpenSettings,
+                    showDivider = false,
+                )
+            }
+        }
+    }
+    com.sora.ui.component.ScrollHazeBar(
+        haze,
+        Modifier.align(Alignment.TopCenter).fillMaxWidth().height(WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 24.dp),
+    )
+    }
+}
+
+/** sora's card for this page: the field colour, the deep 28dp corners, the press. */
+@Composable
+private fun TogetherCard(
+    modifier: Modifier = Modifier,
+    fill: androidx.compose.ui.graphics.Color = MuzoColors.Field,
+    onClick: (() -> Unit)? = null,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
+) {
+    androidx.compose.foundation.layout.Column(
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(com.sora.ui.theme.Space.m),
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(com.sora.ui.theme.Radius.l))
+            .background(fill)
+            .then(if (onClick != null) Modifier.pressDepth().clickable(onClick = onClick) else Modifier)
+            .padding(com.sora.ui.theme.ScreenPadding),
+        content = content,
+    )
+}
+
+/** sora's pill button for this page: filled or raised, icon and one label, an unread badge. */
+@Composable
+private fun TogetherPill(
+    text: String,
+    primary: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    painter: Int? = null,
+    badge: Int = 0,
+) {
+    val on = if (primary) MuzoColors.OnPrimary else MuzoColors.Text
+    androidx.compose.foundation.layout.Row(
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(percent = 50))
+            .background(if (primary) MuzoColors.Text else MuzoColors.Raised)
+            .pressDepth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 8.dp),
+    ) {
+        if (badge > 0) {
+            androidx.compose.foundation.layout.Box(
+                contentAlignment = androidx.compose.ui.Alignment.Center,
+                modifier = Modifier.size(18.dp).clip(CircleShape).background(MuzoColors.Danger),
+            ) {
+                Text("$badge", color = MuzoColors.OnPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+        }
+        if (icon != null) {
+            Icon(imageVector = icon, contentDescription = null, tint = on, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+        }
+        if (painter != null) {
+            androidx.compose.material3.Icon(
+                painter = androidx.compose.ui.res.painterResource(painter),
+                contentDescription = null,
+                tint = on,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+        }
+        Text(text, color = on, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun NotConfiguredContent(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = androidx.compose.ui.Alignment.Center,
+    ) {
+        androidx.compose.foundation.layout.Column(
+            horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+            modifier = Modifier.padding(24.dp),
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+        ) {
+            androidx.compose.foundation.layout.Box(
+                contentAlignment = androidx.compose.ui.Alignment.Center,
+                modifier = Modifier.size(72.dp).clip(CircleShape).background(MuzoColors.Raised),
+            ) {
+                androidx.compose.material3.Icon(
+                    imageVector = Icons.Rounded.Groups,
+                    contentDescription = null,
+                    tint = MuzoColors.Text,
+                    modifier = Modifier.size(32.dp),
+                )
+            }
+            Text(
+                text = stringResource(R.string.ported_listen_together),
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                color = MuzoColors.Text,
+            )
+            Text(
+                text = stringResource(R.string.listen_together_not_configured),
+                fontSize = 16.sp,
+                textAlign = TextAlign.Center,
+                color = MuzoColors.Muted,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ConnectionStatusCard(
+    connectionState: ConnectionState,
+    onConnect: () -> Unit,
+    onDisconnect: () -> Unit,
+    onReconnect: () -> Unit,
+    errorMessage: String?,
+) {
+    val statusColor = when (connectionState) {
+        ConnectionState.CONNECTED -> MuzoColors.Text
+        ConnectionState.CONNECTING, ConnectionState.RECONNECTING -> MuzoColors.Muted
+        ConnectionState.ERROR -> MuzoColors.Danger
+        ConnectionState.DISCONNECTED -> MuzoColors.Muted
+    }
+    val statusIcon = when (connectionState) {
+        ConnectionState.CONNECTED -> Icons.Rounded.Cloud
+        ConnectionState.ERROR -> Icons.Rounded.ErrorOutline
+        ConnectionState.DISCONNECTED -> Icons.Rounded.CloudOff
+        else -> Icons.Rounded.CloudOff
+    }
+
+    TogetherCard(fill = if (connectionState == ConnectionState.ERROR) MuzoColors.Raised else MuzoColors.Field) {
+        Row(
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
+        ) {
+            androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+                Text(
+                    text = when (connectionState) {
+                        ConnectionState.CONNECTED -> stringResource(R.string.listen_together_connected)
+                        ConnectionState.CONNECTING -> stringResource(R.string.listen_together_connecting)
+                        ConnectionState.RECONNECTING -> stringResource(R.string.listen_together_reconnecting)
+                        ConnectionState.ERROR -> stringResource(R.string.listen_together_error)
+                        ConnectionState.DISCONNECTED -> stringResource(R.string.ported_listen_together_disconnected)
+                    },
+                    color = statusColor,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                )
+                if ((connectionState == ConnectionState.ERROR || connectionState == ConnectionState.DISCONNECTED) &&
+                    !errorMessage.isNullOrBlank()
+                ) {
+                    Text(
+                        text = errorMessage,
+                        color = MuzoColors.Muted,
+                        fontSize = 14.sp,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (connectionState == ConnectionState.CONNECTING ||
+                    connectionState == ConnectionState.RECONNECTING
+                ) {
+                    LinearProgressIndicator(
+                        modifier = Modifier.fillMaxWidth(0.9f).padding(top = 8.dp),
+                        color = MuzoColors.Text,
+                        trackColor = MuzoColors.Raised,
+                    )
+                }
+            }
+            androidx.compose.foundation.layout.Box(
+                modifier = Modifier.size(44.dp).clip(CircleShape).background(MuzoColors.Raised),
+                contentAlignment = androidx.compose.ui.Alignment.Center,
+            ) {
+                androidx.compose.material3.Icon(
+                    imageVector = statusIcon,
+                    contentDescription = null,
+                    tint = statusColor,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+
+        if (connectionState == ConnectionState.DISCONNECTED || connectionState == ConnectionState.ERROR) {
+            TogetherPill(stringResource(R.string.connect), true, onConnect, Modifier.fillMaxWidth(), icon = Icons.Rounded.Cloud)
+        } else {
+            androidx.compose.foundation.layout.Row(
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                TogetherPill(stringResource(R.string.disconnect), false, onDisconnect, Modifier.weight(1f))
+                TogetherPill(stringResource(R.string.listen_together_reconnect), true, onReconnect, Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun RoomStatusCard(
+    roomCode: String,
+    context: Context,
+    onOpenChat: () -> Unit,
+    unreadMessageCount: Int,
+) {
+    // Action Row without the bulky card background
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        val serverUrl by AppSettings.listenTogetherServerUrl.collectAsStateWithLifecycle()
+
+        // The invite link must point at the server the room actually lives on —
+        // only the JSON (vivi) servers serve a web client at /listen. The
+        // protobuf server has no web client, so the link button is hidden there.
+        val webInviteSupported =
+            remember(serverUrl) {
+                ListenTogetherServers.findByUrl(serverUrl)?.protocol !=
+                    com.sora.ported.together.ListenTogetherProtocol.PROTOBUF
+            }
+
+        // The protobuf server has no chat relay at all — its protocol carries
+        // no chat message type — so the chat entry point is hidden entirely
+        // instead of leading to a dead composer.
+        val chatSupported =
+            remember(serverUrl) {
+                ListenTogetherServers.findByUrl(serverUrl)?.protocol !=
+                    com.sora.ported.together.ListenTogetherProtocol.PROTOBUF
+            }
+        val inviteLink =
+            remember(roomCode, serverUrl) {
+                "https://${ListenTogetherServers.inviteHost(serverUrl)}/listen?code=$roomCode"
+            }
+
+        Row(
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            if (chatSupported) {
+                TogetherPill(
+                    text = stringResource(R.string.ported_comments),
+                    primary = true,
+                    onClick = onOpenChat,
+                    modifier = Modifier.weight(1f),
+                    icon = Icons.Rounded.ChatBubble,
+                    badge = unreadMessageCount.coerceAtLeast(0),
+                )
+            }
+
+            if (webInviteSupported) {
+                TogetherPill(
+                    text = stringResource(R.string.copy_link),
+                    primary = false,
+                    onClick = {
+                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        val clip = ClipData.newPlainText("Listen Together Link", inviteLink)
+                        clipboard.setPrimaryClip(clip)
+                        Toast.makeText(context, R.string.ported_copied_to_clipboard, Toast.LENGTH_SHORT).show()
+                    },
+                    modifier = Modifier.weight(1f),
+                    icon = Icons.Rounded.Link,
+                )
+            }
+
+            TogetherPill(
+                text = stringResource(R.string.copy_code),
+                primary = false,
+                onClick = {
+                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    val clip = ClipData.newPlainText("Room Code", roomCode)
+                    clipboard.setPrimaryClip(clip)
+                    Toast.makeText(context, R.string.ported_copied_to_clipboard, Toast.LENGTH_SHORT).show()
+                },
+                modifier = Modifier.weight(1f),
+                icon = Icons.Rounded.ContentCopy,
+            )
+        }
+    }
+}
+
+/**
+ * The room-member avatar table the wire's `avatar_index` selects.
+ *
+ * PORT-NOTE (Neiro): the reference resolved these to drawable assets this app
+ * does not ship, so every indexed avatar is a distinct person emoji instead —
+ * index 0 stays the username initial and index [ListenTogetherAvatar.CUSTOM_AVATAR_INDEX]
+ * the broadcast custom picture, both of which the wire keeps as they were.
+ */
+internal val AvatarGlyphs = listOf(
+    "👨", "👩", "🧑", "🧔", "🧑‍💻", "🕵️", "👨‍🚀", "🦸",
+    "🧙", "👩‍🎨", "🧝", "🤵", "👸",
+)
+
+/** Draws the avatar [avatarIndex] names: custom picture, indexed glyph, or the initial. */
+@Composable
+private fun AvatarFace(
+    avatarIndex: Int,
+    userId: String?,
+    fallbackName: String,
+    contentColor: androidx.compose.ui.graphics.Color,
+    fontSize: androidx.compose.ui.unit.TextUnit,
+) {
+    val manager = ListenTogether.manager
+    val currentUserId by (manager?.userId ?: MutableStateFlow<String?>(null)).collectAsStateWithLifecycle()
+    val customAvatars by (manager?.customAvatars ?: MutableStateFlow<Map<String, ByteArray>>(emptyMap()))
+        .collectAsStateWithLifecycle()
+    val selfBytes = remember(manager, currentUserId) { manager?.customAvatarFor(currentUserId) }
+    val bytes = if (userId == null || userId == currentUserId) selfBytes else customAvatars[userId]
+    val bitmap: Bitmap? = produceState<Bitmap?>(initialValue = null, bytes) {
+        value = bytes?.let { encoded ->
+            withContext(Dispatchers.Default) {
+                runCatching { BitmapFactory.decodeByteArray(encoded, 0, encoded.size) }.getOrNull()
+            }
+        }
+    }.value
+
+    when {
+        bitmap != null -> {
+            Image(
+                bitmap = bitmap.asImageBitmap(),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize().clip(CircleShape),
+                contentScale = ContentScale.Crop,
+            )
+        }
+        avatarIndex == 0 -> {
+            Text(
+                text = fallbackName.take(1).uppercase(),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = contentColor,
+            )
+        }
+        else -> {
+            Text(
+                text = AvatarGlyphs.getOrElse(avatarIndex - 1) { "👤" },
+                fontSize = fontSize,
+                modifier = Modifier.fillMaxSize(),
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ConnectedUsersSection(
+    users: List<UserInfo>,
+    isHost: Boolean,
+    currentUserId: String,
+    onUserClick: (String, String) -> Unit,
+) {
+    TogetherCard {
+        Text(
+            text = "${stringResource(R.string.connected_users)} (${users.size})",
+            color = MuzoColors.Text,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp),
+        ) {
+            users.forEach { user ->
+                UserAvatar(
+                    user = user,
+                    isCurrentUser = user.userId == currentUserId,
+                    isClickable = isHost && user.userId != currentUserId,
+                    onClick = { onUserClick(user.userId, user.cleanUsername) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun UserAvatar(
+    user: UserInfo,
+    isCurrentUser: Boolean,
+    isClickable: Boolean,
+    onClick: () -> Unit,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .width(72.dp)
+            .clickable(enabled = isClickable, onClick = onClick),
+    ) {
+        Box(
+            contentAlignment = androidx.compose.ui.Alignment.Center,
+        ) {
+            androidx.compose.foundation.layout.Box(
+                contentAlignment = androidx.compose.ui.Alignment.Center,
+                modifier = Modifier.size(56.dp).clip(CircleShape)
+                    .background(
+                        when {
+                            user.isHost -> MuzoColors.Text
+                            isCurrentUser -> MuzoColors.Selected
+                            else -> MuzoColors.Raised
+                        },
+                    ),
+            ) {
+                AvatarFace(
+                    avatarIndex = user.avatarIndex,
+                    userId = user.userId,
+                    fallbackName = user.cleanUsername,
+                    contentColor = MuzoColors.OnPrimary,
+                    fontSize = 28.sp,
+                )
+            }
+
+            if (user.isHost || isCurrentUser) {
+                androidx.compose.foundation.layout.Box(
+                    contentAlignment = androidx.compose.ui.Alignment.Center,
+                    modifier = Modifier
+                        .align(androidx.compose.ui.Alignment.BottomEnd)
+                        .offset(x = 4.dp, y = 4.dp)
+                        .size(20.dp)
+                        .clip(CircleShape)
+                        .background(if (user.isHost) MuzoColors.Text else MuzoColors.Selected),
+                ) {
+                    androidx.compose.material3.Icon(
+                        imageVector = if (user.isHost) Icons.Rounded.Star else Icons.Rounded.Person,
+                        contentDescription = null,
+                        tint = MuzoColors.OnPrimary,
+                        modifier = Modifier.size(12.dp),
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = user.cleanUsername,
+            color = MuzoColors.Text,
+            fontSize = 14.sp,
+            fontWeight = if (isCurrentUser) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+        )
+
+        if (user.isHost) {
+            Text(
+                text = stringResource(R.string.host_label),
+                fontSize = 12.sp,
+                color = MuzoColors.Muted,
+            )
+        } else if (isCurrentUser) {
+            Text(
+                text = stringResource(R.string.you_label),
+                fontSize = 12.sp,
+                color = MuzoColors.Muted,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PendingJoinRequestsSection(
+    requests: List<JoinRequestPayload>,
+    onApprove: (String) -> Unit,
+    onReject: (String) -> Unit,
+) {
+    TogetherCard(fill = MuzoColors.Raised) {
+        Text(
+            text = stringResource(R.string.listen_together_join_requests),
+            color = MuzoColors.Text,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+
+        requests.forEach { request ->
+            Row(
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+            ) {
+                androidx.compose.foundation.layout.Box(
+                    contentAlignment = androidx.compose.ui.Alignment.Center,
+                    modifier = Modifier.size(40.dp).clip(CircleShape).background(MuzoColors.Field),
+                ) {
+                    AvatarFace(
+                        avatarIndex = request.avatarIndex,
+                        userId = request.userId,
+                        fallbackName = request.cleanUsername,
+                        contentColor = MuzoColors.Text,
+                        fontSize = 18.sp,
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    text = request.cleanUsername,
+                    color = MuzoColors.Text,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                    androidx.compose.foundation.layout.Box(
+                        contentAlignment = androidx.compose.ui.Alignment.Center,
+                        modifier = Modifier.size(36.dp).clip(CircleShape).background(MuzoColors.Text)
+                            .clickable { onApprove(request.userId) },
+                    ) {
+                        androidx.compose.material3.Icon(
+                            imageVector = Icons.Rounded.Check,
+                            contentDescription = stringResource(R.string.approve),
+                            tint = MuzoColors.OnPrimary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    androidx.compose.foundation.layout.Box(
+                        contentAlignment = androidx.compose.ui.Alignment.Center,
+                        modifier = Modifier.size(36.dp).clip(CircleShape).background(MuzoColors.Field)
+                            .clickable { onReject(request.userId) },
+                    ) {
+                        androidx.compose.material3.Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = stringResource(R.string.reject),
+                            tint = MuzoColors.Danger,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PendingSuggestionsSection(
+    suggestions: List<SuggestionReceivedPayload>,
+    onApprove: (String) -> Unit,
+    onReject: (String) -> Unit,
+) {
+    TogetherCard(fill = MuzoColors.Raised) {
+            Text(
+                text = stringResource(R.string.pending_suggestions),
+                color = MuzoColors.Text,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+
+            suggestions.forEach { suggestion ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                ) {
+                    androidx.compose.foundation.layout.Box(
+                        contentAlignment = androidx.compose.ui.Alignment.Center,
+                        modifier = Modifier.size(36.dp).clip(CircleShape).background(MuzoColors.Field),
+                    ) {
+                        androidx.compose.material3.Icon(
+                            imageVector = Icons.Rounded.QueueMusic,
+                            contentDescription = null,
+                            tint = MuzoColors.Text,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = suggestion.trackInfo.title,
+                            color = MuzoColors.Text,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = suggestion.fromUsername,
+                            color = MuzoColors.Muted,
+                            fontSize = 13.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    androidx.compose.foundation.layout.Box(
+                        contentAlignment = androidx.compose.ui.Alignment.Center,
+                        modifier = Modifier.size(36.dp).clip(CircleShape).background(MuzoColors.Text)
+                            .clickable { onApprove(suggestion.suggestionId) },
+                    ) {
+                        androidx.compose.material3.Icon(
+                            imageVector = Icons.Rounded.Check,
+                            contentDescription = stringResource(R.string.approve),
+                            tint = MuzoColors.OnPrimary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    androidx.compose.foundation.layout.Box(
+                        contentAlignment = androidx.compose.ui.Alignment.Center,
+                        modifier = Modifier.size(36.dp).clip(CircleShape).background(MuzoColors.Field)
+                            .clickable { onReject(suggestion.suggestionId) },
+                    ) {
+                        androidx.compose.material3.Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = stringResource(R.string.reject),
+                            tint = MuzoColors.Danger,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            }
+    }
+}
+
+@Composable
+private fun JoinCreateRoomSection(
+    usernameInput: String,
+    onUsernameChange: (String) -> Unit,
+    roomCodeInput: String,
+    onRoomCodeChange: (String) -> Unit,
+    savedUsername: String,
+    isJoiningRoom: Boolean,
+    joinErrorMessage: String?,
+    bringIntoViewRequester: BringIntoViewRequester,
+    isInRoom: Boolean = false,
+    activeRoomCode: String = "",
+    onCreateRoom: () -> Unit,
+    onJoinRoom: () -> Unit,
+    onLeaveRoom: () -> Unit = {},
+    onCancelJoin: () -> Unit = {},
+    onFieldFocused: () -> Unit = {},
+) {
+    TogetherCard(fill = MuzoColors.Field) {
+            val usernameBorderColor by animateColorAsState(
+                targetValue = if (isInRoom) {
+                    MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                } else {
+                    MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+                },
+                animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                label = "usernameBorderColor",
+            )
+            val usernameContainerColor by animateColorAsState(
+                targetValue = if (isInRoom) {
+                    MaterialTheme.colorScheme.surfaceContainerLowest
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerLow
+                },
+                animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                label = "usernameContainerColor",
+            )
+            val usernameIconTint by animateColorAsState(
+                targetValue = if (isInRoom) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.primary
+                },
+                animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                label = "usernameIconTint",
+            )
+
+            // Username input — read-only when in room
+            OutlinedTextField(
+                value = if (isInRoom) (usernameInput.takeIf { it.isNotBlank() } ?: savedUsername) else usernameInput,
+                onValueChange = if (isInRoom) { _ -> } else onUsernameChange,
+                readOnly = isInRoom,
+                label = { Text(stringResource(R.string.username)) },
+                placeholder = { Text(stringResource(R.string.enter_username)) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Rounded.Person,
+                        contentDescription = null,
+                        tint = usernameIconTint,
+                    )
+                },
+                trailingIcon = {
+                    AnimatedContent(
+                        targetState = isInRoom,
+                        label = "usernameTrailingIcon",
+                    ) { inRoom ->
+                        if (inRoom) {
+                            Icon(
+                                imageVector = Icons.Rounded.Lock,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        } else if (usernameInput.isNotBlank()) {
+                            IconButton(onClick = { onUsernameChange("") }) {
+                                Icon(
+                                    Icons.Rounded.Close,
+                                    null,
+                                    tint = MaterialTheme.colorScheme.tertiary,
+                                )
+                            }
+                        } else {
+                            Spacer(Modifier.size(18.dp))
+                        }
+                    }
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = usernameBorderColor,
+                    focusedContainerColor = usernameContainerColor,
+                    unfocusedContainerColor = usernameContainerColor,
+                    disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onFocusChanged { if (it.isFocused && !isInRoom) onFieldFocused() },
+            )
+
+            // Room code label
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.align(Alignment.Start),
+            ) {
+                Icon(
+                    imageVector = if (isInRoom) Icons.Rounded.Link else Icons.Rounded.Group,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.room_code),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+
+            // OTP boxes — editable when not in room, read-only display when in room
+            if (isInRoom) {
+                // Staggered one-by-one reveal animation when room code arrives.
+                // isFirstFrame detects an already-connected state entering
+                // instantly, silencing the animation.
+                val isFirstFrame = remember { mutableStateOf(true) }
+                DisposableEffect(Unit) {
+                    isFirstFrame.value = false
+                    onDispose { }
+                }
+
+                var revealedCount by rememberSaveable(activeRoomCode) {
+                    mutableStateOf(if (isFirstFrame.value && activeRoomCode.isNotBlank()) activeRoomCode.length else 0)
+                }
+
+                LaunchedEffect(activeRoomCode) {
+                    if (activeRoomCode.isNotBlank() && revealedCount < activeRoomCode.length) {
+                        repeat(activeRoomCode.length - revealedCount) {
+                            delay(100L)
+                            revealedCount++
+                        }
+                    }
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    repeat(8) { index ->
+                        val isRevealed = index < revealedCount
+                        val char = if (isRevealed) activeRoomCode.getOrNull(index)?.toString() ?: "" else ""
+                        val charScale by animateFloatAsState(
+                            targetValue = if (isRevealed) 1f else 0.4f,
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioNoBouncy,
+                                stiffness = Spring.StiffnessMedium,
+                            ),
+                            label = "charScale_$index",
+                        )
+                        val charAlpha by animateFloatAsState(
+                            targetValue = if (isRevealed) 1f else 0f,
+                            animationSpec = spring(stiffness = Spring.StiffnessMedium),
+                            label = "charAlpha_$index",
+                        )
+                        val boxColor by animateColorAsState(
+                            targetValue = if (isRevealed) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerHigh
+                            },
+                            animationSpec = spring(stiffness = Spring.StiffnessMedium),
+                            label = "boxColor_$index",
+                        )
+                        val borderColor by animateColorAsState(
+                            targetValue = if (isRevealed) {
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+                            } else {
+                                MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
+                            },
+                            animationSpec = spring(stiffness = Spring.StiffnessMedium),
+                            label = "borderColor_$index",
+                        )
+                        Surface(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp),
+                            shape = RoundedCornerShape(8.dp),
+                            color = boxColor,
+                            border = BorderStroke(1.dp, borderColor),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = char,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.graphicsLayer(
+                                        scaleX = charScale,
+                                        scaleY = charScale,
+                                        alpha = charAlpha,
+                                    ),
+                                )
+                            }
+                        }
+                    }
+                }
+            } else {
+                // Editable OTP input
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    BasicTextField(
+                        value = roomCodeInput,
+                        onValueChange = { if (it.length <= 8) onRoomCodeChange(it.uppercase()) },
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
+                        singleLine = true,
+                        modifier = Modifier
+                            .weight(1f)
+                            .bringIntoViewRequester(bringIntoViewRequester)
+                            .onFocusChanged { if (it.isFocused) onFieldFocused() },
+                        decorationBox = { innerTextField ->
+                            Box {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    repeat(8) { index ->
+                                        val char = roomCodeInput.getOrNull(index)?.toString() ?: ""
+                                        val isFocused = roomCodeInput.length == index
+                                        val hasChar = char.isNotEmpty()
+                                        val scale by animateFloatAsState(
+                                            targetValue = if (hasChar) 1f else 0.85f,
+                                            animationSpec = spring(
+                                                dampingRatio = Spring.DampingRatioNoBouncy,
+                                                stiffness = Spring.StiffnessMedium,
+                                            ),
+                                            label = "inputCharScale_$index",
+                                        )
+                                        val boxColor by animateColorAsState(
+                                            targetValue = if (hasChar) {
+                                                MaterialTheme.colorScheme.primaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.surfaceContainerHigh
+                                            },
+                                            animationSpec = spring(stiffness = Spring.StiffnessMedium),
+                                            label = "inputBoxColor_$index",
+                                        )
+                                        val textColor by animateColorAsState(
+                                            targetValue = if (hasChar) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurface
+                                            },
+                                            animationSpec = spring(stiffness = Spring.StiffnessMedium),
+                                            label = "inputTextColor_$index",
+                                        )
+                                        Surface(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .height(48.dp)
+                                                .graphicsLayer(scaleX = scale, scaleY = scale),
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = boxColor,
+                                            border = if (isFocused) {
+                                                BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+                                            } else if (hasChar) {
+                                                BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
+                                            } else {
+                                                BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+                                            },
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Text(
+                                                    text = char,
+                                                    style = MaterialTheme.typography.titleMedium,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = textColor,
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                                Box(modifier = Modifier.matchParentSize().alpha(0.01f)) {
+                                    innerTextField()
+                                }
+                            }
+                        },
+                    )
+
+                    AnimatedVisibility(visible = roomCodeInput.isNotBlank(), enter = com.sora.ui.motion.soraExpandEnter(), exit = com.sora.ui.motion.soraExpandExit()) {
+                        androidx.compose.material3.FilledIconButton(
+                            onClick = {
+                                onRoomCodeChange("")
+                                onCancelJoin()
+                            },
+                            modifier = Modifier.padding(start = 8.dp),
+                            colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+                                contentColor = MaterialTheme.colorScheme.primary,
+                            ),
+                        ) {
+                            Icon(Icons.Rounded.Close, null)
+                        }
+                    }
+                }
+            }
+
+            // Waiting for approval indicator (only when not in room)
+            AnimatedVisibility(
+                visible = isJoiningRoom && !isInRoom,
+                enter = com.sora.ui.motion.soraExpandEnter(),
+                exit = com.sora.ui.motion.soraExpandExit(),
+            ) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            text = stringResource(R.string.waiting_for_approval),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            fontWeight = FontWeight.Medium,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            }
+
+            AnimatedVisibility(
+                visible = joinErrorMessage != null && !isInRoom,
+                enter = com.sora.ui.motion.soraExpandEnter(),
+                exit = com.sora.ui.motion.soraExpandExit(),
+            ) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.errorContainer,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.ErrorOutline,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                            tint = MaterialTheme.colorScheme.onErrorContainer,
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            text = joinErrorMessage ?: "",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            fontWeight = FontWeight.Medium,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            }
+
+            // Action buttons — morph between Create/Join and Leave Room
+            if (isInRoom) {
+                TogetherPill(stringResource(R.string.leave_room), true, onLeaveRoom, Modifier.fillMaxWidth(), icon = Icons.Rounded.Login)
+            } else {
+                val hasUsername = usernameInput.trim().isNotBlank() || savedUsername.isNotBlank()
+                val hasRoomCode = roomCodeInput.length == 8
+
+                // Morphing Create/Join Button
+                AnimatedVisibility(visible = hasUsername, enter = com.sora.ui.motion.soraExpandEnter(), exit = com.sora.ui.motion.soraExpandExit()) {
+                    TogetherPill(
+                        text = stringResource(if (hasRoomCode) R.string.join_room else R.string.create_room),
+                        primary = true,
+                        onClick = if (hasRoomCode) onJoinRoom else onCreateRoom,
+                        modifier = Modifier.fillMaxWidth(),
+                        icon = if (hasRoomCode) Icons.Rounded.Group else Icons.Rounded.Add,
+                    )
+                }
+            }
+    }
+}
+
+@Composable
+private fun UserActionDialog(
+    username: String,
+    onKick: () -> Unit,
+    onPermanentKick: () -> Unit,
+    onTransferOwnership: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    com.sora.ported.together.ui.components.GlassAlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        },
+        title = {
+            Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                Text(
+                    text = stringResource(R.string.manage_user),
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = username,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onKick),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.errorContainer,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(16.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(24.dp),
+                    )
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.kick_user),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                        Text(
+                            text = stringResource(R.string.kick_user_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onPermanentKick),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(16.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Block,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(24.dp),
+                    )
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.permanently_kick_user),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = stringResource(R.string.permanently_kick_user_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onTransferOwnership),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(16.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Star,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(24.dp),
+                    )
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.transfer_ownership),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            text = stringResource(R.string.transfer_ownership_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RoomQueueSection(
+    queue: List<TrackInfo>,
+    currentTrackId: String?,
+) {
+    TogetherCard {
+            Text(
+                text = stringResource(R.string.listen_together_room_queue),
+                color = MuzoColors.Text,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+
+            if (queue.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.listen_together_queue_empty),
+                    color = MuzoColors.Muted,
+                    fontSize = 15.sp,
+                )
+            } else {
+                queue.take(12).forEachIndexed { index, track ->
+                    val isCurrent = track.id == currentTrackId
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 6.dp)
+                            .alpha(if (isCurrent) 1f else 0.75f),
+                    ) {
+                        Text(
+                            text = if (isCurrent) "▶" else "${index + 1}.",
+                            color = if (isCurrent) MuzoColors.Text else MuzoColors.Muted,
+                            fontSize = 14.sp,
+                            modifier = Modifier.width(28.dp),
+                        )
+                        track.thumbnail?.let { thumb ->
+                            AsyncImage(
+                                model = thumb,
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(RoundedCornerShape(8.dp)),
+                                contentScale = ContentScale.Crop,
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = track.title,
+                                color = MuzoColors.Text,
+                                fontSize = 16.sp,
+                                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = track.artist,
+                                color = MuzoColors.Muted,
+                                fontSize = 13.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            if (queue.size > 12) {
+                Text(
+                    text = stringResource(R.string.listen_together_queue_more, queue.size - 12),
+                    color = MuzoColors.Muted,
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SuggestSongCard(
+    onOpenSearch: () -> Unit,
+) {
+    TogetherCard(fill = MuzoColors.Raised, onClick = onOpenSearch) {
+        androidx.compose.foundation.layout.Row(
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            androidx.compose.foundation.layout.Box(
+                contentAlignment = androidx.compose.ui.Alignment.Center,
+                modifier = Modifier.size(48.dp).clip(CircleShape).background(MuzoColors.Field),
+            ) {
+                androidx.compose.material3.Icon(
+                    imageVector = Icons.Rounded.MusicNote,
+                    contentDescription = null,
+                    tint = MuzoColors.Text,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+            Spacer(modifier = Modifier.width(14.dp))
+            androidx.compose.foundation.layout.Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.listen_together_suggest_song),
+                    color = MuzoColors.Text,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = stringResource(R.string.listen_together_suggest_song_desc),
+                    color = MuzoColors.Muted,
+                    fontSize = 13.sp,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * The app's own search, one query — the song rows YouTube answers with. The
+ * Neiro original walked its SourceRegistry modules; sora's rows come straight
+ * from innertube, the same search the app's own search page runs.
+ */
+internal suspend fun searchSongs(query: String): List<Song> = withContext(Dispatchers.IO) {
+    val results = runCatching {
+        com.music.innertube.YouTube.search(query, com.music.innertube.YouTube.SearchFilter.FILTER_SONG).getOrNull()
+    }.getOrNull() ?: return@withContext emptyList()
+    results.items.filterIsInstance<com.music.innertube.models.SongItem>().take(12).map { item ->
+        Song(
+            videoId = item.id,
+            title = item.title,
+            artist = item.artists.joinToString { it.name },
+            thumbnailUrl = item.thumbnail,
+            durationText = item.duration?.let { seconds -> "%d:%02d".format(seconds / 60, seconds % 60) },
+            artistId = item.artists.firstOrNull()?.id,
+            artists = item.artists.map { com.sora.ported.together.model.ArtistRef(name = it.name, browseId = it.id) },
+            albumId = item.album?.id,
+            albumName = item.album?.name,
+            isExplicit = item.explicit,
+            setVideoId = item.setVideoId,
+        )
+    }
+}
+
+/**
+ * The wire's track as this screen suggests it — the same shape the engine's
+ * own Song-to-wire mapping produces.
+ */
+internal fun Song.toSuggestedTrack(): TrackInfo = TrackInfo(
+    id = videoId,
+    title = title,
+    artist = artist,
+    album = albumName,
+    duration = TrackMatcher.secondsOf(durationText)?.let { it * 1000L } ?: 0L,
+    thumbnail = thumbnailUrl,
+)
+
+/**
+ * Search-and-suggest dialog: the app's own sources queried, rows tapped to
+ * send the pick to the host as a suggestion.
+ */
+@Composable
+private fun SuggestSongDialog(
+    onDismiss: () -> Unit,
+    onSuggest: (TrackInfo) -> Unit,
+) {
+    var query by rememberSaveable { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<Song>>(emptyList()) }
+    var searching by remember { mutableStateOf(false) }
+
+    // Debounced search over the app's own sources — only the freshest query
+    // may land its rows, so a slow source behind a newer keystroke is dropped.
+    LaunchedEffect(query) {
+        if (query.length < 2) {
+            results = emptyList()
+            return@LaunchedEffect
+        }
+        delay(350L)
+        searching = true
+        val searchedFor = query
+        val found = searchSongs(searchedFor)
+        if (searchedFor == query) {
+            results = found
+            searching = false
+        }
+    }
+
+    com.sora.ported.together.ui.components.GlassAlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        },
+        title = {
+            Text(
+                text = stringResource(R.string.listen_together_suggest_song),
+                fontWeight = FontWeight.Bold,
+            )
+        },
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                placeholder = { Text(stringResource(R.string.search)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            if (searching) {
+                CircularProgressIndicator(
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .size(32.dp),
+                )
+            } else if (query.length >= 2 && results.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.no_results_found),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                )
+            } else {
+                Column(
+                    modifier = Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    results.take(8).forEach { song ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { onSuggest(song.toSuggestedTrack()) }
+                                .padding(vertical = 8.dp, horizontal = 4.dp),
+                        ) {
+                            song.thumbnailUrl?.let { thumb ->
+                                AsyncImage(
+                                    model = thumb,
+                                    contentDescription = null,
+                                    modifier = Modifier
+                                        .size(com.sora.constants.CoverXs)
+                                        .clip(RoundedCornerShape(8.dp)),
+                                    contentScale = ContentScale.Crop,
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = song.title,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Medium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    text = song.artist,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

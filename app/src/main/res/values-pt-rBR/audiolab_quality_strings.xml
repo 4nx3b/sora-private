@@ -24,7 +24,6 @@
     <string name="aq_fmt_high">~160 kbps · Opus</string>
     <string name="aq_fmt_medium">~128 kbps · AAC</string>
     <string name="aq_fmt_low">~50–70 kbps · Opus</string>
-    <string name="aq_desc_monochrome_lossless">FLAC, na qualidade oferecida pelo Monochrome: qualidade de CD ou superior</string>
     <string name="aq_module_settings">Configurações de %1$s</string>
     <string name="aq_dl_desc_high">O melhor que o YouTube oferece: ~160 kbps Opus</string>
     <string name="aq_dl_desc_medium">Cerca de 128 kbps, ocupando metade do espaço</string>

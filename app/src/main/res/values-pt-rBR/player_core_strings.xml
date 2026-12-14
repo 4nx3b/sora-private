@@ -123,7 +123,7 @@
     <string name="pc_resync_open_playlist">Abra a playlist e sincronize-a novamente pelo menu dela.</string>
     <string name="pc_resync_busy">Ainda há uma importação em andamento. Tente novamente quando ela terminar.</string>
     <string name="pc_resync_nothing">Nenhuma das suas playlists veio de um serviço de música, então não há nada para sincronizar novamente.</string>
-    <string name="pc_resync_link_hint">Esta playlist foi importada antes de o Mochy salvar sua origem. O link permite que a sincronização a encontre novamente.</string>
+    <string name="pc_resync_link_hint">Esta playlist foi importada antes de o sora salvar sua origem. O link permite que a sincronização a encontre novamente.</string>
     <string name="pc_search_playlist_songs">Pesquisar qualquer música na playlist</string>
     <string name="pc_search_songs_here">Pesquisar qualquer música aqui</string>
     <string name="pc_lock_order">Bloquear ordem</string>
@@ -184,7 +184,7 @@
     <string name="pc_stat_speed">Velocidade</string>
     <string name="pc_stat_pitch">Tom</string>
     <string name="pc_stat_semitones">%1$s semitons</string>
-    <string name="pc_stat_rs_mochy">Mochy Hi-Fi, janela sinc (Kaiser)</string>
+    <string name="pc_stat_rs_mochy">sora Hi-Fi, janela sinc (Kaiser)</string>
     <string name="pc_stat_passband">Banda de passagem</string>
     <string name="pc_stat_flat_to">plano até %1$s</string>
     <string name="pc_stat_stopband">Faixa de rejeição de −%1$d dB, ponto flutuante de 32 bits</string>
@@ -264,4 +264,15 @@
         <item quantity="one">%1$d importação antiga precisa do link. Sincronize-a novamente pelo próprio menu.</item>
         <item quantity="other">%1$d importações antigas precisam do link. Sincronize-as novamente pelos próprios menus.</item>
     </plurals>
+    <string name="pc_provider_search_title">Pesquisar em um provedor</string>
+    <string name="pc_provider_search_hint">Encontre a música exata em um provedor e force a reprodução desde o início.</string>
+    <string name="pc_provider_search_placeholder">Pesquisar música ou artista…</string>
+    <string name="pc_provider_search_direct">Forçar correspondência de “%1$s” em %2$s</string>
+    <string name="pc_provider_search_direct_sub">Enviar esta consulta exata diretamente ao provedor e reproduzir desde 0:00</string>
+    <string name="pc_provider_search_empty">Nenhum resultado. Edite o título ou tente outro provedor.</string>
+    <string name="pc_provider_search_no_providers">Ative um provedor de fontes em Módulos para pesquisar aqui.</string>
+    <string name="pc_lyrics_submitted_by">Enviada por</string>
+    <string name="pc_lyrics_reading_source">Pronúncia</string>
+    <string name="pc_lyrics_reading_in_hangul">%1$s, em hangul</string>
+    <string name="pc_lyrics_reading_note">A pronúncia é estimada automaticamente, então algumas palavras podem não corresponder à forma como são cantadas.</string>
 </resources>

@@ -124,9 +124,9 @@
     <string name="customise_cover_rounding">커버\n모서리</string>
     <string name="customise_icons">아이콘</string>
     <string name="customise_icons_caption">홈 화면에 새 아이콘이 표시되기까지 몇 초 걸릴 수 있습니다. 해당 아이콘으로 Mochy를 열면 앱 시작 화면에도 같은 아이콘이 표시됩니다.</string>
-    <string name="app_icon_family_mark">Mochy</string>
-    <string name="app_icon_family_outline">Mochy 윤곽선</string>
-    <string name="app_icon_family_anime">애니풍 Mochy</string>
+    <string name="app_icon_family_mark">sora</string>
+    <string name="app_icon_family_outline">sora 윤곽선</string>
+    <string name="app_icon_family_anime">애니풍 sora</string>
     <string name="app_icon_default">기본</string>
     <string name="app_icon_white">흰색</string>
     <string name="app_icon_black">검은색</string>
@@ -137,10 +137,10 @@
     <string name="app_icon_outline_black">검은색</string>
     <string name="app_icon_outline_material">Material U</string>
     <string name="app_icon_outline_transparent">투명</string>
-    <string name="app_icon_anime_white">Mochy 흰색</string>
-    <string name="app_icon_anime_dark">Mochy 어두운색</string>
-    <string name="app_icon_anime_material">Mochy Material U</string>
-    <string name="app_icon_anime_transparent">Mochy 투명</string>
+    <string name="app_icon_anime_white">sora 흰색</string>
+    <string name="app_icon_anime_dark">sora 어두운색</string>
+    <string name="app_icon_anime_material">sora Material U</string>
+    <string name="app_icon_anime_transparent">sora 투명</string>
     <string name="customise_icons_show_all">모든 아이콘 표시</string>
     <string name="customise_icons_show_less">아이콘 적게 표시</string>
     <string name="app_icon_customize">맞춤 설정</string>
@@ -205,4 +205,16 @@
     <string name="settings_island_lyrics_permission">아일랜드에 가사가 보이려면 Mochy의 실시간 업데이트를 켜 주세요</string>
     <string name="island_lyrics_channel">아일랜드 가사</string>
     <string name="island_lyrics_song">%1$s · %2$s</string>
+    <string name="settings_section_recommendations">추천</string>
+    <string name="settings_hide_ai_music">AI 음악 숨기기</string>
+    <string name="settings_hide_ai_music_desc">AI 커버와 AI로 만든 곡을 홈, 라디오, 자동 재생에서 제외해요</string>
+    <string name="settings_ai_artists">AI로 표시한 아티스트</string>
+    <string name="settings_ai_artists_none">아직 없음</string>
+    <plurals name="settings_ai_artists_count">
+        <item quantity="other">아티스트 %d명</item>
+    </plurals>
+    <string name="ai_artists_title">AI로 표시한 아티스트</string>
+    <string name="ai_artists_hint">이 아티스트들은 홈, 라디오, 자동 재생에서 제외돼요. 탭하면 다시 표시돼요.</string>
+    <string name="ai_artists_empty">아직 아무것도 없어요. AI 곡이 섞여 나오면 플레이어 메뉴를 열고 AI 음악이에요를 탭하세요.</string>
+    <string name="ai_artists_show_again">다시 표시</string>
 </resources>

@@ -22,6 +22,7 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "mochy"
+includeBuild("modules/google-drive-backup")
 include(":app")
 include(":providers:canvas")
 include(":providers:innertube")
@@ -45,20 +46,13 @@ include(":modules:api")
 include(":modules:tdlib")
 include(":modules:pack")
 include(":modules:bridge")
-include(":modules:applemusic")
-include(":modules:applemusic-pack")
 include(":modules:spotify")
 include(":modules:spotify-pack")
 include(":modules:navidrome")
 include(":modules:navidrome-pack")
-include(":modules:monochrome")
 include(":modules:jiosaavn")
 // telegram lists via TDLib
 // the ArchiveTune fork's sources, ported as built-in modules
-include(":modules:qobuz")
-include(":modules:pool")
-include(":modules:tidal")
-include(":modules:deezer")
 include(":modules:soundcloud")
 
 // local newpipe extractor

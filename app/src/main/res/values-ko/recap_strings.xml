@@ -166,7 +166,7 @@
     <string name="rc_new_export_saved">갤러리에 저장했어요</string>
     <string name="rc_new_export_failed">만들지 못했어요. 잠시 뒤 다시 시도해 주세요.</string>
     <string name="rc_new_export_cancel">취소</string>
-    <string name="rc_new_share_chooser">내 Mochy 결산 공유</string>
+    <string name="rc_new_share_chooser">내 sora 결산 공유</string>
     <string name="rw_brand_name">Rewrap</string>
     <string name="rw_empty_history">곡을 몇 개 먼저 들어야 Rewrap이 열려요.</string>
     <string name="rw_year_stories">한 해에는\n많은 이야기가 있죠</string>
@@ -219,4 +219,7 @@
     <string name="rw_hero_share">공유</string>
     <string name="rw_outro_title">내년에\n또 만나요</string>
     <string name="rw_outro_hint">길게 눌러 공유하면\n깜짝 선물이 있어요!</string>
+    <string name="rw_card_user_yearly">%1$s | 연간</string>
+    <string name="rw_card_yearly">연간</string>
+    <string name="rw_card_minutes_listened">분 감상</string>
 </resources>

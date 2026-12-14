@@ -1,5 +1,3 @@
-// ActivityLifecycleManager.kt
-
 package com.dpi
 
 import android.annotation.SuppressLint

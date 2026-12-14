@@ -1,5 +1,3 @@
-// FfmpegFallbackRenderer.kt
-
 // it lives in media3's package because ffmpeg's decoder class is only reachable from in here
 package androidx.media3.decoder.ffmpeg
 

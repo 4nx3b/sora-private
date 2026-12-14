@@ -5,7 +5,7 @@ plugins {
 }
 
 extensions.configure<com.android.build.api.dsl.LibraryExtension> {
-    namespace = "com.mochyy.mochymusic.artistvideo"
+    namespace = "com.sora.artistvideo"
     compileSdk = 37
 
     defaultConfig {

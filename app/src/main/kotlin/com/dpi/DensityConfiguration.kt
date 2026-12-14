@@ -1,5 +1,3 @@
-// DensityConfiguration.kt
-
 package com.dpi
 
 import android.annotation.SuppressLint

@@ -1,0 +1,34 @@
+<resources>
+    <!-- Home &amp; Search provider strings (spotify / navidrome integration screens) -->
+    <string name="svc_home_search_section">Home &amp; Search</string>
+    <string name="svc_use_for_home_search_title">Use %1$s for Home &amp; Search</string>
+    <string name="svc_use_for_home_search_desc">Replaces sora\'s Home feed, algorithm, Search, and song links with %1$s</string>
+    <string name="svc_sync_section_title">Sync &amp; All-Time History</string>
+    <string name="svc_sync_auto_title">Background auto-sync</string>
+    <string name="svc_sync_auto_desc">Quietly keeps all-time history, likes, and playlists in sync with low battery &amp; RAM use</string>
+    <string name="svc_sync_history_desc">Continuously archives listens into sora stats &amp; recap so plays never expire</string>
+    <string name="svc_sync_likes_desc">Import liked songs and push likes from sora back to your account</string>
+    <string name="svc_sync_playlists_desc">Keep imported playlists updated and push renames &amp; added songs back</string>
+
+    <!-- spotify integration screen -->
+    <string name="spotify_copy_links_title">Always copy Spotify song links</string>
+    <string name="spotify_copy_links_desc">Resolve and copy open.spotify.com/track links anywhere you share or copy a song</string>
+    <string name="spotify_canvas_use">Use Spotify Canvas</string>
+    <string name="spotify_canvas_use_desc">Look for canvases on Spotify too</string>
+
+    <!-- module manager -->
+    <string name="modules_packs_section">Module packs (.mochypck)</string>
+    <string name="modules_packs_empty">Tap to import a .mochypck source pack from your device</string>
+    <string name="modules_looks">Look modules</string>
+    <string name="modules_looks_empty">Nothing here yet, add one</string>
+    <string name="modules_effects">Audio effect modules</string>
+    <string name="modules_sources">JS &amp; source modules</string>
+    <string name="modules_swipe_to_delete">Swipe to delete, hold a module to reorder</string>
+    <string name="modules_third_party_docs">See the documentation</string>
+    <string name="modules_third_party">Modules are made by other people, so reports about a 3rd party module will be ignored. Want to make your own?</string>
+    <string name="module_version">v%1$s</string>
+    <string name="integration_pack_not_installed">Separate module pack · Tap to install</string>
+
+    <!-- storage -->
+    <string name="quality_download_order_youtube">Downloads what the others can\'t</string>
+</resources>

@@ -1,4 +1,4 @@
-package com.mochyy.mochymusic.canvas
+package com.sora.canvas
 
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals

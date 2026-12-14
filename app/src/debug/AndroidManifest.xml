@@ -14,7 +14,7 @@
     -->
     <application>
         <provider
-            android:name="com.mochyy.mochymusic.debug.DebugDiagnosticsProvider"
+            android:name="com.sora.debug.DebugDiagnosticsProvider"
             android:authorities="${applicationId}.debug-diagnostics"
             android:exported="false" />
     </application>
